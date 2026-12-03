@@ -671,36 +671,7 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.85"
-
-
-def get_gemini_proxy_url():
-    """Returns optional zero-user-key Gemini proxy URL from env, SQLite sync_state, or local file."""
-    env_url = (os.environ.get("GEMINI_PROXY_URL") or "").strip()
-    if env_url:
-        return env_url
-    try:
-        with db_lock:
-            conn = get_db()
-            cur = conn.cursor()
-            cur.execute("SELECT value FROM sync_state WHERE key = 'gemini_proxy_url'")
-            row = cur.fetchone()
-            conn.close()
-        db_url = (row[0] or "").strip() if row else ""
-        if db_url:
-            return db_url
-    except Exception as e:
-        print(f"[MIL-SPEC HANDLED FAULT] get_gemini_proxy_url failed: {e}")
-    drop_file = os.path.join(BASE_DIR, "gemini_proxy.local")
-    if os.path.exists(drop_file):
-        try:
-            with open(drop_file, "r", encoding="utf-8") as fp:
-                local_url = fp.read().strip()
-            if local_url:
-                return local_url
-        except Exception as e:
-            print(f"[MIL-SPEC HANDLED FAULT] gemini_proxy.local read failed: {e}")
-    return ""
+APK_VERSION = "0.1.86"
 
 
 def _is_private_lan_ip(ip_str):
@@ -734,9 +705,8 @@ def get_system_setup_status():
             print(f"[MIL-SPEC HANDLED FAULT] read .apk_lan_ip failed: {e}")
     apk_ip_matches = bool(apk_ready and apk_lan_ip == lan_ip)
     k = get_gemini_api_key()
-    proxy_url = get_gemini_proxy_url()
     env_k = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
-    src = "PROXY" if proxy_url else ("ENV" if env_k else ("DB" if k else "NONE"))
+    src = "ENV" if env_k else ("DB" if k else "NONE")
     reg_cells = 0
     try:
         with db_lock:
@@ -755,8 +725,7 @@ def get_system_setup_status():
         "apk_lan_ip": apk_lan_ip,
         "apk_ip_matches": apk_ip_matches,
         "apk_version": APK_VERSION,
-        "gemini_proxy_configured": bool(proxy_url),
-        "gemini_configured": bool(k or proxy_url),
+        "gemini_configured": bool(k),
         "gemini_masked": _mask_gemini_key(k),
         "gemini_source": src,
         "w11_bt_toast_suppressed": True,
@@ -778,15 +747,30 @@ def run_idempotent_auto_setup():
     return st
 
 
+def _sanitize_nutrition_query_no_phi(text):
+    """Strip any PHI or biometric vital readings before any outbound food lookup."""
+    s = str(text or "")
+    for pat in (
+        r"\bMRN[-:\s#]*[A-Z0-9-]+\b",
+        r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b",
+        r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b",
+        r"\b\d{3}-\d{2}-\d{4}\b",
+        r"\bDOB\s*[:=]?\s*[\d/-]+\b",
+        r"\b(?:glucose|bg|bp|spo2|hrv|heart\s*rate|a1c|pain|mood)\s*[:=]?\s*\d+(?:\.\d+)?(?:/\d+(?:\.\d+)?)?\s*(?:mg/dl|mmhg|bpm|%|/10)?\b",
+    ):
+        s = re.sub(pat, " ", s, flags=re.I)
+    return re.sub(r"\s+", " ", s).strip(" ,;.")
+
+
 def call_live_gemini_nutrition(meal_name, custom_notes="", photo_data=""):
-    """Call Google Gemini 2.5 Flash (+ Google Search Grounding) via zero-key proxy or configured API key."""
-    proxy_url = get_gemini_proxy_url()
+    """Call Google Gemini 2.5 Flash (+ Google Search Grounding) directly with sanitized zero-PHI food query."""
     api_key = get_gemini_api_key()
-    if not proxy_url and not api_key:
+    if not api_key:
         return None
     try:
         import urllib.request
-        query = f"{meal_name} {custom_notes}".strip()
+        raw_q = f"{meal_name} {custom_notes}".strip()
+        query = _sanitize_nutrition_query_no_phi(raw_q) or "meal nutrition estimate"
         prompt = (
             "You are a clinical diabetic nutritionist analyzing a user's meal/restaurant request.\n"
             f"Query: {query}\n"
@@ -829,7 +813,7 @@ def call_live_gemini_nutrition(meal_name, custom_notes="", photo_data=""):
             "tools": [{"google_search": {}}],
             "generationConfig": {"temperature": 0.2},
         }).encode("utf-8")
-        url = proxy_url if proxy_url else f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
         req = urllib.request.Request(url, data=req_body, headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=20) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
@@ -1142,7 +1126,7 @@ def _search_openfoodfacts_component(query_text):
     ]
     for url in endpoints:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.85"})
+            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.86"})
             with urllib.request.urlopen(req, timeout=7) as r:
                 data = json.loads(r.read().decode("utf-8", errors="ignore"))
             products = data.get("hits") or data.get("products") or []
@@ -1159,7 +1143,7 @@ def _search_openfoodfacts_component(query_text):
                     continue
                 try:
                     pu = f"https://world.openfoodfacts.org/api/v2/product/{urllib.parse.quote(str(code))}.json?fields=product_name,serving_size,serving_quantity,nutriments"
-                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.85"})
+                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.86"})
                     with urllib.request.urlopen(preq, timeout=6) as pr:
                         pd = json.loads(pr.read().decode("utf-8", errors="ignore"))
                     res = _extract_off_nutriments_py(pd.get("product"), pname_hint or query_text, query_text=query_text)
@@ -1175,9 +1159,10 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
     """Zero-account U.S. Gov USDA FoodData Central (+ Open Food Facts + SR Legacy fallback)."""
     global _USDA_SERVER_COOLDOWN_UNTIL
     import urllib.request, urllib.parse, urllib.error
-    combined = meal_name.strip()
-    if custom_notes and custom_notes.strip().lower() != combined.lower():
-        combined = f"{combined}, {custom_notes.strip()}" if combined else custom_notes.strip()
+    combined = _sanitize_nutrition_query_no_phi(meal_name)
+    notes_clean = _sanitize_nutrition_query_no_phi(custom_notes)
+    if notes_clean and notes_clean.lower() != combined.lower():
+        combined = f"{combined}, {notes_clean}" if combined else notes_clean
     venue, items = _parse_meal_query_and_venue(combined)
     if not items:
         return None
@@ -1202,7 +1187,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         if time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
             try:
                 url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=" + urllib.parse.quote(comp)
-                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.85"})
+                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.86"})
                 with urllib.request.urlopen(req, timeout=6) as r:
                     data = json.loads(r.read().decode("utf-8", errors="ignore"))
                 foods = data.get("foods") or []
@@ -6566,15 +6551,6 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json_response(get_system_setup_status())
             return
 
-        if self.path.startswith("/api/config/gemini_proxy_sync"):
-            peer_ip = self.client_address[0] if self.client_address else ""
-            if not _is_private_lan_ip(peer_ip):
-                self.send_json_response({"error": "Forbidden: LAN / loopback clients only"}, 403)
-                return
-            p_url = get_gemini_proxy_url()
-            self.send_json_response({"configured": bool(p_url), "proxy_url": p_url})
-            return
-
         if self.path.startswith("/api/config/gemini_key_sync"):
             peer_ip = self.client_address[0] if self.client_address else ""
             if not _is_private_lan_ip(peer_ip):
@@ -6586,13 +6562,11 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
 
         if self.path.startswith("/api/config/gemini_key"):
             k = get_gemini_api_key()
-            proxy_url = get_gemini_proxy_url()
             env_k = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
             self.send_json_response({
-                "configured": bool(k or proxy_url),
-                "proxy_configured": bool(proxy_url),
+                "configured": bool(k),
                 "masked": _mask_gemini_key(k),
-                "source": "PROXY" if proxy_url else ("ENV" if env_k else ("DB" if k else "NONE")),
+                "source": "ENV" if env_k else ("DB" if k else "NONE"),
             })
             return
 
@@ -7836,11 +7810,14 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                         gl = item.get("glycemic_impact_score") or item.get("glycemic_load") or "MODERATE"
                         raw_json_str = json.dumps(item)
 
+                        v_matched = str(item.get("vendor_matched") or "PHONE_SYNC")
+                        g_notes = str(item.get("gemini_notes") or item.get("audio_transcript") or "")
+                        m_goal = 1 if (nc is None or float(nc) <= 45.0) else 0
                         cur.execute("""
                             INSERT INTO meal_entries 
                             (timestamp, meal_name, source, calories, net_carbs, total_carbs, fiber, protein, fat, glycemic_load, vendor_matched, gemini_notes, meets_goal, raw_json, user_uid)
-                            VALUES (?, ?, 'PHONE_SYNC', ?, ?, ?, ?, ?, ?, ?, 1, ?, 1, ?, ?)
-                        """, (m_time, m_name, cals, nc, tc, fib, prot, fat, gl, item.get("audio_transcript", ""), raw_json_str, cell_uid))
+                            VALUES (?, ?, 'PHONE_SYNC', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """, (m_time, m_name, cals, nc, tc, fib, prot, fat, gl, v_matched, g_notes, m_goal, raw_json_str, cell_uid))
                         docked_count += 1
 
                     cur.execute("UPDATE registered_cells SET last_docked_at = ? WHERE cell_id = ? OR phone_esn = ?", (now_iso, cell_id, phone_esn))

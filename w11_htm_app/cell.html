@@ -378,6 +378,18 @@
         <span>✨ 1. PRE-CHECK &amp; ANALYZE (GEMINI)</span>
       </button>
 
+      <button id="btnAskGeminiApp" type="button" class="btn" onclick="launchNativeGeminiApp()" style="background: #0f766e; color: #ffffff; padding: 9px 12px; font-size: 0.84rem; margin-bottom: 0;">
+        <span>📱 ASK GOOGLE GEMINI APP ($0 • NO API KEY)</span>
+      </button>
+
+      <div id="boxPasteGeminiEstimate" style="display: none; background: #f0fdfa; border: 1.5px solid #0d9488; border-radius: 6px; padding: 8px;">
+        <div style="font-size: 0.72rem; font-weight: 800; color: #115e59; margin-bottom: 4px;">PASTE GEMINI REPLY TO SAVE &amp; SCORE AGAINST 45G CEILING:</div>
+        <textarea id="txtPasteGeminiReply" rows="3" placeholder="Paste Gemini JSON or nutrition text here (e.g. 245 calories, 44g net carbs, 4g fiber, 10g protein, 1.5g fat)..."></textarea>
+        <button type="button" id="btnApplyGeminiReply" class="btn" onclick="applyPastedGeminiEstimate()" style="background: #0d9488; color: #ffffff; padding: 8px 12px; font-size: 0.82rem; margin-bottom: 0;">
+          <span>📋 APPLY GEMINI ESTIMATE TO MEAL</span>
+        </button>
+      </div>
+
       <div style="display: flex; gap: 8px;">
         <button id="btnStage" class="btn btn-stage" style="flex: 1; margin-bottom: 0;" onclick="stageMealForSync()">
           <span>💾 STAGE FOR HOME PC</span>
@@ -544,6 +556,7 @@
     <button id="btnSubmitFeeling" type="button" class="btn" style="background: #a855f7; color: #ffffff; padding: 12px; font-size: 0.92rem; font-weight: bold; width: 100%; margin-bottom: 0;" onclick="submitFeelingDirect()">
       <span>🧠 SUBMIT FEELING TO TIMELINE</span>
     </button>
+    <div id="lblStagedFeelingsBadge" style="display: none; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 8px 10px; border-radius: 6px; font-weight: bold; font-size: 0.78rem; text-align: center; margin-top: 8px;"></div>
     <div id="lblFeelingSubmitSuccess" style="display: none; background: #f3e8ff; color: #7e22ce; border: 1px solid #a855f7; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 0.82rem; text-align: center; margin-top: 8px;">
       ✅ Feeling entry saved! Timeline channels updated.
     </div>
@@ -826,7 +839,34 @@
       }
     }
 
+    window.onAndroidSpeechResult = function(targetId, transcript) {
+      try {
+        const spoken = String(transcript || '').trim();
+        if (!spoken) return;
+        const input = document.getElementById(targetId || 'txtMealInput');
+        if (input) {
+          const prev = input.value.trim();
+          input.value = prev ? (prev + ' ' + spoken) : spoken;
+        }
+        const statusEl = targetId === 'txtFeelingInput'
+          ? document.getElementById('lblVoiceFeelingStatus')
+          : document.getElementById('lblVoiceStatus');
+        if (statusEl) {
+          statusEl.textContent = 'TRANSCRIPT READY';
+          statusEl.style.color = '#16a34a';
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] onAndroidSpeechResult failed:', e);
+      }
+    };
+
     async function toggleVoiceRecording() {
+      if (window.BFMAndroid && typeof window.BFMAndroid.startSpeech === 'function') {
+        const status = document.getElementById('lblVoiceStatus');
+        if (status) { status.textContent = 'LISTENING (ANDROID MIC)...'; status.style.color = '#0284c7'; }
+        window.BFMAndroid.startSpeech('txtMealInput');
+        return;
+      }
       if (isRecordingVoice) {
         stopVoiceRecording();
       } else {
@@ -934,19 +974,55 @@
       }
     }
 
+    function _compressPhotoDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        try {
+          const img = new Image();
+          img.onload = function() {
+            try {
+              const maxDim = 1024;
+              let w = img.naturalWidth || img.width || maxDim;
+              let h = img.naturalHeight || img.height || maxDim;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.max(1, Math.round(w * ratio));
+                h = Math.max(1, Math.round(h * ratio));
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) { resolve(dataUrl); return; }
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.72));
+            } catch (ce) {
+              console.warn('[MIL-SPEC HANDLED FAULT] Photo canvas compress fallback:', ce);
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = function() { resolve(dataUrl); };
+          img.src = dataUrl;
+        } catch (e) {
+          console.warn('[MIL-SPEC HANDLED FAULT] _compressPhotoDataUrl failed:', e);
+          resolve(dataUrl);
+        }
+      });
+    }
+
     function handleFileSelect(e) {
       const files = e.target.files;
       if (!files || files.length === 0) return;
 
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+      Array.from(files).forEach((file) => {
         const reader = new FileReader();
-        reader.onload = function(evt) {
-          uploadedPhotos.push(evt.target.result);
+        reader.onload = async function(evt) {
+          const compressed = await _compressPhotoDataUrl(evt.target.result);
+          uploadedPhotos.push(compressed);
           renderPreviewStrip();
         };
         reader.readAsDataURL(file);
-      }
+      });
+      try { e.target.value = ''; } catch (re) { console.warn('[MIL-SPEC HANDLED FAULT] input reset skipped:', re); }
     }
 
     function renderPreviewStrip() {
@@ -970,21 +1046,31 @@
       renderPreviewStrip();
     }
 
-    // Pure Zero-Data Reality Helper & Hosted Proxy / Direct Live Google Gemini Engine
-    function getCellGeminiKey() {
-      try {
-        return (localStorage.getItem('bfm_gemini_api_key') || '').trim();
-      } catch (e) {
-        console.warn('[MIL-SPEC HANDLED FAULT] getCellGeminiKey failed:', e);
-        return '';
-      }
+    // Pure Zero-Data Reality Helper, Zero-PHI Sanitizer & Direct Gemini / Native Gemini App Engine
+    function sanitizeNutritionQueryNoPhi(text) {
+      return String(text || '')
+        .replace(/\bMRN[-:\s#]*[A-Z0-9-]+\b/gi, ' ')
+        .replace(/\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b/g, ' ')
+        .replace(/\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b/g, ' ')
+        .replace(/\b\d{3}-\d{2}-\d{4}\b/g, ' ')
+        .replace(/\bDOB\s*[:=]?\s*[\d/-]+\b/gi, ' ')
+        .replace(/\b(?:glucose|bg|bp|spo2|hrv|heart\s*rate|a1c|pain|mood)\s*[:=]?\s*\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s*(?:mg\/dl|mmhg|bpm|%|\/10)?\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/^[\s,;.]+|[\s,;.]+$/g, '')
+        .trim();
     }
 
-    function getCellGeminiProxyUrl() {
+    function getCellGeminiKey() {
       try {
-        return (localStorage.getItem('bfm_gemini_proxy_url') || '').trim();
+        const stored = (localStorage.getItem('bfm_gemini_api_key') || '').trim();
+        if (stored) return stored;
+        if (window.BFMAndroid && typeof window.BFMAndroid.getBundledGeminiKey === 'function') {
+          const bundled = String(window.BFMAndroid.getBundledGeminiKey() || '').trim();
+          if (bundled) return bundled;
+        }
+        return '';
       } catch (e) {
-        console.warn('[MIL-SPEC HANDLED FAULT] getCellGeminiProxyUrl failed:', e);
+        console.warn('[MIL-SPEC HANDLED FAULT] getCellGeminiKey failed:', e);
         return '';
       }
     }
@@ -1004,19 +1090,6 @@
 
     async function syncGeminiKeyWithServer() {
       try {
-        try {
-          const pResp = await fetch('/api/config/gemini_proxy_sync', { cache: 'no-store' });
-          if (pResp.ok) {
-            const pData = await pResp.json();
-            if (pData.configured && pData.proxy_url) {
-              localStorage.setItem('bfm_gemini_proxy_url', String(pData.proxy_url).trim());
-            } else {
-              localStorage.removeItem('bfm_gemini_proxy_url');
-            }
-          }
-        } catch (ep) {
-          console.warn('[MIL-SPEC HANDLED FAULT] syncGeminiProxyWithServer failed:', ep);
-        }
         const localKey = getCellGeminiKey();
         if (!localKey) {
           const resp = await fetch('/api/config/gemini_key_sync', { cache: 'no-store' });
@@ -1029,11 +1102,107 @@
             }
           }
         }
-        return Boolean(getCellGeminiProxyUrl() || getCellGeminiKey());
+        return Boolean(getCellGeminiKey());
       } catch (e) {
         console.warn('[MIL-SPEC HANDLED FAULT] syncGeminiKeyWithServer failed:', e);
       }
       return false;
+    }
+
+    function launchNativeGeminiApp() {
+      refreshMealTypeIfStale();
+      const input = document.getElementById('txtMealInput');
+      const rawText = input ? input.value.trim() : '';
+      const cleanFood = sanitizeNutritionQueryNoPhi(rawText);
+      if (!cleanFood && uploadedPhotos.length === 0) {
+        alert('Describe your meal or take a photo first.');
+        return;
+      }
+      const pasteBox = document.getElementById('boxPasteGeminiEstimate');
+      if (pasteBox) pasteBox.style.display = 'block';
+      const prompt = [
+        'Estimate nutrition facts for this meal (diabetic tracking):',
+        `Meal (${selectedMealType}): ${cleanFood || 'See attached plate/label photo.'}`,
+        'Reply ONLY with JSON:',
+        '{"meal_name":"title","vendor_matched":"vendor/USDA","calories":0,"total_carbs":0,"fiber":0,"net_carbs":0,"protein":0,"fat":0,"gemini_notes":"portion notes"}'
+      ].join('\n');
+      if (window.BFMAndroid && typeof window.BFMAndroid.askGeminiApp === 'function') {
+        const photo = uploadedPhotos.length > 0 ? uploadedPhotos[0] : '';
+        window.BFMAndroid.askGeminiApp(prompt, photo);
+        showAutoSetupToast('📱 Prompt copied & sent to Google Gemini App — copy reply & tap APPLY GEMINI ESTIMATE.');
+      } else {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(prompt).catch(e => console.warn('[MIL-SPEC HANDLED FAULT] clipboard copy failed:', e));
+        }
+        window.open('https://gemini.google.com/app', '_blank', 'noopener');
+        showAutoSetupToast('✨ Prompt copied! Ask Gemini and paste reply below.');
+      }
+    }
+
+    function applyPastedGeminiEstimate(overrideReply) {
+      const box = document.getElementById('txtPasteGeminiReply');
+      const rawReply = String(overrideReply !== undefined ? overrideReply : (box ? box.value : '')).trim();
+      if (!rawReply) {
+        alert('Paste the reply from Google Gemini first.');
+        return null;
+      }
+      const mealInput = document.getElementById('txtMealInput');
+      const fallbackName = mealInput ? mealInput.value.trim() : '';
+      let parsed = null;
+      const cleanStr = rawReply.replace(/^```[a-zA-Z]*\s*/, '').replace(/\s*```$/, '');
+      const jm = cleanStr.match(/\{[\s\S]*\}/);
+      if (jm) {
+        try {
+          parsed = JSON.parse(jm[0]);
+        } catch (je) {
+          console.warn('[MIL-SPEC HANDLED FAULT] JSON parse fallback on Gemini paste:', je);
+        }
+      }
+      if (!parsed) {
+        const pickNum = (rx) => {
+          const m = rawReply.match(rx);
+          return m ? parseFloat(m[1]) : 0;
+        };
+        const kc = pickNum(/(\d+(?:\.\d+)?)\s*(?:kcal|calories?|cal\b)/i);
+        const totC = pickNum(/(?:total\s*)?carbs?(?:ohydrates?)?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const netM = rawReply.match(/net\s*carbs?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const fib = pickNum(/(?:dietary\s*)?fiber\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const pro = pickNum(/protein\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const fat = pickNum(/(?:total\s*)?fat\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const nc = netM ? parseFloat(netM[1]) : Math.max(0, totC - fib);
+        parsed = {
+          meal_name: fallbackName || 'Gemini App Estimate',
+          vendor_matched: 'Google Gemini App ($0 Zero-Key)',
+          calories: Math.round(kc || (4 * nc + 4 * pro + 9 * fat)),
+          total_carbs: Math.round((totC || (nc + fib)) * 10) / 10,
+          fiber: Math.round(fib * 10) / 10,
+          net_carbs: Math.round(nc * 10) / 10,
+          protein: Math.round(pro * 10) / 10,
+          fat: Math.round(fat * 10) / 10,
+          gemini_notes: rawReply.slice(0, 320)
+        };
+      } else {
+        const totC = Math.round((parseFloat(parsed.total_carbs ?? parsed.net_carbs ?? 0) || 0) * 10) / 10;
+        const fib = Math.round((parseFloat(parsed.fiber ?? 0) || 0) * 10) / 10;
+        const nc = Math.round((parseFloat(parsed.net_carbs ?? Math.max(0, totC - fib)) || 0) * 10) / 10;
+        parsed.meal_name = parsed.meal_name || fallbackName || 'Gemini App Estimate';
+        parsed.vendor_matched = parsed.vendor_matched || 'Google Gemini App ($0 Zero-Key)';
+        parsed.calories = Math.round(parseFloat(parsed.calories ?? 0) || 0);
+        parsed.total_carbs = totC;
+        parsed.fiber = fib;
+        parsed.net_carbs = nc;
+        parsed.protein = Math.round((parseFloat(parsed.protein ?? 0) || 0) * 10) / 10;
+        parsed.fat = Math.round((parseFloat(parsed.fat ?? 0) || 0) * 10) / 10;
+        parsed.gemini_notes = parsed.gemini_notes || 'Estimated by Google Gemini App';
+      }
+      if (parsed.calories <= 0 && parsed.net_carbs <= 0 && parsed.protein <= 0) {
+        alert('Could not extract calories or carbs from pasted reply.');
+        return null;
+      }
+      parsed.meets_goal = parsed.net_carbs <= 45;
+      parsed.glycemic_load = `${Math.round(parsed.net_carbs * 0.52)} (${parsed.net_carbs <= 15 ? 'Safe Low' : (parsed.net_carbs <= 45 ? 'Safe Low-Med' : 'SEVERE SPIKE HAZARD')})`;
+      renderAnalysis(parsed);
+      return parsed;
     }
 
     function makeZeroUnanalyzedRecord(text, reasonMsg) {
@@ -1474,7 +1643,8 @@
     }
 
     async function callPublicUsdaNutritionApi(text) {
-      const { venue, items } = parseMealQueryAndVenue(text);
+      const cleanText = sanitizeNutritionQueryNoPhi(text);
+      const { venue, items } = parseMealQueryAndVenue(cleanText);
       if (!items.length) return null;
       let totalKcal = 0, totalCarbs = 0, totalFiber = 0, totalPro = 0, totalFat = 0;
       const matchedNotes = [];
@@ -1615,12 +1785,12 @@
     }
 
     async function callDirectGeminiApi(text, photos) {
-      const proxyUrl = getCellGeminiProxyUrl();
       const apiKey = getCellGeminiKey();
-      if (!proxyUrl && !apiKey) return null;
+      if (!apiKey) return null;
+      const safeQuery = sanitizeNutritionQueryNoPhi(text);
       const prompt = [
         'You are a clinical diabetic nutritionist analyzing a planned meal before the patient eats.',
-        `Query: ${text || 'Analyze the attached food/menu photo.'}`,
+        `Query: ${safeQuery || 'Analyze the attached food/menu photo.'}`,
         'Instructions:',
         '1. Use Google Search to locate the exact restaurant/vendor by name & city/ZIP if specified.',
         '2. Use published restaurant nutrition facts if available. If unpublished, provide a realistic grounded clinical midpoint estimate and state the typical calorie/carb range, known menu versions, and clarifying details in gemini_notes.',
@@ -1656,7 +1826,7 @@
         }
       }
 
-      const url = proxyUrl || `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const gemCtrl = new AbortController();
       const gemTid = setTimeout(() => gemCtrl.abort(), 22000);
       let resp;
@@ -1720,11 +1890,11 @@
       btn.innerHTML = '<span>⏳ ANALYZING LIVE NUTRITION...</span>';
 
       try {
-        // 1. Live Google Gemini via hosted proxy (zero user key) or synced key
-        if (!getCellGeminiProxyUrl() && !getCellGeminiKey() && isConnectedToHost) {
+        // 1. Live Google Gemini direct API if bundled/synced key is available (zero PHI transmitted)
+        if (!getCellGeminiKey() && isConnectedToHost) {
           try { await syncGeminiKeyWithServer(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
         }
-        if (getCellGeminiProxyUrl() || getCellGeminiKey()) {
+        if (getCellGeminiKey()) {
           try {
             const liveResult = await callDirectGeminiApi(text, uploadedPhotos);
             if (liveResult) {
@@ -1928,6 +2098,7 @@
         localStorage.setItem('staged_meals_queue', JSON.stringify(queue));
       } catch (e) {
         console.warn('[MIL-SPEC HANDLED FAULT] saveStagedQueue failed:', e);
+        alert('Phone local storage is full. Please remove old queued items or connect to Home Wi-Fi to transfer.');
       }
       renderStagedQueue();
     }
@@ -2062,6 +2233,8 @@
           protein: item.analysis ? item.analysis.protein : item.protein,
           fat: item.analysis ? item.analysis.fat : item.fat,
           glycemic_impact_score: item.analysis ? item.analysis.glycemic_load : item.glycemic_load,
+          vendor_matched: item.analysis ? item.analysis.vendor_matched : '',
+          gemini_notes: item.analysis ? item.analysis.gemini_notes : '',
           photo_base64: item.photos && item.photos.length > 0 ? item.photos[0] : "",
           audio_transcript: item.audio_memo || ""
         }));
@@ -2167,10 +2340,17 @@
         );
       }
 
+      if (!isConnectedToHost) {
+        stageMealForSync();
+        return;
+      }
+
       const btn = document.getElementById('btnSubmit');
       btn.disabled = true;
       btn.innerHTML = "<span>⏳ COMMITTING TO PC...</span>";
 
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4000);
       try {
         const a = currentAnalysis || {};
         const payload = {
@@ -2199,8 +2379,10 @@
         const resp = await fetch('/api/meal/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
         });
+        clearTimeout(tid);
 
         if (resp.ok) {
           document.getElementById('lblSubmitSuccess').style.display = 'block';
@@ -2219,6 +2401,7 @@
           throw new Error("HTTP " + resp.status);
         }
       } catch (e) {
+        clearTimeout(tid);
         console.warn('[MIL-SPEC HANDLED FAULT] Direct meal submit failed, staging offline:', e);
         // If PC not connected, gracefully stage it
         stageMealForSync();
@@ -2290,6 +2473,12 @@
     }
 
     function toggleVoiceFeelingRecording() {
+      if (window.BFMAndroid && typeof window.BFMAndroid.startSpeech === 'function') {
+        const status = document.getElementById('lblVoiceFeelingStatus');
+        if (status) status.textContent = 'LISTENING (ANDROID MIC)...';
+        window.BFMAndroid.startSpeech('txtFeelingInput');
+        return;
+      }
       const btn = document.getElementById('btnRecordFeelingVoice');
       const icon = document.getElementById('iconRecordFeelingVoice');
       const txt = document.getElementById('txtRecordFeelingVoice');
@@ -2369,8 +2558,25 @@
       }
     }
 
+    function renderStagedFeelingsBadge() {
+      const el = document.getElementById('lblStagedFeelingsBadge');
+      if (!el) return;
+      const q = getStagedFeelings();
+      if (q.length > 0) {
+        el.style.display = 'block';
+        el.textContent = `📦 ${q.length} FEELING ENTRY${q.length > 1 ? 'S' : ''} QUEUED — AUTO-TRANSFERS ON HOME WI-FI`;
+      } else {
+        el.style.display = 'none';
+      }
+    }
+
     function saveStagedFeelings(queue) {
-      localStorage.setItem('bfm_staged_feelings', JSON.stringify(queue));
+      try {
+        localStorage.setItem('bfm_staged_feelings', JSON.stringify(queue));
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] saveStagedFeelings failed:', e);
+      }
+      renderStagedFeelingsBadge();
     }
 
     async function syncStagedFeelingsWithServer() {
@@ -2406,43 +2612,63 @@
 
       const pain = parseFloat(document.getElementById('rngPainIndex').value) || 0;
       const mood = parseFloat(document.getElementById('rngMoodScale').value) || 5;
-      const btn = document.getElementById('btnSubmitFeeling');
-      btn.disabled = true;
-      btn.innerHTML = "<span>⏳ COMMITTING FEELING DATA...</span>";
-
       const payload = {
         raw_text: text,
         topic: activeFeelingTopic,
         pain_score: pain,
         mood_score: mood,
         source: "CELL_DATA_COLLECTOR",
-        timestamp: new Date().toISOString()
+        timestamp: _localSqlTimestampJS(new Date())
       };
+
+      const stageFeelingOffline = () => {
+        const queue = getStagedFeelings();
+        queue.push(payload);
+        saveStagedFeelings(queue);
+        if (input) input.value = "";
+        const succ = document.getElementById('lblFeelingSubmitSuccess');
+        if (succ) {
+          succ.style.display = 'block';
+          succ.textContent = `📦 Feeling saved to phone storage (${queue.length} queued) — auto-transfers to BFM on Home Wi-Fi.`;
+          setTimeout(() => { succ.style.display = 'none'; }, 4000);
+        }
+      };
+
+      if (!isConnectedToHost) {
+        stageFeelingOffline();
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitFeeling');
+      btn.disabled = true;
+      btn.innerHTML = "<span>⏳ COMMITTING FEELING DATA...</span>";
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4000);
 
       try {
         const resp = await fetch('/api/feeling/entry', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
         });
+        clearTimeout(tid);
 
         if (resp.ok) {
           const succ = document.getElementById('lblFeelingSubmitSuccess');
           if (succ) {
             succ.style.display = 'block';
+            succ.textContent = "✅ Feeling entry saved! Timeline channels updated.";
             setTimeout(() => { succ.style.display = 'none'; }, 4000);
           }
           if (input) input.value = "";
         } else {
-          alert("Could not commit feeling to PC. Make sure PC server is running.");
+          stageFeelingOffline();
         }
       } catch (e) {
+        clearTimeout(tid);
         console.warn('[MIL-SPEC HANDLED FAULT] Feeling direct submit failed, staging offline:', e);
-        const queue = getStagedFeelings();
-        queue.push(payload);
-        saveStagedFeelings(queue);
-        if (input) input.value = "";
-        alert("Field Mode: Feeling saved to offline queue (" + queue.length + " pending). It will sync automatically when Wi-Fi connects.");
+        stageFeelingOffline();
       } finally {
         btn.disabled = false;
         btn.innerHTML = "<span>🧠 SUBMIT FEELING TO TIMELINE</span>";
@@ -2457,6 +2683,7 @@
     });
     window.addEventListener('focus', refreshMealTypeIfStale);
     renderStagedQueue();
+    renderStagedFeelingsBadge();
     renderDailyMedButton();
     renderGeminiKeyButton();
     checkHostConnection();

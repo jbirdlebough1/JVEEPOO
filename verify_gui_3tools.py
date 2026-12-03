@@ -199,7 +199,7 @@ const {{ chromium }} = require('playwright');
   if (!tab12DbCheck || tab12DbCheck.countNum < 4000 || tab12DbCheck.rows < 10) {{
     allErrors.push('Playwright Tab 12 DB archive check failed: ' + JSON.stringify(tab12DbCheck));
   }}
-  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0085') {{
+  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0086') {{
     allErrors.push('Playwright buildStamp mismatch: ' + JSON.stringify(tab12DbCheck));
   }}
   if (dbVersSeen.size <= 1) {{
@@ -271,6 +271,31 @@ const {{ chromium }} = require('playwright');
     if (!st || (!st.styleBg.includes(expHex[i]) && !st.bg.includes(expRgb[i]))) {{
       allErrors.push(`Cell Med button state ${{i}} color mismatch: ${{JSON.stringify(st)}}`);
     }}
+  }}
+  const cellZeroPhiAndOffline = await cellPage.evaluate(async () => {{
+    const san = sanitizeNutritionQueryNoPhi('MRN-948201 test@x.com 555-123-4567 glucose 182 mg/dL Whole Wheat Bagel');
+    isConnectedToHost = false;
+    localStorage.removeItem('bfm_staged_feelings');
+    document.getElementById('txtFeelingInput').value = 'Feeling strong after breakfast';
+    await submitFeelingDirect();
+    const stagedFeelings = JSON.parse(localStorage.getItem('bfm_staged_feelings') || '[]');
+    const pasted = applyPastedGeminiEstimate('{{"meal_name":"Whole Wheat Bagel","calories":245,"total_carbs":48,"fiber":4,"net_carbs":44,"protein":10,"fat":1.5}}');
+    return {{
+      san,
+      stagedFeelingCount: stagedFeelings.length,
+      stagedFeelingText: stagedFeelings[0] ? stagedFeelings[0].raw_text : '',
+      pastedCals: pasted ? pasted.calories : 0,
+      cardVisible: document.getElementById('cardAnalysis').style.display !== 'none'
+    }};
+  }});
+  if (cellZeroPhiAndOffline.san !== 'Whole Wheat Bagel') {{
+    allErrors.push('Cell Zero-PHI sanitizer failed: ' + JSON.stringify(cellZeroPhiAndOffline));
+  }}
+  if (cellZeroPhiAndOffline.stagedFeelingCount !== 1 || !cellZeroPhiAndOffline.stagedFeelingText.includes('Feeling strong')) {{
+    allErrors.push('Cell offline HDYF staging failed: ' + JSON.stringify(cellZeroPhiAndOffline));
+  }}
+  if (cellZeroPhiAndOffline.pastedCals !== 245 || !cellZeroPhiAndOffline.cardVisible) {{
+    allErrors.push('Cell applyPastedGeminiEstimate failed: ' + JSON.stringify(cellZeroPhiAndOffline));
   }}
   await cellCtx.close();
 
@@ -375,7 +400,7 @@ const puppeteer = require('puppeteer-core');
   if (!tab12DbCheck || tab12DbCheck.countNum < 4000 || tab12DbCheck.rows < 10) {{
     allErrors.push('Puppeteer Tab 12 DB archive check failed: ' + JSON.stringify(tab12DbCheck));
   }}
-  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0085') {{
+  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0086') {{
     allErrors.push('Puppeteer buildStamp mismatch: ' + JSON.stringify(tab12DbCheck));
   }}
   if (dbVersSeen.size <= 1) {{
@@ -566,7 +591,7 @@ async def run_tool3_cdp_async(truth):
                         errors.append(f"CDP {tid}: valSleep '{snap['valSleep']}' != '{exp_h}'")
                 if not tab12_db_check or tab12_db_check.get("countNum", 0) < 4000 or tab12_db_check.get("rows", 0) < 10:
                     errors.append(f"CDP Tab 12 DB archive check failed: {tab12_db_check}")
-                if not tab12_db_check or tab12_db_check.get("buildStamp") != "BUILD beta.00.01.0085":
+                if not tab12_db_check or tab12_db_check.get("buildStamp") != "BUILD beta.00.01.0086":
                     errors.append(f"CDP buildStamp mismatch: {tab12_db_check}")
                 if len(db_vers_seen) <= 1:
                     for k, vals in history.items():

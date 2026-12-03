@@ -568,8 +568,31 @@ def run_gate():
             log_fail(f"Golden meal '{_q}' failed invariant: kcal={_res.get('calories')}, net_carbs={_res.get('net_carbs')}, protein={_res.get('protein')}, vendor={_res.get('vendor_matched')}")
     log_pass("All 8 golden real-meal nutrition invariants verified (0 hijacks, accurate multi-item sums).")
 
+    # CHECK 25: ZERO-CLOUD, ZERO-PHI SANITIZER & COMPLETE ANDROID CELL APK PARITY GATE
+    print("\n--- [25/25] Checking Zero-Cloud, Zero-PHI sanitizer & Android Cell APK native fixes ---")
+    for _lbl, _txt in (("server.py", server_code), ("BFM.HTM", html), ("cell.html", _cell_html_txt)):
+        for _bad_tok in ("GEMINI_PROXY_URL", "gemini_proxy_sync", "getCellGeminiProxyUrl", "get_gemini_proxy_url"):
+            if _bad_tok in _txt:
+                log_fail(f"Forbidden hosted cloud proxy symbol '{_bad_tok}' found in {_lbl}!")
+    _san = _bfm_srv._sanitize_nutrition_query_no_phi("MRN-948201 john@test.com 555-123-4567 glucose 182 mg/dL BP 130/80 Whole Wheat Bagel")
+    if any(_phi in _san.lower() for _phi in ("mrn", "john@", "555", "182", "130/80")) or "whole wheat bagel" not in _san.lower():
+        log_fail(f"PHI sanitizer failed: output='{_san}'")
+    _build_apk_txt = open(os.path.join(BASE_DIR, "tools", "build_cell_apk.py"), "r", encoding="utf-8", errors="ignore").read()
+    _prov_java_fp = os.path.join(BASE_DIR, "tools", "android_cell_apk", "src", "com", "bfm", "cell", "CellPhotoProvider.java")
+    _prov_java_txt = open(_prov_java_fp, "r", encoding="utf-8", errors="ignore").read() if os.path.exists(_prov_java_fp) else ""
+    _main_java_txt = open(_main_java_fp, "r", encoding="utf-8", errors="ignore").read()
+    if "MatrixCursor" not in _build_apk_txt or "MatrixCursor" not in _prov_java_txt or "OpenableColumns.DISPLAY_NAME" not in _prov_java_txt:
+        log_fail("CellPhotoProvider.java / build_cell_apk.py missing MatrixCursor + OpenableColumns query implementation!")
+    for _tok in ("RecognizerIntent.ACTION_RECOGNIZE_SPEECH", "BFMAndroid", "startSpeech", "askGeminiApp", "ClipData.newRawUri"):
+        if _tok not in _main_java_txt:
+            log_fail(f"MainActivity.java missing native Android capability '{_tok}'!")
+    for _ctok in ("_compressPhotoDataUrl", "onAndroidSpeechResult", "sanitizeNutritionQueryNoPhi", "launchNativeGeminiApp", "applyPastedGeminiEstimate", "bfm_staged_feelings"):
+        if _ctok not in _cell_html_txt:
+            log_fail(f"cell.html missing required Zero-Cloud/Cell capability '{_ctok}'!")
+    log_pass("Zero-Cloud, Zero-PHI sanitizer, CellPhotoProvider MatrixCursor, Android Speech/Camera/Gemini Share & offline HDYF verified.")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (24/24)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (25/25)    ")
     print("=================================================================")
 
 if __name__ == "__main__":

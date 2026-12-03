@@ -5,14 +5,19 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.speech.RecognizerIntent;
+import android.util.Base64;
 import android.util.Log;
 import android.view.Window;
+import android.webkit.JavascriptInterface;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
@@ -24,20 +29,108 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_RUNTIME_PERMS = 1002;
     private static final int REQ_CAMERA_CAPTURE = 1003;
     private static final int REQ_CAMERA_PERM = 1004;
+    private static final int REQ_SPEECH_INPUT = 1005;
+    private static final int REQ_SPEECH_PERM = 1006;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingWebPermission;
     private Uri pendingCameraUri;
+    private String pendingSpeechTargetId = "txtMealInput";
+
+    private void launchAndroidSpeechNow() {
+        try {
+            Intent spIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            spIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            spIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US");
+            spIntent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak meal or how you feel...");
+            startActivityForResult(spIntent, REQ_SPEECH_INPUT);
+        } catch (Exception e) {
+            Log.w("BFMRemote", "Speech recognition unavailable", e);
+        }
+    }
+
+    public class BFMAndroidBridge {
+        @JavascriptInterface
+        public void startSpeech(final String targetFieldId) {
+            runOnUiThread(() -> {
+                pendingSpeechTargetId = (targetFieldId != null && !targetFieldId.isEmpty()) ? targetFieldId : "txtMealInput";
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                        && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, REQ_SPEECH_PERM);
+                    return;
+                }
+                launchAndroidSpeechNow();
+            });
+        }
+
+        @JavascriptInterface
+        public boolean askGeminiApp(final String promptText, final String photoDataUrl) {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null && promptText != null) {
+                    cm.setPrimaryClip(ClipData.newPlainText("BFM Nutrition Prompt", promptText));
+                }
+                Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                sendIntent.putExtra(Intent.EXTRA_TEXT, promptText != null ? promptText : "");
+                if (photoDataUrl != null && photoDataUrl.contains("base64,")) {
+                    String b64 = photoDataUrl.substring(photoDataUrl.indexOf("base64,") + 7);
+                    byte[] imgBytes = Base64.decode(b64, Base64.DEFAULT);
+                    File photosDir = new File(getCacheDir(), "photos");
+                    if (!photosDir.exists()) photosDir.mkdirs();
+                    File outFile = new File(photosDir, "gemini_share_" + System.currentTimeMillis() + ".jpg");
+                    FileOutputStream fos = new FileOutputStream(outFile);
+                    fos.write(imgBytes);
+                    fos.close();
+                    Uri shareUri = Uri.parse("content://com.bfm.cell.photos/" + outFile.getName());
+                    sendIntent.setType("image/jpeg");
+                    sendIntent.putExtra(Intent.EXTRA_STREAM, shareUri);
+                    sendIntent.setClipData(ClipData.newRawUri("meal_photo", shareUri));
+                    sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } else {
+                    sendIntent.setType("text/plain");
+                }
+                Intent targeted = new Intent(sendIntent);
+                targeted.setPackage("com.google.android.apps.bard");
+                if (targeted.resolveActivity(getPackageManager()) != null) {
+                    startActivity(targeted);
+                } else {
+                    startActivity(Intent.createChooser(sendIntent, "Ask Google Gemini"));
+                }
+                return true;
+            } catch (Exception e) {
+                Log.w("BFMRemote", "askGeminiApp failed", e);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getBundledGeminiKey() {
+            try {
+                InputStream is = getAssets().open("gemini_key.local");
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                byte[] buf = new byte[1024];
+                int n;
+                while ((n = is.read(buf)) > 0) baos.write(buf, 0, n);
+                is.close();
+                return new String(baos.toByteArray(), "UTF-8").trim();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+    }
 
     private boolean launchDirectCamera() {
         try {
@@ -54,6 +147,7 @@ public class MainActivity extends Activity {
             pendingCameraUri = Uri.parse("content://com.bfm.cell.photos/" + photoFile.getName());
             Intent capIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             capIntent.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
+            capIntent.setClipData(ClipData.newRawUri("meal_photo", pendingCameraUri));
             capIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivityForResult(capIntent, REQ_CAMERA_CAPTURE);
             return true;
@@ -93,6 +187,7 @@ public class MainActivity extends Activity {
             s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         }
         s.setUserAgentString(s.getUserAgentString() + " BFMRemoteAndroid/1.0 BFMCellAndroid/1.0");
+        webView.addJavascriptInterface(new BFMAndroidBridge(), "BFMAndroid");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -217,13 +312,29 @@ public class MainActivity extends Activity {
                 filePathCallback.onReceiveValue(null);
                 filePathCallback = null;
             }
+        } else if (requestCode == REQ_SPEECH_PERM) {
+            if (grantResults != null && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                launchAndroidSpeechNow();
+            }
         }
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQ_CAMERA_CAPTURE && filePathCallback != null) {
+        if (requestCode == REQ_SPEECH_INPUT) {
+            if (resultCode == RESULT_OK && data != null) {
+                ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (matches != null && !matches.isEmpty() && webView != null) {
+                    String spoken = matches.get(0);
+                    String tid = pendingSpeechTargetId != null ? pendingSpeechTargetId : "txtMealInput";
+                    webView.post(() -> webView.evaluateJavascript(
+                        "window.onAndroidSpeechResult && window.onAndroidSpeechResult(" + JSONObject.quote(tid) + "," + JSONObject.quote(spoken) + ")",
+                        null
+                    ));
+                }
+            }
+        } else if (requestCode == REQ_CAMERA_CAPTURE && filePathCallback != null) {
             Uri[] results = null;
             if (resultCode == RESULT_OK && pendingCameraUri != null) {
                 results = new Uri[] { pendingCameraUri };

@@ -1775,7 +1775,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0085</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0086</div>
         </div>
         
       </div>
@@ -5290,21 +5290,21 @@
             </div>
           </div>
 
-          <!-- SECTION 11B: ZERO-FRICTION NUTRITION ENGINE STATUS (NO USER API KEY REQUIRED) -->
+          <!-- SECTION 11B: ZERO-CLOUD, ZERO-PHI NUTRITION ENGINE ($0 LOCAL & CELLULAR) -->
           <div class="setup-section" style="border-left-color: #0284c7; margin-top: 18px; background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 6px solid #0284c7; border-radius: 8px; padding: 16px;">
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px;">
               <div>
                 <span style="color: #0284c7; font-size: 1.08rem; font-weight: 800; letter-spacing: 0.4px;">
-                  11B. NUTRITION INTELLIGENCE ENGINE (ZERO USER KEY REQUIRED)
+                  11B. ZERO-CLOUD, ZERO-PHI NUTRITION ENGINE ($0 LOCAL &amp; DIRECT CELLULAR)
                 </span>
                 <span style="font-size: 0.76rem; color: #64748b; display: block; margin-top: 2px;">
-                  ZERO-ACCOUNT LIVE USDA / OPEN FOOD FACTS / VERIFIED RESTAURANT ENGINE + OPTIONAL HOSTED GEMINI PROXY ON PC &amp; PHONE
+                  $0 LOCAL PC SERVER + BFM CELL APP &bull; STRICT ZERO-PHI FOOD SANITIZER &bull; EPIC EXCHANGE ONLY FOR PHI
                 </span>
               </div>
               <span id="lblGeminiKeyStatus" style="font-size: 0.74rem; font-weight: 800; color: #16a34a; font-family: monospace;">CHECKING STATUS...</span>
             </div>
             <div style="font-size: 0.78rem; color: #475569; line-height: 1.45;">
-              Casual users never need to enter any API key or sign in. Meal estimation runs deterministically across PC &amp; BFM Cell App using hosted Gemini proxy (when provisioned on the server) and verified USDA FoodData Central / Open Food Facts thermodynamic validation.
+              Zero hosted cloud infrastructure and zero user API-key prompts. All PHI, watch vitals, medications, and HDYF records remain strictly local on PC &amp; Phone (exported only via EPIC exchange). Outbound meal lookups transmit strictly sanitized food descriptions.
             </div>
           </div>
 
@@ -9228,7 +9228,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0085";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0086";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -18693,14 +18693,11 @@ function switchTab(tabId) {
         const resp = await fetch('/api/config/gemini_key', { cache: 'no-store' });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
-        if (data.proxy_configured) {
-          lbl.textContent = 'LIVE GEMINI PROXY ACTIVE (ZERO USER KEY)';
-          lbl.style.color = '#16a34a';
-        } else if (data.configured) {
+        if (data.configured) {
           lbl.textContent = `USDA LIVE + GEMINI ARMED (${data.masked})`;
           lbl.style.color = '#16a34a';
         } else {
-          lbl.textContent = 'ZERO-ACCOUNT USDA LIVE ACTIVE (NO KEY NEEDED)';
+          lbl.textContent = 'ZERO-CLOUD $0 USDA + NATIVE GEMINI ACTIVE';
           lbl.style.color = '#16a34a';
         }
       } catch (e) {

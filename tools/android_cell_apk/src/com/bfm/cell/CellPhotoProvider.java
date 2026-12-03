@@ -3,8 +3,10 @@ package com.bfm.cell;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.database.MatrixCursor;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
+import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
 
@@ -38,7 +40,27 @@ public class CellPhotoProvider extends ContentProvider {
 
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        return null;
+        if (getContext() == null || uri == null || uri.getPath() == null) {
+            return null;
+        }
+        String cleanName = new File(uri.getPath()).getName();
+        File target = new File(new File(getContext().getCacheDir(), "photos"), cleanName);
+        String[] cols = (projection != null && projection.length > 0)
+            ? projection
+            : new String[] { OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE };
+        MatrixCursor mc = new MatrixCursor(cols, 1);
+        Object[] row = new Object[cols.length];
+        for (int i = 0; i < cols.length; i++) {
+            if (OpenableColumns.DISPLAY_NAME.equals(cols[i])) {
+                row[i] = cleanName;
+            } else if (OpenableColumns.SIZE.equals(cols[i])) {
+                row[i] = target.exists() ? Long.valueOf(target.length()) : Long.valueOf(0L);
+            } else {
+                row[i] = null;
+            }
+        }
+        mc.addRow(row);
+        return mc;
     }
 
     @Override
