@@ -671,7 +671,7 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.86"
+APK_VERSION = "0.1.87"
 
 
 def _is_private_lan_ip(ip_str):
@@ -861,8 +861,21 @@ def call_live_gemini_nutrition(meal_name, custom_notes="", photo_data=""):
         return None
 
 
+def _is_diagnostic_prose_py(txt):
+    t = str(txt or "").lower().strip()
+    if not t:
+        return False
+    return any(tok in t for tok in (
+        "nutritional assessment by", "clinical polyphenol", "gemini clinical",
+        "zero-glycemic beverage", "exact package nutrition", "excellent clinical adherence",
+        "grounded via", "official venue nutrition", "metabolic burden:", "✨", "🍬",
+    ))
+
+
 def _normalize_food_typos_py(text):
     t = str(text or "")
+    t = re.sub(r"^\s*\[(?:snack|breakfast|lunch|dinner|meal)\]\s*", "", t, flags=re.I)
+    t = re.sub(r"^\s*sunday\s+breakfast\s*\d*\s*", "", t, flags=re.I)
     for pat, repl in (
         (r"\bbagles?\b", "bagel"),
         (r"\bwhear\b|\bwhet\b|\bweat\b", "wheat"),
@@ -870,6 +883,11 @@ def _normalize_food_typos_py(text):
         (r"\bcreem\b", "cream"),
         (r"\bsandwhich(?:es)?\b", "sandwich"),
         (r"\bcheeze\b", "cheese"),
+        (r"\bmargerine\b", "margarine"),
+        (r"\bslide\s+of\s+toast\b", "slice of toast"),
+        (r"\bwhole\s+wheat\s+slice\s+of\s+toast\b", "whole wheat toast"),
+        (r"\bmix\s+berries\b", "mixed berries"),
+        (r"\bfrys\b", "fries"),
         (r"\bcinnamoon\b|\bcinamon\b|\bcinnimon\b", "cinnamon"),
         (r"\bcosto\b", "costco"),
     ):
@@ -892,7 +910,7 @@ def _parse_meal_query_and_venue(raw_text):
                 food_text = ", ".join(parts[1:])
     paired_re = re.compile(r"\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks|cream|mashed\s+potato(?:es)?)\s+(and|&|with)\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy)\b", re.I)
     guarded = paired_re.sub(lambda m: f"{m.group(1)}__PAIR_{m.group(2).strip().upper()}___{m.group(3)}", food_text)
-    raw_items = re.split(r"[,;+]|\b(?:and|with|plus)\b", guarded, flags=re.I)
+    raw_items = re.split(r"[,;+]|(?<!\d)\.(?!\d)|\b(?:and|with|plus)\b", guarded, flags=re.I)
     items = []
     for s in raw_items:
         restored = re.sub(r"__PAIR_([A-Z]+)___", lambda m: f" {m.group(1).lower()} ", s).strip()
@@ -904,7 +922,7 @@ def _parse_meal_query_and_venue(raw_text):
 def _clean_food_component_py(comp):
     raw = _normalize_food_typos_py(str(comp or "").strip())
     low = raw.lower()
-    if re.match(r"^(?:[\d.]+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|club soda|diet\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|(?:water|tea|coffee|diet\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper))\s+\d+(?:\.\d+)?\s*(?:fl\s*)?oz)$", low):
+    if re.match(r"^(?:[\d./]+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|club soda|(?:a\s*&\s*w\s+|a&w\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|coffee|(?:water|tea|coffee|(?:a\s*&\s*w\s+|a&w\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper))\s+\d+(?:\.\d+)?\s*(?:fl\s*)?oz)$", low):
         return {"is_zero_drink": True, "query": raw, "portion_scale": 1.0, "oz_val": None, "note": f"{raw} (0 kcal, 0g net carbs)"}
     scale = 1.0
     if re.search(r"\bhalf\b|\b1/2\b", low):
@@ -917,7 +935,7 @@ def _clean_food_component_py(comp):
         scale = 4.0
     m_tbsp = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:tbsp|tablespoons?|pats?)\b", low)
     m_tsp = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:tsp|teaspoons?)\b", low)
-    m_oz = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b", low)
+    m_oz = re.search(r"\b(1/2|1/4|\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b", low)
     m_cup = re.search(r"\b(1/2|\d+(?:\.\d+)?)\s*cups?\b", low)
     oz_val = None
     if m_tbsp:
@@ -927,13 +945,16 @@ def _clean_food_component_py(comp):
     elif m_cup:
         cv = 0.5 if m_cup.group(1) == "1/2" else float(m_cup.group(1))
         scale = max(0.25, min(6.0, cv))
-    elif m_oz and 0 < float(m_oz.group(1)) <= 32:
-        oz_val = float(m_oz.group(1))
-        scale = max(0.25, min(8.0, oz_val / 3.5))
+    elif m_oz:
+        ov = 0.5 if m_oz.group(1) == "1/2" else (0.25 if m_oz.group(1) == "1/4" else float(m_oz.group(1)))
+        if 0 < ov <= 32:
+            oz_val = ov
+            scale = max(0.25, min(8.0, ov / 3.5))
     q = re.sub(r"\bgrill\s+cheese\b", "grilled cheese", raw, flags=re.I)
-    q = re.sub(r"^\s*(?:one|two|three|four|half|1/2|1|2|3|4|a|an)\b\s*", " ", q, flags=re.I)
-    q = re.sub(r"\b(?:small|medium|large|regular|homemade)?\s*(?:slice|slices|piece|pieces|bowl|cup|cups|serving|servings|order|tbsp|tablespoons?|tsp|teaspoons?|pats?)\s*(?:of\b)?", " ", q, flags=re.I)
-    q = re.sub(r"\b\d+(?:\.\d+)?\s*(?:fl\s*oz|oz|grams?|g|ml)\b", " ", q, flags=re.I)
+    q = re.sub(r"\b(?:1/2|1/4|3/4|\d+(?:\.\d+)?)\s*(?:fl\s*oz|oz|ounces?|grams?|g|ml)\b", " ", q, flags=re.I)
+    if not re.match(r"^\s*a\s*&", q, flags=re.I):
+        q = re.sub(r"^\s*(?:one|two|three|four|half|1/2|1/4|3/4|(?:1|2|3|4)(?!\s*/)|a|an)\b\s*", " ", q, flags=re.I)
+    q = re.sub(r"\b(?:small|medium|large|regular|homemade)?\s*\b(?:slice|slices|piece|pieces|bowl|cup|cups|serving|servings|order|tbsp|tablespoons?|tsp|teaspoons?|pats?)\b\s*(?:of\b)?", " ", q, flags=re.I)
     q = re.sub(r"\s+", " ", q).strip()
     return {"is_zero_drink": False, "query": q or raw, "portion_scale": scale, "oz_val": oz_val, "note": ""}
 
@@ -976,8 +997,18 @@ _USDA_SR_LEGACY_STAPLES = (
     ({"grilled cheese sandwich", "grilled cheese", "grill cheese sandwich", "grill cheese"}, "Grilled Cheese Sandwich (USDA FNDDS)", "1 sandwich (115g)", 115.0, 370, 29.0, 2.0, 15.0, 21.0, False),
     ({"apple"}, "Fresh Apple (USDA SR Legacy #171688)", "1 medium (182g)", 182.0, 95, 25.0, 4.4, 0.5, 0.3, False),
     ({"ground beef", "lean ground beef", "hamburger patty"}, "Ground Beef 85% Lean Cooked (USDA SR Legacy #174036)", "1 oz cooked (28.35g)", 28.35, 61, 0.0, 0.0, 7.3, 3.4, True),
-    ({"spinach salad", "garden salad"}, "Spinach Garden Salad (USDA SR Legacy)", "1 oz (28.35g)", 28.35, 10, 1.2, 0.7, 0.8, 0.2, True),
+    ({"spinach salad", "garden salad", "lettuce salad", "lettuce and tomato salad", "lettuce"}, "Spinach / Lettuce Garden Salad (USDA SR Legacy)", "1 oz (28.35g)", 28.35, 10, 1.2, 0.7, 0.8, 0.2, True),
     ({"mashed potato with gravy", "mashed potatoes with gravy", "mashed potato", "mashed potatoes"}, "Mashed Potatoes with Gravy (USDA FNDDS)", "1 oz (28.35g)", 28.35, 33, 5.0, 0.4, 0.6, 1.2, True),
+    ({"mixed nuts", "nuts"}, "Mixed Roasted Nuts (USDA SR Legacy #170567)", "1 oz (28.35g)", 28.35, 170, 6.0, 2.0, 5.5, 15.0, True),
+    ({"strawberry vanilla granola", "granola"}, "Strawberry Vanilla Granola (USDA FDC)", "1/2 cup (55g)", 55.0, 220, 31.0, 5.0, 6.0, 8.0, False),
+    ({"scrambled eggs", "eggs scrambled", "eggs", "egg"}, "Scrambled Egg (USDA SR Legacy #171287)", "1 large egg (50g)", 50.0, 91, 1.0, 0.0, 6.1, 6.7, False),
+    ({"orange", "small orange"}, "Fresh Orange (USDA SR Legacy #169097)", "1 small orange (96g)", 96.0, 45, 11.3, 2.3, 0.9, 0.1, False),
+    ({"margarine"}, "Margarine Spread (USDA SR Legacy #173415)", "1 tsp (5g)", 5.0, 34, 0.0, 0.0, 0.0, 3.8, False),
+    ({"sugar free creamer", "coffee creamer"}, "Sugar-Free Coffee Creamer (USDA FDC)", "1 tbsp (15ml)", 15.0, 15, 1.0, 0.0, 0.0, 1.0, False),
+    ({"chicken patty", "breaded chicken", "breaded chicken patty"}, "Breaded Chicken Patty/Cutlet (USDA FDC)", "1 oz (28.35g)", 28.35, 60, 2.6, 0.2, 7.0, 2.4, True),
+    ({"whole wheat bun", "hamburger bun", "wheat bun"}, "Whole Wheat Hamburger Bun (USDA FNDDS)", "1 bun (43g)", 43.0, 130, 24.0, 3.0, 5.0, 2.0, False),
+    ({"mustard", "yellow mustard"}, "Yellow Mustard (USDA SR Legacy #172235)", "1 tsp (5g)", 5.0, 5, 0.3, 0.2, 0.2, 0.2, False),
+    ({"cottage cheese", "low-fat cottage cheese"}, "Low-Fat Cottage Cheese (USDA SR Legacy #173417)", "1 oz (28.35g)", 28.35, 24, 0.9, 0.0, 3.4, 0.7, True),
 )
 
 
@@ -1126,7 +1157,7 @@ def _search_openfoodfacts_component(query_text):
     ]
     for url in endpoints:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.86"})
+            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.87"})
             with urllib.request.urlopen(req, timeout=7) as r:
                 data = json.loads(r.read().decode("utf-8", errors="ignore"))
             products = data.get("hits") or data.get("products") or []
@@ -1143,7 +1174,7 @@ def _search_openfoodfacts_component(query_text):
                     continue
                 try:
                     pu = f"https://world.openfoodfacts.org/api/v2/product/{urllib.parse.quote(str(code))}.json?fields=product_name,serving_size,serving_quantity,nutriments"
-                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.86"})
+                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.87"})
                     with urllib.request.urlopen(preq, timeout=6) as pr:
                         pd = json.loads(pr.read().decode("utf-8", errors="ignore"))
                     res = _extract_off_nutriments_py(pd.get("product"), pname_hint or query_text, query_text=query_text)
@@ -1159,10 +1190,15 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
     """Zero-account U.S. Gov USDA FoodData Central (+ Open Food Facts + SR Legacy fallback)."""
     global _USDA_SERVER_COOLDOWN_UNTIL
     import urllib.request, urllib.parse, urllib.error
-    combined = _sanitize_nutrition_query_no_phi(meal_name)
-    notes_clean = _sanitize_nutrition_query_no_phi(custom_notes)
-    if notes_clean and notes_clean.lower() != combined.lower():
-        combined = f"{combined}, {notes_clean}" if combined else notes_clean
+    combined = _normalize_food_typos_py(_sanitize_nutrition_query_no_phi(meal_name))
+    notes_clean = "" if _is_diagnostic_prose_py(custom_notes) else _normalize_food_typos_py(_sanitize_nutrition_query_no_phi(custom_notes))
+    c_key = re.sub(r"[^a-z0-9]+", " ", combined.lower()).strip()
+    n_key = re.sub(r"[^a-z0-9]+", " ", notes_clean.lower()).strip()
+    if n_key and n_key not in c_key:
+        if c_key in n_key:
+            combined = notes_clean
+        else:
+            combined = f"{combined}, {notes_clean}" if combined else notes_clean
     venue, items = _parse_meal_query_and_venue(combined)
     if not items:
         return None
@@ -1187,7 +1223,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         if time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
             try:
                 url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=" + urllib.parse.quote(comp)
-                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.86"})
+                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.87"})
                 with urllib.request.urlopen(req, timeout=6) as r:
                     data = json.loads(r.read().decode("utf-8", errors="ignore"))
                 foods = data.get("foods") or []
@@ -1360,10 +1396,14 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
     verified venue disclosures (Red Pepper Sultan WA, Taco Time NW, Dick's Drive-In, Costco),
     and zero-account USDA FoodData Central / Open Food Facts / USDA SR Legacy lookups.
     """
-    if custom_notes and custom_notes.strip().lower() != meal_name.strip().lower():
-        text = f"{meal_name}, {custom_notes}".lower()
+    m_norm = _normalize_food_typos_py(meal_name).strip().lower()
+    n_norm = _normalize_food_typos_py(custom_notes).strip().lower() if custom_notes else ""
+    m_key = re.sub(r"[^a-z0-9]+", " ", m_norm).strip()
+    n_key = re.sub(r"[^a-z0-9]+", " ", n_norm).strip()
+    if n_key and not _is_diagnostic_prose_py(custom_notes) and n_key not in m_key:
+        text = n_norm if (m_key in n_key) else f"{m_norm}, {n_norm}"
     else:
-        text = meal_name.lower()
+        text = m_norm
     # Typo, phonetic and vendor normalization for compound and beverage inputs
     text = re.sub(r"\bcinnamoon\b|\bcinamon\b|\bcinnimon\b", "cinnamon", text)
     text = re.sub(r"\bcloves\b", "clove", text)
@@ -1477,7 +1517,12 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
         else:
             components_split.append(rc)
 
-    has_multi_items = len(components_split) >= 2 and ("chicken" in text) and ("cottage" in text or "curd" in text)
+    has_multi_items = (
+        len(components_split) >= 2
+        and ("chicken" in text)
+        and ("cottage" in text or "curd" in text)
+        and not any(w in text for w in ("bun", "patty", "mustard", "mayo", "sandwich", "cheese slice"))
+    )
     if has_multi_items:
         parsed_comps = []
         tot_cals = 0
@@ -1996,7 +2041,8 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
 
     # 01. Junior Mints Peppermint Crunch (Verified Physical Box Nutrition Facts)
     if ("junior mint" in text or "junior mints" in text) or ("peppermint crunch" in text and ("junior" in text or "mint" in text or "box" in text or "120" in text or "26" in text or "crunch" in text)):
-        is_whole_box = any(w in text for w in ["box", "whole", "entire", "3.5", "finish", "package", "all", "bag"])
+        wants_single = any(w in text for w in ["per srv", "per serving", "1 serving", "one serving", "single serving"]) and not any(w in text for w in ["entire box", "whole box", "full box", "ate the box", "finished the box"])
+        is_whole_box = (not wants_single) and any(w in text for w in ["box", "whole", "entire", "3.5", "finish", "package", "all", "bag"])
         servings = 3.5 if is_whole_box else 1.0
         cals = round(120 * servings)
         carbs = round(26.0 * servings, 1)
@@ -2558,7 +2604,7 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
         "cinnamoon", "cinamon", "nutmeg", "herbal", "brewed", "hot tea", "iced tea"
     ])
     is_coffee = any(w in text for w in ["coffee", "espresso", "americano", "cold brew"])
-    is_zero_drink = any(w in text for w in ["water", "seltzer", "sparkling water", "club soda", "diet soda", "diet coke", "coke zero", "zero sugar"])
+    is_zero_drink = any(w in text for w in ["water", "seltzer", "sparkling water", "club soda", "diet soda", "diet coke", "coke zero", "zero sugar", "sugar free", "no sugar", "root beer"])
 
     has_food_item = any(w in text for w in [
         "fish", "cod", "chips", "burger", "cheeseburger", "tender", "finger", "fry", "fries", "frys",
@@ -2568,7 +2614,8 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
         "hotdog", "frank", "soup", "sandwich", "cheese", "apple", "orange", "granola", "meat", "vegetable",
         "fruit", "berries", "beef", "pork", "turkey", "ham", "toast", "cracker", "cereal", "oats", "yogurt"
     ])
-    if (is_tea or is_coffee or is_zero_drink) and not has_food_item and not any(w in text for w in ["latte", "frappuccino", "mocha", "boba", "sugar", "syrup", "sweetened", "honey", "juice"]):
+    sweet_check_txt = re.sub(r"\b(?:zero\s+sugar|sugar\s+free|no\s+sugar|unsweetened)\b", "", text)
+    if (is_tea or is_coffee or is_zero_drink) and not has_food_item and not any(w in sweet_check_txt for w in ["latte", "frappuccino", "mocha", "boba", "sugar", "syrup", "sweetened", "honey", "juice"]):
         has_clove = ("clove" in text or "cloves" in text)
         has_cinn = ("cinnamon" in text or "cinnamoon" in text or "cinamon" in text or "cinnimon" in text)
         has_nutmeg = "nutmeg" in text
@@ -3178,9 +3225,12 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
             r_comps.append({"name": f"{oz_val} oz Zero-Sugar / Diet Beverage", "portion": f"{oz_val} oz", "net_carbs": 0.0, "fiber": 0.0, "protein": 0.0, "fat": 0.0, "calories": 0})
 
         # B. POULTRY & WINGS
-        if any(w in text for w in ["chicken finger", "chicken fingers", "chicken tender", "chicken tenders", "tenders", "fingers", "nuggets", "popcorn chicken", "fried chicken"]):
-            is_lg = any(w in text for w in ["6", "8", "large", "basket", "strip", "strips"])
-            cnt = 6 if is_lg else 4
+        if any(w in text for w in ["chicken finger", "chicken fingers", "chicken tender", "chicken tenders", "chicken strip", "chicken strips", "tenders", "fingers", "nuggets", "popcorn chicken", "fried chicken"]):
+            m_pc = re.search(r"\b(\d+)\s*(?:piece|pieces|pc|pcs|strip|strips|tender|tenders|finger|fingers)\b", text)
+            if m_pc:
+                cnt = max(2, min(12, int(m_pc.group(1))))
+            else:
+                cnt = 6 if any(w in text for w in ["large", "basket"]) else 4
             r_comps.append({
                 "name": f"Deep-Fried Battered Chicken Tenders ({cnt} count)",
                 "portion": f"{cnt} tenders (~{cnt*45}g)",

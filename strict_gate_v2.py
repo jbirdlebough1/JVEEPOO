@@ -311,9 +311,11 @@ def run_gate():
     for sym in ("triggerLiveWatchDeltaSync", "_activePollPromise", "scheduleUniversalAllPagesRefresh", "runFullPipelineAndRefreshAllScreens"):
         if sym not in html:
             log_fail(f"Missing core refresh coordinator symbol '{sym}' in index.html!")
-    # Build deterministic 0xDF block for today and verify identical decode in Python and Node.js
+    # Build deterministic 0xDF block for today (HH:00 <= now at any wall-clock time) and verify identical decode in Python and Node.js
+    import datetime as _dt
+    _now_hr = _dt.datetime.now().hour
     _tlv = bytes([
-        0xB1, 4, 1, 1, 14, 10,          # 14:10
+        0xB1, 4, 1, 1, _now_hr, 0,     # current hour :00 (never future-clipped)
         0xB2, 10, 0, 42, 0, 0, 0, 0, 0, 0, 0x40, 0,  # 42 steps
         0xB4, 5, 72, 74, 76, 74, 74,    # mean HR = 74
         0xBE, 2, 0xE2, 0x03             # 9.94 mmol/L = 179 mg/dL
@@ -591,8 +593,51 @@ def run_gate():
             log_fail(f"cell.html missing required Zero-Cloud/Cell capability '{_ctok}'!")
     log_pass("Zero-Cloud, Zero-PHI sanitizer, CellPhotoProvider MatrixCursor, Android Speech/Camera/Gemini Share & offline HDYF verified.")
 
+    # Check 26: Full 20-Meal Pantry DB Integrity & Live Estimator Sanity Gate
+    print("\n--- [CHECK 26/26] Full 20-Meal Pantry DB Integrity & Live Estimator Sanity ---")
+    import sqlite3 as _sq3
+    _db_path = r"D:\veepoo\w11_htm_app\telemetry.db"
+    _conn = _sq3.connect(_db_path)
+    _rows = _conn.execute("SELECT id, title, calories, net_carbs, protein, fat FROM popular_meals").fetchall()
+    _conn.close()
+    if len(_rows) < 20:
+        log_fail(f"Expected at least 20 popular_meals rows, got {len(_rows)}")
+    _pm_map = {r[0]: {"name": r[1], "cal": float(r[2] or 0), "net": float(r[3] or 0), "pro": float(r[4] or 0), "fat": float(r[5] or 0)} for r in _rows}
+    for _mid, _m in _pm_map.items():
+        if _m["cal"] < 0 or _m["net"] < 0 or _m["pro"] < 0 or _m["fat"] < 0:
+            log_fail(f"Negative macro in popular_meals row {_mid}: {_m}")
+    _pantry_assertions = [
+        ("user_meal_44", lambda m: m["cal"] <= 15, "herbal tea <= 15 kcal"),
+        ("user_meal_46", lambda m: m["cal"] == 0, "water 12oz == 0 kcal"),
+        ("user_meal_45", lambda m: 150 <= m["cal"] <= 320, "granola 150..320 kcal"),
+        ("user_meal_56", lambda m: 80 <= m["cal"] <= 180, "Junior Mints 80..180 kcal"),
+        ("custom_1795841844401", lambda m: 550 <= m["cal"] <= 780, "Mixed nuts 4oz 550..780 kcal"),
+        ("user_meal_55", lambda m: 280 <= m["cal"] <= 480 and m["pro"] >= 12, "Sunday breakfast 280..480 kcal & pro >= 12"),
+        ("custom_1795638502270", lambda m: 550 <= m["cal"] <= 820, "soup+grilled cheese+apple 550..820 kcal"),
+        ("custom_1795837667120", lambda m: 300 <= m["cal"] <= 520 and m["pro"] >= 25, "4oz beef+salad+mashed potato 300..520 kcal & pro >= 25"),
+        ("user_meal_43", lambda m: 380 <= m["cal"] <= 680, "berries+sausage+oats 380..680 kcal"),
+        ("custom_1795632653667", lambda m: m["pro"] >= 30 and m["cal"] >= 800, "Bubba's chicken strip basket pro >= 30 & cal >= 800"),
+        ("custom_1796094392718", lambda m: 350 <= m["cal"] <= 520 and m["pro"] >= 30, "Chicken patty composite 350..520 kcal & pro >= 30"),
+    ]
+    for _mid, _fn, _desc in _pantry_assertions:
+        if _mid not in _pm_map or not _fn(_pm_map[_mid]):
+            log_fail(f"Pantry DB invariant failed for {_mid} ({_desc}): {_pm_map.get(_mid)}")
+
+    _live_cases = [
+        ("16oz hot brewed whole clove & Ceylon cinnamon herbal infusion, zero sugar", lambda r: float(r.get("calories", 999)) <= 15, "user_meal_44 <= 15 kcal"),
+        ("A&W sugar free root beer", lambda r: float(r.get("calories", -1)) == 0 and "Insufficient" not in str(r.get("gemini_notes", "")) and "Insufficient" not in str(r.get("status", "")), "user_meal_84 0 kcal & non-Insufficient"),
+        ("Chicken patty 3oz, whole wheat bun, mustard, lettuce salad, cottage cheese 3oz, diet Coke 24oz", lambda r: abs(float(r.get("calories", 0)) - 427) <= 50, "custom_1796094392718 427±50 kcal"),
+        ("Strawberry vanilla granola", lambda r: 150 <= float(r.get("calories", 0)) <= 320, "user_meal_45 150..320 kcal"),
+        ("Junior Mints", lambda r: 80 <= float(r.get("calories", 0)) <= 180, "user_meal_56 80..180 kcal"),
+    ]
+    for _q, _check, _desc in _live_cases:
+        _res = _bfm_srv.analyze_meal_with_gemini_backend(_q, "")
+        if not isinstance(_res, dict) or not _check(_res):
+            log_fail(f"Live estimator invariant failed ({_desc}) for '{_q}': cal={_res.get('calories') if isinstance(_res, dict) else _res}")
+    log_pass("Check 26 PASSED: All 20 pantry DB rows + 5 live estimator regressions verified.")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (25/25)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (26/26)    ")
     print("=================================================================")
 
 if __name__ == "__main__":

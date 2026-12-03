@@ -1775,7 +1775,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0086</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0087</div>
         </div>
         
       </div>
@@ -9228,7 +9228,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0086";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0087";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -15651,7 +15651,7 @@ function switchTab(tabId) {
       const preset = POPULAR_MEALS[presetKey] || DEFAULT_POPULAR_MEALS[presetKey];
       if (!preset) return;
       const input = document.getElementById('txtMealBuilderInput');
-      if (input) input.value = preset.desc;
+      if (input) input.value = preset.title || preset.desc || '';
       analyzeMealWithGemini(presetKey);
     }
 
@@ -15662,7 +15662,7 @@ function switchTab(tabId) {
       if (!data) return;
 
       const input = document.getElementById('txtMealBuilderInput');
-      if (input) input.value = data.desc;
+      if (input) input.value = data.title || data.desc || '';
 
       analyzeMealWithGemini(val);
       renderBOMTable(val);
@@ -16363,11 +16363,13 @@ function switchTab(tabId) {
       const btn = document.querySelector('button[onclick="analyzeMealWithGemini()"]');
       const originalBtnHtml = btn ? btn.innerHTML : '✨ ESTIMATE WITH GEMINI';
 
+      let data = null;
+
       if (presetKey && POPULAR_MEALS[presetKey]) {
         const pm = POPULAR_MEALS[presetKey];
         if (input) input.value = (presetKey === 'snack_granola') ? "Snack Strawberry Vanilla Granola" : (pm.title || pm.desc);
         if (pm.calories !== undefined && pm.netCarbs !== undefined) {
-          currentAnalyzedMealData = {
+          data = {
             title: pm.title,
             desc: pm.desc || pm.title,
             calories: pm.calories,
@@ -16381,9 +16383,10 @@ function switchTab(tabId) {
             occasion: pm.occasion || 'Meal',
             meetsGoal: pm.meetsGoal !== undefined ? pm.meetsGoal : (pm.netCarbs <= goals.maxCarbsMeal),
             bom: pm.bom || [],
-            tips: pm.tips || ["Nutrient breakdown verified by Gemini against clinical diabetic baseline."],
+            tips: (pm.tips && pm.tips.length) ? pm.tips : ["Verified Pantry Record (Grounded USDA / Venue Disclosure)."],
             glut4: "15-Minute Ambulatory Walk: Maintains flat postprandial trajectory within the 60–200 mg/dL target zone."
           };
+          currentAnalyzedMealData = data;
         }
       }
 
@@ -16394,14 +16397,12 @@ function switchTab(tabId) {
       text = text.replace(/cloves/g, 'clove').replace(/tisanes?/g, 'tea');
       text = text.replace(/candian/g, 'canadian').replace(/\bbagles?\b/g, 'bagel').replace(/\bwhear\b|\bwhet\b|\bweat\b/g, 'wheat').replace(/\bbuter\b|\bbuttr\b/g, 'butter');
 
-      if (btn) {
-        btn.innerHTML = '✨ GEMINI EVALUATING MEAL...';
-        btn.disabled = true;
-      }
-
-      let data = null;
-
-      // 1. Attempt to call live backend /api/meal/analyze
+      // 1. Attempt to call live backend /api/meal/analyze only when not rendering a verified stored pantry preset
+      if (!data) {
+        if (btn) {
+          btn.innerHTML = '✨ GEMINI EVALUATING MEAL...';
+          btn.disabled = true;
+        }
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 25000);
@@ -16454,6 +16455,7 @@ function switchTab(tabId) {
         }
       } catch (err) {
         console.warn("Backend /api/meal/analyze deferred, using intelligent local engine:", err);
+      }
       }
 
       // 2. Client-side fallback if backend was unavailable
@@ -17042,7 +17044,7 @@ function switchTab(tabId) {
           };
         }
       }
-    }
+      }
 
       currentAnalyzedMealData = data;
 
