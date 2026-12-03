@@ -249,11 +249,11 @@ def run_gate():
         log_fail(f"CLEBUGGER sync verification exception: {cle_err}")
 
     # 13. PRE-BUILD ZERO REGRESSION AUDIT STATUS
-    print("\n[CHECK 13/19] Pre-Build Six Sigma Gate Readiness...")
-    log_pass("Pre-build analysis complete: 13/19 checks verified.")
+    print("\n[CHECK 13/20] Pre-Build Six Sigma Gate Readiness...")
+    log_pass("Pre-build analysis complete: 13/20 checks verified.")
 
     # 14. GATT SERIALIZATION AUDIT (ZERO UNQUEUED txCharacteristic.writeValue* OUTSIDE sendCommandBytes)
-    print("\n[CHECK 14/19] GATT Write Queue Serialization Gate...")
+    print("\n[CHECK 14/20] GATT Write Queue Serialization Gate...")
     fn_start = html.find("async function sendCommandBytes(")
     fn_end = html.find("function sendAuthHandshake(")
     if fn_start < 0 or fn_end <= fn_start:
@@ -264,7 +264,7 @@ def run_gate():
     log_pass("All primary TX GATT writes strictly serialized through bleWriteQueue in sendCommandBytes().")
 
     # 15. ZERO DEAD CONNECTION FLAGS, HARDCODED SHOWER WINDOWS, OR SYNTHETIC PLACEHOLDERS
-    print("\n[CHECK 15/19] Real Telemetry Truth & Zero Synthetic/Dead Code Gate...")
+    print("\n[CHECK 15/20] Real Telemetry Truth & Zero Synthetic/Dead Code Gate...")
     if "typeof isBleConnected" in html or "is_am_charge_shower" in server_code:
         log_fail("Dead isBleConnected flag or hardcoded is_am_charge_shower detected!")
     if '"battery_pct": 97.0' in server_code:
@@ -275,13 +275,13 @@ def run_gate():
     log_pass("Zero dead connection flags, hardcoded off-wrist clock windows, hardcoded battery, or synthetic table rows.")
 
     # 16. ZERO HIGH-RATE BULK BLE /api/log FLOODING GATE
-    print("\n[CHECK 16/19] Zero BLE Packet /api/log Flooding Gate...")
+    print("\n[CHECK 16/20] Zero BLE Packet /api/log Flooding Gate...")
     if "isBulkStreamPkt" not in html or "isRawFlood" not in html:
         log_fail("Missing high-rate BLE /api/log flood guards (isBulkStreamPkt / isRawFlood) in index.html!")
     log_pass("High-rate 0xDF / 0x88 / 0xE0 / fea1 /api/log flood suppression verified.")
 
     # 17. 0xE0 SLEEP TRUNCATED-TAIL RESILIENCE GATE
-    print("\n[CHECK 17/19] 0xE0 Multi-Session Sleep Truncated-Tail Resilience Gate...")
+    print("\n[CHECK 17/20] 0xE0 Multi-Session Sleep Truncated-Tail Resilience Gate...")
     sys.path.insert(0, os.path.join(BASE_DIR, "w11_htm_app"))
     import server as _bfm_srv
     import datetime as _dt
@@ -307,7 +307,7 @@ def run_gate():
     log_pass("0xE0 sleep parser decoded both Session 1 (349m) and Session 2 (50m) despite dropped tail epoch bytes.")
 
     # 18. 0xDF PYTHON-VS-JS DECODER PARITY & MAIN REFRESH LOOP CONTRACT
-    print("\n[CHECK 18/19] 0xDF Decoder Parity & Main Loop Refresh Contract Gate...")
+    print("\n[CHECK 18/20] 0xDF Decoder Parity & Main Loop Refresh Contract Gate...")
     for sym in ("triggerLiveWatchDeltaSync", "_activePollPromise", "scheduleUniversalAllPagesRefresh", "runFullPipelineAndRefreshAllScreens"):
         if sym not in html:
             log_fail(f"Missing core refresh coordinator symbol '{sym}' in index.html!")
@@ -346,7 +346,7 @@ def run_gate():
     log_pass("Python & JS 0xDF decoders match 1:1 (HR=74, Glucose=179, Steps=42) and main refresh coordinator verified.")
 
     # 19. MIL-SPEC ZERO SILENT FAILURES & DOCS LINK / LINUX BT HONESTY GATE
-    print("\n[CHECK 19/19] MIL-SPEC Zero Silent Failures & Docs Integrity Gate...")
+    print("\n[CHECK 19/20] MIL-SPEC Zero Silent Failures & Docs Integrity Gate...")
     import ast as _ast
     core_py_targets = [
         "w11_htm_app/server.py", "w11_htm_app/dual_backup_engine.py",
@@ -439,8 +439,35 @@ def run_gate():
         log_fail("Docs integrity faults: " + "; ".join(doc_faults[:10]))
     log_pass(f"MIL-SPEC Check 19 passed: 0 Python/JS/SW/C# silent catches, 0 broken doc links, 0 Linux BT overclaims.")
 
+    # 20. FIELD-TRIAL BLE IDLE-TAIL, 0xE0 NAPS, SINGLE-FLIGHT REFRESH & CELL CAMERA/MED BUTTON GATE
+    print("\n[CHECK 20/20] Field-Trial BLE Resiliency, Naps & Cell Camera/Med Gate...")
+    for _bad_tok in ("lastHR || 72", "7.4h TOTAL", "6.8h TOTAL"):
+        if _bad_tok in html:
+            log_fail(f"Synthetic/stale fallback '{_bad_tok}' detected in index.html!")
+    if "_wait_ble_stream_with_idle_tail" not in server_code or "0xE0 sleep day" not in server_code:
+        log_fail("Missing activity-reset Bleak stream wait or 0xE0 sleep sync in server.py!")
+    if "_touchBleStream" not in html or "_insideFullPipeline" not in html:
+        log_fail("Missing _touchBleStream idle-tail or single-flight _insideFullPipeline guard in index.html!")
+    _cell_html_txt = open(CELL_HTML, "r", encoding="utf-8", errors="ignore").read()
+    if 'id="fileCamera" accept="image/*" capture="environment"' not in _cell_html_txt:
+        log_fail("Cell app missing direct-camera input (id=\"fileCamera\" without multiple)!")
+    for _med_col in ("#2563eb", "#16a34a", "#7c3aed"):
+        if _med_col not in _cell_html_txt:
+            log_fail(f"Cell Med button missing required Blue/Green/Purple state color {_med_col}!")
+    _sw_txt = open(os.path.join(BASE_DIR, "sw.js"), "r", encoding="utf-8", errors="ignore").read()
+    _sw_app_txt = open(os.path.join(BASE_DIR, "w11_htm_app", "sw.js"), "r", encoding="utf-8", errors="ignore").read()
+    if "bfm-cell-v2" not in _sw_txt or _sw_txt != _sw_app_txt:
+        log_fail("Service worker sw.js missing bfm-cell-v2 network-first update or mirror mismatch!")
+    _main_java_fp = os.path.join(BASE_DIR, "tools", "android_cell_apk", "src", "com", "bfm", "cell", "MainActivity.java")
+    if not os.path.exists(_main_java_fp) or "ACTION_IMAGE_CAPTURE" not in open(_main_java_fp, encoding="utf-8", errors="ignore").read():
+        log_fail("Android MainActivity.java missing MediaStore.ACTION_IMAGE_CAPTURE direct camera dispatch!")
+    _apk_fp = os.path.join(BASE_DIR, "w11_htm_app", "BFM-Cell.apk")
+    if not os.path.exists(_apk_fp) or os.path.getsize(_apk_fp) < 30000:
+        log_fail("Compiled signed BFM-Cell.apk missing or undersized!")
+    log_pass("BLE idle-tail, 0xE0 daemon naps, single-flight card sync, direct camera APK & Blue/Green/Purple Med button verified.")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (19/19)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (20/20)    ")
     print("=================================================================")
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 // BFM Cell Service Worker (PWA Offline & App List Installation)
-const CACHE_NAME = 'bfm-cell-v1';
+const CACHE_NAME = 'bfm-cell-v2';
 const STATIC_ASSETS = [
   '/cell.html',
   '/manifest.json',
@@ -30,10 +30,18 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  // Network first for dynamic APIs, cache fallback for static assets
-  if (e.request.url.includes('/api/')) {
+  const reqUrl = e.request.url || '';
+  const isNetworkFirst = reqUrl.includes('/api/') || reqUrl.includes('/cell') || e.request.mode === 'navigate';
+  if (isNetworkFirst) {
     e.respondWith(
-      fetch(e.request).catch(() => caches.match(e.request))
+      fetch(e.request, { cache: 'no-store' }).then((networkRes) => {
+        const clone = networkRes.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(e.request, clone)).catch((err) => { console.warn('[MIL-SPEC HANDLED FAULT] SW cache update failed:', err); });
+        return networkRes;
+      }).catch((err) => {
+        console.warn('[MIL-SPEC HANDLED FAULT] SW offline cache fallback:', err);
+        return caches.match(e.request);
+      })
     );
   } else {
     e.respondWith(
@@ -44,7 +52,10 @@ self.addEventListener('fetch', (e) => {
             return networkRes;
           });
         });
-      }).catch(() => fetch(e.request))
+      }).catch((err) => {
+        console.warn('[MIL-SPEC HANDLED FAULT] SW static fetch failed:', err);
+        return fetch(e.request);
+      })
     );
   }
 });

@@ -307,9 +307,9 @@
 
   <div id="lblAutoSetupToast" style="display: none; background: #ecfdf5; color: #15803d; border: 1.5px solid #22c55e; border-radius: 6px; padding: 8px 12px; font-size: 0.78rem; font-weight: 800; margin-bottom: 10px; text-align: center;"></div>
 
-  <!-- 3-State Daily Medication Button (Light Blue -> Morning -> Green Dinner -> 00:01 Reset) -->
-  <button id="btnCellDailyMed" type="button" class="btn" onclick="cycleCellMedButton()" style="background: #7dd3fc; color: #0c4a6e; border: 2px solid #38bdf8; margin-bottom: 12px;">
-    💊 MEDS: NOT TAKEN YET (TAP FOR MORNING)
+  <!-- 3-State Daily Medication Button (Blue = Not Taken -> Green = Morning Taken -> Purple = Morning & Evening Taken -> 00:01 Reset) -->
+  <button id="btnCellDailyMed" type="button" class="btn" onclick="cycleCellMedButton()" style="background: #2563eb; color: #ffffff; border: 2px solid #60a5fa; margin-bottom: 12px; min-height: 54px; font-size: 0.96rem; font-weight: 900;">
+    💊 MEDS: NOT TAKEN YET &bull; TAP FOR MORNING
   </button>
 
   <!-- Main Card: Upload & Meal Input -->
@@ -330,15 +330,19 @@
       <button type="button" class="meal-type-btn active" id="btnTypeSnack" onclick="setMealType('Snack', true)">☕ SNACK/TEA</button>
     </div>
 
-    <!-- Hidden Multi-File Input -->
-    <input type="file" id="filePhotos" multiple accept="image/*" capture="environment" style="display: none;" onchange="handleFileSelect(event)">
+    <!-- Direct Camera Input (NO multiple attribute so Android launches Camera directly) & Separate Gallery Input -->
+    <input type="file" id="fileCamera" accept="image/*" capture="environment" style="display: none;" onchange="handleFileSelect(event)">
+    <input type="file" id="fileGallery" multiple accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
 
-    <!-- Dropzone / Photo Trigger -->
-    <div class="upload-dropzone" onclick="document.getElementById('filePhotos').click()">
+    <!-- Direct Camera Photo Trigger -->
+    <div class="upload-dropzone" onclick="document.getElementById('fileCamera').click()" style="margin-bottom: 8px;">
       <div style="font-size: 2rem; margin-bottom: 4px;">📷</div>
-      <strong style="color: #0284c7; font-size: 0.95rem; display: block;">TAP TO TAKE PHOTO(S) / CHOOSE PICS</strong>
-      <span style="font-size: 0.75rem; color: #64748b;">Multi-select photos from camera or photo library</span>
+      <strong style="color: #0284c7; font-size: 0.96rem; display: block;">TAP TO OPEN CAMERA &amp; TAKE PHOTO</strong>
+      <span style="font-size: 0.75rem; color: #64748b;">Launches device camera directly for meal or nutrition label photo</span>
     </div>
+    <button type="button" onclick="document.getElementById('fileGallery').click()" style="width: 100%; background: #f1f5f9; color: #0369a1; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; font-size: 0.80rem; font-weight: 700; margin-bottom: 10px; cursor: pointer;">
+      🖼️ Or Pick Existing Photo(s) from Gallery
+    </button>
 
     <!-- Photo Thumbnail Preview Strip -->
     <div id="previewStrip" class="preview-strip" style="display: none;"></div>
@@ -675,22 +679,22 @@
       if (!btn) return;
       const st = loadDailyMedState();
       if (st.state === 0) {
-        btn.style.background = '#7dd3fc';
-        btn.style.color = '#0c4a6e';
-        btn.style.border = '2px solid #38bdf8';
-        btn.textContent = '💊 MEDS: NOT TAKEN YET (TAP FOR MORNING)';
-      } else if (st.state === 1) {
-        btn.style.background = '#0284c7';
+        btn.style.background = '#2563eb';
         btn.style.color = '#ffffff';
-        btn.style.border = '2px solid #38bdf8';
-        const t = st.morningAt ? ` (${st.morningAt})` : '';
-        btn.textContent = `💊 MORNING MEDS TAKEN${t} • TAP FOR DINNER`;
-      } else {
+        btn.style.border = '2px solid #60a5fa';
+        btn.textContent = '💊 MEDS: NOT TAKEN YET • TAP FOR MORNING';
+      } else if (st.state === 1) {
         btn.style.background = '#16a34a';
         btn.style.color = '#ffffff';
         btn.style.border = '2px solid #4ade80';
+        const t = st.morningAt ? ` (${st.morningAt})` : '';
+        btn.textContent = `✅ MORNING MEDS TAKEN${t} • TAP FOR EVENING`;
+      } else {
+        btn.style.background = '#7c3aed';
+        btn.style.color = '#ffffff';
+        btn.style.border = '2px solid #c084fc';
         const t = st.dinnerAt ? ` (${st.dinnerAt})` : '';
-        btn.textContent = `✅ MORNING & DINNER MEDS TAKEN${t}`;
+        btn.textContent = `🟣 MORNING & EVENING MEDS TAKEN${t}`;
       }
     }
 
@@ -760,7 +764,7 @@
         st.dinnerAt = hhmm;
         st.synced = false;
       } else {
-        alert(`Morning (${st.morningAt || '--'}) & Dinner (${st.dinnerAt || '--'}) meds already marked taken today. Resets at 00:01.`);
+        alert(`Morning (${st.morningAt || '--'}) & Evening (${st.dinnerAt || '--'}) meds already marked taken today. Resets at 00:01.`);
         return;
       }
       saveDailyMedState(st);

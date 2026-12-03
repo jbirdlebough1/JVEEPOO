@@ -3880,14 +3880,24 @@ async def run_ble_auto_sync_loop():
                             await client.write_gatt_char(VEEPOO_WRITE_UUID, cal_pkt, response=False)
                             await asyncio.sleep(0.5)
 
+                            async def _wait_ble_stream_with_idle_tail(done_evt, pkt_buf, last_rx_holder, max_sec, idle_sec=2.2):
+                                deadline = time.monotonic() + max_sec
+                                while not done_evt.is_set() and time.monotonic() < deadline:
+                                    if pkt_buf and (time.monotonic() - last_rx_holder[0]) >= idle_sec:
+                                        return "IDLE_TAIL"
+                                    await asyncio.sleep(0.20)
+                                return "EOF" if done_evt.is_set() else "CEILING"
+
                             # 5. Query 5-Minute OriginV3 History for Day 0 (Today) and Day 1 (Yesterday)
                             for df_day in (0, 1):
                                 df_buffer = []
                                 df_done_evt = asyncio.Event()
+                                df_last_rx = [time.monotonic()]
 
-                                def on_df_notify(sender, data, _buf=df_buffer, _evt=df_done_evt):
+                                def on_df_notify(sender, data, _buf=df_buffer, _evt=df_done_evt, _lr=df_last_rx):
                                     nonlocal rx_count
                                     if data and len(data) >= 4 and data[0] == 0xDF:
+                                        _lr[0] = time.monotonic()
                                         _buf.append(bytes(data))
                                         if data[1] == 0xFF and data[2] == 0xFF:
                                             _evt.set()
@@ -3905,16 +3915,18 @@ async def run_ble_auto_sync_loop():
                                     df_pkt[2] = 0x00
                                     df_pkt[3] = df_day
                                     await client.write_gatt_char(VEEPOO_WRITE_UUID, df_pkt, response=False)
-                                    try:
-                                        await asyncio.wait_for(df_done_evt.wait(), timeout=(8.0 if df_day == 0 else 6.0))
-                                    except asyncio.TimeoutError:
-                                        print(f"[MIL-SPEC HANDLED FAULT] 0xDF day {df_day} bounded timeout elapsed")
+                                    df_reason = await _wait_ble_stream_with_idle_tail(
+                                        df_done_evt, df_buffer, df_last_rx,
+                                        max_sec=(35.0 if df_day == 0 else 25.0), idle_sec=2.2
+                                    )
+                                    if df_reason == "CEILING":
+                                        print(f"[MIL-SPEC HANDLED FAULT] 0xDF day {df_day} hard ceiling reached (pkts={len(df_buffer)})")
                                     if df_buffer:
                                         parsed_df = _parse_df_origin_blocks(df_buffer, day_offset=df_day)
                                         if parsed_df:
                                             df_stats = ingest_df_origin_records(parsed_df)
                                             rx_count += df_stats.get("inserted", 0)
-                                            print(f"[✔] 0xDF Day {df_day} Origin Sync: {len(parsed_df)} blocks, +{df_stats.get('inserted', 0)} records")
+                                            print(f"[✔] 0xDF Day {df_day} Origin Sync ({df_reason}): {len(parsed_df)} blocks, +{df_stats.get('inserted', 0)} records")
                                 except Exception as df_err:
                                     print(f"[MIL-SPEC HANDLED FAULT] 0xDF day {df_day} auto-sync fault: {df_err}")
 
@@ -3922,10 +3934,12 @@ async def run_ble_auto_sync_loop():
                             for temp_day in (0, 1):
                                 temp_buffer = []
                                 temp_done_evt = asyncio.Event()
+                                temp_last_rx = [time.monotonic()]
 
-                                def on_temp_notify(sender, data, _tbuf=temp_buffer, _tevt=temp_done_evt):
+                                def on_temp_notify(sender, data, _tbuf=temp_buffer, _tevt=temp_done_evt, _lr=temp_last_rx):
                                     nonlocal rx_count
                                     if data and len(data) >= 20 and data[0] == 0x88:
+                                        _lr[0] = time.monotonic()
                                         _tbuf.append(bytes(data))
                                         b3, b4, b5, b6 = data[3], data[4], data[5], data[6]
                                         if (b3 == b5 and b4 == b6) or (b3 == 0 and b4 == 0) or (b5 == 0 and b6 == 0):
@@ -3945,18 +3959,100 @@ async def run_ble_auto_sync_loop():
                                     t88_pkt[3] = 0x01
                                     t88_pkt[4] = 0x00
                                     await client.write_gatt_char(VEEPOO_WRITE_UUID, t88_pkt, response=False)
-                                    try:
-                                        await asyncio.wait_for(temp_done_evt.wait(), timeout=(5.0 if temp_day == 0 else 4.0))
-                                    except asyncio.TimeoutError:
-                                        print(f"[MIL-SPEC HANDLED FAULT] 0x88 temp day {temp_day} wait bounded timeout elapsed")
+                                    t_reason = await _wait_ble_stream_with_idle_tail(
+                                        temp_done_evt, temp_buffer, temp_last_rx,
+                                        max_sec=15.0, idle_sec=2.0
+                                    )
+                                    if t_reason == "CEILING":
+                                        print(f"[MIL-SPEC HANDLED FAULT] 0x88 temp day {temp_day} hard ceiling reached (pkts={len(temp_buffer)})")
                                     if temp_buffer:
                                         parsed_88 = _parse_88_temp_packets(temp_buffer, day_offset=temp_day)
                                         if parsed_88:
                                             t88_stats = ingest_temp_history_records(parsed_88)
                                             rx_count += t88_stats.get("inserted", 0)
-                                            print(f"[✔] 0x88 Day {temp_day} Temp History Sync: {len(parsed_88)} points, +{t88_stats.get('inserted', 0)} records")
+                                            print(f"[✔] 0x88 Day {temp_day} Temp History Sync ({t_reason}): {len(parsed_88)} points, +{t88_stats.get('inserted', 0)} records")
                                 except Exception as t88_err:
                                     print(f"[MIL-SPEC HANDLED FAULT] 0x88 day {temp_day} temp auto-sync fault: {t88_err}")
+
+                            # 6b. Query 24-Hour Precision Sleep & Daytime Naps (0xE0 Day 0 + Day 1)
+                            for sleep_day in (0, 1):
+                                sleep_pkts_map = {}
+                                sleep_done_evt = asyncio.Event()
+                                sleep_last_rx = [time.monotonic()]
+                                sleep_empty = [False]
+
+                                def on_sleep_notify(sender, data, _smap=sleep_pkts_map, _sevt=sleep_done_evt, _lr=sleep_last_rx, _emp=sleep_empty):
+                                    nonlocal rx_count
+                                    if data and len(data) >= 20 and data[0] == 0xE0:
+                                        _lr[0] = time.monotonic()
+                                        if all(b == 0 for b in data[1:]):
+                                            _emp[0] = True
+                                            _sevt.set()
+                                            return
+                                        _smap[(data[3], data[1])] = bytes(data)
+                                    else:
+                                        ptype = parse_and_store_packet(data)
+                                        if ptype:
+                                            rx_count += 1
+
+                                try:
+                                    await client.stop_notify(VEEPOO_NOTIFY_UUID)
+                                    await client.start_notify(VEEPOO_NOTIFY_UUID, on_sleep_notify)
+                                    e0_pkt = bytearray(20)
+                                    e0_pkt[0] = 0xE0
+                                    e0_pkt[1] = sleep_day & 0xFF
+                                    await client.write_gatt_char(VEEPOO_WRITE_UUID, e0_pkt, response=False)
+                                    e0_reason = await _wait_ble_stream_with_idle_tail(
+                                        sleep_done_evt, sleep_pkts_map, sleep_last_rx,
+                                        max_sec=12.0, idle_sec=1.8
+                                    )
+                                    if e0_reason == "CEILING":
+                                        print(f"[MIL-SPEC HANDLED FAULT] 0xE0 sleep day {sleep_day} hard ceiling reached (pkts={len(sleep_pkts_map)})")
+                                    if sleep_pkts_map and not sleep_empty[0]:
+                                        ordered_slp = [sleep_pkts_map[k] for k in sorted(sleep_pkts_map.keys(), key=lambda x: x[1], reverse=True)]
+                                        raw_slp = b"".join(p[4:20] for p in ordered_slp)
+                                        t_dt = datetime.date.today() - datetime.timedelta(days=sleep_day)
+                                        slp_sessions = _parse_a1_precision_sleep_bytes(raw_slp, t_dt)
+                                        if slp_sessions:
+                                            tot_m = sum(s["allMin"] for s in slp_sessions)
+                                            deep_m = sum(s["deepMin"] for s in slp_sessions)
+                                            light_m = sum(s["lightMin"] for s in slp_sessions)
+                                            rem_m = sum(s["remMin"] for s in slp_sessions)
+                                            awake_m = sum(s["awakeMin"] for s in slp_sessions)
+                                            wake_c = sum(s["wakeCount"] for s in slp_sessions)
+                                            eff = round(((tot_m - awake_m) / float(tot_m)) * 100) if tot_m > 0 else 0
+                                            nap_cnt = sum(1 for s in slp_sessions if s.get("isNap"))
+                                            summary_obj = {
+                                                "date": t_dt.isoformat(),
+                                                "totalMin": tot_m,
+                                                "deepMin": deep_m,
+                                                "lightMin": light_m,
+                                                "remMin": rem_m,
+                                                "awakeMin": awake_m,
+                                                "wakeCount": wake_c,
+                                                "efficiency": eff,
+                                                "sessions": slp_sessions,
+                                                "source": "0xE0_PRECISION_TLV",
+                                            }
+                                            slp_ts = f"{t_dt.isoformat()}T23:55:00" if sleep_day > 0 else datetime.datetime.now().isoformat()
+                                            with db_lock:
+                                                c_s = get_db()
+                                                c_s.execute(
+                                                    "DELETE FROM vital_records WHERE metric = 'SLEEP' AND substr(timestamp, 1, 10) = ?",
+                                                    (t_dt.isoformat(),)
+                                                )
+                                                c_s.execute(
+                                                    """INSERT INTO vital_records
+                                                       (timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex, device_id)
+                                                       VALUES (?, 'SLEEP', ?, ?, 'hours', 100, 'OK', ?, '', 'VEE_5010')""",
+                                                    (slp_ts, round(tot_m / 60.0, 2), round(deep_m / 60.0, 2), json.dumps(summary_obj))
+                                                )
+                                                c_s.commit()
+                                                c_s.close()
+                                            rx_count += 1
+                                            print(f"[✔] 0xE0 Day {sleep_day} Sleep/Nap Sync ({e0_reason}): {len(slp_sessions)} sessions ({nap_cnt} nap), {round(tot_m / 60.0, 2)}h")
+                                except Exception as slp_err:
+                                    print(f"[MIL-SPEC HANDLED FAULT] 0xE0 sleep day {sleep_day} auto-sync fault: {slp_err}")
 
                             # 7. Query Stored Lead-I ECG History (0x96 Read IDs -> 0x97 Read Data per vp_ah.java / vp_ag.java / vp_af.java)
                             for ecg_type in (2, 3):  # 2 = Manual Bezel ECG, 3 = Auto ECG
@@ -5345,22 +5441,36 @@ def _parse_a1_precision_sleep_bytes(raw_bytes, target_date_obj):
                         e_c = min(1440, raw_start_min + n_pts * pt_min)
                         if e_c > s_c:
                             epochs.append({"startM": s_c, "endM": e_c, "stage": cur_stage})
-                sessions.append({
-                    "start": f"{sm:02d}/{sd:02d} {sh:02d}:{smin:02d}",
-                    "end": f"{em:02d}/{ed:02d} {eh:02d}:{emin:02d}",
-                    "startM": clip_start,
-                    "endM": clip_end,
-                    "allMin": all_m,
-                    "deepMin": deep_m,
-                    "lightMin": light_m,
-                    "remMin": rem_m,
-                    "awakeMin": max(0, all_m - deep_m - light_m - rem_m),
-                    "wakeCount": wake,
-                    "quality": qual,
-                    "isNap": (sh >= 11 and sh < 20 and all_m <= 240),
-                    "epochs": epochs,
-                })
+                seen_key = (f"{sm:02d}/{sd:02d} {sh:02d}:{smin:02d}", f"{em:02d}/{ed:02d} {eh:02d}:{emin:02d}")
+                if all_m > 0 and not any((x["start"], x["end"]) == seen_key for x in sessions):
+                    wall_span = (raw_end_min - raw_start_min) % 1440
+                    seg_all, seg_deep, seg_light, seg_rem = all_m, deep_m, light_m, rem_m
+                    if sessions:
+                        prev_raw = sessions[-1].get("_rawCum", (0, 0, 0, 0))
+                        if wall_span > 0 and all_m > wall_span + 10 and abs(all_m - (prev_raw[0] + wall_span)) <= 12:
+                            seg_all = max(0, all_m - prev_raw[0])
+                            seg_deep = max(0, deep_m - prev_raw[1])
+                            seg_light = max(0, light_m - prev_raw[2])
+                            seg_rem = max(0, rem_m - prev_raw[3])
+                    sessions.append({
+                        "start": seen_key[0],
+                        "end": seen_key[1],
+                        "startM": clip_start,
+                        "endM": clip_end,
+                        "allMin": seg_all,
+                        "deepMin": seg_deep,
+                        "lightMin": seg_light,
+                        "remMin": seg_rem,
+                        "awakeMin": max(0, seg_all - seg_deep - seg_light - seg_rem),
+                        "wakeCount": wake,
+                        "quality": qual,
+                        "isNap": (sh >= 8 and sh < 22 and seg_all <= 240),
+                        "epochs": epochs,
+                        "_rawCum": (all_m, deep_m, light_m, rem_m),
+                    })
         pos += blen
+    for _s in sessions:
+        _s.pop("_rawCum", None)
     return sessions
 
 
@@ -5966,6 +6076,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
                 self.wfile.write(data)
@@ -5993,6 +6104,8 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-Type", content_type)
                 self.send_header("Content-Length", str(len(data)))
+                if fname == "sw.js":
+                    self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
                 self.wfile.write(data)

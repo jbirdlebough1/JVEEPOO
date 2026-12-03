@@ -1,0 +1,260 @@
+package com.bfm.cell;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Log;
+import android.view.Window;
+import android.webkit.JsPromptResult;
+import android.webkit.JsResult;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.EditText;
+import java.io.File;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends Activity {
+    private static final int REQ_FILE_CHOOSER = 1001;
+    private static final int REQ_RUNTIME_PERMS = 1002;
+    private static final int REQ_CAMERA_CAPTURE = 1003;
+    private static final int REQ_CAMERA_PERM = 1004;
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+    private PermissionRequest pendingWebPermission;
+    private Uri pendingCameraUri;
+
+    private boolean launchDirectCamera() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[] { Manifest.permission.CAMERA }, REQ_CAMERA_PERM);
+                return true;
+            }
+            File photosDir = new File(getCacheDir(), "photos");
+            if (!photosDir.exists()) {
+                photosDir.mkdirs();
+            }
+            File photoFile = new File(photosDir, "meal_" + System.currentTimeMillis() + ".jpg");
+            pendingCameraUri = Uri.parse("content://com.bfm.cell.photos/" + photoFile.getName());
+            Intent capIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            capIntent.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
+            capIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(capIntent, REQ_CAMERA_CAPTURE);
+            return true;
+        } catch (Exception e) {
+            Log.w("BFMRemote", "Direct camera launch failed", e);
+            if (filePathCallback != null) {
+                filePathCallback.onReceiveValue(null);
+                filePathCallback = null;
+            }
+            pendingCameraUri = null;
+            return false;
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().setStatusBarColor(0xFF091428);
+            getWindow().setNavigationBarColor(0xFF091428);
+        }
+
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        }
+        s.setUserAgentString(s.getUserAgentString() + " BFMRemoteAndroid/1.0 BFMCellAndroid/1.0");
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return false;
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                try {
+                    Uri u = request.getUrl();
+                    if (u != null && "localhost".equals(u.getHost()) && u.getPort() == 18899 && "/cell.html".equals(u.getPath())) {
+                        InputStream is = getAssets().open("cell.html");
+                        return new WebResourceResponse("text/html", "UTF-8", is);
+                    }
+                } catch (Exception e) {
+                    Log.w("BFMRemote", "Asset intercept failed", e);
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = cb;
+                if (params != null && params.isCaptureEnabled()) {
+                    return launchDirectCamera();
+                }
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("image/*");
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                try {
+                    startActivityForResult(Intent.createChooser(intent, "Select Meal Photo(s)"), REQ_FILE_CHOOSER);
+                    return true;
+                } catch (Exception e) {
+                    Log.w("BFMRemote", "Gallery chooser failed", e);
+                    filePathCallback = null;
+                    return false;
+                }
+            }
+
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> {
+                    List<String> needed = new ArrayList<>();
+                    for (String r : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)
+                                && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                            needed.add(Manifest.permission.RECORD_AUDIO);
+                        }
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)
+                                && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                            needed.add(Manifest.permission.CAMERA);
+                        }
+                    }
+                    if (needed.isEmpty()) {
+                        request.grant(request.getResources());
+                    } else {
+                        pendingWebPermission = request;
+                        requestPermissions(needed.toArray(new String[0]), REQ_RUNTIME_PERMS);
+                    }
+                });
+            }
+
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, final JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("BFM Remote")
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> result.confirm())
+                    .setOnCancelListener(d -> result.cancel())
+                    .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, final JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("BFM Remote")
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> result.confirm())
+                    .setNegativeButton(android.R.string.cancel, (d, w) -> result.cancel())
+                    .setOnCancelListener(d -> result.cancel())
+                    .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, final JsPromptResult result) {
+                final EditText input = new EditText(MainActivity.this);
+                input.setText(defaultValue != null ? defaultValue : "");
+                new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("BFM Remote")
+                    .setMessage(message)
+                    .setView(input)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> result.confirm(input.getText().toString()))
+                    .setNegativeButton(android.R.string.cancel, (d, w) -> result.cancel())
+                    .setOnCancelListener(d -> result.cancel())
+                    .show();
+                return true;
+            }
+        });
+
+        webView.loadUrl("http://localhost:18899/cell.html?server=http://192.168.12.207:8899&native=1");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_RUNTIME_PERMS && pendingWebPermission != null) {
+            pendingWebPermission.grant(pendingWebPermission.getResources());
+            pendingWebPermission = null;
+        } else if (requestCode == REQ_CAMERA_PERM) {
+            if (grantResults != null && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                launchDirectCamera();
+            } else if (filePathCallback != null) {
+                filePathCallback.onReceiveValue(null);
+                filePathCallback = null;
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_CAMERA_CAPTURE && filePathCallback != null) {
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && pendingCameraUri != null) {
+                results = new Uri[] { pendingCameraUri };
+            }
+            pendingCameraUri = null;
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        } else if (requestCode == REQ_FILE_CHOOSER && filePathCallback != null) {
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                ClipData clip = data.getClipData();
+                if (clip != null && clip.getItemCount() > 0) {
+                    results = new Uri[clip.getItemCount()];
+                    for (int i = 0; i < clip.getItemCount(); i++) {
+                        results[i] = clip.getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    results = new Uri[] { data.getData() };
+                }
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+}

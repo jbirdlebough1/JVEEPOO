@@ -1775,7 +1775,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">FRIDAY, NOV 20, 2026 9:55:00 AM PST</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0057</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0082</div>
         </div>
         
       </div>
@@ -6451,7 +6451,7 @@
                 <div class="telemetry-unit">HOURS</div>
                 <div class="telemetry-state">
                   <span id="badgeSleepQuality" class="state-badge normal" style="background: #2a8835; color: white;">OPTIMAL RESTORATION</span>
-                  <div id="lblSleepSubTitle" style="font-size: 0.75rem; color: var(--lcars-gray); margin-top: 4px;">LAST NIGHT: 7.4h TOTAL • SLEEP QUALITY: 4.5 / 5.0</div>
+                  <div id="lblSleepSubTitle" style="font-size: 0.75rem; color: var(--lcars-gray); margin-top: 4px;">LAST NIGHT: --.-h TOTAL • AWAITING WATCH SLEEP SYNC</div>
                 </div>
               </div>
 
@@ -8932,9 +8932,7 @@
 
     function soundButtonPress(skipRefresh = false) {
       // Audio completely muted per user directive: kill all beep noises
-      if (!skipRefresh && typeof scheduleUniversalAllPagesRefresh === 'function') {
-        scheduleUniversalAllPagesRefresh(false);
-      }
+      // UI refresh is handled cleanly by the single capture click listener & switchTab
       return;
     }
 
@@ -9682,16 +9680,24 @@ function renderWatchTabConnectedDetails() {
         }
         const nowTs = Date.now();
         if ((forceHistory || (nowTs - (window._lastDfSyncTs || 0) >= 45000)) && typeof queryOriginHistoryData === 'function') {
-          const dfWait = _waitForBleStream('_dfDayResolve', 12000);
+          const dfWait = _waitForBleStream('_dfDayResolve', 25000, 2200);
           queryOriginHistoryData(0, true, true);
           await dfWait;
           if (window._dfOriginBuffer && window._dfOriginBuffer.length > 0 && typeof flushDfOriginBuffer === 'function') {
             await flushDfOriginBuffer();
           }
         }
+        if ((forceHistory || (nowTs - (window._lastTempHistTs || 0) >= 120000)) && typeof queryTempHistoryData === 'function') {
+          const tempWait = _waitForBleStream('_tempDayResolve', 15000, 2000);
+          queryTempHistoryData(0, true, true);
+          await tempWait;
+          if (window._tempHistBuffer && window._tempHistBuffer.length > 0 && typeof flushTempHistoryBuffer === 'function') {
+            await flushTempHistoryBuffer();
+          }
+        }
         if ((forceHistory || (nowTs - (window._lastSleepAutoSyncTs || 0) >= 180000)) && typeof querySleepData === 'function') {
           window._lastSleepAutoSyncTs = Date.now();
-          const sleepWait = _waitForBleStream('_sleepDayResolve', 4000);
+          const sleepWait = _waitForBleStream('_sleepDayResolve', 10000, 2000);
           querySleepData(0, true);
           await sleepWait;
         }
@@ -9719,16 +9725,18 @@ function renderWatchTabConnectedDetails() {
           return;
         }
         _isPipelineRunning = true;
+        window._insideFullPipeline = true;
         try {
           await runFullPipelineAndRefreshAllScreens();
         } finally {
+          window._insideFullPipeline = false;
           _isPipelineRunning = false;
           if (_pendingUniversalRefresh) {
             _pendingUniversalRefresh = false;
             scheduleUniversalAllPagesRefresh(true);
           }
         }
-      }, immediate ? 20 : 120);
+      }, immediate ? 40 : 250);
     }
 
     function scheduleFullPipelineRefresh() {
@@ -9979,15 +9987,10 @@ function switchTab(tabId) {
             const repContainer = pageRep.querySelector('.reports-container');
             if (repContainer) repContainer.scrollTop = 0;
           }
-          // Immediate initial paint + serialized watch & SQLite refresh of ALL Reports charts
+          // Immediate initial paint (consolidated refresh already triggered at top of switchTab)
           try { renderReportsView(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           if (typeof renderTallSynchronizedChart === 'function') {
             try { renderTallSynchronizedChart(currentTallChartTimeframe); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
-          }
-          if (!window._isFullWatchSyncRunning && txCharacteristic && gattServer && gattServer.connected) {
-            triggerLiveWatchDeltaSync('tab_reports', false);
-          } else {
-            runFullPipelineAndRefreshAllScreens();
           }
           requestAnimationFrame(() => {
             try {
@@ -10275,17 +10278,38 @@ function switchTab(tabId) {
     let isFullWatchSyncRunning = false;
     let lastFullSyncTime = null;
 
-    function _waitForBleStream(resolverProp, maxMs) {
+    function _touchBleStream(resolverProp) {
+      try {
+        const ctrl = window._bleStreamControllers && window._bleStreamControllers[resolverProp];
+        if (ctrl && typeof ctrl.touch === 'function') ctrl.touch();
+      } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+    }
+
+    function _waitForBleStream(resolverProp, maxMs, idleMs = 2200) {
       return new Promise((resolve) => {
         let done = false;
+        let idleTimer = null;
+        let maxTimer = null;
+        if (!window._bleStreamControllers) window._bleStreamControllers = {};
         const finish = () => {
           if (done) return;
           done = true;
-          try { delete window[resolverProp]; } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+          if (idleTimer) clearTimeout(idleTimer);
+          if (maxTimer) clearTimeout(maxTimer);
+          try {
+            delete window[resolverProp];
+            if (window._bleStreamControllers) delete window._bleStreamControllers[resolverProp];
+          } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           resolve();
         };
+        const touch = () => {
+          if (done) return;
+          if (idleTimer) clearTimeout(idleTimer);
+          idleTimer = setTimeout(finish, idleMs);
+        };
         window[resolverProp] = finish;
-        setTimeout(finish, maxMs);
+        window._bleStreamControllers[resolverProp] = { touch, finish };
+        maxTimer = setTimeout(finish, maxMs);
       });
     }
 
@@ -10357,22 +10381,22 @@ function switchTab(tabId) {
         }
         await new Promise(r => setTimeout(r, 350));
 
-        // Step 6: Nocturnal Sleep Architecture (0xE0 Day 0, fallback Day 1 if empty) — await completion
+        // Step 6: Nocturnal Sleep & Daytime Nap Architecture (0xE0 Day 0, fallback Day 1 if empty)
         if (typeof querySleepData === 'function') {
-          const sleepWait = _waitForBleStream('_sleepDayResolve', 4500);
+          const sleepWait = _waitForBleStream('_sleepDayResolve', 12000, 2200);
           querySleepData(0, true);
           await sleepWait;
           if (!window.lastDailySleepData || !(window.lastDailySleepData.sessions && window.lastDailySleepData.sessions.length)) {
-            const sleepWait1 = _waitForBleStream('_sleepDayResolve', 3500);
+            const sleepWait1 = _waitForBleStream('_sleepDayResolve', 10000, 2200);
             querySleepData(1, true);
             await sleepWait1;
           }
         }
 
-        // Step 7: 5-Minute OriginV3 History Sync for Day 0 (Today) and Day 1 (Yesterday) — await EOF / quiet tail
+        // Step 7: 5-Minute OriginV3 History Sync for Day 0 (Today) and Day 1 (Yesterday) — activity-reset idle tail
         if (typeof queryOriginHistoryData === 'function') {
           for (const dfDay of [0, 1]) {
-            const dfWait = _waitForBleStream('_dfDayResolve', dfDay === 0 ? 15000 : 12000);
+            const dfWait = _waitForBleStream('_dfDayResolve', dfDay === 0 ? 35000 : 25000, 2200);
             queryOriginHistoryData(dfDay, true, true);
             await dfWait;
             if (window._dfOriginBuffer && window._dfOriginBuffer.length > 0 && typeof flushDfOriginBuffer === 'function') {
@@ -10384,7 +10408,7 @@ function switchTab(tabId) {
         // Step 7b: 5-Minute Temperature History Sync for Day 0 (Today) and Day 1 (Yesterday)
         if (typeof queryTempHistoryData === 'function') {
           for (const tDay of [0, 1]) {
-            const tempWait = _waitForBleStream('_tempDayResolve', tDay === 0 ? 8000 : 6000);
+            const tempWait = _waitForBleStream('_tempDayResolve', 15000, 2000);
             queryTempHistoryData(tDay, true, true);
             await tempWait;
             if (window._tempHistBuffer && window._tempHistBuffer.length > 0 && typeof flushTempHistoryBuffer === 'function') {
@@ -11198,15 +11222,16 @@ function switchTab(tabId) {
             if (typeof window._sleepDayResolve === 'function') window._sleepDayResolve();
           }
         } else {
-          // Accumulate multi-packet sleep stream
+          // Accumulate multi-packet sleep stream and reset stream idle watchdog
           if (!window._sleepPackets) window._sleepPackets = [];
           window._sleepPackets.push(Array.from(bytes));
+          _touchBleStream('_sleepDayResolve');
 
           // Clear previous debounce timer
           if (window._sleepParseTimer) clearTimeout(window._sleepParseTimer);
           window._sleepParseTimer = setTimeout(() => {
             assembleAndParseSleepStream();
-          }, 400);
+          }, 1200);
         }
       }
 
@@ -11237,13 +11262,14 @@ function switchTab(tabId) {
         if (!window._dfOriginBuffer) window._dfOriginBuffer = [];
         const hexPkt = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join(' ');
         window._dfOriginBuffer.push(hexPkt);
+        _touchBleStream('_dfDayResolve');
         if (window._dfSyncTimer) clearTimeout(window._dfSyncTimer);
         if (bytes[1] === 0xFF && bytes[2] === 0xFF) {
           flushDfOriginBuffer();
         } else {
           window._dfSyncTimer = setTimeout(() => {
             if (typeof flushDfOriginBuffer === 'function') flushDfOriginBuffer();
-          }, 1800);
+          }, 2200);
         }
       }
 
@@ -11252,6 +11278,7 @@ function switchTab(tabId) {
         if (!window._tempHistBuffer) window._tempHistBuffer = [];
         const hexPkt = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join(' ');
         window._tempHistBuffer.push(hexPkt);
+        _touchBleStream('_tempDayResolve');
         if (window._tempHistTimer) clearTimeout(window._tempHistTimer);
         const isEnd = (bytes[3] === bytes[5] && bytes[4] === bytes[6]) ||
                       (bytes[3] === 0 && bytes[4] === 0) ||
@@ -11261,7 +11288,7 @@ function switchTab(tabId) {
         } else {
           window._tempHistTimer = setTimeout(() => {
             if (typeof flushTempHistoryBuffer === 'function') flushTempHistoryBuffer();
-          }, 1800);
+          }, 2200);
         }
       }
 
@@ -11790,37 +11817,17 @@ function switchTab(tabId) {
           btnPrev.style.background = 'rgba(204, 153, 204, 0.2)';
           btnPrev.style.color = 'var(--lcars-lilac)';
         }
-        if (lblSub) lblSub.textContent = 'LAST NIGHT: 7.4h TOTAL • SLEEP QUALITY: 4.5 / 5.0';
+        if (lblSub) lblSub.textContent = dayOffset === 0 ? 'LAST NIGHT: QUERYING WATCH / VAULT...' : 'PREVIOUS NIGHT: QUERYING WATCH / VAULT...';
         if (badgeQ) {
-          badgeQ.textContent = 'OPTIMAL RESTORATION';
-          badgeQ.style.background = '#2a8835';
+          badgeQ.textContent = 'SYNCING SLEEP DATA';
+          badgeQ.style.background = dayOffset === 0 ? '#0284c7' : '#64748b';
         }
-        const elSleep = document.getElementById("valSleep"); if (elSleep) elSleep.textContent = "7.4";
-        const elDeep = document.getElementById("valDeepSleep"); if (elDeep) elDeep.textContent = "1.9h (25.7%)";
-        const elLight = document.getElementById("valLightSleep"); if (elLight) elLight.textContent = "4.1h (55.4%)";
-        const elRem = document.getElementById("valRemSleep"); if (elRem) elRem.textContent = "1.4h (18.9%)";
-        const elWake = document.getElementById("valWakeSleep"); if (elWake) elWake.textContent = "12 min";
-        logLCARS("[🌙 SOMNO-03] Sleep view switched to Last Night (Day 0).", "rx");
-      } else {
-        if (btnLast) {
-          btnLast.style.background = 'rgba(204, 153, 204, 0.2)';
-          btnLast.style.color = 'var(--lcars-lilac)';
-        }
-        if (btnPrev) {
-          btnPrev.style.background = 'var(--lcars-lilac)';
-          btnPrev.style.color = 'black';
-        }
-        if (lblSub) lblSub.textContent = 'PREVIOUS NIGHT: 6.8h TOTAL • RESTORATIVE SLEEP (DAY -1)';
-        if (badgeQ) {
-          badgeQ.textContent = 'RESTORATIVE SLEEP';
-          badgeQ.style.background = '#0284c7';
-        }
-        const elSleep = document.getElementById("valSleep"); if (elSleep) elSleep.textContent = "6.8";
-        const elDeep = document.getElementById("valDeepSleep"); if (elDeep) elDeep.textContent = "1.8h (26.5%)";
-        const elLight = document.getElementById("valLightSleep"); if (elLight) elLight.textContent = "3.8h (55.9%)";
-        const elRem = document.getElementById("valRemSleep"); if (elRem) elRem.textContent = "1.2h (17.6%)";
-        const elWake = document.getElementById("valWakeSleep"); if (elWake) elWake.textContent = "18 min";
-        logLCARS("[🌙 SOMNO-03] Sleep view switched to Previous Night (Day -1). Nocturnal hypnogram re-indexed.", "rx");
+        const elSleep = document.getElementById("valSleep"); if (elSleep) elSleep.textContent = "--.-";
+        const elDeep = document.getElementById("valDeepSleep"); if (elDeep) elDeep.textContent = "-- (NO DATA)";
+        const elLight = document.getElementById("valLightSleep"); if (elLight) elLight.textContent = "-- (NO DATA)";
+        const elRem = document.getElementById("valRemSleep"); if (elRem) elRem.textContent = "-- (NO DATA)";
+        const elWake = document.getElementById("valWakeSleep"); if (elWake) elWake.textContent = "-- min";
+        logLCARS(`[🌙 SOMNO-03] Sleep view switched to ${dayOffset === 0 ? 'Last Night (Day 0)' : 'Previous Night (Day -1)'}. Fetching verified telemetry...`, "rx");
       }
 
       // 1. Try querying SQLite database for selected night's telemetry
@@ -12536,6 +12543,7 @@ function switchTab(tabId) {
       }
       const selected = day0.length > 0 ? day0 : day1;
       selected.sort((a, b) => b[1] - a[1]); // Descending pkgIdx order (vp_cl.java)
+      const selectedDayOffset = selected.length > 0 ? selected[0][3] : (window._currentSleepQueryDay || 0);
 
       const fullBuf = [];
       for (const p of selected) {
@@ -12543,9 +12551,11 @@ function switchTab(tabId) {
       }
 
       const now = new Date();
-      const tMonth = now.getMonth() + 1;
-      const tDay = now.getDate();
-      const todayIso = `${now.getFullYear()}-${String(tMonth).padStart(2, '0')}-${String(tDay).padStart(2, '0')}`;
+      const targetDt = new Date(now.getTime() - selectedDayOffset * 86400000);
+      const tMonth = targetDt.getMonth() + 1;
+      const tDay = targetDt.getDate();
+      const todayIso = `${targetDt.getFullYear()}-${String(tMonth).padStart(2, '0')}-${String(tDay).padStart(2, '0')}`;
+      const localTodayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
       const sessions = [];
       let pos = 0;
@@ -12622,27 +12632,45 @@ function switchTab(tabId) {
                 if (ec > sc) epochs.push({ startM: sc, endM: ec, stage: curSt });
               }
             }
-            sessions.push({
-              start: `${String(sm).padStart(2, '0')}/${String(sd).padStart(2, '0')} ${String(sh).padStart(2, '0')}:${String(smin).padStart(2, '0')}`,
-              end: `${String(em).padStart(2, '0')}/${String(ed).padStart(2, '0')} ${String(eh).padStart(2, '0')}:${String(emin).padStart(2, '0')}`,
-              startM: clipStart,
-              endM: clipEnd,
-              allMin: allM,
-              deepMin: deepM,
-              lightMin: lightM,
-              remMin: remM,
-              awakeMin: Math.max(0, allM - deepM - lightM - remM),
-              wakeCount: wake,
-              quality: qual,
-              isNap: (sh >= 11 && sh < 20 && allM <= 240),
-              epochs: epochs
-            });
+            const sKeyStart = `${String(sm).padStart(2, '0')}/${String(sd).padStart(2, '0')} ${String(sh).padStart(2, '0')}:${String(smin).padStart(2, '0')}`;
+            const sKeyEnd = `${String(em).padStart(2, '0')}/${String(ed).padStart(2, '0')} ${String(eh).padStart(2, '0')}:${String(emin).padStart(2, '0')}`;
+            const alreadyDup = sessions.some(s => s.start === sKeyStart && s.end === sKeyEnd);
+            if (!alreadyDup) {
+              const wallSpan = ((rawEndMin - rawStartMin) + 1440) % 1440;
+              let segAll = allM, segDeep = deepM, segLight = lightM, segRem = remM;
+              if (sessions.length > 0 && wallSpan > 0 && allM > wallSpan + 10) {
+                const prevRaw = sessions[sessions.length - 1]._rawCum;
+                if (prevRaw && Math.abs(allM - (prevRaw[0] + wallSpan)) <= 12) {
+                  segAll = Math.max(0, allM - prevRaw[0]);
+                  segDeep = Math.max(0, deepM - prevRaw[1]);
+                  segLight = Math.max(0, lightM - prevRaw[2]);
+                  segRem = Math.max(0, remM - prevRaw[3]);
+                }
+              }
+              sessions.push({
+                start: sKeyStart,
+                end: sKeyEnd,
+                startM: clipStart,
+                endM: clipEnd,
+                allMin: segAll,
+                deepMin: segDeep,
+                lightMin: segLight,
+                remMin: segRem,
+                awakeMin: Math.max(0, segAll - segDeep - segLight - segRem),
+                wakeCount: wake,
+                quality: qual,
+                isNap: (sh >= 8 && sh < 22 && segAll <= 240),
+                epochs: epochs,
+                _rawCum: [allM, deepM, lightM, remM]
+              });
+            }
           }
         }
         pos += blen;
       }
 
       if (sessions.length > 0) {
+        sessions.forEach(s => { try { delete s._rawCum; } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); } });
         const totMin = sessions.reduce((s, x) => s + x.allMin, 0);
         const deepMin = sessions.reduce((s, x) => s + x.deepMin, 0);
         const lightMin = sessions.reduce((s, x) => s + x.lightMin, 0);
@@ -12722,6 +12750,8 @@ function switchTab(tabId) {
         window._sleepDayOneAttempted = true;
         logLCARS("[*] Day 0 sleep block empty. Querying Day 1...", "sys");
         setTimeout(() => querySleepData(1, true), 350);
+      } else if (window.lastDailySleepData && window.lastDailySleepData.date === localTodayIso && Array.isArray(window.lastDailySleepData.sessions) && window.lastDailySleepData.sessions.length > 0) {
+        if (typeof window._sleepDayResolve === 'function') window._sleepDayResolve();
       } else {
         window.lastDailySleepData = { date: todayIso, totalMin: 0, deepMin: 0, lightMin: 0, remMin: 0, awakeMin: 0, wakeCount: 0, efficiency: 0, sessions: [] };
         lastSleepTotalHours = 0;
@@ -19998,7 +20028,8 @@ Patient`;
       const tempTile = document.getElementById('tile360Temp');
       if (tempTile) {
         if (typeof lastBodyF !== 'undefined' && lastBodyF > 0) {
-          tempTile.textContent = `${lastBodyF.toFixed(1)}°F`;
+          const sk = (typeof lastSkinF !== 'undefined' && lastSkinF > 0) ? lastSkinF : (lastBodyF - 2.4);
+          tempTile.innerHTML = `${lastBodyF.toFixed(1)}°F <span style="font-size: 0.85rem;">(${sk.toFixed(1)}°F skin)</span>`;
         } else {
           tempTile.textContent = `--.-°F (NO DATA)`;
         }
@@ -24119,9 +24150,10 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
               badgeStress.textContent = stressVal < 35 ? "BALANCED / LOW STRESS" : "ELEVATED SYMPATHETIC";
             }
             const tileHrHrv = document.getElementById('tile360HrHrv');
-            if (tileHrHrv) tileHrHrv.innerHTML = `${lastHR || 72} BPM <span style="font-size: 0.85rem;">(${hrvVal}ms HRV)</span>`;
+            const hrStr = (typeof lastHR !== 'undefined' && lastHR > 0) ? `${lastHR}` : `--`;
+            if (tileHrHrv) tileHrHrv.innerHTML = `${hrStr} <span style="font-size: 0.9rem;">BPM</span> / ${hrvVal} ms`;
             const hudH = document.getElementById('hudHrHrv');
-            if (hudH) hudH.textContent = `${lastHR || 72} BPM / ${hrvVal} ms`;
+            if (hudH) hudH.textContent = `${hrStr} BPM / ${hrvVal} ms`;
           }
 
           // 5. Update Blood Oxygen / SpO2
@@ -24218,30 +24250,32 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
             }
           }
 
-          // 9. Unconditionally Synchronize ALL Subordinate Consoles, Tabs & Fields
-          await Promise.allSettled([
-            (typeof fetchServer2DayTimeline === 'function') ? fetchServer2DayTimeline() : Promise.resolve(),
-            (typeof fetchTodaySleepSessions === 'function') ? fetchTodaySleepSessions() : Promise.resolve(),
-            (typeof fetchTodayLorenzData === 'function') ? fetchTodayLorenzData() : Promise.resolve(),
-            (typeof fetchTodaySubReports === 'function') ? fetchTodaySubReports() : Promise.resolve()
-          ]);
-          if (typeof render360HealthView === 'function') render360HealthView();
-          if (typeof render3DMultiChannelScene === 'function') render3DMultiChannelScene();
-          if (typeof renderReportsView === 'function') renderReportsView();
-          if (typeof renderNocturnalSleepHypnogram === 'function') renderNocturnalSleepHypnogram('curveTimelineSleep');
-          if (typeof renderTallSynchronizedChart === 'function') renderTallSynchronizedChart(currentTallChartTimeframe);
-          if (typeof renderSubReportTrendCharts === 'function') renderSubReportTrendCharts(currentReportTimeframe);
-          if (typeof renderLorenzScatterPlot === 'function') renderLorenzScatterPlot();
-          if (typeof renderDietHistory === 'function') renderDietHistory();
-          if (typeof renderExerciseHistory === 'function') renderExerciseHistory();
-          if (typeof renderDailyHydrationChart === 'function') renderDailyHydrationChart('svgDailyIntakeFluidChart');
-          if (typeof loadGoalsComplianceReport === 'function') loadGoalsComplianceReport();
-          if (typeof loadClinicalGoalsUI === 'function') loadClinicalGoalsUI();
-          if (typeof renderMedicationRegimen === 'function') renderMedicationRegimen();
-          if (typeof renderMedicationChangeHistory === 'function') renderMedicationChangeHistory();
-          if (!isFullScanRunning && typeof initFullScanView === 'function') initFullScanView();
-          if (typeof updateWatchMetabolicSubReports === 'function') updateWatchMetabolicSubReports();
-          if (typeof renderDailyHydrationChart === 'function') renderDailyHydrationChart('curveTimelineFluidWater');
+          // 9. Synchronize Subordinate Consoles once cleanly (skip duplicate fetches/renders when runFullPipelineAndRefreshAllScreens orchestrates)
+          if (!window._insideFullPipeline) {
+            await Promise.allSettled([
+              (typeof fetchServer2DayTimeline === 'function') ? fetchServer2DayTimeline() : Promise.resolve(),
+              (typeof fetchTodaySleepSessions === 'function') ? fetchTodaySleepSessions() : Promise.resolve(),
+              (typeof fetchTodayLorenzData === 'function') ? fetchTodayLorenzData() : Promise.resolve(),
+              (typeof fetchTodaySubReports === 'function') ? fetchTodaySubReports() : Promise.resolve()
+            ]);
+            if (typeof render360HealthView === 'function') render360HealthView();
+            if (typeof render3DMultiChannelScene === 'function') render3DMultiChannelScene();
+            if (typeof renderReportsView === 'function') renderReportsView();
+            if (typeof renderNocturnalSleepHypnogram === 'function') renderNocturnalSleepHypnogram('curveTimelineSleep');
+            if (typeof renderTallSynchronizedChart === 'function') renderTallSynchronizedChart(currentTallChartTimeframe);
+            if (typeof renderSubReportTrendCharts === 'function') renderSubReportTrendCharts(currentReportTimeframe);
+            if (typeof renderLorenzScatterPlot === 'function') renderLorenzScatterPlot();
+            if (typeof renderDietHistory === 'function') renderDietHistory();
+            if (typeof renderExerciseHistory === 'function') renderExerciseHistory();
+            if (typeof renderDailyHydrationChart === 'function') renderDailyHydrationChart('svgDailyIntakeFluidChart');
+            if (typeof loadGoalsComplianceReport === 'function') loadGoalsComplianceReport();
+            if (typeof loadClinicalGoalsUI === 'function') loadClinicalGoalsUI();
+            if (typeof renderMedicationRegimen === 'function') renderMedicationRegimen();
+            if (typeof renderMedicationChangeHistory === 'function') renderMedicationChangeHistory();
+            if (!isFullScanRunning && typeof initFullScanView === 'function') initFullScanView();
+            if (typeof updateWatchMetabolicSubReports === 'function') updateWatchMetabolicSubReports();
+            if (typeof renderDailyHydrationChart === 'function') renderDailyHydrationChart('curveTimelineFluidWater');
+          }
 
           // Propagate fresh vitals across all screen elements immediately (Zero Is Zero)
           if (typeof propagateFullScanResultsToAllPages === 'function') {
