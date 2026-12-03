@@ -1775,7 +1775,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0084</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0085</div>
         </div>
         
       </div>
@@ -5290,26 +5290,21 @@
             </div>
           </div>
 
-          <!-- SECTION 11B: OPTIONAL LIVE GOOGLE GEMINI API KEY (POWER-USER UPGRADE) -->
+          <!-- SECTION 11B: ZERO-FRICTION NUTRITION ENGINE STATUS (NO USER API KEY REQUIRED) -->
           <div class="setup-section" style="border-left-color: #0284c7; margin-top: 18px; background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 6px solid #0284c7; border-radius: 8px; padding: 16px;">
-            <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px;">
+            <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px;">
               <div>
                 <span style="color: #0284c7; font-size: 1.08rem; font-weight: 800; letter-spacing: 0.4px;">
-                  11B. OPTIONAL POWER-USER UPGRADE: LIVE GOOGLE GEMINI AI KEY (NOT REQUIRED)
+                  11B. NUTRITION INTELLIGENCE ENGINE (ZERO USER KEY REQUIRED)
                 </span>
                 <span style="font-size: 0.76rem; color: #64748b; display: block; margin-top: 2px;">
-                  ZERO-ACCOUNT LIVE USDA NUTRITION &amp; VERIFIED RESTAURANT DISCLOSURES RUN AUTOMATICALLY OUT OF THE BOX ON BOTH PC &amp; BFM REMOTE PHONE
+                  ZERO-ACCOUNT LIVE USDA / OPEN FOOD FACTS / VERIFIED RESTAURANT ENGINE + OPTIONAL HOSTED GEMINI PROXY ON PC &amp; PHONE
                 </span>
               </div>
               <span id="lblGeminiKeyStatus" style="font-size: 0.74rem; font-weight: 800; color: #16a34a; font-family: monospace;">CHECKING STATUS...</span>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-              <input type="password" id="cfgGeminiApiKey" class="setup-input" placeholder="Optional: Paste Google AI Studio Gemini API Key (AIza...) to auto-sync PC & Phone" style="flex: 1; min-width: 240px; padding: 8px 10px; border: 1.5px solid #94a3b8; border-radius: 4px; font-family: monospace; font-size: 0.85rem; color: #0f172a; background: #f8fafc;">
-              <button type="button" class="lcars-btn btn-green" onclick="saveGeminiApiKey()" style="font-size: 0.80rem; padding: 8px 14px; font-weight: bold;">🔑 SAVE GEMINI KEY</button>
-              <button type="button" class="lcars-btn btn-peach" onclick="clearGeminiApiKey()" style="font-size: 0.80rem; padding: 8px 12px; font-weight: bold;">✖ CLEAR KEY</button>
-            </div>
-            <div style="font-size: 0.74rem; color: #475569; margin-top: 8px;">
-              Optional only: casual users need no Google account or API key. If added once here, it stays local in SQLite (<code>sync_state</code>) and auto-provisions connected Home Wi-Fi phones too (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: #0284c7; font-weight: bold;">aistudio.google.com/apikey</a>).
+            <div style="font-size: 0.78rem; color: #475569; line-height: 1.45;">
+              Casual users never need to enter any API key or sign in. Meal estimation runs deterministically across PC &amp; BFM Cell App using hosted Gemini proxy (when provisioned on the server) and verified USDA FoodData Central / Open Food Facts thermodynamic validation.
             </div>
           </div>
 
@@ -5525,6 +5520,57 @@
               <button class="lcars-btn btn-lilac" style="padding: 4px 12px; font-size: 0.8rem;" onclick="readDeviceInfo()">SYS INFO</button>
               <button class="lcars-btn btn-orange" style="padding: 4px 12px; font-size: 0.8rem;" onclick="clearDiagLog()">PURGE BUFFER</button>
               <button class="lcars-btn btn-banana" style="padding: 4px 12px; font-size: 0.8rem;" onclick="exportPacketLog()">EXPORT LOG</button>
+            </div>
+          </div>
+
+          <!-- SQLite Persistent Watch Database Archive (vital_records) -->
+          <div id="dbWatchLogArchiveCard" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 6px solid #0284c7; border-radius: 8px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.06);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px;">
+              <div>
+                <span style="font-size: 1.05rem; font-weight: 800; color: #0f172a; letter-spacing: 0.4px;">SQLITE WATCH TELEMETRY DATABASE ARCHIVE</span>
+                <div style="font-size: 0.75rem; color: #475569; margin-top: 2px;">
+                  SPAN: <span id="lblDbWatchDateSpan" style="font-family: var(--lcars-mono); font-weight: 700; color: #0369a1;">LOADING...</span>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span id="lblDbWatchTotalCount" style="background: #0284c7; color: #ffffff; padding: 4px 10px; border-radius: 12px; font-family: var(--lcars-mono); font-size: 0.80rem; font-weight: 800;">0 WATCH RECORDS IN SQLITE DB</span>
+                <button type="button" class="lcars-btn btn-blue" style="padding: 4px 12px; font-size: 0.78rem; width: auto;" onclick="loadDbWatchLogArchive(0)">REFRESH DB</button>
+              </div>
+            </div>
+
+            <div id="dbWatchMetricChips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;"></div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px;">
+              <select id="selDbLogMetric" onchange="loadDbWatchLogArchive(0)" style="padding: 6px 10px; border: 1.5px solid #94a3b8; border-radius: 4px; font-size: 0.80rem; font-weight: 700; color: #0f172a; background: #f8fafc;">
+                <option value="ALL">ALL METRICS</option>
+              </select>
+              <input type="text" id="inpDbLogSearch" oninput="scheduleDbLogSearch()" placeholder="Search timestamp, metric, status, mode, raw hex..." style="flex: 1; min-width: 220px; padding: 6px 10px; border: 1.5px solid #94a3b8; border-radius: 4px; font-family: var(--lcars-mono); font-size: 0.80rem; color: #0f172a; background: #f8fafc;">
+              <div style="display: flex; align-items: center; gap: 6px; margin-left: auto;">
+                <button type="button" id="btnDbLogPrev" class="lcars-btn btn-lilac" style="padding: 4px 10px; font-size: 0.76rem; width: auto;" onclick="stepDbWatchLogPage(-1)">PREV</button>
+                <span id="lblDbLogPageInfo" style="font-family: var(--lcars-mono); font-size: 0.78rem; font-weight: 700; color: #334155;">Page 1</span>
+                <button type="button" id="btnDbLogNext" class="lcars-btn btn-lilac" style="padding: 4px 10px; font-size: 0.76rem; width: auto;" onclick="stepDbWatchLogPage(1)">NEXT</button>
+              </div>
+            </div>
+
+            <div style="max-height: 320px; overflow-y: auto; border: 1.5px solid #cbd5e1; border-radius: 6px;">
+              <table style="width: 100%; border-collapse: collapse; font-family: var(--lcars-mono); font-size: 0.76rem;">
+                <thead style="position: sticky; top: 0; background: #f1f5f9; color: #0f172a; border-bottom: 2px solid #0284c7; text-align: left;">
+                  <tr>
+                    <th style="padding: 6px 8px;">ID</th>
+                    <th style="padding: 6px 8px;">TIMESTAMP</th>
+                    <th style="padding: 6px 8px;">METRIC</th>
+                    <th style="padding: 6px 8px;">VAL 1</th>
+                    <th style="padding: 6px 8px;">VAL 2</th>
+                    <th style="padding: 6px 8px;">UNIT</th>
+                    <th style="padding: 6px 8px;">STATUS</th>
+                    <th style="padding: 6px 8px;">MODE</th>
+                    <th style="padding: 6px 8px;">RAW HEX</th>
+                  </tr>
+                </thead>
+                <tbody id="dbWatchLogTableBody">
+                  <tr><td colspan="9" style="padding: 12px; text-align: center; color: #64748b;">Loading watch database records...</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
@@ -8915,6 +8961,183 @@
     };
 
     // =========================================================================
+    // CANONICAL GLOBAL STATE INITIALIZATION (ZERO UNDECLARED / ZERO TDZ)
+    // All BLE, unit, vital, collection & timeframe globals declared once here
+    // =========================================================================
+    const VEEPOO_SERVICE_UUID = 'f0080001-0451-4000-b000-000000000000';
+    const VEEPOO_UI_SERVICE_UUID = 'f0030001-0451-4000-b000-000000000000';
+    const VEEPOO_UI_CTRL_UUID = 'f0030002-0451-4000-b000-000000000000';
+    const VEEPOO_UI_DATA_UUID = 'f0030003-0451-4000-b000-000000000000';
+
+    let bluetoothDevice = null;
+    let gattServer = null;
+    let txCharacteristic = null;
+    let uiCtrlCharacteristic = null;
+    let uiDataCharacteristic = null;
+    let lastUiBaseInfo = null;
+    let _ui0x50Waiters = [];
+    let _uiDoogWaiters = [];
+    let watchFaceWritableSupported = false;
+    let watchFaceWritableReason = 'NOT_VERIFIED';
+    let allWriteChars = [];
+    let rxCharacteristics = [];
+    let totalBytesRx = 0;
+
+    let isMmol = false;     // Default: mg/dL
+    let isCelsius = false;  // Default: °F
+
+    let lastGlucoseMg = 0;
+    let lastGlucoseMmol = 0;
+    let lastRawGlucoseMg = 0;
+    let glucoseCalMode = 'temp_8_3_a1c';
+    let customClinicOffsetMg = 41.5;
+    let customClinicLabRefMg = 190;
+    let customClinicRawMg = 150;
+    let isClinicScanRunning = false;
+    try {
+      glucoseCalMode = localStorage.getItem('veepoo_glucose_cal_mode') || 'temp_8_3_a1c';
+      customClinicOffsetMg = parseFloat(localStorage.getItem('veepoo_clinic_cal_offset') || '41.5');
+      customClinicLabRefMg = parseInt(localStorage.getItem('veepoo_clinic_lab_ref') || '190', 10);
+      customClinicRawMg = parseInt(localStorage.getItem('veepoo_clinic_raw_ref') || '150', 10);
+    } catch (e) {
+      console.warn('[MIL-SPEC HANDLED FAULT] Calibration localStorage init fallback:', e);
+    }
+
+    let lastBodyC = 0;
+    let lastSkinC = 0;
+    let lastBodyF = 0;
+    let lastSkinF = 0;
+    let lastHeartRate = 0;
+    let lastHR = 0;
+    let lastSystolic = 0;
+    let lastDiastolic = 0;
+    let lastSpO2 = 0;
+    let lastHRV = 0;
+    let lastStress = 0;
+    let lastSteps = 0;
+    let lastKcal = 0;
+    let lastBattery = 0;
+    let lastSleepTotalHours = 0;
+    let lastDeepSleepHours = 0;
+
+    let sessionTelemetryLogs = [];
+    try {
+      const savedLogs = localStorage.getItem('veepoo_session_telemetry');
+      if (savedLogs) sessionTelemetryLogs = JSON.parse(savedLogs);
+    } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] sessionTelemetryLogs init failed:', e); }
+
+    let dietJournal = [];
+    let cached2DayTimeline = null;
+    let currentTallChartTimeframe = 'daily';
+    let currentGlobalTimeframe = 'daily';
+    let currentReportTimeframe = 'daily';
+    let currentRawDataTimeframe = 'daily';
+
+    window._dbWatchLogOffset = 0;
+    window._dbWatchLogTotalFiltered = 0;
+    let _dbLogSearchTimer = null;
+
+    function scheduleDbLogSearch() {
+      if (_dbLogSearchTimer) clearTimeout(_dbLogSearchTimer);
+      _dbLogSearchTimer = setTimeout(() => {
+        loadDbWatchLogArchive(0);
+      }, 220);
+    }
+
+    function stepDbWatchLogPage(dir) {
+      const nextOff = Math.max(0, (window._dbWatchLogOffset || 0) + (dir * 150));
+      if (dir > 0 && nextOff >= (window._dbWatchLogTotalFiltered || 0)) return;
+      loadDbWatchLogArchive(nextOff);
+    }
+
+    async function loadDbWatchLogArchive(offset = 0) {
+      const tbody = document.getElementById('dbWatchLogTableBody');
+      const totalBadge = document.getElementById('lblDbWatchTotalCount');
+      const spanLbl = document.getElementById('lblDbWatchDateSpan');
+      const chipsEl = document.getElementById('dbWatchMetricChips');
+      const selEl = document.getElementById('selDbLogMetric');
+      const searchEl = document.getElementById('inpDbLogSearch');
+      const pageLbl = document.getElementById('lblDbLogPageInfo');
+      if (!tbody) return;
+
+      const metric = selEl ? (selEl.value || 'ALL') : 'ALL';
+      const q = searchEl ? (searchEl.value || '').trim() : '';
+      const limit = 150;
+      const safeOff = Math.max(0, parseInt(offset, 10) || 0);
+
+      try {
+        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8899' : (window.location.hostname && window.location.hostname.endsWith('github.io') ? 'http://127.0.0.1:8899' : ''));
+        const url = `${apiBase}/api/telemetry/records?limit=${limit}&offset=${safeOff}&metric=${encodeURIComponent(metric)}&q=${encodeURIComponent(q)}&_t=${Date.now()}`;
+        const resp = await _bfmFetchTimed(url, { cache: 'no-store' }, 3000);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+
+        const totalCount = parseInt(data.total_count || 0, 10);
+        const filteredCount = parseInt(data.filtered_count || 0, 10);
+        window._dbWatchLogOffset = safeOff;
+        window._dbWatchLogTotalFiltered = filteredCount;
+
+        if (totalBadge) {
+          totalBadge.textContent = `${totalCount.toLocaleString()} WATCH RECORDS IN SQLITE DB`;
+        }
+        if (spanLbl) {
+          spanLbl.textContent = (data.min_ts && data.max_ts) ? `${data.min_ts}  →  ${data.max_ts}` : '--';
+        }
+        if (Array.isArray(data.metric_counts)) {
+          if (selEl && selEl.options.length <= 1) {
+            data.metric_counts.forEach(mc => {
+              const opt = document.createElement('option');
+              opt.value = mc.metric;
+              opt.textContent = `${mc.metric} (${mc.count.toLocaleString()})`;
+              selEl.appendChild(opt);
+            });
+            selEl.value = metric;
+          }
+          if (chipsEl) {
+            chipsEl.innerHTML = data.metric_counts.slice(0, 14).map(mc => {
+              const isAct = (metric === mc.metric);
+              const bg = isAct ? '#0284c7' : '#f1f5f9';
+              const fg = isAct ? '#ffffff' : '#334155';
+              return `<button type="button" onclick="(function(){const s=document.getElementById('selDbLogMetric');if(s){s.value='${mc.metric}';}loadDbWatchLogArchive(0);})()" style="border:1px solid #cbd5e1; border-radius:10px; padding:2px 8px; font-family:var(--lcars-mono); font-size:0.70rem; font-weight:700; cursor:pointer; background:${bg}; color:${fg};">${mc.metric}: ${mc.count.toLocaleString()}</button>`;
+            }).join('');
+          }
+        }
+
+        const totalPages = Math.max(1, Math.ceil(filteredCount / limit));
+        const curPage = Math.floor(safeOff / limit) + 1;
+        if (pageLbl) {
+          pageLbl.textContent = `Page ${curPage} / ${totalPages} (${filteredCount.toLocaleString()} matching)`;
+        }
+
+        const rows = Array.isArray(data.records) ? data.records : [];
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="padding:12px; text-align:center; color:#64748b;">[NO MATCHING WATCH RECORDS]</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map((r, idx) => {
+          const bg = (idx % 2 === 1) ? '#f8fafc' : '#ffffff';
+          const v1 = (r.value1 !== null && r.value1 !== undefined) ? r.value1 : '--';
+          const v2 = (r.value2 !== null && r.value2 !== undefined) ? r.value2 : '--';
+          const hexShort = (r.raw_hex || '').slice(0, 32);
+          return `<tr style="background:${bg}; border-bottom:1px solid #e2e8f0; color:#0f172a;">
+            <td style="padding:4px 8px; color:#64748b;">${r.id}</td>
+            <td style="padding:4px 8px; white-space:nowrap;">${r.timestamp}</td>
+            <td style="padding:4px 8px; font-weight:800; color:#0369a1;">${r.metric}</td>
+            <td style="padding:4px 8px; font-weight:700;">${v1}</td>
+            <td style="padding:4px 8px;">${v2}</td>
+            <td style="padding:4px 8px;">${r.unit || ''}</td>
+            <td style="padding:4px 8px;">${r.status || ''}</td>
+            <td style="padding:4px 8px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${r.mode || ''}</td>
+            <td style="padding:4px 8px; color:#64748b; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${hexShort}</td>
+          </tr>`;
+        }).join('');
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] loadDbWatchLogArchive failed:', e);
+        tbody.innerHTML = '<tr><td colspan="9" style="padding:12px; text-align:center; color:#b45309;">[LOCAL SERVER OFFLINE — CANNOT QUERY SQLITE DB ARCHIVE]</td></tr>';
+      }
+    }
+
+    // =========================================================================
     // TACTILE AUDIO SYNTHESIZER (Pure Web Audio API - Zero External Dependencies)
     // =========================================================================
     let audioCtx = null;
@@ -9005,7 +9228,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0080";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0085";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -9018,18 +9241,18 @@
     // WATCH CAPABILITY & PROTOCOL ANALYZER LOGIC
     // =========================================================================
     const WATCH_DATA_CHANNELS = [
-      { id: "gluc", name: "Optical Blood Glucose", opcode: "0x89", mode: "Autonomous (30m) / On-Demand", status: "ACCESSIBLE", value: "140 mg/dL", color: "#f97316", icon: "🩸" },
-      { id: "bp", name: "PWTT Blood Pressure", opcode: "0x91 / 0x42", mode: "Ambulatory (30m) / Calibration", status: "ACCESSIBLE", value: "120/78 mmHg", color: "#38bdf8", icon: "🩺" },
-      { id: "temp", name: "Core & Skin Temperature", opcode: "0x87 / 0x44", mode: "Dual Thermal Matrix (30m)", status: "ACCESSIBLE", value: "98.4°F / 93.1°F", color: "#a855f7", icon: "🌡️" },
-      { id: "spo2", name: "Pulse Oxygen & Apnea", opcode: "0x86 / 0x43", mode: "Nocturnal Hypoxia Matrix (10m)", status: "ACCESSIBLE", value: "98%", color: "#22c55e", icon: "🫁" },
-      { id: "hr", name: "Heart Rate & Zones", opcode: "0x41 / 0x51", mode: "Continuous 1Hz PPG", status: "ACCESSIBLE", value: "72 BPM", color: "#ef4444", icon: "💓" },
-      { id: "hrv", name: "Autonomic HRV / Lorenz", opcode: "0x86 / 0x88", mode: "1,200 Nocturnal R-R Epochs", status: "ACCESSIBLE", value: "68 ms (SDNN)", color: "#8b5cf6", icon: "📊" },
-      { id: "ecg", name: "Lead-I ECG & QTc", opcode: "0x99 / 0x9A", mode: "Bezel Electrode Touch (30s)", status: "ACCESSIBLE", value: "412 ms QTc", color: "#ff5566", icon: "⚡" },
-      { id: "met", name: "MET Energy Expenditure", opcode: "0xB8 P1, B8", mode: "100% Autonomous 24/7 Engine", status: "ACCESSIBLE", value: "34.2 MET-hrs/day", color: "#10b981", icon: "⚡" },
-      { id: "bcomp", name: "Blood Comp & Viscosity", opcode: "0x1A / 0xB8", mode: "Fasting Morning Sweep (30s)", status: "ACCESSIBLE", value: "3.8 cP Viscosity", color: "#ec4899", icon: "🩸" },
-      { id: "biacomp", name: "Body Composition (BIA)", opcode: "0x9E / BIA", mode: "Dual-Plate Micro-Current (15s)", status: "ACCESSIBLE", value: "Muscle 38.2% / Fat 21.4%", color: "#06b6d4", icon: "⚖️" },
-      { id: "sleep", name: "Sleep Staging & Cycles", opcode: "0x88 / 0x89", mode: "Polysomnography Staging", status: "ACCESSIBLE", value: "7.6 hrs (25% Deep)", color: "#6366f1", icon: "🌙" },
-      { id: "imu", name: "Step Workload & Cadence", opcode: "0x41", mode: "Continuous Triaxial Kinetic", status: "ACCESSIBLE", value: "8,420 Steps", color: "#f59e0b", icon: "🏃" }
+      { id: "gluc", name: "Optical Blood Glucose", opcode: "0x89", mode: "Autonomous (30m) / On-Demand", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#f97316", icon: "🩸" },
+      { id: "bp", name: "PWTT Blood Pressure", opcode: "0x91 / 0x42", mode: "Ambulatory (30m) / Calibration", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#38bdf8", icon: "🩺" },
+      { id: "temp", name: "Core & Skin Temperature", opcode: "0x87 / 0x44", mode: "Dual Thermal Matrix (30m)", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#a855f7", icon: "🌡️" },
+      { id: "spo2", name: "Pulse Oxygen & Apnea", opcode: "0x86 / 0x43", mode: "Nocturnal Hypoxia Matrix (10m)", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#22c55e", icon: "🫁" },
+      { id: "hr", name: "Heart Rate & Zones", opcode: "0x41 / 0x51", mode: "Continuous 1Hz PPG", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#ef4444", icon: "💓" },
+      { id: "hrv", name: "Autonomic HRV / Lorenz", opcode: "0x86 / 0x88", mode: "1,200 Nocturnal R-R Epochs", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#8b5cf6", icon: "📊" },
+      { id: "ecg", name: "Lead-I ECG & QTc", opcode: "0x99 / 0x9A", mode: "Bezel Electrode Touch (30s)", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#ff5566", icon: "⚡" },
+      { id: "met", name: "MET Energy Expenditure", opcode: "0xB8 P1, B8", mode: "100% Autonomous 24/7 Engine", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#10b981", icon: "⚡" },
+      { id: "bcomp", name: "Blood Comp & Viscosity", opcode: "0x1A / 0xB8", mode: "Fasting Morning Sweep (30s)", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#ec4899", icon: "🩸" },
+      { id: "biacomp", name: "Body Composition (BIA)", opcode: "0x9E / BIA", mode: "Dual-Plate Micro-Current (15s)", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#06b6d4", icon: "⚖️" },
+      { id: "sleep", name: "Sleep Staging & Cycles", opcode: "0x88 / 0x89", mode: "Polysomnography Staging", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#6366f1", icon: "🌙" },
+      { id: "imu", name: "Step Workload & Cadence", opcode: "0x41", mode: "Continuous Triaxial Kinetic", status: "ACCESSIBLE", value: "-- (Awaiting Sync)", color: "#f59e0b", icon: "🏃" }
     ];
 
     const WATCH_COMMAND_OPCODES = [
@@ -9811,6 +10034,12 @@ function renderWatchTabConnectedDetails() {
       safeRun(() => { if (typeof renderTallSynchronizedChart === 'function') renderTallSynchronizedChart(currentTallChartTimeframe); });
       safeRun(() => { if (typeof renderSubReportTrendCharts === 'function') renderSubReportTrendCharts(currentReportTimeframe); });
       safeRun(() => { if (typeof renderRawTelemetryTable === 'function') renderRawTelemetryTable(); });
+      safeRun(() => {
+        const logPageEl = document.getElementById('pageLog');
+        if (logPageEl && logPageEl.classList.contains('active-page') && typeof loadDbWatchLogArchive === 'function') {
+          loadDbWatchLogArchive(window._dbWatchLogOffset || 0);
+        }
+      });
       safeRun(() => { if (typeof renderLorenzScatterPlot === 'function') renderLorenzScatterPlot(); });
       safeRun(() => {
         const canvas3D = document.getElementById('canvas3DMultiChannel');
@@ -10028,6 +10257,7 @@ function switchTab(tabId) {
           const page = document.getElementById('pageLog');
           if (btn) btn.classList.add('active');
           if (page) page.classList.add('active-page');
+          try { if (typeof loadDbWatchLogArchive === 'function') loadDbWatchLogArchive(0); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
         } else if (tabId === 'operations') {
           const btn = document.getElementById('navTabOperations');
           const page = document.getElementById('pageOperations');
@@ -10098,56 +10328,7 @@ function switchTab(tabId) {
       }
     }
 
-    // =========================================================================
-    // VEEPOO GATT CONSTANTS & PROTOCOL MAPPINGS
-    // =========================================================================
-    const VEEPOO_SERVICE_UUID = 'f0080001-0451-4000-b000-000000000000';
-    const VEEPOO_UI_SERVICE_UUID = 'f0030001-0451-4000-b000-000000000000';
-    const VEEPOO_UI_CTRL_UUID = 'f0030002-0451-4000-b000-000000000000';
-    const VEEPOO_UI_DATA_UUID = 'f0030003-0451-4000-b000-000000000000';
-    let bluetoothDevice = null;
-    let gattServer = null;
-    let txCharacteristic = null;
-    let uiCtrlCharacteristic = null;
-    let uiDataCharacteristic = null;
-    let lastUiBaseInfo = null;
-    let _ui0x50Waiters = [];
-    let _uiDoogWaiters = [];
-    let watchFaceWritableSupported = false;
-    let watchFaceWritableReason = 'NOT_VERIFIED';
-    let allWriteChars = [];
-    let rxCharacteristics = [];
-    let totalBytesRx = 0;
-
-    let isMmol = false;     // Default: mg/dL
-    let isCelsius = false;  // Default: °F
-
-    let lastGlucoseMg = 0;
-    let lastGlucoseMmol = 0;
-    let lastRawGlucoseMg = 0;
-    let glucoseCalMode = localStorage.getItem('veepoo_glucose_cal_mode') || 'temp_8_3_a1c'; // 'temp_8_3_a1c' | 'custom_clinic' | 'raw_factory'
-    let customClinicOffsetMg = parseFloat(localStorage.getItem('veepoo_clinic_cal_offset') || '41.5');
-    let customClinicLabRefMg = parseInt(localStorage.getItem('veepoo_clinic_lab_ref') || '190');
-    let customClinicRawMg = parseInt(localStorage.getItem('veepoo_clinic_raw_ref') || '150');
-    let isClinicScanRunning = false;
-    let lastBodyC = 0;
-    let lastSkinC = 0;
-    let lastBodyF = 0;
-    let lastSkinF = 0;
-    let lastHeartRate = 0;
-    let lastHR = 0;
-    let lastSystolic = 0;
-    let lastDiastolic = 0;
-    let lastSpO2 = 0;
-    let lastHRV = 0;
-    let lastStress = 0;
-    let lastSteps = 0;
-
-    let sessionTelemetryLogs = [];
-    try {
-      const savedLogs = localStorage.getItem('veepoo_session_telemetry');
-      if (savedLogs) sessionTelemetryLogs = JSON.parse(savedLogs);
-    } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+    // BLE constants and state variables are hoisted cleanly at top of script (CANONICAL GLOBAL STATE INITIALIZATION)
 
     // =========================================================================
     // AUTOMATIC BACKGROUND LINKING (Preconfigured Watch Opens Already Linked)
@@ -13612,9 +13793,8 @@ function switchTab(tabId) {
     }
 
     // =========================================================================
-    // REPORTS TAB
+    // REPORTS TAB (currentReportTimeframe hoisted at top of script)
     // =========================================================================
-    let currentReportTimeframe = 'daily';
     let curveFillEnabled = true;
 
     function toggleCurveFill() {
@@ -14422,12 +14602,12 @@ function switchTab(tabId) {
         if (!isNaN(v) && v > 0) return v;
       }
       try {
-        const cg = localStorage.getItem('veepoo_clinical_goals');
+        const cg = localStorage.getItem('lcars_clinical_goals') || localStorage.getItem('veepoo_clinical_goals');
         if (cg) {
           const p = JSON.parse(cg);
           if (p.stepTarget) return parseInt(p.stepTarget, 10);
         }
-        const vc = localStorage.getItem('veepoo_config');
+        const vc = localStorage.getItem('veepoo_user_config') || localStorage.getItem('veepoo_config');
         if (vc) {
           const p = JSON.parse(vc);
           if (p.stepGoal) return parseInt(p.stepGoal, 10);
@@ -16224,7 +16404,7 @@ function switchTab(tabId) {
       // 1. Attempt to call live backend /api/meal/analyze
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 4000);
+        const timeoutId = setTimeout(() => controller.abort(), 25000);
         const apiHost = window.location.protocol === 'file:' ? 'http://127.0.0.1:8899' : '';
         const resp = await fetch(apiHost + '/api/meal/analyze', {
           method: 'POST',
@@ -16249,23 +16429,22 @@ function switchTab(tabId) {
             data = {
               title: a.meal_name || rawText,
               desc: rawText,
-              calories: (a.calories !== undefined) ? a.calories : 450,
-              netCarbs: (a.net_carbs !== undefined) ? a.net_carbs : 25,
-              totalCarbs: (a.total_carbs !== undefined) ? a.total_carbs : 35,
-              fiber: (a.fiber !== undefined) ? a.fiber : 10,
-              protein: (a.protein !== undefined) ? a.protein : 30,
-              fat: (a.fat !== undefined) ? a.fat : 15,
-              gl: a.glycemic_load || "10 (Low)",
+              calories: (a.calories !== undefined) ? a.calories : 0,
+              netCarbs: (a.net_carbs !== undefined) ? a.net_carbs : 0,
+              totalCarbs: (a.total_carbs !== undefined) ? a.total_carbs : 0,
+              fiber: (a.fiber !== undefined) ? a.fiber : 0,
+              protein: (a.protein !== undefined) ? a.protein : 0,
+              fat: (a.fat !== undefined) ? a.fat : 0,
+              gl: a.glycemic_load || "0 (Zero Data)",
               tradeAlternatives: a.trade_alternatives || [],
-              meetsGoal: a.meets_goal !== undefined ? a.meets_goal : (a.net_carbs <= goals.maxCarbsMeal),
+              meetsGoal: a.meets_goal !== undefined ? a.meets_goal : ((a.net_carbs || 0) <= goals.maxCarbsMeal),
               bom: a.bom || [],
               identified_items: a.identified_items || [],
               is_safe_option_search: a.is_safe_option_search,
               store_complete_items: a.store_complete_items,
               safe_recipes: a.safe_recipes,
               tips: a.gemini_notes ? [a.gemini_notes] : [
-                "Nutrient breakdown verified by Gemini against clinical diabetic baseline.",
-                "High fiber & lean protein buffer blunts postprandial glucose absorption."
+                "Nutrient breakdown grounded against clinical diabetic baseline."
               ],
               glut4: a.glut4_recommendation || (a.net_carbs > goals.maxCarbsMeal ?
                 `<strong>Recommended 30-Minute Brisk GLUT4 Walk starting 20 min post-meal:</strong> Blunts expected +${Math.round((a.net_carbs - goals.maxCarbsMeal)*1.8)} mg/dL spike into target safe band.` :
@@ -16291,7 +16470,7 @@ function switchTab(tabId) {
           }
         });
 
-        if (compList.length >= 2 && /(?:chicken|poultry|turkey|beef|steak|salad|lettuce|tomato|cottage|curd|water)/i.test(rawText)) {
+        if (compList.length >= 2 && /breaded\s+chicken/i.test(rawText) && /(?:cottage|curd)/i.test(rawText)) {
           let cCals = 0, cNet = 0, cFib = 0, cPro = 0, cFat = 0, cFl = 0;
           const parsedIdentified = [];
 
@@ -16774,14 +16953,6 @@ function switchTab(tabId) {
               glut4Peak: "PREDICTED PEAK WITH WALK: 128 MG/DL (SAFE TARGET BAND)"
             };
           }
-        } else if (text.includes("salmon") || text.includes("fish")) {
-          data = POPULAR_MEALS.salmon || DEFAULT_POPULAR_MEALS.salmon;
-        } else if (text.includes("egg") || text.includes("spinach") || text.includes("avocado")) {
-          data = POPULAR_MEALS.breakfast || DEFAULT_POPULAR_MEALS.breakfast;
-        } else if (text.includes("steak") || text.includes("ribeye") || text.includes("beef")) {
-          data = POPULAR_MEALS.steak || DEFAULT_POPULAR_MEALS.steak;
-        } else if (text.includes("oat") || text.includes("meal01")) {
-          data = POPULAR_MEALS.meal01 || DEFAULT_POPULAR_MEALS.meal01;
         } else if (text.includes("red pepper") || text.includes("pizza") || text.includes("pizzeria")) {
           const isWholeLarge = (text.includes("large") || text.includes("whole") || text.includes("entire") || text.includes("pie") || text.includes("14-inch") || text.includes("14 inch")) && !(text.includes("1 slice") || text.includes("one slice") || text.includes("per slice") || text.includes("one of 8") || text.includes("1 of 8"));
           const pCals = isWholeLarge ? 2780 : 348;
@@ -16807,7 +16978,7 @@ function switchTab(tabId) {
             meetsGoal: meets,
             tips: [
               `📍 LOCATED: Red Pepper Pizzeria & Pasta, 515 Main St, Sultan, WA 98294. Verified 14-inch Large Pizza (Pepperoni, Canadian Bacon, Pineapple, Black Olives) with 32 oz Fountain Diet Coke (${portionLabel}).`,
-              `Verified Gemini Restaurant Nutrition: ${pCals} kcal • ${pCarbs}g Total Carbs • ${pNetC}g Net Carbs • ${pFib}g Fiber • ${pPro}g Protein • ${pFat}g Fat.`,
+              `Verified Restaurant Nutrition: ${pCals} kcal • ${pCarbs}g Total Carbs • ${pNetC}g Net Carbs • ${pFib}g Fiber • ${pPro}g Protein • ${pFat}g Fat.`,
               meets ? `✅ 1 Slice (26.8g Net Carbs) complies with your ${goals.maxCarbsMeal}g clinical diabetic ceiling.` : `🚨 FULL PIE EXCEEDS CLINICAL CEILING BY +${Math.round(pNetC - goals.maxCarbsMeal)}g NET CARBS! Severe 4+ hour glycemic excursion anticipated.`,
               "🥤 Accompanying 32 oz Fountain Diet Coke adds 0 kcal and 0g carbs (105mg sodium), providing volume hydration without glycemic burden."
             ],
@@ -16815,7 +16986,11 @@ function switchTab(tabId) {
               "<strong>20-Minute Ambulatory Walk:</strong> Gentle movement 20 minutes post-meal maintains flat trajectory in 80–120 mg/dL target zone." :
               `<strong>MANDATORY 50 to 60-Minute Sustained Brisk GLUT4 Walk starting 25 min post-meal:</strong> Required to translocate GLUT4 transporters and blunt expected +${spikeEst} mg/dL glucose surge.`
           };
-        } else if (text.includes("clove") || text.includes("cinnamon") || text.includes("infusion") || text.includes("tisane") || text.includes("coffee") || text.includes("seltzer") || ((text.includes("tea") || text.includes("diet")) && !text.includes("burger") && !text.includes("fry") && !text.includes("fries") && !text.includes("pizza"))) {
+        } else if (
+          (text.includes("clove") || text.includes("cinnamon") || text.includes("infusion") || text.includes("tisane") || text.includes("coffee") || text.includes("seltzer") || text.includes("tea") || text.includes("diet"))
+          && !/\b(?:oat|oats|oatmeal|bagel|bread|soup|sandwich|beef|chicken|sausage|berries|banana|potato|salad|apple|cheese|egg|pizza|burger|taco|fry|fries)\b/.test(text)
+          && !text.includes(",")
+        ) {
           const isCoffee = text.includes("coffee") || text.includes("espresso") || text.includes("americano");
           const isCloveCinn = text.includes("clove") || text.includes("cinnamon");
           const cals = isCoffee ? 4 : (isCloveCinn ? 2 : 0);
@@ -18273,7 +18448,7 @@ function switchTab(tabId) {
     // Supports Daily (24h), Weekly (7d), Monthly (30d), and Yearly (12m)
     // Keeps viewport size down with 320px scroll window; displays 0 for missing data
     // =========================================================================
-    let currentRawDataTimeframe = 'daily';
+    // currentRawDataTimeframe & loadDbWatchLogArchive defined cleanly at top of script
 
     function setRawDataTimeframe(tf) {
       soundButtonPress();
@@ -18518,7 +18693,10 @@ function switchTab(tabId) {
         const resp = await fetch('/api/config/gemini_key', { cache: 'no-store' });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
-        if (data.configured) {
+        if (data.proxy_configured) {
+          lbl.textContent = 'LIVE GEMINI PROXY ACTIVE (ZERO USER KEY)';
+          lbl.style.color = '#16a34a';
+        } else if (data.configured) {
           lbl.textContent = `USDA LIVE + GEMINI ARMED (${data.masked})`;
           lbl.style.color = '#16a34a';
         } else {
@@ -18551,44 +18729,6 @@ function switchTab(tabId) {
       }
     }
     setTimeout(runBfmAutoSetup, 900);
-
-    async function saveGeminiApiKey() {
-      const inp = document.getElementById('cfgGeminiApiKey');
-      const k = inp ? inp.value.trim() : '';
-      if (!k) {
-        if (typeof showToast === 'function') showToast('Paste a Gemini API key first (or click Clear Key).');
-        return;
-      }
-      try {
-        const resp = await fetch('/api/config/gemini_key', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ api_key: k })
-        });
-        const data = await resp.json();
-        if (inp) inp.value = '';
-        await loadGeminiApiKeyStatus();
-        if (typeof showToast === 'function') showToast(`✓ Live Gemini API Key saved (${data.masked})`);
-      } catch (e) {
-        console.warn('[MIL-SPEC HANDLED FAULT] saveGeminiApiKey failed:', e);
-      }
-    }
-
-    async function clearGeminiApiKey() {
-      try {
-        await fetch('/api/config/gemini_key', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ api_key: '' })
-        });
-        const inp = document.getElementById('cfgGeminiApiKey');
-        if (inp) inp.value = '';
-        await loadGeminiApiKeyStatus();
-        if (typeof showToast === 'function') showToast('Gemini API Key cleared (using local regional engine).');
-      } catch (e) {
-        console.warn('[MIL-SPEC HANDLED FAULT] clearGeminiApiKey failed:', e);
-      }
-    }
     setTimeout(loadGeminiApiKeyStatus, 500);
 
     function syncExportPageWithConfig() {
@@ -20193,8 +20333,7 @@ Patient`;
     // -------------------------------------------------------------------------
     // 4. SINGLE TALL SYNCHRONIZED MULTI-MEASUREMENT TIMELINE CHART
     // -------------------------------------------------------------------------
-    let currentTallChartTimeframe = 'daily';
-    let currentGlobalTimeframe = 'daily';
+    // currentTallChartTimeframe & currentGlobalTimeframe hoisted cleanly at top of script
 
     function setTallChartTimeframe(tf) {
       soundButtonPress();
@@ -20246,8 +20385,7 @@ Patient`;
       }
     }
 
-    // Synchronized multi-lane dataset generator
-    let cached2DayTimeline = null;
+    // Synchronized multi-lane dataset generator (cached2DayTimeline hoisted at top of script)
 
     async function fetchServer2DayTimeline() {
       try {
@@ -24158,6 +24296,7 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
         const battVal = (data.ble && typeof data.ble.battery_pct === 'number' && data.ble.battery_pct > 0)
           ? data.ble.battery_pct
           : ((vitals.BATTERY && vitals.BATTERY.value1 > 0) ? vitals.BATTERY.value1 : (typeof lastBattery !== 'undefined' && lastBattery > 0 ? lastBattery : 0));
+        if (battVal > 0) lastBattery = Math.round(battVal);
         const elBatt = document.getElementById('lblRibbonBattery');
         if (elBatt) {
           elBatt.textContent = `${Math.round(battVal)}%`;

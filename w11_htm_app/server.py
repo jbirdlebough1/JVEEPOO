@@ -671,7 +671,36 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.84"
+APK_VERSION = "0.1.85"
+
+
+def get_gemini_proxy_url():
+    """Returns optional zero-user-key Gemini proxy URL from env, SQLite sync_state, or local file."""
+    env_url = (os.environ.get("GEMINI_PROXY_URL") or "").strip()
+    if env_url:
+        return env_url
+    try:
+        with db_lock:
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("SELECT value FROM sync_state WHERE key = 'gemini_proxy_url'")
+            row = cur.fetchone()
+            conn.close()
+        db_url = (row[0] or "").strip() if row else ""
+        if db_url:
+            return db_url
+    except Exception as e:
+        print(f"[MIL-SPEC HANDLED FAULT] get_gemini_proxy_url failed: {e}")
+    drop_file = os.path.join(BASE_DIR, "gemini_proxy.local")
+    if os.path.exists(drop_file):
+        try:
+            with open(drop_file, "r", encoding="utf-8") as fp:
+                local_url = fp.read().strip()
+            if local_url:
+                return local_url
+        except Exception as e:
+            print(f"[MIL-SPEC HANDLED FAULT] gemini_proxy.local read failed: {e}")
+    return ""
 
 
 def _is_private_lan_ip(ip_str):
@@ -705,8 +734,9 @@ def get_system_setup_status():
             print(f"[MIL-SPEC HANDLED FAULT] read .apk_lan_ip failed: {e}")
     apk_ip_matches = bool(apk_ready and apk_lan_ip == lan_ip)
     k = get_gemini_api_key()
+    proxy_url = get_gemini_proxy_url()
     env_k = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
-    src = "ENV" if env_k else ("DB" if k else "NONE")
+    src = "PROXY" if proxy_url else ("ENV" if env_k else ("DB" if k else "NONE"))
     reg_cells = 0
     try:
         with db_lock:
@@ -725,7 +755,8 @@ def get_system_setup_status():
         "apk_lan_ip": apk_lan_ip,
         "apk_ip_matches": apk_ip_matches,
         "apk_version": APK_VERSION,
-        "gemini_configured": bool(k),
+        "gemini_proxy_configured": bool(proxy_url),
+        "gemini_configured": bool(k or proxy_url),
         "gemini_masked": _mask_gemini_key(k),
         "gemini_source": src,
         "w11_bt_toast_suppressed": True,
@@ -748,9 +779,10 @@ def run_idempotent_auto_setup():
 
 
 def call_live_gemini_nutrition(meal_name, custom_notes="", photo_data=""):
-    """Call Google Gemini 2.5 Flash with Google Search grounding when an API key is configured."""
+    """Call Google Gemini 2.5 Flash (+ Google Search Grounding) via zero-key proxy or configured API key."""
+    proxy_url = get_gemini_proxy_url()
     api_key = get_gemini_api_key()
-    if not api_key:
+    if not proxy_url and not api_key:
         return None
     try:
         import urllib.request
@@ -797,9 +829,9 @@ def call_live_gemini_nutrition(meal_name, custom_notes="", photo_data=""):
             "tools": [{"google_search": {}}],
             "generationConfig": {"temperature": 0.2},
         }).encode("utf-8")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+        url = proxy_url if proxy_url else f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
         req = urllib.request.Request(url, data=req_body, headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=18) as resp:
+        with urllib.request.urlopen(req, timeout=20) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
         text_out = ""
         for cand in raw.get("candidates", []):
@@ -874,7 +906,7 @@ def _parse_meal_query_and_venue(raw_text):
             if re.search(r"\b\d{5}\b|\b(?:wa|or|ca|id|ny|tx|fl)\b|bakery|restaurant|resturant|pizzeria|cafe|diner|drive-?in|bistro|grill|kitchen|deli|market|house|sultan", head, re.I):
                 venue = head
                 food_text = ", ".join(parts[1:])
-    paired_re = re.compile(r"\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks|cream)\s+(and|&|with)\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy)\b", re.I)
+    paired_re = re.compile(r"\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks|cream|mashed\s+potato(?:es)?)\s+(and|&|with)\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy)\b", re.I)
     guarded = paired_re.sub(lambda m: f"{m.group(1)}__PAIR_{m.group(2).strip().upper()}___{m.group(3)}", food_text)
     raw_items = re.split(r"[,;+]|\b(?:and|with|plus)\b", guarded, flags=re.I)
     items = []
@@ -882,35 +914,44 @@ def _parse_meal_query_and_venue(raw_text):
         restored = re.sub(r"__PAIR_([A-Z]+)___", lambda m: f" {m.group(1).lower()} ", s).strip()
         if restored:
             items.append(restored)
-    return venue, items[:6]
+    return venue, items[:12]
 
 
 def _clean_food_component_py(comp):
     raw = _normalize_food_typos_py(str(comp or "").strip())
     low = raw.lower()
-    if re.match(r"^(?:\d+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|diet\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|tea\s+\d+\s*oz|coffee\s+\d+\s*oz)$", low):
-        return {"is_zero_drink": True, "query": raw, "portion_scale": 1.0, "note": f"{raw} (0 kcal, 0g net carbs)"}
+    if re.match(r"^(?:[\d.]+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|club soda|diet\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|(?:water|tea|coffee|diet\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper))\s+\d+(?:\.\d+)?\s*(?:fl\s*)?oz)$", low):
+        return {"is_zero_drink": True, "query": raw, "portion_scale": 1.0, "oz_val": None, "note": f"{raw} (0 kcal, 0g net carbs)"}
     scale = 1.0
     if re.search(r"\bhalf\b|\b1/2\b", low):
         scale = 0.5
-    elif re.search(r"\b(?:two|2)\b", low) and not re.search(r"\b2%", low):
+    elif re.search(r"\b(?:two|2)\b", low) and not re.search(r"\b2%\b|\b2\s*oz\b", low):
         scale = 2.0
-    elif re.search(r"\b(?:three|3)\b", low):
+    elif re.search(r"\b(?:three|3)\b", low) and not re.search(r"\b3\s*oz\b", low):
         scale = 3.0
+    elif re.search(r"\b(?:four|4)\b", low) and not re.search(r"\b4\s*oz\b", low):
+        scale = 4.0
     m_tbsp = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:tbsp|tablespoons?|pats?)\b", low)
     m_tsp = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:tsp|teaspoons?)\b", low)
     m_oz = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b", low)
+    m_cup = re.search(r"\b(1/2|\d+(?:\.\d+)?)\s*cups?\b", low)
+    oz_val = None
     if m_tbsp:
         scale = max(0.25, min(6.0, float(m_tbsp.group(1))))
     elif m_tsp:
         scale = max(0.15, min(6.0, float(m_tsp.group(1)) / 3.0))
-    elif m_oz and 0 < float(m_oz.group(1)) <= 16:
-        scale = max(0.25, min(4.0, float(m_oz.group(1)) / 3.5))
-    q = re.sub(r"^\s*(?:one|two|three|four|half|1/2|1|2|3|4|a|an)\b\s*", " ", raw, flags=re.I)
-    q = re.sub(r"\b(?:small|medium|large|regular|homemade)?\s*(?:slice|slices|piece|pieces|bowl|cup|cups|serving|servings|order|tbsp|tablespoons?|tsp|teaspoons?|pats?)\s*(?:of)?\b", " ", q, flags=re.I)
+    elif m_cup:
+        cv = 0.5 if m_cup.group(1) == "1/2" else float(m_cup.group(1))
+        scale = max(0.25, min(6.0, cv))
+    elif m_oz and 0 < float(m_oz.group(1)) <= 32:
+        oz_val = float(m_oz.group(1))
+        scale = max(0.25, min(8.0, oz_val / 3.5))
+    q = re.sub(r"\bgrill\s+cheese\b", "grilled cheese", raw, flags=re.I)
+    q = re.sub(r"^\s*(?:one|two|three|four|half|1/2|1|2|3|4|a|an)\b\s*", " ", q, flags=re.I)
+    q = re.sub(r"\b(?:small|medium|large|regular|homemade)?\s*(?:slice|slices|piece|pieces|bowl|cup|cups|serving|servings|order|tbsp|tablespoons?|tsp|teaspoons?|pats?)\s*(?:of\b)?", " ", q, flags=re.I)
     q = re.sub(r"\b\d+(?:\.\d+)?\s*(?:fl\s*oz|oz|grams?|g|ml)\b", " ", q, flags=re.I)
     q = re.sub(r"\s+", " ", q).strip()
-    return {"is_zero_drink": False, "query": q or raw, "portion_scale": scale, "note": ""}
+    return {"is_zero_drink": False, "query": q or raw, "portion_scale": scale, "oz_val": oz_val, "note": ""}
 
 
 def _nominatim_locate_venue(venue_query):
@@ -933,23 +974,41 @@ _USDA_SERVER_COOLDOWN_UNTIL = 0.0
 
 # Exact published USDA SR Legacy references for verified everyday staples/condiments (used only when live APIs throttle/fail)
 _USDA_SR_LEGACY_STAPLES = (
-    ({"whole wheat bagel", "wheat bagel"}, "Whole Wheat Bagel (USDA SR Legacy #172669)", "1 medium bagel (98g)", 98.0, 245, 48.0, 4.0, 10.0, 1.5),
-    ({"plain bagel", "bagel", "everything bagel", "sesame bagel"}, "Plain Bagel (USDA SR Legacy #172666)", "1 medium bagel (98g)", 98.0, 270, 53.0, 2.3, 10.5, 1.6),
-    ({"butter", "salted butter", "unsalted butter"}, "Butter (USDA SR Legacy #173410)", "1 tbsp (14g)", 14.0, 102, 0.0, 0.0, 0.1, 11.5),
-    ({"cream cheese"}, "Cream Cheese (USDA SR Legacy #173418)", "1 tbsp (15g)", 15.0, 51, 0.8, 0.0, 0.9, 5.0),
-    ({"peanut butter"}, "Peanut Butter (USDA SR Legacy #172470)", "2 tbsp (32g)", 32.0, 190, 7.0, 2.0, 7.0, 16.0),
-    ({"whole wheat bread", "whole wheat toast", "wheat bread", "wheat toast"}, "Whole Wheat Bread (USDA SR Legacy #172688)", "1 slice (32g)", 32.0, 81, 13.8, 1.9, 4.0, 1.1),
-    ({"olive oil"}, "Olive Oil (USDA SR Legacy #171413)", "1 tbsp (14g)", 14.0, 119, 0.0, 0.0, 0.0, 13.5),
+    ({"whole wheat bagel", "wheat bagel"}, "Whole Wheat Bagel (USDA SR Legacy #172669)", "1 medium bagel (98g)", 98.0, 245, 48.0, 4.0, 10.0, 1.5, False),
+    ({"plain bagel", "bagel", "everything bagel", "sesame bagel"}, "Plain Bagel (USDA SR Legacy #172666)", "1 medium bagel (98g)", 98.0, 270, 53.0, 2.3, 10.5, 1.6, False),
+    ({"butter", "salted butter", "unsalted butter"}, "Butter (USDA SR Legacy #173410)", "1 tbsp (14g)", 14.0, 102, 0.0, 0.0, 0.1, 11.5, False),
+    ({"cream cheese"}, "Cream Cheese (USDA SR Legacy #173418)", "1 tbsp (15g)", 15.0, 51, 0.8, 0.0, 0.9, 5.0, False),
+    ({"peanut butter"}, "Peanut Butter (USDA SR Legacy #172470)", "2 tbsp (32g)", 32.0, 190, 7.0, 2.0, 7.0, 16.0, False),
+    ({"whole wheat bread", "whole wheat toast", "wheat bread", "wheat toast"}, "Whole Wheat Bread (USDA SR Legacy #172688)", "1 slice (32g)", 32.0, 81, 13.8, 1.9, 4.0, 1.1, False),
+    ({"olive oil"}, "Olive Oil (USDA SR Legacy #171413)", "1 tbsp (14g)", 14.0, 119, 0.0, 0.0, 0.0, 13.5, False),
+    ({"fresh berries", "mixed berries", "berries"}, "Mixed Fresh Berries (USDA SR Legacy #171711)", "1 cup (148g)", 148.0, 70, 17.0, 5.0, 1.0, 0.5, False),
+    ({"turkey sausage", "turkey sausage link", "turkey sausage links"}, "Turkey Sausage Link (USDA SR Legacy #174566)", "1 link (28g)", 28.0, 55, 0.5, 0.0, 5.5, 3.5, False),
+    ({"banana"}, "Banana (USDA SR Legacy #173944)", "1 medium (118g)", 118.0, 105, 27.0, 3.1, 1.3, 0.4, False),
+    ({"steel cut oats", "steel cut oatmeal", "oatmeal", "oats"}, "Steel-Cut Oats, Cooked (USDA SR Legacy #173905)", "1 cup cooked (240g)", 240.0, 170, 29.0, 4.0, 6.0, 3.0, False),
+    ({"flax seed", "flaxseed", "flax seeds", "ground flax"}, "Flaxseed, Ground (USDA SR Legacy #169414)", "1 tbsp (10g)", 10.0, 55, 3.0, 2.8, 1.9, 4.3, False),
+    ({"cinnamon", "ground cinnamon"}, "Cinnamon, Ground (USDA SR Legacy #171320)", "1 tsp (2.6g)", 2.6, 6, 2.1, 1.4, 0.1, 0.0, False),
+    ({"unsweetened oat milk", "oat milk"}, "Unsweetened Oat Milk (USDA FDC)", "1 cup (240ml)", 240.0, 45, 7.0, 2.0, 1.0, 1.5, False),
+    ({"beef barley soup", "beef vegetable soup", "barley soup"}, "Beef Barley Soup (USDA FDC)", "1 bowl (245g)", 245.0, 170, 20.0, 3.5, 11.0, 5.0, False),
+    ({"grilled cheese sandwich", "grilled cheese", "grill cheese sandwich", "grill cheese"}, "Grilled Cheese Sandwich (USDA FNDDS)", "1 sandwich (115g)", 115.0, 370, 29.0, 2.0, 15.0, 21.0, False),
+    ({"apple"}, "Fresh Apple (USDA SR Legacy #171688)", "1 medium (182g)", 182.0, 95, 25.0, 4.4, 0.5, 0.3, False),
+    ({"ground beef", "lean ground beef", "hamburger patty"}, "Ground Beef 85% Lean Cooked (USDA SR Legacy #174036)", "1 oz cooked (28.35g)", 28.35, 61, 0.0, 0.0, 7.3, 3.4, True),
+    ({"spinach salad", "garden salad"}, "Spinach Garden Salad (USDA SR Legacy)", "1 oz (28.35g)", 28.35, 10, 1.2, 0.7, 0.8, 0.2, True),
+    ({"mashed potato with gravy", "mashed potatoes with gravy", "mashed potato", "mashed potatoes"}, "Mashed Potatoes with Gravy (USDA FNDDS)", "1 oz (28.35g)", 28.35, 33, 5.0, 0.4, 0.6, 1.2, True),
 )
 
 
-def _lookup_usda_staple_reference(query_text, portion_scale=1.0):
+def _lookup_usda_staple_reference(query_text, portion_scale=1.0, oz_val=None):
     ql = re.sub(r"\s+", " ", (query_text or "").lower()).strip()
-    for aliases, desc, srv_lbl, grams, kcal, carbs, fib, pro, fat in _USDA_SR_LEGACY_STAPLES:
+    for aliases, desc, srv_lbl, grams, kcal, carbs, fib, pro, fat, per_oz in _USDA_SR_LEGACY_STAPLES:
         if ql in aliases:
-            sc = max(0.25, min(6.0, float(portion_scale or 1.0)))
-            g_tot = round(grams * sc)
-            lbl = f"{srv_lbl} x{sc:g} ({g_tot}g)" if sc != 1.0 else srv_lbl
+            if per_oz:
+                sc = max(0.5, min(32.0, float(oz_val if oz_val is not None else 4.0)))
+                g_tot = round(grams * sc)
+                lbl = f"{sc:g} oz ({g_tot}g)"
+            else:
+                sc = max(0.25, min(6.0, float(portion_scale or 1.0)))
+                g_tot = round(grams * sc)
+                lbl = f"{srv_lbl} x{sc:g} ({g_tot}g)" if sc != 1.0 else srv_lbl
             return {
                 "desc": desc,
                 "srv_lbl": lbl,
@@ -1083,7 +1142,7 @@ def _search_openfoodfacts_component(query_text):
     ]
     for url in endpoints:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.84"})
+            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.85"})
             with urllib.request.urlopen(req, timeout=7) as r:
                 data = json.loads(r.read().decode("utf-8", errors="ignore"))
             products = data.get("hits") or data.get("products") or []
@@ -1100,7 +1159,7 @@ def _search_openfoodfacts_component(query_text):
                     continue
                 try:
                     pu = f"https://world.openfoodfacts.org/api/v2/product/{urllib.parse.quote(str(code))}.json?fields=product_name,serving_size,serving_quantity,nutriments"
-                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.84"})
+                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.85"})
                     with urllib.request.urlopen(preq, timeout=6) as pr:
                         pd = json.loads(pr.read().decode("utf-8", errors="ignore"))
                     res = _extract_off_nutriments_py(pd.get("product"), pname_hint or query_text, query_text=query_text)
@@ -1143,7 +1202,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         if time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
             try:
                 url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=" + urllib.parse.quote(comp)
-                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.84"})
+                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.85"})
                 with urllib.request.urlopen(req, timeout=6) as r:
                     data = json.loads(r.read().decode("utf-8", errors="ignore"))
                 foods = data.get("foods") or []
@@ -1226,7 +1285,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
                 print(f"[MIL-SPEC HANDLED FAULT] Server USDA component lookup failed for '{comp}': {e}")
 
         if not found_row:
-            found_row = _lookup_usda_staple_reference(comp, p_scale)
+            found_row = _lookup_usda_staple_reference(comp, p_scale, cleaned.get("oz_val"))
 
         if not found_row:
             off_row = _search_openfoodfacts_component(comp)
@@ -1312,11 +1371,9 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
 
 def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
     """
-    Simulates Gemini Multimodal Vision & Vendor Nutritional Scraping.
-    Locates vendor dietary disclosures (Taco Time NW, Dick's Drive-In, Taco Time Northwest, etc.),
-    computes exact macros, verifies against 45g diabetic net carb ceiling,
-    calculates projected glucose spike, financial dollar costs,
-    offers harm-reduction trade choices, and prescribes GLUT4 walking activity.
+    Evaluates meals and vendor menu items using Google Gemini (when configured via proxy/key),
+    verified venue disclosures (Red Pepper Sultan WA, Taco Time NW, Dick's Drive-In, Costco),
+    and zero-account USDA FoodData Central / Open Food Facts / USDA SR Legacy lookups.
     """
     if custom_notes and custom_notes.strip().lower() != meal_name.strip().lower():
         text = f"{meal_name}, {custom_notes}".lower()
@@ -1435,7 +1492,7 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
         else:
             components_split.append(rc)
 
-    has_multi_items = len(components_split) >= 2 and any(w in text for w in ["chicken", "salad", "cottage", "curd", "turkey", "beef", "fish", "lettuce", "tomato", "water"])
+    has_multi_items = len(components_split) >= 2 and ("chicken" in text) and ("cottage" in text or "curd" in text)
     if has_multi_items:
         parsed_comps = []
         tot_cals = 0
@@ -3112,7 +3169,12 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
         "fish and chips", "cod", "salmon", "chowder", "onion ring", "tater tot", "mashed potato",
         "baked potato", "honey mustard", "bbq", "ranch", "breadstick", "tortilla", "nacho", "queso"
     ]
-    if any(k in text for k in restaurant_keywords):
+    is_home_weighed_meal = bool(
+        re.search(r"\b\d+(?:\.\d+)?\s*oz\b", text)
+        and "," in text
+        and not any(w in text for w in ["tavern", "diner", "pub", "bubba", "restaurant", "drive-in", "drivein", "tenders", "wings", "alfredo", "fries", "onion ring", "pizza", "burrito", "taco", "sub", "hoagie"])
+    )
+    if not is_home_weighed_meal and any(k in text for k in restaurant_keywords):
         r_comps = []
         # A. BEVERAGES
         has_diet = any(w in text for w in ["diet", "zero sugar", "unsweet", "water", "seltzer", "coke zero", "pepsi zero", "sugar free", "no sugar", "black coffee", "americano", "tea"]) and not any(w in text for w in ["sweet tea", "milkshake", "shake", "frappe"])
@@ -3402,115 +3464,41 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
                 "glut4_recommendation": f"<strong>{max(20, min(60, round(net_c_sum * 0.5)))}-Minute Brisk GLUT4 Walk starting 20 min post-meal:</strong> Directly translocates GLUT4 transporters to muscle membranes, blunting projected +{spk} mg/dL glucose surge."
             }
 
-# 7. General Semantic Parser for Unknown Vendors or Custom Meals
+    # 7. Grounded Multi-Component USDA / Open Food Facts / Zero-Data Guard
     else:
-        # Zero-Data Reality Principle for Unrecognized / Insufficient Nutrition Queries:
-        # If food items or ingredients cannot be verified, display 0 and prompt for detailed information.
-        matched_any = False
-        est_carbs = 0.0
-        est_cals = 0
-        est_protein = 0.0
-        est_fat = 0.0
-        est_fiber = 0.0
-        est_cost = "0.00"
-
-        if any(w in text for w in ["fry", "fries", "frys", "tots", "tater tots", "rings", "onion ring"]):
-            matched_any = True; est_carbs = 53.0; est_cals = 480; est_fiber = 5.0; est_protein = 5.0; est_fat = 24.0; est_cost = "6.50"
-        elif any(w in text for w in ["chicken tender", "chicken tenders", "chicken finger", "chicken fingers", "fried chicken", "nugget", "nuggets"]):
-            matched_any = True; est_carbs = 23.0; est_cals = 420; est_fiber = 1.0; est_protein = 36.0; est_fat = 22.0; est_cost = "11.50"
-        elif any(w in text for w in ["pizza", "pasta", "spaghetti", "macaroni", "lasagna", "bread", "sub", "hoagie", "noodle"]):
-            matched_any = True; est_carbs = 72.0; est_cals = 780; est_fiber = 4.0; est_protein = 22.0; est_fat = 26.0; est_cost = "13.25"
-        elif any(w in text for w in ["rice", "fried rice", "chow mein", "teriyaki", "sushi", "roll"]):
-            matched_any = True; est_carbs = 68.0; est_cals = 650; est_fiber = 3.0; est_protein = 24.0; est_fat = 16.0; est_cost = "14.00"
-        elif any(w in text for w in ["taco", "burrito", "enchilada", "quesadilla", "nacho", "fajita"]):
-            matched_any = True; est_carbs = 62.0; est_cals = 720; est_fiber = 8.0; est_protein = 28.0; est_fat = 34.0; est_cost = "12.50"
-        elif any(w in text for w in ["nut", "almond", "walnut", "pecan", "pistachio", "seed"]):
-            matched_any = True; est_carbs = 4.0; est_cals = 175; est_fiber = 3.0; est_protein = 6.0; est_fat = 15.0; est_cost = "2.50"
-        elif "string cheese" in text or "cheese stick" in text or ("cheese" in text and "cream cheese" not in text and not any(x in text for x in ["sandwich", "burger", "pizza", "mac", "panini", "melt", "grilled", "quesadilla", "bagel", "bread", "toast", "muffin", "croissant"])) or "snack" in text:
-            matched_any = True; est_carbs = 1.0; est_cals = 110; est_fiber = 0.0; est_protein = 7.0; est_fat = 9.0; est_cost = "1.25"
-        elif "granola" in text:
-            matched_any = True; est_carbs = 26.0; est_cals = 220; est_fiber = 5.0; est_protein = 6.0; est_fat = 8.0; est_cost = "26g Net Carbs"
-        elif any(w in text for w in ["berry", "berries", "strawberry", "blueberry", "raspberry", "blackberry"]):
-            matched_any = True; est_carbs = 8.0; est_cals = 50; est_fiber = 4.0; est_protein = 1.0; est_fat = 0.5; est_cost = "2.00"
-        elif any(re.search(r"\b" + re.escape(w) + r"s?\b", text) for w in ["apple", "banana", "orange", "fruit"]) and "pineapple" not in text:
-            matched_any = True; est_carbs = 19.0; est_cals = 85; est_fiber = 3.0; est_protein = 0.5; est_fat = 0.2; est_cost = "1.00"
-        elif any(w in text for w in ["soup", "broth"]):
-            matched_any = True; est_carbs = 4.0; est_cals = 65; est_fiber = 1.0; est_protein = 5.0; est_fat = 2.0; est_cost = "3.50"
-        elif any(w in text for w in ["egg", "eggs", "omelet"]):
-            matched_any = True; est_carbs = 1.0; est_cals = 140; est_fiber = 0.0; est_protein = 12.0; est_fat = 10.0; est_cost = "1.50"
-        elif any(w in text for w in ["salad", "greens", "keto", "cauliflower", "broccoli", "spinach"]):
-            matched_any = True; est_carbs = 12.0; est_cals = 380; est_fiber = 9.0; est_protein = 34.0; est_fat = 20.0; est_cost = "11.00"
-        elif any(w in text for w in ["steak", "beef", "ribeye", "sirloin", "roast", "pork"]):
-            matched_any = True; est_carbs = 8.0; est_cals = 580; est_fiber = 2.0; est_protein = 46.0; est_fat = 36.0; est_cost = "16.50"
-        elif any(w in text for w in ["salmon", "fish", "halibut", "cod", "tuna", "seafood", "shrimp"]):
-            matched_any = True; est_carbs = 6.0; est_cals = 420; est_fiber = 2.0; est_protein = 42.0; est_fat = 18.0; est_cost = "15.00"
-
         title_display = meal_name.strip() if meal_name.strip() else "Unidentified Meal"
         if len(title_display) > 0:
             title_display = title_display[0].upper() + title_display[1:]
 
-        if not matched_any:
-            usda_res = call_public_usda_nutrition(meal_name, custom_notes)
-            if usda_res:
-                return usda_res
-            # Pure Zero-Data Reality Principle: zero out and prompt user
-            return {
-                "meal_name": title_display,
-                "vendor_matched": "Information Insufficient — Need Detailed Restaurant & Serving Information",
-                "photo_filename": "meal_uploaded_capture.jpg",
-                "calories": 0,
-                "net_carbs": 0.0,
-                "total_carbs": 0.0,
-                "fiber": 0.0,
-                "protein": 0.0,
-                "fat": 0.0,
-                "glycemic_load": "0 (Zero Data)",
-                "estimated_cost": "0.00",
-                "meets_goal": True,
-                "projected_spike": "+0 mg/dL (Awaiting Details)",
-                "identified_items": [],
-                "gemini_notes": "I need more detailed information, please update and hit estimate. Specify restaurant name, portion size (e.g., 1 slice, 14-inch whole pie), and specific toppings or ingredients.",
-                "tips": [
-                    "I need more detailed information, please update and hit estimate.",
-                    "Include restaurant name, portion or slice count, and specific preparation style.",
-                    "If restaurant nutrition is unavailable, Gemini will cross-reference 3 similar regional competitors and average/max-bound them."
-                ],
-                "trade_alternatives": [
-                    "Specify exact restaurant name and portion size for tri-source regional benchmarking.",
-                    "Enter portion size (e.g. '1 slice' vs 'large 14-inch pizza') for exact slice-level breakdown."
-                ],
-                "glut4_recommendation": "Awaiting detailed meal description to prescribe kinetic GLUT4 clearance."
-            }
-
-        spike = round(est_carbs * 0.95)
-        walk_min = max(15, min(60, round(est_carbs * 0.45)))
-        meets = est_carbs <= 45.0
-
+        usda_res = call_public_usda_nutrition(meal_name, custom_notes)
+        if usda_res:
+            return usda_res
+        # Pure Zero-Data Reality Principle: zero out and prompt user
         return {
             "meal_name": title_display,
-            "vendor_matched": "Independent Culinary Sourcing & Gemini Nutritional Decomposition",
+            "vendor_matched": "Information Insufficient — Need Detailed Restaurant & Serving Information",
             "photo_filename": "meal_uploaded_capture.jpg",
-            "calories": est_cals,
-            "net_carbs": est_carbs,
-            "total_carbs": est_carbs + est_fiber,
-            "fiber": est_fiber,
-            "protein": est_protein,
-            "fat": est_fat,
-            "glycemic_load": f"{round(est_carbs * 0.4)} (" + ("High Spike Risk" if est_carbs > 45 else "Safe Low-Med") + ")",
-            "estimated_cost": est_cost,
-            "meets_goal": meets,
-            "projected_spike": f"+{spike} to +{spike+15} mg/dL postprandial rise",
-            "identified_items": [
-                {"name": "Primary Protein / Main", "portion": "standard", "net_carbs": round(est_carbs * 0.2), "protein": est_protein, "calories": round(est_cals * 0.5)},
-                {"name": "Carbohydrate / Starch Component", "portion": "standard", "net_carbs": round(est_carbs * 0.7), "fiber": round(est_fiber * 0.5), "calories": round(est_cals * 0.35)},
-                {"name": "Dietary Fiber & Healthy Fats", "portion": "standard", "net_carbs": round(est_carbs * 0.1), "fiber": round(est_fiber * 0.5), "calories": round(est_cals * 0.15)}
+            "calories": 0,
+            "net_carbs": 0.0,
+            "total_carbs": 0.0,
+            "fiber": 0.0,
+            "protein": 0.0,
+            "fat": 0.0,
+            "glycemic_load": "0 (Zero Data)",
+            "estimated_cost": "0.00",
+            "meets_goal": True,
+            "projected_spike": "+0 mg/dL (Awaiting Details)",
+            "identified_items": [],
+            "gemini_notes": "I need more detailed information, please update and hit estimate. Specify restaurant name, portion size (e.g., 1 slice, 14-inch whole pie), and specific toppings or ingredients.",
+            "tips": [
+                "I need more detailed information, please update and hit estimate.",
+                "Include restaurant name, portion or slice count, and specific preparation style."
             ],
-            "gemini_notes": f"Nutritional assessment by Gemini: {est_carbs}g Net Carbs (" + ("Complies with 45g ceiling" if meets else f"Exceeds ceiling by +{round(est_carbs - 45)}g") + f"). Metabolic Burden: {est_carbs}g Net Carbs (Glycemic Load: {round(est_carbs * 0.4)}).",
             "trade_alternatives": [
-                f"Reduce starch portion by half to save {round(est_carbs * 0.35)}g net carbs.",
-                "Ensure accompanying drink is zero sugar / water to avoid liquid glycemic spikes."
+                "Specify exact restaurant name and portion size for grounded lookup.",
+                "Enter individual items separated by commas (e.g., '1 whole wheat bagel, 1 tbsp butter')."
             ],
-            "glut4_recommendation": f"<strong>{walk_min}-Minute Brisk GLUT4 Walk starting 20 min post-meal:</strong> " + ("Directly clears excess glucose without insulin, blunting peak." if not meets else "Keeps glycemic baseline stable in safe target zone.")
+            "glut4_recommendation": "Awaiting detailed meal description to prescribe kinetic GLUT4 clearance."
         }
 
 
@@ -6578,6 +6566,15 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json_response(get_system_setup_status())
             return
 
+        if self.path.startswith("/api/config/gemini_proxy_sync"):
+            peer_ip = self.client_address[0] if self.client_address else ""
+            if not _is_private_lan_ip(peer_ip):
+                self.send_json_response({"error": "Forbidden: LAN / loopback clients only"}, 403)
+                return
+            p_url = get_gemini_proxy_url()
+            self.send_json_response({"configured": bool(p_url), "proxy_url": p_url})
+            return
+
         if self.path.startswith("/api/config/gemini_key_sync"):
             peer_ip = self.client_address[0] if self.client_address else ""
             if not _is_private_lan_ip(peer_ip):
@@ -6589,11 +6586,13 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
 
         if self.path.startswith("/api/config/gemini_key"):
             k = get_gemini_api_key()
+            proxy_url = get_gemini_proxy_url()
             env_k = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
             self.send_json_response({
-                "configured": bool(k),
+                "configured": bool(k or proxy_url),
+                "proxy_configured": bool(proxy_url),
                 "masked": _mask_gemini_key(k),
-                "source": "ENV" if env_k else ("DB" if k else "NONE"),
+                "source": "PROXY" if proxy_url else ("ENV" if env_k else ("DB" if k else "NONE")),
             })
             return
 
@@ -6726,6 +6725,80 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                     "status": r[5]
                 })
             self.send_json_response({"records": records, "count": len(records)})
+
+        elif self.path.startswith("/api/telemetry/records"):
+            parsed = urllib.parse.urlparse(self.path)
+            params = urllib.parse.parse_qs(parsed.query)
+            try:
+                limit = max(1, min(1000, int(params.get("limit", ["200"])[0])))
+            except (ValueError, TypeError) as e:
+                print(f"[MIL-SPEC HANDLED FAULT] /api/telemetry/records limit fallback: {e}")
+                limit = 200
+            try:
+                offset = max(0, int(params.get("offset", ["0"])[0]))
+            except (ValueError, TypeError) as e:
+                print(f"[MIL-SPEC HANDLED FAULT] /api/telemetry/records offset fallback: {e}")
+                offset = 0
+            metric_flt = (params.get("metric", ["ALL"])[0] or "ALL").strip().upper()
+            q_flt = (params.get("q", [""])[0] or "").strip()
+            where_clauses = []
+            where_args = []
+            if metric_flt and metric_flt != "ALL":
+                where_clauses.append("UPPER(metric) = ?")
+                where_args.append(metric_flt)
+            if q_flt:
+                like_pat = f"%{q_flt}%"
+                where_clauses.append("(timestamp LIKE ? OR metric LIKE ? OR COALESCE(status,'') LIKE ? OR COALESCE(mode,'') LIKE ? OR COALESCE(raw_hex,'') LIKE ?)")
+                where_args.extend([like_pat, like_pat, like_pat, like_pat, like_pat])
+            where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+            with db_lock:
+                conn = sqlite3.connect(DB_PATH)
+                cur = conn.cursor()
+                cur.execute("SELECT COUNT(*), MIN(timestamp), MAX(timestamp) FROM vital_records")
+                tot_row = cur.fetchone()
+                total_count = int((tot_row[0] or 0) if tot_row else 0)
+                min_ts = (tot_row[1] or "") if tot_row else ""
+                max_ts = (tot_row[2] or "") if tot_row else ""
+                cur.execute("SELECT metric, COUNT(*) FROM vital_records GROUP BY metric ORDER BY COUNT(*) DESC")
+                metric_counts = [{"metric": str(r[0]), "count": int(r[1])} for r in cur.fetchall() if r[0]]
+                cur.execute(f"SELECT COUNT(*) FROM vital_records {where_sql}", tuple(where_args))
+                filtered_count = int((cur.fetchone()[0] or 0))
+                cur.execute(
+                    f"""SELECT id, timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex, COALESCE(device_id, 'VEE_5010')
+                        FROM vital_records {where_sql}
+                        ORDER BY timestamp DESC, id DESC
+                        LIMIT ? OFFSET ?""",
+                    tuple(where_args) + (limit, offset),
+                )
+                rows = cur.fetchall()
+                conn.close()
+            rec_list = [
+                {
+                    "id": int(r[0]),
+                    "timestamp": r[1] or "",
+                    "metric": r[2] or "",
+                    "value1": r[3],
+                    "value2": r[4],
+                    "unit": r[5] or "",
+                    "progress": r[6] if r[6] is not None else 100,
+                    "status": r[7] or "",
+                    "mode": r[8] or "",
+                    "raw_hex": r[9] or "",
+                    "device_id": r[10] or "VEE_5010",
+                }
+                for r in rows
+            ]
+            self.send_json_response({
+                "status": "OK",
+                "total_count": total_count,
+                "filtered_count": filtered_count,
+                "min_ts": min_ts,
+                "max_ts": max_ts,
+                "metric_counts": metric_counts,
+                "limit": limit,
+                "offset": offset,
+                "records": rec_list,
+            })
 
         elif self.path.startswith("/api/telemetry/latest"):
             parsed = urllib.parse.urlparse(self.path)

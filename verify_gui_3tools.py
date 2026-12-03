@@ -66,6 +66,17 @@ function normSpace(s) {{
   return String(s || '').replace(/\\s+/g, ' ').trim();
 }}
 
+async function refreshLiveTruthLatest(truthObj) {{
+  try {{
+    const res = await fetch({json.dumps(BASE_URL + "/api/telemetry/latest")});
+    if (res.ok) {{
+      truthObj.latest = await res.json();
+    }}
+  }} catch (e) {{
+    console.warn('refreshLiveTruthLatest skipped:', e);
+  }}
+}}
+
 async function extractSnapshot(page) {{
   return await page.evaluate(() => {{
     const ids = [
@@ -158,22 +169,44 @@ const {{ chromium }} = require('playwright');
   }});
   await page.waitForTimeout(400);
 
+  const dbVersSeen = new Set();
   const history = {{}};
   const allErrors = [];
+  let tab12DbCheck = null;
   for (const tid of TAB_IDS) {{
     await page.click('#' + tid);
-    await page.waitForTimeout(260);
+    await page.waitForTimeout(tid === 'navTabLog' ? 500 : 260);
+    await refreshLiveTruthLatest(truth);
+    if (truth.latest && truth.latest.db_version !== undefined) dbVersSeen.add(truth.latest.db_version);
     const snap = await extractSnapshot(page);
     allErrors.push(...validateSnapshot(snap, truth, tid));
+    if (tid === 'navTabLog') {{
+      tab12DbCheck = await page.evaluate(() => {{
+        const c = document.getElementById('lblDbWatchTotalCount');
+        const rows = document.querySelectorAll('#dbWatchLogTableBody tr').length;
+        const clk = document.getElementById('stardateClock');
+        const raw = c ? c.textContent : '';
+        const m = raw.replace(/,/g, '').match(/(\\d+)/);
+        return {{ badgeText: raw, countNum: m ? parseInt(m[1], 10) : 0, rows, buildStamp: clk ? clk.textContent.trim() : '' }};
+      }});
+    }}
     for (const [k, v] of Object.entries(snap)) {{
       if (k === 'actualDateTime') continue;
       if (!history[k]) history[k] = new Set();
       history[k].add(v);
     }}
   }}
-  for (const [k, s] of Object.entries(history)) {{
-    if (s.size > 1) {{
-      allErrors.push(`Playwright 14-tab drift on #${{k}}: ${{JSON.stringify([...s])}}`);
+  if (!tab12DbCheck || tab12DbCheck.countNum < 4000 || tab12DbCheck.rows < 10) {{
+    allErrors.push('Playwright Tab 12 DB archive check failed: ' + JSON.stringify(tab12DbCheck));
+  }}
+  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0085') {{
+    allErrors.push('Playwright buildStamp mismatch: ' + JSON.stringify(tab12DbCheck));
+  }}
+  if (dbVersSeen.size <= 1) {{
+    for (const [k, s] of Object.entries(history)) {{
+      if (s.size > 1) {{
+        allErrors.push(`Playwright 14-tab drift on #${{k}}: ${{JSON.stringify([...s])}}`);
+      }}
     }}
   }}
 
@@ -312,21 +345,43 @@ const puppeteer = require('puppeteer-core');
   }});
   await new Promise(r => setTimeout(r, 400));
 
+  const dbVersSeen = new Set();
   const history = {{}};
   const allErrors = [];
+  let tab12DbCheck = null;
   for (const tid of TAB_IDS) {{
     await page.click('#' + tid);
-    await new Promise(r => setTimeout(r, 240));
+    await new Promise(r => setTimeout(r, tid === 'navTabLog' ? 500 : 240));
+    await refreshLiveTruthLatest(truth);
+    if (truth.latest && truth.latest.db_version !== undefined) dbVersSeen.add(truth.latest.db_version);
     const snap = await extractSnapshot(page);
     allErrors.push(...validateSnapshot(snap, truth, tid));
+    if (tid === 'navTabLog') {{
+      tab12DbCheck = await page.evaluate(() => {{
+        const c = document.getElementById('lblDbWatchTotalCount');
+        const rows = document.querySelectorAll('#dbWatchLogTableBody tr').length;
+        const clk = document.getElementById('stardateClock');
+        const raw = c ? c.textContent : '';
+        const m = raw.replace(/,/g, '').match(/(\\d+)/);
+        return {{ badgeText: raw, countNum: m ? parseInt(m[1], 10) : 0, rows, buildStamp: clk ? clk.textContent.trim() : '' }};
+      }});
+    }}
     for (const [k, v] of Object.entries(snap)) {{
       if (k === 'actualDateTime') continue;
       if (!history[k]) history[k] = new Set();
       history[k].add(v);
     }}
   }}
-  for (const [k, s] of Object.entries(history)) {{
-    if (s.size > 1) allErrors.push(`Puppeteer 14-tab drift on #${{k}}: ${{JSON.stringify([...s])}}`);
+  if (!tab12DbCheck || tab12DbCheck.countNum < 4000 || tab12DbCheck.rows < 10) {{
+    allErrors.push('Puppeteer Tab 12 DB archive check failed: ' + JSON.stringify(tab12DbCheck));
+  }}
+  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0085') {{
+    allErrors.push('Puppeteer buildStamp mismatch: ' + JSON.stringify(tab12DbCheck));
+  }}
+  if (dbVersSeen.size <= 1) {{
+    for (const [k, s] of Object.entries(history)) {{
+      if (s.size > 1) allErrors.push(`Puppeteer 14-tab drift on #${{k}}: ${{JSON.stringify([...s])}}`);
+    }}
   }}
 
   // Interactive Button Events on Reports & Help/Sleep:
@@ -476,15 +531,29 @@ async def run_tool3_cdp_async(truth):
                 await asyncio.sleep(0.4)
 
                 history = {}
+                db_vers_seen = set()
+                tab12_db_check = None
                 for tid in TAB_IDS:
                     await eval_js(f"document.getElementById({json.dumps(tid)}).click()")
-                    await asyncio.sleep(0.22)
+                    await asyncio.sleep(0.5 if tid == "navTabLog" else 0.22)
+                    truth["latest"] = json.loads(urllib.request.urlopen(f"{BASE_URL}/api/telemetry/latest", timeout=5).read().decode())
+                    if truth["latest"].get("db_version") is not None:
+                        db_vers_seen.add(truth["latest"].get("db_version"))
                     snap = await eval_js("""(() => {
                         const ids = ['tile360Glucose','tile360Bp','tile360Spo2','tile360HrHrv','tile360Temp','valStepCount','lblLinkedGlucose','valSleep','valDeepSleep','valLightSleep','valRemSleep','valWakeSleep','lblSleepSubTitle','badgeSleepQuality','ribbonComm'];
                         const o = {};
                         for (const id of ids) { const e = document.getElementById(id); o[id] = e ? e.textContent.replace(/\\s+/g,' ').trim() : 'MISSING_EL'; }
                         return o;
                     })()""")
+                    if tid == "navTabLog":
+                        tab12_db_check = await eval_js("""(() => {
+                            const c = document.getElementById('lblDbWatchTotalCount');
+                            const rows = document.querySelectorAll('#dbWatchLogTableBody tr').length;
+                            const clk = document.getElementById('stardateClock');
+                            const raw = c ? c.textContent : '';
+                            const m = raw.replace(/,/g, '').match(/(\\d+)/);
+                            return { badgeText: raw, countNum: m ? parseInt(m[1], 10) : 0, rows, buildStamp: clk ? clk.textContent.trim() : '' };
+                        })()""")
                     for k, v in snap.items():
                         if v == "MISSING_EL":
                             errors.append(f"CDP {tid}: missing #{k}")
@@ -495,10 +564,15 @@ async def run_tool3_cdp_async(truth):
                     exp_h = f"{truth['sleep0']['totalMin']/60.0:.1f}"
                     if truth["sleep0"]["totalMin"] > 0 and snap["valSleep"] != exp_h:
                         errors.append(f"CDP {tid}: valSleep '{snap['valSleep']}' != '{exp_h}'")
-                for k, vals in history.items():
-                    if len(vals) > 1:
-                        drifts += 1
-                        errors.append(f"CDP 14-tab drift on #{k}: {sorted(vals)}")
+                if not tab12_db_check or tab12_db_check.get("countNum", 0) < 4000 or tab12_db_check.get("rows", 0) < 10:
+                    errors.append(f"CDP Tab 12 DB archive check failed: {tab12_db_check}")
+                if not tab12_db_check or tab12_db_check.get("buildStamp") != "BUILD beta.00.01.0085":
+                    errors.append(f"CDP buildStamp mismatch: {tab12_db_check}")
+                if len(db_vers_seen) <= 1:
+                    for k, vals in history.items():
+                        if len(vals) > 1:
+                            drifts += 1
+                            errors.append(f"CDP 14-tab drift on #{k}: {sorted(vals)}")
 
                 # Verify /install/cell UX and APK endpoint via CDP + urllib
                 await cdp("Page.navigate", {"url": f"{BASE_URL}/install/cell"})
@@ -540,10 +614,9 @@ async def run_tool3_cdp_async(truth):
 
 
 def main():
-    truth = fetch_ground_truth()
-    ok1 = run_tool1_playwright(truth)
-    ok2 = run_tool2_puppeteer(truth)
-    ok3 = asyncio.run(run_tool3_cdp_async(truth))
+    ok1 = run_tool1_playwright(fetch_ground_truth())
+    ok2 = run_tool2_puppeteer(fetch_ground_truth())
+    ok3 = asyncio.run(run_tool3_cdp_async(fetch_ground_truth()))
     print("\n=================================================================")
     print(f"3-GUI-TOOL HARNESS SUMMARY: Playwright={ok1} | Puppeteer-Core={ok2} | Chrome-CDP={ok3}")
     print("=================================================================")

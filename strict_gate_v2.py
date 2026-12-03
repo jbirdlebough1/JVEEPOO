@@ -512,8 +512,64 @@ def run_gate():
         log_fail(f"'half whole wheat bagel with cream cheese' returned invalid calories: {_bag3['calories']}")
     log_pass(f"Thermodynamic nutrition guards passed (corrupt Spread rejected; whear bagle={_bag1['calories']} kcal, bagel+butter={_bag2['calories']} kcal, half+cc={_bag3['calories']} kcal).")
 
+    # CHECK 23: JS GLOBAL INITIALIZATION, ZERO TDZ, ZERO STALE BUILD STAMP, ZERO USER API-KEY PROMPT
+    print("\n--- [23/24] Checking JS global variable initialization, zero TDZ & zero user API-key prompt ---")
+    _script_m = re.search(r"<script>\s*// =+\s*\r?\n\s*// STANDALONE DESKTOP EXECUTION VECTOR([\s\S]*)</script>", html, re.I)
+    if not _script_m:
+        log_fail("Unable to locate main <script> block in BFM.HTM")
+    _js_lines = _script_m.group(1).splitlines()
+    _hoisted_vars = [
+        "lastKcal", "lastBattery", "lastSleepTotalHours", "lastDeepSleepHours", "dietJournal",
+        "lastGlucoseMg", "lastHR", "lastSteps", "cached2DayTimeline", "bluetoothDevice",
+        "gattServer", "txCharacteristic", "currentReportTimeframe", "currentTallChartTimeframe",
+        "currentRawDataTimeframe"
+    ]
+    for _vn in _hoisted_vars:
+        _decl_line = None
+        _first_ref = None
+        for _idx, _ln in enumerate(_js_lines, 1):
+            if _decl_line is None and re.search(r"^\s*(?:let|var|const)\s+" + re.escape(_vn) + r"\b", _ln):
+                _decl_line = _idx
+            elif re.search(r"\b" + re.escape(_vn) + r"\b", _ln) and not _ln.strip().startswith("//"):
+                if _first_ref is None:
+                    _first_ref = _idx
+        if _decl_line is None:
+            log_fail(f"Global variable '{_vn}' is UNDECLARED in BFM.HTM main <script>!")
+        if _first_ref is not None and _first_ref < _decl_line:
+            log_fail(f"TDZ violation: '{_vn}' referenced on script line {_first_ref} BEFORE declaration at line {_decl_line}!")
+    if "BUILD beta.00.01.0080" in html:
+        log_fail("Stale 'BUILD beta.00.01.0080' string still present in BFM.HTM!")
+    if "cfgGeminiApiKey" in html:
+        log_fail("Removed user-facing API key input 'cfgGeminiApiKey' still present in BFM.HTM!")
+    if "promptSetGeminiKey" in _cell_html_txt or re.search(r"window\.prompt\([^)]*Gemini API Key", _cell_html_txt, re.I):
+        log_fail("Removed user-facing Gemini API key window.prompt still present in cell.html!")
+    if 'id="dbWatchLogTableBody"' not in html or 'id="lblDbWatchTotalCount"' not in html:
+        log_fail("Tab 12-DATA LOG missing SQLite watch database archive elements!")
+    log_pass("Zero undeclared globals, zero TDZ violations, clean build stamp & zero user API-key prompt verified.")
+
+    # CHECK 24: GOLDEN REAL-MEAL BEHAVIORAL MATRIX
+    print("\n--- [24/24] Checking golden real-meal estimation behavioral matrix ---")
+    _golden = [
+        ("Whole Wheat Bagel", lambda r: 210 <= r["calories"] <= 290 and 35 <= r["net_carbs"] <= 52),
+        ("bagel whole wheat, butter", lambda r: 300 <= r["calories"] <= 420),
+        ("1/2 cup fresh berries, 3 turkey sausage links, 1/2 banana, steel cut oats with cinnamon and flax seed, unsweetened oat milk",
+         lambda r: 380 <= r["calories"] <= 680 and r["net_carbs"] >= 35),
+        ("Bowl of beef barley soup, grill cheese sandwich, apple, 12 oz water",
+         lambda r: 550 <= r["calories"] <= 820 and r["net_carbs"] >= 55),
+        ("4oz ground beef, spinach salad 3oz, mashed potato with gravy 2oz, diet root beer 12oz",
+         lambda r: 300 <= r["calories"] <= 520 and r["protein"] >= 25),
+        ("Taco Time Fiesta Platter", lambda r: r["calories"] == 520 and r["net_carbs"] == 33.0),
+        ("Red Pepper large pizza Sultan WA 98294", lambda r: r["calories"] == 2780 and r["net_carbs"] == 215.0),
+        ("xyzzy_unknown_nonfood_999", lambda r: r["calories"] == 0 and r["net_carbs"] == 0.0),
+    ]
+    for _q, _pred in _golden:
+        _res = _bfm_srv.analyze_meal_with_gemini_backend(_q)
+        if not _pred(_res):
+            log_fail(f"Golden meal '{_q}' failed invariant: kcal={_res.get('calories')}, net_carbs={_res.get('net_carbs')}, protein={_res.get('protein')}, vendor={_res.get('vendor_matched')}")
+    log_pass("All 8 golden real-meal nutrition invariants verified (0 hijacks, accurate multi-item sums).")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (22/22)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (24/24)    ")
     print("=================================================================")
 
 if __name__ == "__main__":
