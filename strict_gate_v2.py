@@ -466,8 +466,28 @@ def run_gate():
         log_fail("Compiled signed BFM-Cell.apk missing or undersized!")
     log_pass("BLE idle-tail, 0xE0 daemon naps, single-flight card sync, direct camera APK & Blue/Green/Purple Med button verified.")
 
+    # 21. ZERO LEGACY FAKE STATIC HTML DEFAULTS, 3-FILE SHA-256 PARITY & 1-TAP APK INSTALL GATE
+    print("\n[CHECK 21/21] Zero Legacy Static Fake Defaults & 1-Tap APK Install Gate...")
+    for _fake_dom in ("NOV 20, 2026", "1.9h (25.7%)", "4.1h (55.4%)", "1.4h (18.9%)", ">12 min<", "-34 <span", '72 <span style="font-size: 0.9rem;">BPM</span> / 62'):
+        if _fake_dom in html:
+            log_fail(f"Legacy fake static DOM default '{_fake_dom}' still present in BFM.HTM / index.html!")
+    import hashlib as _hl
+    _hashes = {
+        p: _hl.sha256(open(p, "rb").read()).hexdigest()
+        for p in (BFM_HTM, INDEX_ROOT, INDEX_APP)
+    }
+    if len(set(_hashes.values())) != 1:
+        log_fail(f"Triple-file mirror hash mismatch: {_hashes}")
+    if "deduplicate_vital_records" not in server_code or "_detect_biometric_daytime_naps" not in server_code:
+        log_fail("Missing deduplicate_vital_records or _detect_biometric_daytime_naps in server.py!")
+    if 'id="btnOpenLiveCell"' not in server_code or "setTimeout(function() {{" in server_code:
+        log_fail("server.py /install/cell missing 1-tap Chrome gesture UX or /cell.html direct launcher!")
+    if not os.path.exists(os.path.join(BASE_DIR, "verify_gui_3tools.py")):
+        log_fail("Missing verify_gui_3tools.py 3-GUI-tool verification harness!")
+    log_pass("Zero legacy fake static HTML defaults, triple-mirror SHA-256 parity, 1-tap APK install, and dedup/nap gates verified.")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (20/20)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (21/21)    ")
     print("=================================================================")
 
 if __name__ == "__main__":

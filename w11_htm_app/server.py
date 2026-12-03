@@ -671,7 +671,7 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.74"
+APK_VERSION = "0.1.83"
 
 
 def _is_private_lan_ip(ip_str):
@@ -3888,8 +3888,8 @@ async def run_ble_auto_sync_loop():
                                     await asyncio.sleep(0.20)
                                 return "EOF" if done_evt.is_set() else "CEILING"
 
-                            # 5. Query 5-Minute OriginV3 History for Day 0 (Today) and Day 1 (Yesterday)
-                            for df_day in (0, 1):
+                            # 5. Query 5-Minute OriginV3 History for Day 0 (Today), Day 1 (Yesterday), and Day 2
+                            for df_day in (0, 1, 2):
                                 df_buffer = []
                                 df_done_evt = asyncio.Event()
                                 df_last_rx = [time.monotonic()]
@@ -3917,7 +3917,7 @@ async def run_ble_auto_sync_loop():
                                     await client.write_gatt_char(VEEPOO_WRITE_UUID, df_pkt, response=False)
                                     df_reason = await _wait_ble_stream_with_idle_tail(
                                         df_done_evt, df_buffer, df_last_rx,
-                                        max_sec=(35.0 if df_day == 0 else 25.0), idle_sec=2.2
+                                        max_sec=(35.0 if df_day == 0 else 22.0), idle_sec=2.2
                                     )
                                     if df_reason == "CEILING":
                                         print(f"[MIL-SPEC HANDLED FAULT] 0xDF day {df_day} hard ceiling reached (pkts={len(df_buffer)})")
@@ -3930,8 +3930,8 @@ async def run_ble_auto_sync_loop():
                                 except Exception as df_err:
                                     print(f"[MIL-SPEC HANDLED FAULT] 0xDF day {df_day} auto-sync fault: {df_err}")
 
-                            # 6. Query 5-Minute Temperature History for Day 0 (Today) and Day 1 (Yesterday)
-                            for temp_day in (0, 1):
+                            # 6. Query 5-Minute Temperature History for Day 0 (Today), Day 1, and Day 2
+                            for temp_day in (0, 1, 2):
                                 temp_buffer = []
                                 temp_done_evt = asyncio.Event()
                                 temp_last_rx = [time.monotonic()]
@@ -3974,8 +3974,8 @@ async def run_ble_auto_sync_loop():
                                 except Exception as t88_err:
                                     print(f"[MIL-SPEC HANDLED FAULT] 0x88 day {temp_day} temp auto-sync fault: {t88_err}")
 
-                            # 6b. Query 24-Hour Precision Sleep & Daytime Naps (0xE0 Day 0 + Day 1)
-                            for sleep_day in (0, 1):
+                            # 6b. Query 24-Hour Precision Sleep & Daytime Naps (0xE0 Day 0, Day 1, and Day 2)
+                            for sleep_day in (0, 1, 2):
                                 sleep_pkts_map = {}
                                 sleep_done_evt = asyncio.Event()
                                 sleep_last_rx = [time.monotonic()]
@@ -5474,12 +5474,189 @@ def _parse_a1_precision_sleep_bytes(raw_bytes, target_date_obj):
     return sessions
 
 
+def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
+    """Detects genuine daytime naps (>= 30 min) strictly from real watch 0xDF 5-min epochs:
+    0 steps, on-wrist (no WATCH_OFF_WRIST, valid optical HEART_RATE), and HR suppressed
+    relative to awake daytime median / nocturnal baseline. Zero synthetic hardcoded naps."""
+    existing = existing_sessions or []
+    try:
+        day_iso = target_date_obj.isoformat()
+        with db_lock:
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("""
+                SELECT timestamp, metric, value1
+                FROM vital_records
+                WHERE substr(timestamp, 1, 10) = ?
+                  AND metric IN ('HEART_RATE', 'PEDOMETER_5MIN', 'WATCH_OFF_WRIST')
+                ORDER BY timestamp ASC
+            """, (day_iso,))
+            rows = cur.fetchall()
+            conn.close()
+    except Exception as e:
+        print(f"[MIL-SPEC HANDLED FAULT] _detect_biometric_daytime_naps query failed: {e}")
+        return []
+
+    if not rows:
+        return []
+
+    by_slot = {}
+    noct_hrs = []
+    awake_hrs = []
+    all_day_hrs = []
+
+    for ts_str, metric, v1 in rows:
+        dt = _parse_to_local_dt(ts_str)
+        if not dt or dt.date() != target_date_obj:
+            continue
+        tot_m = dt.hour * 60 + dt.minute
+        slot_m = (tot_m // 5) * 5
+        slot = by_slot.setdefault(slot_m, {"hr": None, "steps": None, "off": False})
+        if metric == "HEART_RATE" and v1 is not None and 35 <= float(v1) <= 180:
+            slot["hr"] = float(v1)
+            if 0 <= dt.hour < 7:
+                noct_hrs.append(float(v1))
+            elif 8 <= dt.hour < 22:
+                all_day_hrs.append(float(v1))
+        elif metric == "PEDOMETER_5MIN" and v1 is not None:
+            slot["steps"] = float(v1)
+        elif metric == "WATCH_OFF_WRIST":
+            slot["off"] = True
+
+    for sm, sdata in by_slot.items():
+        if 540 <= sm < 1290 and not sdata["off"] and sdata["hr"] is not None:
+            if sdata["steps"] is not None and sdata["steps"] > 0:
+                awake_hrs.append(sdata["hr"])
+
+    day_ref_pool = sorted(all_day_hrs) if len(all_day_hrs) >= 6 else sorted(awake_hrs)
+    if len(day_ref_pool) < 6:
+        return []
+    day_median_hr = day_ref_pool[len(day_ref_pool) // 2]
+    noct_avg_hr = (sum(noct_hrs) / len(noct_hrs)) if noct_hrs else (day_median_hr - 6.0)
+    quiet_hr_ceil = day_median_hr - 4.0
+
+    def _overlaps_existing(m_val):
+        for s in existing:
+            if s.get("startM", 0) <= m_val < s.get("endM", 0):
+                return True
+        return False
+
+    # Scan 09:00 (540) to 21:30 (1290) in 5-min increments, bridging at most 1 missing 5-min slot
+    candidates = []
+    cur_run = []
+    miss_gap = 0
+    for sm in range(540, 1290, 5):
+        if _overlaps_existing(sm):
+            if len(cur_run) >= 7:
+                candidates.append(cur_run)
+            cur_run = []
+            miss_gap = 0
+            continue
+        sd = by_slot.get(sm)
+        if sd and not sd["off"] and sd["hr"] is not None:
+            is_still = (sd["steps"] is None or sd["steps"] == 0)
+            if is_still and sd["hr"] <= quiet_hr_ceil:
+                cur_run.append((sm, sd["hr"]))
+                miss_gap = 0
+                continue
+        elif sd is None and cur_run and miss_gap == 0 and sm + 5 < 1290:
+            nxt = by_slot.get(sm + 5)
+            if nxt and not nxt["off"] and nxt["hr"] is not None and (nxt["steps"] is None or nxt["steps"] == 0) and nxt["hr"] <= quiet_hr_ceil:
+                cur_run.append((sm, cur_run[-1][1]))
+                miss_gap = 1
+                continue
+        if len(cur_run) >= 7:
+            candidates.append(cur_run)
+        cur_run = []
+        miss_gap = 0
+    if len(cur_run) >= 7:
+        candidates.append(cur_run)
+
+    # Require sustained >= 35 min (7 x 5-min epochs), 0 steps, on-wrist, avg_hr <= day_median - 6.0 BPM
+    mm_dd = f"{target_date_obj.month:02d}/{target_date_obj.day:02d}"
+    detected = []
+    for run in candidates:
+        if len(run) < 7:
+            continue
+        hrs = [p[1] for p in run]
+        avg_hr = sum(hrs) / len(hrs)
+        min_hr = min(hrs)
+        max_hr = max(hrs)
+        if not (avg_hr <= day_median_hr - 6.0 and max_hr <= quiet_hr_ceil and min_hr <= day_median_hr - 8.0):
+            continue
+        start_m = run[0][0]
+        end_m = run[-1][0] + 5
+        dur_m = end_m - start_m
+        if dur_m < 30 or dur_m > 240:
+            continue
+        sh, smin = divmod(start_m, 60)
+        eh, emin = divmod(end_m, 60)
+        epochs = []
+        deep_m = 0
+        light_m = 0
+        for sm, hr_v in run:
+            st_code = 3 if hr_v <= min(noct_avg_hr, day_median_hr - 5.0) else 2
+            if st_code == 3:
+                deep_m += 5
+            else:
+                light_m += 5
+            if epochs and epochs[-1]["stage"] == st_code and epochs[-1]["endM"] == sm:
+                epochs[-1]["endM"] = sm + 5
+            else:
+                epochs.append({"startM": sm, "endM": sm + 5, "stage": st_code})
+        detected.append({
+            "start": f"{mm_dd} {sh:02d}:{smin:02d}",
+            "end": f"{mm_dd} {eh:02d}:{emin:02d}",
+            "startM": start_m,
+            "endM": end_m,
+            "allMin": dur_m,
+            "deepMin": deep_m,
+            "lightMin": light_m,
+            "remMin": 0,
+            "awakeMin": 0,
+            "wakeCount": 0,
+            "quality": 3,
+            "isNap": True,
+            "napSource": "0xDF_BIOMETRIC_NAP",
+            "epochs": epochs,
+        })
+    return detected
+
+
+def _recompute_sleep_totals(summary_obj, target_date_obj):
+    sessions = sorted(list(summary_obj.get("sessions") or []), key=lambda s: s.get("startM", 0))
+    tot_m = sum(int(s.get("allMin") or 0) for s in sessions)
+    deep_m = sum(int(s.get("deepMin") or 0) for s in sessions)
+    light_m = sum(int(s.get("lightMin") or 0) for s in sessions)
+    rem_m = sum(int(s.get("remMin") or 0) for s in sessions)
+    awake_m = sum(int(s.get("awakeMin") or 0) for s in sessions)
+    wake_c = sum(int(s.get("wakeCount") or 0) for s in sessions)
+    naps = [s for s in sessions if s.get("isNap")]
+    eff = round(((tot_m - awake_m) / float(tot_m)) * 100) if tot_m > 0 else 0
+    return {
+        "date": target_date_obj.isoformat(),
+        "totalMin": tot_m,
+        "deepMin": deep_m,
+        "lightMin": light_m,
+        "remMin": rem_m,
+        "awakeMin": awake_m,
+        "wakeCount": wake_c,
+        "efficiency": eff,
+        "napCount": len(naps),
+        "napTotalMin": sum(int(s.get("allMin") or 0) for s in naps),
+        "sessions": sessions,
+        "source": summary_obj.get("source", "0xE0_PRECISION_TLV"),
+    }
+
+
 def get_today_sleep_summary(target_date_obj=None):
-    """Returns today's full 24h sleep + nap summary from structured SLEEP DB rows or latest 0xE0 packet burst."""
+    """Returns today's full 24h sleep + nap summary from structured SLEEP DB rows or latest 0xE0 packet burst,
+    augmented with genuine 0xDF biometric daytime nap detection."""
     if target_date_obj is None:
         target_date_obj = datetime.date.today()
     today_iso = target_date_obj.isoformat()
-    # 1. Check structured SLEEP row for local today in vital_records
+    base_summary = None
+    # 1. Check structured SLEEP row for target local date in vital_records
     try:
         with db_lock:
             conn = get_db()
@@ -5487,7 +5664,7 @@ def get_today_sleep_summary(target_date_obj=None):
             cur.execute("""
                 SELECT timestamp, mode FROM vital_records
                 WHERE metric = 'SLEEP' AND mode LIKE '%sessions%'
-                ORDER BY id DESC LIMIT 15
+                ORDER BY id DESC LIMIT 30
             """)
             rows = cur.fetchall()
             conn.close()
@@ -5496,59 +5673,52 @@ def get_today_sleep_summary(target_date_obj=None):
             if dt and dt.date() == target_date_obj:
                 parsed = json.loads(mode_str)
                 if isinstance(parsed, dict) and parsed.get("sessions"):
-                    return parsed
+                    base_summary = parsed
+                    break
     except Exception as e:
         print(f"[MIL-SPEC HANDLED FAULT] sleep DB JSON lookup: {e}")
 
-    # 2. Fallback: decode latest Day 0 0xE0 burst from packet_log.txt (tail 600 KB)
-    pkt_log_path = os.path.join(BASE_DIR, "packet_log.txt")
-    if os.path.exists(pkt_log_path):
-        try:
-            fsize = os.path.getsize(pkt_log_path)
-            with open(pkt_log_path, "rb") as fb:
-                if fsize > 600 * 1024:
-                    fb.seek(fsize - 600 * 1024)
-                chunk = fb.read().decode("utf-8", errors="ignore")
-            lines = chunk.splitlines()
-            by_idx = {}
-            for l in reversed(lines):
-                if "f0080002]: e0 " not in l.lower():
-                    continue
-                m = re.search(r"f0080002\]: ([0-9a-f ]+)", l, re.I)
-                if not m:
-                    continue
-                bs = bytes.fromhex(m.group(1).strip())
-                if len(bs) < 20 or bs[3] != 0:
-                    continue
-                idx = bs[1]
-                if idx not in by_idx:
-                    by_idx[idx] = bs
-            if len(by_idx) >= 3:
-                ordered_desc = [by_idx[k] for k in sorted(by_idx.keys(), reverse=True)]
-                raw = b"".join(p[4:20] for p in ordered_desc)
-                sessions = _parse_a1_precision_sleep_bytes(raw, target_date_obj)
-                if sessions:
-                    tot_m = sum(s["allMin"] for s in sessions)
-                    deep_m = sum(s["deepMin"] for s in sessions)
-                    light_m = sum(s["lightMin"] for s in sessions)
-                    rem_m = sum(s["remMin"] for s in sessions)
-                    awake_m = sum(s["awakeMin"] for s in sessions)
-                    wake_c = sum(s["wakeCount"] for s in sessions)
-                    eff = round(((tot_m - awake_m) / float(tot_m)) * 100) if tot_m > 0 else 0
-                    return {
-                        "date": today_iso,
-                        "totalMin": tot_m,
-                        "deepMin": deep_m,
-                        "lightMin": light_m,
-                        "remMin": rem_m,
-                        "awakeMin": awake_m,
-                        "wakeCount": wake_c,
-                        "efficiency": eff,
-                        "sessions": sessions,
-                        "source": "0xE0_PRECISION_TLV",
-                    }
-        except Exception as e:
-            print(f"[MIL-SPEC HANDLED FAULT] packet_log 0xE0 decode: {e}")
+    # 2. Fallback: decode latest 0xE0 burst from packet_log.txt (tail 600 KB) for Day 0
+    if base_summary is None and target_date_obj == datetime.date.today():
+        pkt_log_path = os.path.join(BASE_DIR, "packet_log.txt")
+        if os.path.exists(pkt_log_path):
+            try:
+                fsize = os.path.getsize(pkt_log_path)
+                with open(pkt_log_path, "rb") as fb:
+                    if fsize > 600 * 1024:
+                        fb.seek(fsize - 600 * 1024)
+                    chunk = fb.read().decode("utf-8", errors="ignore")
+                lines = chunk.splitlines()
+                by_idx = {}
+                for l in reversed(lines):
+                    if "f0080002]: e0 " not in l.lower():
+                        continue
+                    m = re.search(r"f0080002\]: ([0-9a-f ]+)", l, re.I)
+                    if not m:
+                        continue
+                    bs = bytes.fromhex(m.group(1).strip())
+                    if len(bs) < 20 or bs[3] != 0:
+                        continue
+                    idx = bs[1]
+                    if idx not in by_idx:
+                        by_idx[idx] = bs
+                if len(by_idx) >= 3:
+                    ordered_desc = [by_idx[k] for k in sorted(by_idx.keys(), reverse=True)]
+                    raw = b"".join(p[4:20] for p in ordered_desc)
+                    sessions = _parse_a1_precision_sleep_bytes(raw, target_date_obj)
+                    if sessions:
+                        base_summary = {"sessions": sessions, "source": "0xE0_PRECISION_TLV"}
+            except Exception as e:
+                print(f"[MIL-SPEC HANDLED FAULT] packet_log 0xE0 decode: {e}")
+
+    base_sessions = list(base_summary.get("sessions", [])) if base_summary else []
+    bio_naps = _detect_biometric_daytime_naps(target_date_obj, base_sessions)
+    if bio_naps:
+        base_sessions.extend(bio_naps)
+        src = (base_summary.get("source") + "+0xDF_BIOMETRIC_NAP") if base_summary else "0xDF_BIOMETRIC_NAP"
+        return _recompute_sleep_totals({"sessions": base_sessions, "source": src}, target_date_obj)
+    if base_sessions:
+        return _recompute_sleep_totals(base_summary, target_date_obj)
 
     return {
         "date": today_iso,
@@ -5559,6 +5729,8 @@ def get_today_sleep_summary(target_date_obj=None):
         "awakeMin": 0,
         "wakeCount": 0,
         "efficiency": 0,
+        "napCount": 0,
+        "napTotalMin": 0,
         "sessions": [],
         "source": "NONE",
     }
@@ -5610,16 +5782,19 @@ def get_two_day_timeline():
             print(f"[MIL-SPEC HANDLED FAULT] feeling_entries timeline query: {fe_err}")
         conn.close()
 
-    today_sleep_summary = get_today_sleep_summary()
+    today_sleep_summary = get_today_sleep_summary(today_date)
+    yesterday_sleep_summary = get_today_sleep_summary(yesterday_date)
     today_sleep_sessions = today_sleep_summary.get("sessions", []) if isinstance(today_sleep_summary, dict) else []
+    yesterday_sleep_sessions = yesterday_sleep_summary.get("sessions", []) if isinstance(yesterday_sleep_summary, dict) else []
 
     def _slot_sleep_info(day_off_val, h_val, m_val):
-        if day_off_val != 1 or not today_sleep_sessions:
+        sess_list = today_sleep_sessions if day_off_val == 1 else (yesterday_sleep_sessions if day_off_val == 0 else [])
+        if not sess_list:
             return (0, None, False)
         slot_s = h_val * 60 + m_val
         slot_e = slot_s + 30
         best_sess = None
-        for sess in today_sleep_sessions:
+        for sess in sess_list:
             ss = sess.get("startM", 0)
             se = sess.get("endM", 0)
             if max(slot_s, ss) < min(slot_e, se):
@@ -5992,17 +6167,20 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json_response({"entries": entries, "count": len(entries)})
                 return
 
-        # 0. Android APK Direct Download Route
-        if self.path.split("?")[0] in ["/download/BFM-Cell.apk", "/download/bfm-cell.apk", "/bfm-cell.apk", "/download/BFM-Remote.apk", "/download/bfm-remote.apk", "/bfm-remote.apk"]:
+        # 0. Android APK Direct Download Route (supports versioned BFM-Cell-vX.Y.Z.apk filenames for 1-tap Chrome/Lens Open->Install)
+        req_path_only = self.path.split("?")[0]
+        if req_path_only in ["/download/BFM-Cell.apk", "/download/bfm-cell.apk", "/bfm-cell.apk", "/download/BFM-Remote.apk", "/download/bfm-remote.apk", "/bfm-remote.apk"] or re.match(r"^/download/BFM-(?:Cell|Remote)(?:-v[0-9.]+)?\.apk$", req_path_only, re.I):
             apk_path = os.path.join(BASE_DIR, "BFM-Cell.apk")
             if not os.path.exists(apk_path):
                 self.send_json_response({"error": "BFM-Cell.apk not built yet"}, 404)
                 return
             with open(apk_path, "rb") as f:
                 data = f.read()
+            apk_dl_name = f"BFM-Cell-v{APK_VERSION}.apk"
             self.send_response(200)
             self.send_header("Content-Type", "application/vnd.android.package-archive")
-            self.send_header("Content-Disposition", 'attachment; filename="BFM-Cell.apk"')
+            self.send_header("Content-Disposition", f'attachment; filename="{apk_dl_name}"')
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -6010,10 +6188,11 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(data)
             return
 
-        # 0. Mobile QR Landing / Auto-Download Installer Page
-        if self.path.split("?")[0] in ["/install/cell", "/install/cell/"]:
+        # 0. Mobile QR Landing / 1-Tap Gesture APK Installer Page
+        if req_path_only in ["/install/cell", "/install/cell/"]:
             ip = get_local_wifi_ip()
             key_armed = bool(get_gemini_api_key())
+            apk_href = f"/download/BFM-Cell-v{APK_VERSION}.apk"
             key_badge = (
                 '<div style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:12px;background:#dcfce7;color:#15803d;font-weight:800;font-size:0.74rem;border:1px solid #16a34a;">Zero-Account Ready &bull; Live USDA + Gemini AI Armed</div>'
                 if key_armed else
@@ -6024,15 +6203,16 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Install BFM Remote (Android)</title>
+  <title>Install BFM Remote v{APK_VERSION} (Android)</title>
   <style>
-    body {{ margin:0; padding:20px; background:#091428; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-align:center; }}
-    .card {{ max-width:440px; margin:16px auto; background:#ffffff; color:#0f172a; border:2px solid #38bdf8; border-radius:14px; padding:22px 18px; box-shadow:0 8px 24px rgba(0,0,0,0.35); }}
-    .icon {{ width:92px; height:92px; border-radius:20px; border:3px solid #38bdf8; margin-bottom:12px; }}
+    body {{ margin:0; padding:18px; background:#091428; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-align:center; }}
+    .card {{ max-width:440px; margin:12px auto; background:#ffffff; color:#0f172a; border:2px solid #38bdf8; border-radius:14px; padding:22px 18px; box-shadow:0 8px 24px rgba(0,0,0,0.35); }}
+    .icon {{ width:88px; height:88px; border-radius:20px; border:3px solid #38bdf8; margin-bottom:10px; }}
     h1 {{ font-size:1.25rem; color:#0284c7; margin:0 0 6px; font-weight:900; }}
     .sub {{ font-size:0.84rem; color:#475569; margin-bottom:16px; line-height:1.4; }}
-    .dl-btn {{ display:block; width:100%; box-sizing:border-box; padding:14px 16px; background:#16a34a; color:#ffffff; text-decoration:none; font-weight:900; font-size:1rem; border-radius:10px; margin-bottom:14px; }}
-    .steps {{ text-align:left; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:8px; padding:12px 14px; font-size:0.84rem; color:#0c4a6e; line-height:1.55; }}
+    .dl-btn {{ display:block; width:100%; box-sizing:border-box; padding:16px 16px; background:#16a34a; color:#ffffff; text-decoration:none; font-weight:900; font-size:1.05rem; border-radius:12px; margin-bottom:10px; box-shadow:0 4px 12px rgba(22,163,74,0.35); }}
+    .live-btn {{ display:block; width:100%; box-sizing:border-box; padding:13px 16px; background:#0284c7; color:#ffffff; text-decoration:none; font-weight:800; font-size:0.95rem; border-radius:10px; margin-bottom:14px; }}
+    .steps {{ text-align:left; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:8px; padding:12px 14px; font-size:0.83rem; color:#0c4a6e; line-height:1.55; }}
     .note {{ margin-top:12px; font-size:0.74rem; color:#64748b; font-family:monospace; }}
   </style>
 </head>
@@ -6041,20 +6221,16 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
     <img class="icon" src="/icon-192.png" alt="BFM Remote Icon">
     <h1>BFM Remote Android App</h1>
     <div class="sub">Portable Meal, Feelings &amp; Daily Meds Companion<br>(Home Wi-Fi Server: <strong>{ip}:{PORT}</strong> &bull; No Watch BLE)<br>{key_badge}</div>
-    <a id="dlLink" class="dl-btn" href="/download/BFM-Cell.apk">⬇️ DOWNLOAD BFM Remote APK</a>
+    <a id="dlLink" class="dl-btn" href="{apk_href}" download="BFM-Cell-v{APK_VERSION}.apk">⬇️ TAP TO DOWNLOAD &amp; INSTALL v{APK_VERSION}</a>
+    <a id="btnOpenLiveCell" class="live-btn" href="/cell.html">⚡ OPEN LIVE CELL APP NOW (NO INSTALL)</a>
     <div class="steps">
-      <strong>2-Step Zero-Config Install:</strong><br>
-      1. Tap <strong>Open &rarr; Install &rarr; Open</strong> (allow this 1-time install if prompted).<br>
-      2. <strong>BFM Remote</strong> auto-connects &amp; enables live nutrition &mdash; enter your meal immediately!
+      <strong>1-Tap Gesture Install (Android Chrome / Lens):</strong><br>
+      1. Tap the green button above (real tap triggers Chrome&rsquo;s immediate <strong>Open</strong> bar).<br>
+      2. Tap <strong>Open &rarr; Install</strong> when Android prompts (Android requires 1 OS confirmation tap for security).<br>
+      3. Or tap the blue button above to use <strong>BFM Remote</strong> immediately with zero install.
     </div>
     <div class="note">Hardened Signed APK v{APK_VERSION} &bull; Offline Field Queue &bull; Auto Home Wi-Fi Sync</div>
   </div>
-  <script>
-    setTimeout(function() {{
-      var a = document.getElementById('dlLink');
-      if (a) a.click();
-    }}, 250);
-  </script>
 </body>
 </html>"""
             data = install_html.encode("utf-8")
@@ -6312,9 +6488,16 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
             timeline_data = get_two_day_timeline()
             self.send_json_response(timeline_data)
 
-        # 3b. Daily 24h Sleep + Nap Precision Summary API (00:01 - 23:59)
+        # 3b. Daily 24h Sleep + Nap Precision Summary API (supports optional ?day_offset=0|1|2)
         elif self.path.startswith("/api/sleep/today"):
-            self.send_json_response(get_today_sleep_summary())
+            parsed_sq = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            try:
+                day_off_s = max(0, min(7, int(parsed_sq.get("day_offset", ["0"])[0])))
+            except Exception as e:
+                print(f"[MIL-SPEC HANDLED FAULT] day_offset parse error: {e}")
+                day_off_s = 0
+            target_dt = datetime.date.today() - datetime.timedelta(days=day_off_s)
+            self.send_json_response(get_today_sleep_summary(target_dt))
 
         # 3b2. Daily Genuine Watch Lorenz R-R Poincaré API (0xDF)
         elif self.path.startswith("/api/lorenz/today"):
@@ -6773,6 +6956,14 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                     if has_pos:
                         self.send_json_response({"status": "IGNORED_ZERO_ECHO"})
                         return
+                if metric == "SLEEP":
+                    slp_dt = _parse_to_local_dt(ts) if ts else datetime.datetime.now()
+                    slp_day_iso = (slp_dt.date() if slp_dt else datetime.date.today()).isoformat()
+                    with db_lock:
+                        c_del = get_db()
+                        c_del.execute("DELETE FROM vital_records WHERE metric = 'SLEEP' AND substr(timestamp, 1, 10) = ?", (slp_day_iso,))
+                        c_del.commit()
+                        c_del.close()
                 insert_vital_record(metric, val1, val2, unit, progress, status, mode, raw_hex, ts, device_id=dev_id)
                 update_sync_state("BROWSER_GATT_SYNC", 1)
                 self.send_json_response({"status": "SAVED"})
@@ -7571,6 +7762,23 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                     row_dict = dict(row)
                     snapshot["vitals"][m] = row_dict
             conn.close()
+        # Harmonize aliased vital metric pairs by picking whichever row has the newest timestamp
+        for primary_k, alias_k in (("BLOOD_OXYGEN", "SPO2"), ("HRV_STRESS", "HRV")):
+            r_p = snapshot["vitals"].get(primary_k)
+            r_a = snapshot["vitals"].get(alias_k)
+            best_r = None
+            if r_p and r_a:
+                dt_p = _parse_to_local_dt(r_p.get("timestamp"))
+                dt_a = _parse_to_local_dt(r_a.get("timestamp"))
+                if dt_a and (not dt_p or dt_a > dt_p) and float(r_a.get("value1") or 0) > 0:
+                    best_r = r_a
+                else:
+                    best_r = r_p
+            else:
+                best_r = r_p or r_a
+            if best_r:
+                snapshot["vitals"][primary_k] = best_r
+                snapshot["vitals"][alias_k] = best_r
         bat_vital = snapshot["vitals"].get("BATTERY")
         if bat_vital and float(bat_vital.get("value1") or 0) > 0:
             snapshot["ble"]["battery_pct"] = float(bat_vital["value1"])
@@ -7662,6 +7870,48 @@ def suppress_w11_bt_pairing_toasts():
         print(f"[MIL-SPEC HANDLED FAULT] suppress_w11_bt_pairing_toasts failed: {e}")
 
 
+def deduplicate_vital_records():
+    """Removes exact/same-minute duplicate telemetry rows from vital_records (preserving ECG/Meds/Meals)."""
+    dedup_metrics = (
+        "GLUCOSE", "BLOOD_PRESSURE", "HEART_RATE", "SPO2", "BLOOD_OXYGEN",
+        "TEMPERATURE", "PEDOMETER", "PEDOMETER_5MIN", "HRV_STRESS", "HRV", "WATCH_OFF_WRIST",
+    )
+    removed = 0
+    try:
+        with db_lock:
+            conn = get_db()
+            cur = conn.cursor()
+            placeholders = ",".join("?" for _ in dedup_metrics)
+            cur.execute(f"""
+                DELETE FROM vital_records
+                WHERE metric IN ({placeholders})
+                  AND id NOT IN (
+                    SELECT MAX(id)
+                    FROM vital_records
+                    WHERE metric IN ({placeholders})
+                    GROUP BY metric, substr(timestamp, 1, 16)
+                  )
+            """, dedup_metrics + dedup_metrics)
+            removed += max(0, cur.rowcount or 0)
+            cur.execute("""
+                DELETE FROM vital_records
+                WHERE metric = 'SLEEP'
+                  AND id NOT IN (
+                    SELECT MAX(id)
+                    FROM vital_records
+                    WHERE metric = 'SLEEP'
+                    GROUP BY substr(timestamp, 1, 10)
+                  )
+            """)
+            removed += max(0, cur.rowcount or 0)
+            conn.commit()
+            conn.close()
+        if removed > 0:
+            print(f"[✔] Telemetry Dedup: removed {removed} duplicate rows from vital_records.")
+    except Exception as e:
+        print(f"[MIL-SPEC HANDLED FAULT] deduplicate_vital_records failed: {e}")
+
+
 def run():
     print("=" * 70)
     print("LCARS 5010 CLINICAL TELEMETRY SERVER & AUTO-SYNC DAEMON")
@@ -7672,6 +7922,7 @@ def run():
     init_database()
     backfill_today_df_from_packet_log()
     backfill_today_temp_from_packet_log()
+    deduplicate_vital_records()
     suppress_w11_bt_pairing_toasts()
     start_ble_background_thread()
 

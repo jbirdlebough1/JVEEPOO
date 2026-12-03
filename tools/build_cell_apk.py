@@ -137,8 +137,8 @@ def write_android_sources(lan_ip):
     manifest_xml = """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.bfm.cell"
-    android:versionCode="82"
-    android:versionName="0.1.82">
+    android:versionCode="83"
+    android:versionName="0.1.83">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 

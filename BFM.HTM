@@ -1774,8 +1774,8 @@
           <div class="lcars-sub-title bfm-sub-title">WEARABLE SENSOR ARRAY &bull; CELL DATA COLLECTOR &bull; POWERED BY GOOGLE GEMINI AI</div>
         </div>
         <div class="lcars-time-block">
-          <div class="actual-datetime" id="actualDateTime">FRIDAY, NOV 20, 2026 9:55:00 AM PST</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0082</div>
+          <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0083</div>
         </div>
         
       </div>
@@ -2391,31 +2391,31 @@
               <!-- Tile 1: Blood Glucose -->
               <div class="stat-card" style="border-left-color: var(--lcars-banana);">
                 <span class="stat-card-title">OPTICAL GLUCOSE</span>
-                <span class="stat-card-val" id="tile360Glucose" style="color: var(--lcars-banana);">160 <span style="font-size: 0.9rem;">mg/dL</span></span>
+                <span class="stat-card-val" id="tile360Glucose" style="color: var(--lcars-banana);">-- <span style="font-size: 0.9rem;">mg/dL</span></span>
                 <span class="stat-card-sub" id="tile360GlucoseSub">Safe Band (60–200 TIR)</span>
               </div>
               <!-- Tile 2: Blood Pressure -->
               <div class="stat-card" style="border-left-color: var(--lcars-orange);">
                 <span class="stat-card-title">BLOOD PRESSURE</span>
-                <span class="stat-card-val" id="tile360Bp" style="color: var(--lcars-orange);">118/76 <span style="font-size: 0.9rem;">mmHg</span></span>
+                <span class="stat-card-val" id="tile360Bp" style="color: var(--lcars-orange);">--/-- <span style="font-size: 0.9rem;">mmHg</span></span>
                 <span class="stat-card-sub">Optimal Hemodynamics</span>
               </div>
               <!-- Tile 3: Oxygenation -->
               <div class="stat-card" style="border-left-color: var(--lcars-green);">
                 <span class="stat-card-title">BLOOD OXYGEN (SpO2)</span>
-                <span class="stat-card-val" id="tile360Spo2" style="color: var(--lcars-green);">98%</span>
+                <span class="stat-card-val" id="tile360Spo2" style="color: var(--lcars-green);">--%</span>
                 <span class="stat-card-sub">Nocturnal Stability &gt;95%</span>
               </div>
               <!-- Tile 4: Heart Rate & HRV -->
               <div class="stat-card" style="border-left-color: var(--lcars-peach);">
                 <span class="stat-card-title">PULSE &amp; HRV STRESS</span>
-                <span class="stat-card-val" id="tile360HrHrv" style="color: var(--lcars-peach);">72 <span style="font-size: 0.9rem;">BPM</span> / 62 <span style="font-size: 0.9rem;">ms</span></span>
+                <span class="stat-card-val" id="tile360HrHrv" style="color: var(--lcars-peach);">-- <span style="font-size: 0.9rem;">BPM</span> / -- ms</span>
                 <span class="stat-card-sub">Parasympathetic Tone</span>
               </div>
               <!-- Tile 5: Temperature -->
               <div class="stat-card" style="border-left-color: var(--lcars-blue);">
                 <span class="stat-card-title">CORE &amp; SKIN TEMP</span>
-                <span class="stat-card-val" id="tile360Temp" style="color: var(--lcars-blue);">97.3°F</span>
+                <span class="stat-card-val" id="tile360Temp" style="color: var(--lcars-blue);">--.-°F</span>
                 <span class="stat-card-sub">Euvolemic Diurnal Curve</span>
               </div>
               <div class="stat-card" style="border-left-color: var(--lcars-banana);">
@@ -2435,7 +2435,7 @@
               </div>
               <div class="stat-card" style="border-left-color: var(--lcars-green);">
                 <span class="stat-card-title">ESTIMATED GLUT4 CLEARANCE</span>
-                <span class="stat-card-val" style="color: var(--lcars-green);" id="valGlut4Clearance">-34 <span style="font-size: 1rem;">mg/dL</span></span>
+                <span class="stat-card-val" style="color: var(--lcars-green);" id="valGlut4Clearance">-- <span style="font-size: 1rem;">mg/dL</span></span>
                 <span class="stat-card-sub">Postprandial Spike Suppression</span>
               </div>
             </div>
@@ -6447,10 +6447,10 @@
             </div>
             <div class="lcars-bay-body">
               <div class="telemetry-display">
-                <div class="telemetry-huge temp" id="valSleep">7.4</div>
+                <div class="telemetry-huge temp" id="valSleep">--.-</div>
                 <div class="telemetry-unit">HOURS</div>
                 <div class="telemetry-state">
-                  <span id="badgeSleepQuality" class="state-badge normal" style="background: #2a8835; color: white;">OPTIMAL RESTORATION</span>
+                  <span id="badgeSleepQuality" class="state-badge normal" style="background: #64748b; color: white;">AWAITING WATCH SLEEP SYNC</span>
                   <div id="lblSleepSubTitle" style="font-size: 0.75rem; color: var(--lcars-gray); margin-top: 4px;">LAST NIGHT: --.-h TOTAL • AWAITING WATCH SLEEP SYNC</div>
                 </div>
               </div>
@@ -6458,19 +6458,19 @@
               <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px;">
                 <div class="stat-card" style="border-left-color: #6699cc;">
                   <span class="stat-card-title">DEEP SLEEP</span>
-                  <span class="stat-card-val" id="valDeepSleep" style="font-size: 1.4rem; color: #6699cc;">1.9h (25.7%)</span>
+                  <span class="stat-card-val" id="valDeepSleep" style="font-size: 1.4rem; color: #6699cc;">-- (NO DATA)</span>
                 </div>
                 <div class="stat-card" style="border-left-color: var(--lcars-blue);">
                   <span class="stat-card-title">LIGHT SLEEP</span>
-                  <span class="stat-card-val" id="valLightSleep" style="font-size: 1.4rem; color: var(--lcars-blue);">4.1h (55.4%)</span>
+                  <span class="stat-card-val" id="valLightSleep" style="font-size: 1.4rem; color: var(--lcars-blue);">-- (NO DATA)</span>
                 </div>
                 <div class="stat-card" style="border-left-color: var(--lcars-lilac);">
                   <span class="stat-card-title">REM DREAM</span>
-                  <span class="stat-card-val" id="valRemSleep" style="font-size: 1.4rem; color: var(--lcars-lilac);">1.4h (18.9%)</span>
+                  <span class="stat-card-val" id="valRemSleep" style="font-size: 1.4rem; color: var(--lcars-lilac);">-- (NO DATA)</span>
                 </div>
                 <div class="stat-card" style="border-left-color: var(--lcars-orange);">
                   <span class="stat-card-title">WAKEFUL PERIODS</span>
-                  <span class="stat-card-val" id="valWakeSleep" style="font-size: 1.4rem; color: var(--lcars-orange);">12 min</span>
+                  <span class="stat-card-val" id="valWakeSleep" style="font-size: 1.4rem; color: var(--lcars-orange);">-- min</span>
                 </div>
               </div>
 
@@ -9744,12 +9744,14 @@ function renderWatchTabConnectedDetails() {
     }
 
     async function runFullPipelineAndRefreshAllScreens() {
+      window._insideFullPipeline = true;
+      try {
       // 1. Fetch ALL latest telemetry, 48-hr timeline, sleep, Lorenz R-R, and sub-reports in parallel
       try {
         await Promise.allSettled([
           (typeof pollLiveTelemetryChanges === 'function') ? pollLiveTelemetryChanges(true) : Promise.resolve(),
           (typeof fetchServer2DayTimeline === 'function') ? fetchServer2DayTimeline() : Promise.resolve(),
-          (typeof fetchTodaySleepSessions === 'function') ? fetchTodaySleepSessions() : Promise.resolve(),
+          (typeof fetchTodaySleepSessions === 'function') ? fetchTodaySleepSessions(window._currentSleepQueryDay || 0) : Promise.resolve(),
           (typeof fetchTodayLorenzData === 'function') ? fetchTodayLorenzData() : Promise.resolve(),
           (typeof fetchTodaySubReports === 'function') ? fetchTodaySubReports() : Promise.resolve(),
           (typeof currentReportTimeframe !== 'undefined' && currentReportTimeframe !== 'daily' && typeof fetchHistoricalReports === 'function')
@@ -9765,7 +9767,7 @@ function renderWatchTabConnectedDetails() {
         const g = (vit.GLUCOSE && vit.GLUCOSE.value1 > 0) ? Math.round(vit.GLUCOSE.value1) : (typeof lastGlucoseMg !== 'undefined' ? lastGlucoseMg : 0);
         const sys = (vit.BLOOD_PRESSURE && vit.BLOOD_PRESSURE.value1 > 0) ? Math.round(vit.BLOOD_PRESSURE.value1) : (typeof lastSystolic !== 'undefined' ? lastSystolic : 0);
         const dia = (vit.BLOOD_PRESSURE && vit.BLOOD_PRESSURE.value2 > 0) ? Math.round(vit.BLOOD_PRESSURE.value2) : (typeof lastDiastolic !== 'undefined' ? lastDiastolic : 0);
-        const sp = (vit.SPO2 && vit.SPO2.value1 > 0) ? Math.round(vit.SPO2.value1) : ((vit.BLOOD_OXYGEN && vit.BLOOD_OXYGEN.value1 > 0) ? Math.round(vit.BLOOD_OXYGEN.value1) : (typeof lastSpO2 !== 'undefined' ? lastSpO2 : 0));
+        const sp = (vit.BLOOD_OXYGEN && vit.BLOOD_OXYGEN.value1 > 0) ? Math.round(vit.BLOOD_OXYGEN.value1) : ((vit.SPO2 && vit.SPO2.value1 > 0) ? Math.round(vit.SPO2.value1) : (typeof lastSpO2 !== 'undefined' ? lastSpO2 : 0));
         const hr = (vit.HEART_RATE && vit.HEART_RATE.value1 > 0) ? Math.round(vit.HEART_RATE.value1) : (typeof lastHR !== 'undefined' ? lastHR : 0);
         const bF = (vit.TEMPERATURE && vit.TEMPERATURE.value1 > 0) ? vit.TEMPERATURE.value1 : (typeof lastBodyF !== 'undefined' ? lastBodyF : 0);
         const sF = (vit.TEMPERATURE && vit.TEMPERATURE.value2 > 0) ? vit.TEMPERATURE.value2 : (typeof lastSkinF !== 'undefined' ? lastSkinF : 0);
@@ -9785,6 +9787,7 @@ function renderWatchTabConnectedDetails() {
 
       // 3. Unconditionally refresh EVERY page's tables, hydration charts, goals, meds, and metrics
       const safeRun = (fn) => { try { fn(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); } };
+      safeRun(() => { if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards(); });
       safeRun(() => { if (typeof propagateStepTelemetry === 'function') propagateStepTelemetry(lastSteps || 0, lastKcal || 0, null, false); });
       safeRun(() => { if (typeof render360HealthView === 'function') render360HealthView(); });
       safeRun(() => { if (typeof renderDietHistory === 'function') renderDietHistory(); });
@@ -9820,6 +9823,10 @@ function renderWatchTabConnectedDetails() {
         }
         if (typeof render3DMultiChannelScene === 'function') render3DMultiChannelScene();
       });
+      safeRun(() => { if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards(); });
+      } finally {
+        window._insideFullPipeline = false;
+      }
     }
 
     // =========================================================================
@@ -9926,6 +9933,9 @@ function switchTab(tabId) {
         if (typeof renderWatchTabConnectedDetails === 'function') renderWatchTabConnectedDetails();
       }
       soundButtonPress(false);
+      if (typeof syncAllVitalAndSleepCards === 'function') {
+        syncAllVitalAndSleepCards();
+      }
       if (typeof scheduleUniversalAllPagesRefresh === 'function') {
         scheduleUniversalAllPagesRefresh(true);
       }
@@ -10180,9 +10190,9 @@ function switchTab(tabId) {
         const b = document.getElementById('unlinkedBanner'); if (b) b.style.display = 'none';
         const p = document.getElementById('btnPairNew'); if (p) p.style.display = 'none';
         const r = document.getElementById('ribbonComm');
-        if (r) {
-          r.textContent = 'STANDBY (CLICK TO ENGAGE)';
-          r.style.color = 'var(--lcars-orange)';
+        if (r && !window._serverActiveConnection) {
+          r.textContent = 'DISCONNECTED (CLICK TO CONNECT)';
+          r.style.color = '#ef4444';
         }
       }
     }
@@ -10393,10 +10403,10 @@ function switchTab(tabId) {
           }
         }
 
-        // Step 7: 5-Minute OriginV3 History Sync for Day 0 (Today) and Day 1 (Yesterday) — activity-reset idle tail
+        // Step 7: 5-Minute OriginV3 History Sync for Day 0 (Today), Day 1 (Yesterday), and Day 2 — activity-reset idle tail
         if (typeof queryOriginHistoryData === 'function') {
-          for (const dfDay of [0, 1]) {
-            const dfWait = _waitForBleStream('_dfDayResolve', dfDay === 0 ? 35000 : 25000, 2200);
+          for (const dfDay of [0, 1, 2]) {
+            const dfWait = _waitForBleStream('_dfDayResolve', dfDay === 0 ? 35000 : 22000, 2200);
             queryOriginHistoryData(dfDay, true, true);
             await dfWait;
             if (window._dfOriginBuffer && window._dfOriginBuffer.length > 0 && typeof flushDfOriginBuffer === 'function') {
@@ -10405,9 +10415,9 @@ function switchTab(tabId) {
           }
         }
 
-        // Step 7b: 5-Minute Temperature History Sync for Day 0 (Today) and Day 1 (Yesterday)
+        // Step 7b: 5-Minute Temperature History Sync for Day 0 (Today), Day 1, and Day 2
         if (typeof queryTempHistoryData === 'function') {
-          for (const tDay of [0, 1]) {
+          for (const tDay of [0, 1, 2]) {
             const tempWait = _waitForBleStream('_tempDayResolve', 15000, 2000);
             queryTempHistoryData(tDay, true, true);
             await tempWait;
@@ -11055,8 +11065,9 @@ function switchTab(tabId) {
           postTelemetryToServer("HEART_RATE", hr, 0, "BPM", hexDump);
 
           const elHR = document.getElementById("valHeartRate"); if (elHR) elHR.textContent = hr;
-          const hudHR = document.getElementById("hudHrHrv"); if (hudHR) hudHR.textContent = `${hr} BPM`;
-          const tileHR = document.getElementById("tile360HrHrv"); if (tileHR) tileHR.innerHTML = `${hr} BPM`;
+          const hrvStr1 = (typeof lastHRV !== 'undefined' && lastHRV > 0) ? `${lastHRV} ms` : `-- ms`;
+          const hudHR = document.getElementById("hudHrHrv"); if (hudHR) hudHR.textContent = `${hr} BPM / ${hrvStr1}`;
+          const tileHR = document.getElementById("tile360HrHrv"); if (tileHR) tileHR.innerHTML = `${hr} <span style="font-size: 0.9rem;">BPM</span> / ${hrvStr1}`;
           const barHR = document.getElementById("barHR");
           if (barHR) {
             barHR.style.width = `${Math.min(100, (hr / 180) * 100)}%`;
@@ -11800,68 +11811,71 @@ function switchTab(tabId) {
     }
 
     async function switchSleepView(dayOffset = 0) {
-      if (typeof soundButtonPress === 'function') soundButtonPress();
+      if (typeof soundButtonPress === 'function') soundButtonPress(true);
       window._currentSleepQueryDay = dayOffset;
 
       const btnLast = document.getElementById('btnSleepLastNight');
       const btnPrev = document.getElementById('btnSleepPrevNight');
       const lblSub = document.getElementById('lblSleepSubTitle');
       const badgeQ = document.getElementById('badgeSleepQuality');
+      const dayLbl = dayOffset === 0 ? 'LAST NIGHT' : `DAY -${dayOffset}`;
 
-      if (dayOffset === 0) {
-        if (btnLast) {
-          btnLast.style.background = 'var(--lcars-lilac)';
-          btnLast.style.color = 'black';
-        }
-        if (btnPrev) {
-          btnPrev.style.background = 'rgba(204, 153, 204, 0.2)';
-          btnPrev.style.color = 'var(--lcars-lilac)';
-        }
-        if (lblSub) lblSub.textContent = dayOffset === 0 ? 'LAST NIGHT: QUERYING WATCH / VAULT...' : 'PREVIOUS NIGHT: QUERYING WATCH / VAULT...';
-        if (badgeQ) {
-          badgeQ.textContent = 'SYNCING SLEEP DATA';
-          badgeQ.style.background = dayOffset === 0 ? '#0284c7' : '#64748b';
-        }
-        const elSleep = document.getElementById("valSleep"); if (elSleep) elSleep.textContent = "--.-";
-        const elDeep = document.getElementById("valDeepSleep"); if (elDeep) elDeep.textContent = "-- (NO DATA)";
-        const elLight = document.getElementById("valLightSleep"); if (elLight) elLight.textContent = "-- (NO DATA)";
-        const elRem = document.getElementById("valRemSleep"); if (elRem) elRem.textContent = "-- (NO DATA)";
-        const elWake = document.getElementById("valWakeSleep"); if (elWake) elWake.textContent = "-- min";
-        logLCARS(`[🌙 SOMNO-03] Sleep view switched to ${dayOffset === 0 ? 'Last Night (Day 0)' : 'Previous Night (Day -1)'}. Fetching verified telemetry...`, "rx");
+      if (btnLast) {
+        btnLast.style.background = dayOffset === 0 ? 'var(--lcars-lilac)' : 'rgba(204, 153, 204, 0.2)';
+        btnLast.style.color = dayOffset === 0 ? 'black' : 'var(--lcars-lilac)';
       }
+      if (btnPrev) {
+        btnPrev.style.background = dayOffset !== 0 ? 'var(--lcars-lilac)' : 'rgba(204, 153, 204, 0.2)';
+        btnPrev.style.color = dayOffset !== 0 ? 'black' : 'var(--lcars-lilac)';
+      }
+      if (lblSub) lblSub.textContent = `${dayLbl}: QUERYING WATCH / VAULT...`;
+      if (badgeQ) {
+        badgeQ.textContent = 'SYNCING SLEEP DATA';
+        badgeQ.style.background = dayOffset === 0 ? '#0284c7' : '#64748b';
+      }
+      logLCARS(`[🌙 SOMNO-03] Sleep view switched to ${dayOffset === 0 ? 'Last Night (Day 0)' : 'Previous Night (Day -' + dayOffset + ')'}. Fetching verified telemetry...`, "rx");
 
-      // 1. Try querying SQLite database for selected night's telemetry
+      // 1. Query SQLite + biometric nap detector for exact selected dayOffset
+      let loaded = false;
       try {
-        const resp = await fetch('/api/sleep/records');
-        if (resp.ok) {
-          const data = await resp.json();
-          if (data && data.records && data.records.length > 0) {
-            // Find record matching day offset (0 = latest, 1 = previous record)
-            const targetIdx = Math.min(dayOffset, data.records.length - 1);
-            const rec = data.records[targetIdx];
-            const totH = parseFloat(rec.total_hours);
-            const deepH = parseFloat(rec.deep_hours);
-            if (!isNaN(totH) && totH > 0) {
-              const elSleep = document.getElementById("valSleep"); if (elSleep) elSleep.textContent = totH.toFixed(1);
-              const deepPct = Math.round((deepH / totH) * 100);
-              const elDeep = document.getElementById("valDeepSleep"); if (elDeep) elDeep.textContent = `${deepH.toFixed(1)}h (${deepPct}%)`;
-              const remainingHours = Math.max(0, totH - deepH);
-              const lightH = (remainingHours * 0.75).toFixed(1);
-              const remH = (remainingHours * 0.25).toFixed(1);
-              const lightPct = Math.round((parseFloat(lightH) / totH) * 100);
-              const remPct = Math.max(0, 100 - deepPct - lightPct);
-              const elLight = document.getElementById("valLightSleep"); if (elLight) elLight.textContent = `${lightH}h (${lightPct}%)`;
-              const elRem = document.getElementById("valRemSleep"); if (elRem) elRem.textContent = `${remH}h (${remPct}%)`;
-              if (lblSub) lblSub.textContent = `${dayOffset === 0 ? 'LAST NIGHT' : 'PREVIOUS NIGHT'}: ${totH.toFixed(1)}h TOTAL • VAULT RECORD SYNCHRONIZED`;
-            }
-          }
+        const sData = await fetchTodaySleepSessions(dayOffset);
+        if (sData && sData.totalMin > 0 && Array.isArray(sData.sessions) && sData.sessions.length > 0) {
+          loaded = true;
+          if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
+          if (typeof renderNocturnalSleepHypnogram === 'function') renderNocturnalSleepHypnogram('curveTimelineSleep');
         }
       } catch (err) {
-        console.warn("Sleep DB query fallback:", err);
+        console.warn("[MIL-SPEC HANDLED FAULT] switchSleepView /api/sleep/today:", err);
       }
 
-      // 2. If watch is connected, transmit Opcode 0xE0 to read hardware registers
-      querySleepData(dayOffset);
+      if (!loaded) {
+        try {
+          const resp = await fetch('/api/sleep/records');
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.records && data.records.length > 0) {
+              const targetIdx = Math.min(dayOffset, data.records.length - 1);
+              const rec = data.records[targetIdx];
+              if (rec && rec.mode && String(rec.mode).includes('sessions')) {
+                const parsed = JSON.parse(rec.mode);
+                if (parsed && parsed.totalMin > 0) {
+                  window.lastDailySleepData = parsed;
+                  loaded = true;
+                  if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
+                  if (typeof renderNocturnalSleepHypnogram === 'function') renderNocturnalSleepHypnogram('curveTimelineSleep');
+                }
+              }
+            }
+          }
+        } catch (err) {
+          console.warn("[MIL-SPEC HANDLED FAULT] switchSleepView /api/sleep/records:", err);
+        }
+      }
+
+      // 2. If watch is connected, also refresh hardware registers for selected day
+      if (typeof querySleepData === 'function') {
+        querySleepData(dayOffset);
+      }
     }
 
     window._dfOriginBuffer = window._dfOriginBuffer || [];
@@ -12739,6 +12753,7 @@ function switchTab(tabId) {
           }).catch(e => console.warn('[MIL-SPEC HANDLED FAULT]', e));
         } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
 
+        if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
         if (typeof renderNocturnalSleepHypnogram === 'function') {
           renderNocturnalSleepHypnogram('curveTimelineSleep');
         }
@@ -17833,6 +17848,7 @@ function switchTab(tabId) {
               <span class="badge" style="background: #f0fdf4; color: #166534; border: 1.5px solid #22c55e; font-size: 0.85rem; font-weight: 900; padding: 5px 12px;">
                 🌙 TOTAL 24H SLEEP: ${totH.toFixed(1)} HRS (${sortedSessions.length} SESSIONS)
               </span>
+              ${naps.length > 0 ? `<span class="badge" style="background: #fffbeb; color: #b45309; border: 1.5px solid #f59e0b; font-size: 0.82rem; font-weight: 900; padding: 4px 10px;">💤 NAP: ${naps.length} (${napTotalMin}m)</span>` : ''}
               <span class="badge" style="background: rgba(220, 252, 231, 0.7); color: #15803d; border: 1.5px solid #86efac; font-size: 0.80rem; font-weight: 800; padding: 4px 10px;">
                 🟢 DEEP: ${deepH.toFixed(1)}h (${deepPct}%)
               </span>
@@ -20009,9 +20025,9 @@ Patient`;
       const spTile = document.getElementById('tile360Spo2');
       if (spTile) {
         if (typeof lastSpO2 !== 'undefined' && lastSpO2 > 0) {
-          spTile.textContent = `${lastSpO2}%`;
+          spTile.innerHTML = `${lastSpO2}% <span style="font-size: 0.9rem;">SpO2</span>`;
         } else {
-          spTile.textContent = `--% (NO DATA)`;
+          spTile.textContent = `--%`;
         }
       }
 
@@ -20021,7 +20037,7 @@ Patient`;
           const hrvStr = (typeof lastHRV !== 'undefined' && lastHRV > 0) ? `${lastHRV} ms` : `-- ms`;
           hrTile.innerHTML = `${lastHR} <span style="font-size: 0.9rem;">BPM</span> / ${hrvStr}`;
         } else {
-          hrTile.innerHTML = `-- BPM / -- ms <span style="font-size: 0.8rem; color: #94a3b8;">(NO DATA)</span>`;
+          hrTile.innerHTML = `-- <span style="font-size: 0.9rem;">BPM</span> / -- ms`;
         }
       }
 
@@ -20050,6 +20066,7 @@ Patient`;
 
       // 3. Generate Personal Health Insights
       generatePersonalHealthInsights();
+      if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
     }
 
     async function generatePersonalHealthInsights() {
@@ -20125,9 +20142,11 @@ Patient`;
           const mealName = m.meal_name || "Unspecified Meal";
           const carbs = m.net_carbs || 0;
           const cal = m.calories || 0;
-          const preG = 96;
-          const peakG = preG + Math.min(65, Math.round(carbs * 0.95));
-          const deltaG = peakG - preG;
+          const hasLiveG = (typeof lastGlucoseMg !== 'undefined' && lastGlucoseMg > 0);
+          const peakDelta = Math.min(65, Math.round(carbs * 0.95));
+          const curG = hasLiveG ? Math.round(lastGlucoseMg) : null;
+          const preGStr = curG !== null ? `${Math.max(60, curG - peakDelta)} mg/dL` : '-- mg/dL';
+          const peakGStr = curG !== null ? `${curG} mg/dL` : '-- mg/dL';
           const isTIR = carbs <= 35;
           const badge = isTIR ?
             '<span class="lcars-pill pill-green" style="font-size: 0.70rem; padding: 2px 8px;">TIR COMPLIANT (100%)</span>' :
@@ -20138,9 +20157,9 @@ Patient`;
               <td style="padding: 10px 12px; font-family: var(--lcars-mono); font-size: 0.80rem; color: #0369a1; font-weight: bold;">${dateStr}</td>
               <td style="padding: 10px 12px; font-weight: 700; color: #0f172a;">${mealName}</td>
               <td style="padding: 10px 12px; font-family: var(--lcars-mono); font-size: 0.82rem; font-weight: bold; color: #7c3aed;">${carbs}g net (${cal} kcal)</td>
-              <td style="padding: 10px 12px; font-family: var(--lcars-mono); font-size: 0.82rem; color: #475569;">${preG} mg/dL</td>
-              <td style="padding: 10px 12px; font-family: var(--lcars-mono); font-size: 0.82rem; font-weight: bold; color: #b45309;">${peakG} mg/dL</td>
-              <td style="padding: 10px 12px; font-family: var(--lcars-mono); font-size: 0.82rem; font-weight: 800; color: #16a34a;">+${deltaG} mg/dL</td>
+              <td style="padding: 10px 12px; font-family: var(--lcars-mono); font-size: 0.82rem; color: #475569;">${preGStr}</td>
+              <td style="padding: 10px 12px; font-family: var(--lcars-mono); font-size: 0.82rem; font-weight: bold; color: #b45309;">${peakGStr}</td>
+              <td style="padding: 10px 12px; font-family: var(--lcars-mono); font-size: 0.82rem; font-weight: 800; color: #16a34a;">+${peakDelta} mg/dL</td>
               <td style="padding: 10px 12px;">${badge}</td>
             </tr>
           `;
@@ -20150,13 +20169,13 @@ Patient`;
         if (caseBody) {
           caseBody.innerHTML = meals.slice(0, 5).map(m => {
             const timePart = (m.timestamp || "").split("T")[1] || (m.timestamp || "").split(" ")[1] || "12:00";
-            const curG = (typeof lastGlucoseMg !== 'undefined' && lastGlucoseMg > 0) ? lastGlucoseMg : 104;
+            const curGStr = (typeof lastGlucoseMg !== 'undefined' && lastGlucoseMg > 0) ? `${Math.round(lastGlucoseMg)} mg/dL` : '-- mg/dL';
             return `
               <tr style="border-bottom: 1px solid #e2e8f0;">
                 <td style="padding: 6px; font-weight: bold; color: #0284c7;">${timePart.substring(0, 5)}</td>
                 <td style="padding: 6px; font-weight: 600; color: #0f172a;">${m.meal_name}</td>
                 <td style="padding: 6px; text-align: right; font-weight: bold; color: #7c3aed;">${m.net_carbs || 0}g</td>
-                <td style="padding: 6px; text-align: right; font-weight: bold; color: #16a34a;">${curG} mg/dL</td>
+                <td style="padding: 6px; text-align: right; font-weight: bold; color: #16a34a;">${curGStr}</td>
               </tr>
             `;
           }).join('');
@@ -20250,26 +20269,27 @@ Patient`;
       return null;
     }
 
-    async function fetchTodaySleepSessions() {
+    async function fetchTodaySleepSessions(dayOffset = null) {
+      const targetOff = (dayOffset === null || dayOffset === undefined) ? (window._currentSleepQueryDay || 0) : dayOffset;
       try {
         const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8899' : (window.location.hostname && window.location.hostname.endsWith('github.io') ? 'http://127.0.0.1:8899' : ''));
-        const resp = await _bfmFetchTimed(`${apiBase}/api/sleep/today?_t=${Date.now()}`, { cache: 'no-store' }, 1500);
+        const resp = await _bfmFetchTimed(`${apiBase}/api/sleep/today?day_offset=${targetOff}&_t=${Date.now()}`, { cache: 'no-store' }, 1500);
         if (resp.ok) {
           const data = await resp.json();
           if (data && data.totalMin > 0 && Array.isArray(data.sessions) && data.sessions.length > 0) {
             window.lastDailySleepData = data;
-            try { localStorage.setItem('bfm_local_sleep_v1', JSON.stringify(data)); } catch (e2) { console.warn('[MIL-SPEC HANDLED FAULT]', e2); }
+            if (targetOff === 0) {
+              try { localStorage.setItem('bfm_local_sleep_v1', JSON.stringify(data)); } catch (e2) { console.warn('[MIL-SPEC HANDLED FAULT]', e2); }
+            }
             lastSleepTotalHours = parseFloat((data.totalMin / 60.0).toFixed(1));
             lastDeepSleepHours = parseFloat(((data.deepMin || 0) / 60.0).toFixed(1));
-            const elSleep = document.getElementById("valSleep");
-            if (elSleep) elSleep.textContent = lastSleepTotalHours.toFixed(1);
-            const elDeep = document.getElementById("valDeepSleep");
-            if (elDeep) {
-              const dp = Math.round(((data.deepMin || 0) / data.totalMin) * 100);
-              elDeep.textContent = `${lastDeepSleepHours.toFixed(1)}h (${dp}%)`;
-            }
-            const tileSleep = document.getElementById('tile360Sleep');
-            if (tileSleep) tileSleep.innerHTML = `${lastSleepTotalHours.toFixed(1)}h <span style="font-size: 0.85rem;">(${lastDeepSleepHours.toFixed(1)}h deep)</span>`;
+            if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
+            return data;
+          } else if (data && targetOff > 0) {
+            window.lastDailySleepData = data;
+            lastSleepTotalHours = 0;
+            lastDeepSleepHours = 0;
+            if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
             return data;
           }
         }
@@ -20278,7 +20298,10 @@ Patient`;
         try {
           const rawSlp = localStorage.getItem('bfm_local_sleep_v1');
           if (rawSlp && !window.lastDailySleepData) window.lastDailySleepData = JSON.parse(rawSlp);
-          if (window.lastDailySleepData) return window.lastDailySleepData;
+          if (window.lastDailySleepData) {
+            if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
+            return window.lastDailySleepData;
+          }
         } catch (e3) { console.warn('[MIL-SPEC HANDLED FAULT]', e3); }
       }
       return null;
@@ -22693,9 +22716,10 @@ All 14 LCARS consoles, 8-lane metabolic chart, and clinical database now match y
       setStageCardState(5, 'done', `${hr} BPM`);
       updateOverallProgressBar(86);
       logLCARS(`[+] Full Scan Stage 5 Complete: Heart Rate = ${hr} BPM`, "rx");
+      const hrvStr5 = (typeof lastHRV !== 'undefined' && lastHRV > 0) ? `${lastHRV} ms` : `-- ms`;
       const elH5 = document.getElementById("valHeartRate"); if (elH5) elH5.textContent = `${hr}`;
-      const tH5 = document.getElementById("tile360HrHrv"); if (tH5) tH5.innerHTML = `${hr} BPM`;
-      const hH5 = document.getElementById("hudHrHrv"); if (hH5) hH5.textContent = `${hr} BPM`;
+      const tH5 = document.getElementById("tile360HrHrv"); if (tH5) tH5.innerHTML = `${hr} <span style="font-size: 0.9rem;">BPM</span> / ${hrvStr5}`;
+      const hH5 = document.getElementById("hudHrHrv"); if (hH5) hH5.textContent = `${hr} BPM / ${hrvStr5}`;
 
       const stageLbl = document.getElementById('lblActiveScanStage');
       if (stageLbl) stageLbl.textContent = "PAUSING 1.5s TO CLEAR SENSOR BUFFER...";
@@ -22951,8 +22975,12 @@ All 14 LCARS consoles, 8-lane metabolic chart, and clinical database now match y
       }
 
       if (hr > 0) {
+        const hrvDisp = (hrvVal > 0 ? hrvVal : ((typeof lastHRV !== 'undefined' && lastHRV > 0) ? lastHRV : 0));
+        const hrvStr = hrvDisp > 0 ? `${hrvDisp} ms` : `-- ms`;
         const tileHrHrv = document.getElementById('tile360HrHrv');
-        if (tileHrHrv) tileHrHrv.innerHTML = `${hr} BPM <span style="font-size: 0.85rem;">(${hrvVal > 0 ? hrvVal : (lastHRV || '--')}ms HRV)</span>`;
+        if (tileHrHrv) tileHrHrv.innerHTML = `${hr} <span style="font-size: 0.9rem;">BPM</span> / ${hrvStr}`;
+        const hudHrHrv = document.getElementById('hudHrHrv');
+        if (hudHrHrv) hudHrHrv.textContent = `${hr} BPM / ${hrvStr}`;
       }
 
       if (bodyF > 0) {
@@ -23967,6 +23995,125 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
     let lastKnownGlucoseTs = "";
 
     let _isPollingTelemetry = false;
+    // Canonical single-format DOM synchronizer across ALL 14 tabs (zero drift, Zero-Data compliant)
+    function syncAllVitalAndSleepCards() {
+      // 1. Linked glucose pill on Metabolic Intake bay
+      const gCur = (typeof lastGlucoseMg !== 'undefined' && lastGlucoseMg > 0) ? Math.round(lastGlucoseMg) : 0;
+      const lblLG = document.getElementById('lblLinkedGlucose');
+      if (lblLG) {
+        lblLG.textContent = gCur > 0
+          ? `AUTO-LINKED TO RECENT GLUCOSE: ${gCur} MG/DL`
+          : 'AUTO-LINKED TO RECENT GLUCOSE: -- MG/DL';
+      }
+
+      // 2. Canonical Pulse & HRV tile (#tile360HrHrv + #hudHrHrv)
+      const hrCur = (typeof lastHR !== 'undefined' && lastHR > 0) ? Math.round(lastHR) : 0;
+      const hrvCur = (typeof lastHRV !== 'undefined' && lastHRV > 0) ? Math.round(lastHRV) : 0;
+      const hrvText = hrvCur > 0 ? `${hrvCur} ms` : '-- ms';
+      const tileHr = document.getElementById('tile360HrHrv');
+      if (tileHr) {
+        tileHr.innerHTML = hrCur > 0
+          ? `${hrCur} <span style="font-size: 0.9rem;">BPM</span> / ${hrvText}`
+          : `-- <span style="font-size: 0.9rem;">BPM</span> / -- ms`;
+      }
+      const hudHr = document.getElementById('hudHrHrv');
+      if (hudHr) {
+        hudHr.textContent = hrCur > 0 ? `${hrCur} BPM / ${hrvText}` : `-- BPM / -- ms`;
+      }
+
+      // 2b. Canonical SpO2 tile (#tile360Spo2 + #hudSpo2)
+      const spCur = (typeof lastSpO2 !== 'undefined' && lastSpO2 > 0) ? Math.round(lastSpO2) : 0;
+      const tileSp2 = document.getElementById('tile360Spo2');
+      if (tileSp2) {
+        tileSp2.innerHTML = spCur > 0 ? `${spCur}% <span style="font-size: 0.9rem;">SpO2</span>` : `--%`;
+      }
+      const hudSp2 = document.getElementById('hudSpo2');
+      if (hudSp2) {
+        hudSp2.textContent = spCur > 0 ? `${spCur}% SpO2` : `--% SpO2`;
+      }
+
+      // 3. Canonical Sleep & Daytime Nap SOMNO-03 cards
+      const sData = (window.lastDailySleepData && Array.isArray(window.lastDailySleepData.sessions))
+        ? window.lastDailySleepData : null;
+      const dayOff = window._currentSleepQueryDay || 0;
+      const dayLbl = dayOff === 0 ? 'LAST NIGHT' : (dayOff === 1 ? 'PREVIOUS NIGHT' : `DAY -${dayOff}`);
+      const elSleep = document.getElementById('valSleep');
+      const elDeep = document.getElementById('valDeepSleep');
+      const elLight = document.getElementById('valLightSleep');
+      const elRem = document.getElementById('valRemSleep');
+      const elWake = document.getElementById('valWakeSleep');
+      const lblSub = document.getElementById('lblSleepSubTitle');
+      const badgeQ = document.getElementById('badgeSleepQuality');
+      const repTitle = document.getElementById('repChartSleepTitle');
+
+      if (sData && sData.totalMin > 0 && sData.sessions.length > 0) {
+        const totMin = sData.totalMin;
+        const deepMin = sData.deepMin || 0;
+        const lightMin = sData.lightMin || 0;
+        const remMin = sData.remMin || 0;
+        const awakeMin = sData.awakeMin || 0;
+        const wakeCount = sData.wakeCount || 0;
+        const totH = parseFloat((totMin / 60.0).toFixed(1));
+        const deepH = parseFloat((deepMin / 60.0).toFixed(1));
+        const lightH = parseFloat((lightMin / 60.0).toFixed(1));
+        const remH = parseFloat((remMin / 60.0).toFixed(1));
+        const deepPct = Math.round((deepMin / totMin) * 100);
+        const lightPct = Math.round((lightMin / totMin) * 100);
+        const remPct = Math.max(0, 100 - deepPct - lightPct);
+        const naps = sData.sessions.filter(s => s.isNap);
+        const napMin = naps.reduce((acc, s) => acc + (s.allMin || 0), 0);
+
+        if (elSleep) elSleep.textContent = totH.toFixed(1);
+        if (elDeep) elDeep.textContent = `${deepH.toFixed(1)}h (${deepPct}%)`;
+        if (elLight) elLight.textContent = `${lightH.toFixed(1)}h (${lightPct}%)`;
+        if (elRem) elRem.textContent = `${remH.toFixed(1)}h (${remPct}%)`;
+        if (elWake) elWake.textContent = `${awakeMin} min (${wakeCount}x)`;
+        if (lblSub) {
+          lblSub.textContent = `${dayLbl}: ${totH.toFixed(1)}h TOTAL • ${sData.sessions.length} SESSIONS${naps.length > 0 ? ` • ${naps.length} NAP (${napMin}m)` : ''} • WATCH SYNCED`;
+        }
+        if (badgeQ) {
+          if (totH >= 7.0) {
+            badgeQ.textContent = 'OPTIMAL RESTORATION';
+            badgeQ.style.background = '#16a34a';
+          } else if (totH >= 5.5) {
+            badgeQ.textContent = 'ADEQUATE REST';
+            badgeQ.style.background = '#0284c7';
+          } else {
+            badgeQ.textContent = 'SHORT SLEEP';
+            badgeQ.style.background = '#d97706';
+          }
+          badgeQ.style.color = '#ffffff';
+        }
+        if (repTitle) {
+          const spanLbl = (typeof formatClockMin === 'function') ? `${formatClockMin(1)}–${formatClockMin(1439)}` : '12:01 AM–11:59 PM';
+          repTitle.textContent = `DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (${spanLbl} • ${totH.toFixed(1)} HRS • ${sData.sessions.length} SESSIONS${naps.length > 0 ? ' • ' + naps.length + ' NAP' : ''})`;
+        }
+      } else {
+        if (elSleep) elSleep.textContent = '--.-';
+        if (elDeep) elDeep.textContent = '-- (NO DATA)';
+        if (elLight) elLight.textContent = '-- (NO DATA)';
+        if (elRem) elRem.textContent = '-- (NO DATA)';
+        if (elWake) elWake.textContent = '-- min';
+        if (lblSub) lblSub.textContent = `${dayLbl}: --.-h TOTAL • AWAITING WATCH SLEEP SYNC`;
+        if (badgeQ) {
+          badgeQ.textContent = 'AWAITING WATCH SLEEP SYNC';
+          badgeQ.style.background = '#64748b';
+          badgeQ.style.color = '#ffffff';
+        }
+        if (repTitle) repTitle.textContent = 'DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (NO RECORDED SLEEP)';
+      }
+
+      // 4. Stabilize ribbonComm when link is live
+      const webBleConn = (typeof bluetoothDevice !== 'undefined' && bluetoothDevice && bluetoothDevice.gatt && bluetoothDevice.gatt.connected);
+      if (window._serverActiveConnection || webBleConn) {
+        const elComm = document.getElementById('ribbonComm');
+        if (elComm && elComm.textContent !== 'Connected') {
+          elComm.textContent = 'Connected';
+          elComm.style.color = '#10b981';
+        }
+      }
+    }
+
     let _pendingForceTelemetryPoll = false;
     async function pollLiveTelemetryChanges(force = false) {
       if (_isPollingTelemetry) {
@@ -24067,19 +24214,21 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
             }
             propagateStepTelemetry(lastSteps, lastKcal, null, false);
           }
-          if (vitals.SLEEP_SUMMARY && vitals.SLEEP_SUMMARY.totalMin > 0 && Array.isArray(vitals.SLEEP_SUMMARY.sessions)) {
-            window.lastDailySleepData = vitals.SLEEP_SUMMARY;
-            lastSleepTotalHours = parseFloat((vitals.SLEEP_SUMMARY.totalMin / 60.0).toFixed(1));
-            lastDeepSleepHours = parseFloat(((vitals.SLEEP_SUMMARY.deepMin || 0) / 60.0).toFixed(1));
-          } else if (vitals.SLEEP) {
-            lastSleepTotalHours = parseFloat(vitals.SLEEP.value1 || 0);
-            lastDeepSleepHours = parseFloat(vitals.SLEEP.value2 || 0);
-            try {
-              if (vitals.SLEEP.mode && String(vitals.SLEEP.mode).includes('sessions')) {
-                const parsedSleep = JSON.parse(vitals.SLEEP.mode);
-                if (parsedSleep && parsedSleep.totalMin > 0) window.lastDailySleepData = parsedSleep;
-              }
-            } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+          if ((window._currentSleepQueryDay || 0) === 0) {
+            if (vitals.SLEEP_SUMMARY && vitals.SLEEP_SUMMARY.totalMin > 0 && Array.isArray(vitals.SLEEP_SUMMARY.sessions)) {
+              window.lastDailySleepData = vitals.SLEEP_SUMMARY;
+              lastSleepTotalHours = parseFloat((vitals.SLEEP_SUMMARY.totalMin / 60.0).toFixed(1));
+              lastDeepSleepHours = parseFloat(((vitals.SLEEP_SUMMARY.deepMin || 0) / 60.0).toFixed(1));
+            } else if (vitals.SLEEP) {
+              lastSleepTotalHours = parseFloat(vitals.SLEEP.value1 || 0);
+              lastDeepSleepHours = parseFloat(vitals.SLEEP.value2 || 0);
+              try {
+                if (vitals.SLEEP.mode && String(vitals.SLEEP.mode).includes('sessions')) {
+                  const parsedSleep = JSON.parse(vitals.SLEEP.mode);
+                  if (parsedSleep && parsedSleep.totalMin > 0) window.lastDailySleepData = parsedSleep;
+                }
+              } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+            }
           }
 
           // 1. Update Glucose across ALL tabs
@@ -24298,6 +24447,9 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
               }
             }, false);
           }
+          if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
+        } else {
+          if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
         }
       } catch (e) {
         console.warn('[MIL-SPEC HANDLED FAULT] Local server probe unreachable (standalone fallback):', e);
