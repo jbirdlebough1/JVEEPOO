@@ -671,7 +671,7 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.83"
+APK_VERSION = "0.1.84"
 
 
 def _is_private_lan_ip(ip_str):
@@ -818,14 +818,20 @@ def call_live_gemini_nutrition(meal_name, custom_notes="", photo_data=""):
         fib = round(float(parsed.get("fiber", 0) or 0), 1)
         net_c = round(float(parsed.get("net_carbs", max(0.0, tot_c - fib)) or 0), 1)
         cals = int(round(float(parsed.get("calories", 0) or 0)))
+        pro = round(float(parsed.get("protein", 0) or 0), 1)
+        fat = round(float(parsed.get("fat", 0) or 0), 1)
+        atwater = 4.0 * net_c + 4.0 * pro + 9.0 * fat
+        if atwater > 20.0 and (cals > atwater * 1.8 + 150.0 or cals < atwater * 0.45 - 60.0):
+            print(f"[MIL-SPEC HANDLED FAULT] Clamped inconsistent Gemini calories ({cals} kcal) to Atwater macro sum ({round(atwater)} kcal).")
+            cals = int(round(atwater))
         if cals <= 0 and net_c <= 0:
             return None
         parsed["calories"] = cals
         parsed["net_carbs"] = net_c
         parsed["total_carbs"] = tot_c
         parsed["fiber"] = fib
-        parsed["protein"] = round(float(parsed.get("protein", 0) or 0), 1)
-        parsed["fat"] = round(float(parsed.get("fat", 0) or 0), 1)
+        parsed["protein"] = pro
+        parsed["fat"] = fat
         parsed["meets_goal"] = bool(parsed.get("meets_goal", net_c <= 45.0))
         vm = str(parsed.get("vendor_matched") or "Google Gemini Nutrition")
         if "Live Gemini Search" not in vm:
@@ -839,8 +845,24 @@ def call_live_gemini_nutrition(meal_name, custom_notes="", photo_data=""):
         return None
 
 
+def _normalize_food_typos_py(text):
+    t = str(text or "")
+    for pat, repl in (
+        (r"\bbagles?\b", "bagel"),
+        (r"\bwhear\b|\bwhet\b|\bweat\b", "wheat"),
+        (r"\bbuter\b|\bbuttr\b", "butter"),
+        (r"\bcreem\b", "cream"),
+        (r"\bsandwhich(?:es)?\b", "sandwich"),
+        (r"\bcheeze\b", "cheese"),
+        (r"\bcinnamoon\b|\bcinamon\b|\bcinnimon\b", "cinnamon"),
+        (r"\bcosto\b", "costco"),
+    ):
+        t = re.sub(pat, repl, t, flags=re.I)
+    return t
+
+
 def _parse_meal_query_and_venue(raw_text):
-    clean = (raw_text or "").strip()
+    clean = _normalize_food_typos_py((raw_text or "").strip())
     if not clean:
         return "", []
     venue = ""
@@ -852,11 +874,43 @@ def _parse_meal_query_and_venue(raw_text):
             if re.search(r"\b\d{5}\b|\b(?:wa|or|ca|id|ny|tx|fl)\b|bakery|restaurant|resturant|pizzeria|cafe|diner|drive-?in|bistro|grill|kitchen|deli|market|house|sultan", head, re.I):
                 venue = head
                 food_text = ", ".join(parts[1:])
-    paired_re = re.compile(r"\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks)\s+and\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy)\b", re.I)
-    guarded = paired_re.sub(lambda m: f"{m.group(1)}__PAIR_AND__{m.group(2)}", food_text)
-    raw_items = re.split(r",|\band\b", guarded, flags=re.I)
-    items = [s.replace("__PAIR_AND__", " and ").strip() for s in raw_items if s.strip()][:4]
-    return venue, items
+    paired_re = re.compile(r"\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks|cream)\s+(and|&|with)\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy)\b", re.I)
+    guarded = paired_re.sub(lambda m: f"{m.group(1)}__PAIR_{m.group(2).strip().upper()}___{m.group(3)}", food_text)
+    raw_items = re.split(r"[,;+]|\b(?:and|with|plus)\b", guarded, flags=re.I)
+    items = []
+    for s in raw_items:
+        restored = re.sub(r"__PAIR_([A-Z]+)___", lambda m: f" {m.group(1).lower()} ", s).strip()
+        if restored:
+            items.append(restored)
+    return venue, items[:6]
+
+
+def _clean_food_component_py(comp):
+    raw = _normalize_food_typos_py(str(comp or "").strip())
+    low = raw.lower()
+    if re.match(r"^(?:\d+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|diet\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|tea\s+\d+\s*oz|coffee\s+\d+\s*oz)$", low):
+        return {"is_zero_drink": True, "query": raw, "portion_scale": 1.0, "note": f"{raw} (0 kcal, 0g net carbs)"}
+    scale = 1.0
+    if re.search(r"\bhalf\b|\b1/2\b", low):
+        scale = 0.5
+    elif re.search(r"\b(?:two|2)\b", low) and not re.search(r"\b2%", low):
+        scale = 2.0
+    elif re.search(r"\b(?:three|3)\b", low):
+        scale = 3.0
+    m_tbsp = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:tbsp|tablespoons?|pats?)\b", low)
+    m_tsp = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:tsp|teaspoons?)\b", low)
+    m_oz = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b", low)
+    if m_tbsp:
+        scale = max(0.25, min(6.0, float(m_tbsp.group(1))))
+    elif m_tsp:
+        scale = max(0.15, min(6.0, float(m_tsp.group(1)) / 3.0))
+    elif m_oz and 0 < float(m_oz.group(1)) <= 16:
+        scale = max(0.25, min(4.0, float(m_oz.group(1)) / 3.5))
+    q = re.sub(r"^\s*(?:one|two|three|four|half|1/2|1|2|3|4|a|an)\b\s*", " ", raw, flags=re.I)
+    q = re.sub(r"\b(?:small|medium|large|regular|homemade)?\s*(?:slice|slices|piece|pieces|bowl|cup|cups|serving|servings|order|tbsp|tablespoons?|tsp|teaspoons?|pats?)\s*(?:of)?\b", " ", q, flags=re.I)
+    q = re.sub(r"\b\d+(?:\.\d+)?\s*(?:fl\s*oz|oz|grams?|g|ml)\b", " ", q, flags=re.I)
+    q = re.sub(r"\s+", " ", q).strip()
+    return {"is_zero_drink": False, "query": q or raw, "portion_scale": scale, "note": ""}
 
 
 def _nominatim_locate_venue(venue_query):
@@ -877,46 +931,145 @@ def _nominatim_locate_venue(venue_query):
 
 _USDA_SERVER_COOLDOWN_UNTIL = 0.0
 
-def _extract_off_nutriments_py(p, fallback_name):
-    nu = (p or {}).get("nutriments") or {}
-    k_srv = nu.get("energy-kcal_serving")
-    k_100 = nu.get("energy-kcal_100g")
-    c_srv = nu.get("carbohydrates_serving")
-    c_100 = nu.get("carbohydrates_100g")
-    fb_srv = nu.get("fiber_serving")
-    fb_100 = nu.get("fiber_100g")
-    p_srv = nu.get("proteins_serving")
-    p_100 = nu.get("proteins_100g")
-    ft_srv = nu.get("fat_serving")
-    ft_100 = nu.get("fat_100g")
-    if k_srv and float(k_srv) > 0 and (c_srv is not None or p_srv is not None):
+# Exact published USDA SR Legacy references for verified everyday staples/condiments (used only when live APIs throttle/fail)
+_USDA_SR_LEGACY_STAPLES = (
+    ({"whole wheat bagel", "wheat bagel"}, "Whole Wheat Bagel (USDA SR Legacy #172669)", "1 medium bagel (98g)", 98.0, 245, 48.0, 4.0, 10.0, 1.5),
+    ({"plain bagel", "bagel", "everything bagel", "sesame bagel"}, "Plain Bagel (USDA SR Legacy #172666)", "1 medium bagel (98g)", 98.0, 270, 53.0, 2.3, 10.5, 1.6),
+    ({"butter", "salted butter", "unsalted butter"}, "Butter (USDA SR Legacy #173410)", "1 tbsp (14g)", 14.0, 102, 0.0, 0.0, 0.1, 11.5),
+    ({"cream cheese"}, "Cream Cheese (USDA SR Legacy #173418)", "1 tbsp (15g)", 15.0, 51, 0.8, 0.0, 0.9, 5.0),
+    ({"peanut butter"}, "Peanut Butter (USDA SR Legacy #172470)", "2 tbsp (32g)", 32.0, 190, 7.0, 2.0, 7.0, 16.0),
+    ({"whole wheat bread", "whole wheat toast", "wheat bread", "wheat toast"}, "Whole Wheat Bread (USDA SR Legacy #172688)", "1 slice (32g)", 32.0, 81, 13.8, 1.9, 4.0, 1.1),
+    ({"olive oil"}, "Olive Oil (USDA SR Legacy #171413)", "1 tbsp (14g)", 14.0, 119, 0.0, 0.0, 0.0, 13.5),
+)
+
+
+def _lookup_usda_staple_reference(query_text, portion_scale=1.0):
+    ql = re.sub(r"\s+", " ", (query_text or "").lower()).strip()
+    for aliases, desc, srv_lbl, grams, kcal, carbs, fib, pro, fat in _USDA_SR_LEGACY_STAPLES:
+        if ql in aliases:
+            sc = max(0.25, min(6.0, float(portion_scale or 1.0)))
+            g_tot = round(grams * sc)
+            lbl = f"{srv_lbl} x{sc:g} ({g_tot}g)" if sc != 1.0 else srv_lbl
+            return {
+                "desc": desc,
+                "srv_lbl": lbl,
+                "grams": float(g_tot),
+                "kcal": int(round(kcal * sc)),
+                "carbs": round(carbs * sc, 1),
+                "fib": round(fib * sc, 1),
+                "pro": round(pro * sc, 1),
+                "fat": round(fat * sc, 1),
+                "source_tag": "USDA SR Legacy Reference",
+            }
+    return None
+
+
+def _is_thermodynamically_valid_food_py(kcal, carbs, pro, fat, grams):
+    """Rejects physically impossible crowdsourced labels (e.g. 408g fat or 3,670 kcal in a 14g serving)."""
+    if kcal <= 0 or kcal > 1600:
+        return False
+    if grams and grams > 0:
+        if (carbs + pro + fat) > grams * 1.15 + 0.5:
+            return False
+        if kcal > grams * 9.3 + 5.0:
+            return False
+    atwater = 4.0 * max(0.0, carbs) + 4.0 * max(0.0, pro) + 9.0 * max(0.0, fat)
+    if atwater > 20.0 and (kcal > atwater * 1.6 + 80.0 or kcal < atwater * 0.45 - 60.0):
+        return False
+    return True
+
+
+def _product_matches_query_py(product_name, query_text):
+    if not query_text:
+        return True
+    p_low = str(product_name or "").lower()
+    stop = {"the", "and", "with", "for", "one", "two", "whole", "plain", "fresh", "organic", "natural", "original", "style", "low", "free", "unsalted", "salted"}
+    tokens = [t for t in re.findall(r"[a-z]{3,}", query_text.lower()) if t not in stop]
+    if not tokens:
+        tokens = re.findall(r"[a-z]{3,}", query_text.lower())
+    if not tokens:
+        return True
+    return any(tok in p_low for tok in tokens)
+
+
+def _extract_off_nutriments_py(p, fallback_name, query_text=""):
+    p = p or {}
+    prod_name = str(p.get("product_name") or fallback_name).strip()
+    if query_text and not _product_matches_query_py(prod_name, query_text):
+        return None
+    nu = p.get("nutriments") or {}
+    try:
+        k_100_chk = float(nu.get("energy-kcal_100g") or 0)
+    except (ValueError, TypeError) as e:
+        print(f"[MIL-SPEC HANDLED FAULT] energy-kcal_100g parse fallback: {e}")
+        k_100_chk = 0.0
+    if k_100_chk > 920.0:
+        return None
+
+    def _sf(v):
+        try:
+            return float(v) if v is not None and str(v) != "" else None
+        except (ValueError, TypeError) as e:
+            print(f"[MIL-SPEC HANDLED FAULT] Nutriment float parse fallback: {e}")
+            return None
+
+    k_srv = _sf(nu.get("energy-kcal_serving"))
+    k_100 = _sf(nu.get("energy-kcal_100g"))
+    c_srv = _sf(nu.get("carbohydrates_serving"))
+    c_100 = _sf(nu.get("carbohydrates_100g"))
+    fb_srv = _sf(nu.get("fiber_serving"))
+    fb_100 = _sf(nu.get("fiber_100g"))
+    p_srv = _sf(nu.get("proteins_serving"))
+    p_100 = _sf(nu.get("proteins_100g"))
+    ft_srv = _sf(nu.get("fat_serving"))
+    ft_100 = _sf(nu.get("fat_100g"))
+
+    sq = _sf(p.get("serving_quantity"))
+    if sq is None or sq <= 0:
+        m_sq = re.search(r"(\d+(?:\.\d+)?)\s*g\b", str(p.get("serving_size") or ""), re.I)
+        if m_sq:
+            sq = float(m_sq.group(1))
+    valid_sq = sq if (sq is not None and 5.0 <= sq <= 450.0) else None
+
+    if k_srv and k_srv > 0 and (c_srv is not None or p_srv is not None or ft_srv is not None):
+        grams = valid_sq if valid_sq is not None else 100.0
+        kcal = int(round(k_srv))
+        carbs = round(c_srv or 0.0, 1)
+        fib = round(fb_srv or 0.0, 1)
+        pro = round(p_srv or 0.0, 1)
+        fat = round(ft_srv or 0.0, 1)
+        if not _is_thermodynamically_valid_food_py(kcal, carbs, pro, fat, grams):
+            return None
         return {
-            "desc": str(p.get("product_name") or fallback_name).strip(),
-            "srv_lbl": str(p.get("serving_size") or "1 labeled serving"),
-            "grams": 100.0,
-            "kcal": int(round(float(k_srv))),
-            "carbs": round(float(c_srv or 0.0), 1),
-            "fib": round(float(fb_srv or 0.0), 1),
-            "pro": round(float(p_srv or 0.0), 1),
-            "fat": round(float(ft_srv or 0.0), 1),
+            "desc": prod_name,
+            "srv_lbl": str(p.get("serving_size") or (f"{round(grams)}g serving" if valid_sq else "1 labeled serving")),
+            "grams": grams,
+            "kcal": kcal,
+            "carbs": carbs,
+            "fib": fib,
+            "pro": pro,
+            "fat": fat,
             "source_tag": "Open Food Facts",
         }
-    elif k_100 and float(k_100) > 0:
-        try:
-            sq = float(p.get("serving_quantity") or 0)
-        except (ValueError, TypeError) as e:
-            print(f"[MIL-SPEC HANDLED FAULT] Serving quantity parse fallback: {e}")
-            sq = 0.0
-        scale = (sq / 100.0) if (15.0 <= sq <= 450.0) else 1.0
+    elif k_100 and 0 < k_100 <= 920.0:
+        scale = (valid_sq / 100.0) if valid_sq is not None else 1.0
+        grams = valid_sq if valid_sq is not None else 100.0
+        kcal = int(round(k_100 * scale))
+        carbs = round((c_100 or 0.0) * scale, 1)
+        fib = round((fb_100 or 0.0) * scale, 1)
+        pro = round((p_100 or 0.0) * scale, 1)
+        fat = round((ft_100 or 0.0) * scale, 1)
+        if not _is_thermodynamically_valid_food_py(kcal, carbs, pro, fat, grams):
+            return None
         return {
-            "desc": str(p.get("product_name") or fallback_name).strip(),
-            "srv_lbl": str(p.get("serving_size") or (f"{round(sq)}g serving" if scale != 1.0 else "100g reference")),
-            "grams": sq if scale != 1.0 else 100.0,
-            "kcal": int(round(float(k_100) * scale)),
-            "carbs": round(float(c_100 or 0.0) * scale, 1),
-            "fib": round(float(fb_100 or 0.0) * scale, 1),
-            "pro": round(float(p_100 or 0.0) * scale, 1),
-            "fat": round(float(ft_100 or 0.0) * scale, 1),
+            "desc": prod_name,
+            "srv_lbl": str(p.get("serving_size") or (f"{round(grams)}g serving" if valid_sq else "100g reference")),
+            "grams": grams,
+            "kcal": kcal,
+            "carbs": carbs,
+            "fib": fib,
+            "pro": pro,
+            "fat": fat,
             "source_tag": "Open Food Facts",
         }
     return None
@@ -930,24 +1083,27 @@ def _search_openfoodfacts_component(query_text):
     ]
     for url in endpoints:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.77"})
+            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.84"})
             with urllib.request.urlopen(req, timeout=7) as r:
                 data = json.loads(r.read().decode("utf-8", errors="ignore"))
             products = data.get("hits") or data.get("products") or []
             for p in products:
-                res = _extract_off_nutriments_py(p, query_text)
+                res = _extract_off_nutriments_py(p, query_text, query_text=query_text)
                 if res:
                     return res
-            for p in products[:3]:
+            for p in products[:4]:
                 code = (p or {}).get("code")
                 if not code:
                     continue
+                pname_hint = str((p or {}).get("product_name") or "")
+                if pname_hint and not _product_matches_query_py(pname_hint, query_text):
+                    continue
                 try:
                     pu = f"https://world.openfoodfacts.org/api/v2/product/{urllib.parse.quote(str(code))}.json?fields=product_name,serving_size,serving_quantity,nutriments"
-                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.77"})
+                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.84"})
                     with urllib.request.urlopen(preq, timeout=6) as pr:
                         pd = json.loads(pr.read().decode("utf-8", errors="ignore"))
-                    res = _extract_off_nutriments_py(pd.get("product"), p.get("product_name") or query_text)
+                    res = _extract_off_nutriments_py(pd.get("product"), pname_hint or query_text, query_text=query_text)
                     if res:
                         return res
                 except Exception as pe:
@@ -957,7 +1113,7 @@ def _search_openfoodfacts_component(query_text):
     return None
 
 def call_public_usda_nutrition(meal_name, custom_notes=""):
-    """Zero-account U.S. Gov USDA FoodData Central (+ Open Food Facts 429 fallback + Nominatim)."""
+    """Zero-account U.S. Gov USDA FoodData Central (+ Open Food Facts + SR Legacy fallback)."""
     global _USDA_SERVER_COOLDOWN_UNTIL
     import urllib.request, urllib.parse, urllib.error
     combined = meal_name.strip()
@@ -974,12 +1130,20 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
     total_fat = 0.0
     matched_items = []
     notes_parts = []
-    for comp in items:
+    engines_used = []
+    for raw_comp in items:
+        cleaned = _clean_food_component_py(raw_comp)
+        comp = cleaned["query"]
+        p_scale = cleaned["portion_scale"]
+        if cleaned["is_zero_drink"]:
+            notes_parts.append(cleaned["note"])
+            matched_items.append({"name": comp, "portion": "1 beverage", "net_carbs": 0.0, "fiber": 0.0, "protein": 0.0, "fat": 0.0, "calories": 0})
+            continue
         found_row = None
         if time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
             try:
                 url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=" + urllib.parse.quote(comp)
-                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.77"})
+                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.84"})
                 with urllib.request.urlopen(req, timeout=6) as r:
                     data = json.loads(r.read().decode("utf-8", errors="ignore"))
                 foods = data.get("foods") or []
@@ -987,7 +1151,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
                     chosen = (
                         next((f for f in foods if f.get("dataType") == "Survey (FNDDS)" and f.get("foodMeasures")), None)
                         or next((f for f in foods if f.get("dataType") in ("Survey (FNDDS)", "SR Legacy")), None)
-                        or next((f for f in foods if 30 <= float(f.get("servingSize") or 0) <= 450), None)
+                        or next((f for f in foods if 5 <= float(f.get("servingSize") or 0) <= 450), None)
                         or foods[0]
                     )
                     nuts = chosen.get("foodNutrients") or []
@@ -1007,15 +1171,15 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
                     fb100 = pick_nut("Fiber, total dietary")
                     p100 = pick_nut("Protein")
                     ft100 = pick_nut("Total lipid (fat)")
-                    if k100 > 0 or c100 > 0 or p100 > 0 or ft100 > 0:
+                    if (k100 > 0 or c100 > 0 or p100 > 0 or ft100 > 0) and k100 <= 920:
                         grams = 100.0
                         srv_lbl = "100g standard serving"
                         measures = chosen.get("foodMeasures") or []
                         picked_m = False
-                        for rx in (r"regular|medium|standard|sandwich", r"cup|bowl|serving"):
+                        for rx in (r"regular|medium|standard|sandwich|tbsp|tablespoon", r"cup|bowl|serving|pat"):
                             for m in measures:
                                 gw = float(m.get("gramWeight") or 0)
-                                if re.search(rx, str(m.get("disseminationText") or ""), re.I) and 30 <= gw <= 450:
+                                if re.search(rx, str(m.get("disseminationText") or ""), re.I) and 5 <= gw <= 450:
                                     grams = gw
                                     srv_lbl = str(m.get("disseminationText") or f"{round(gw)}g")
                                     picked_m = True
@@ -1025,7 +1189,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
                         if not picked_m:
                             for m in measures:
                                 gw = float(m.get("gramWeight") or 0)
-                                if 30 <= gw <= 450:
+                                if 5 <= gw <= 450:
                                     grams = gw
                                     srv_lbl = str(m.get("disseminationText") or f"{round(gw)}g")
                                     picked_m = True
@@ -1033,30 +1197,49 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
                         if not picked_m:
                             ss = float(chosen.get("servingSize") or 0)
                             su = str(chosen.get("servingSizeUnit") or "").lower()
-                            if su in ("g", "ml") and 30 <= ss <= 450:
+                            if su in ("g", "ml") and 5 <= ss <= 450:
                                 grams = ss
                                 srv_lbl = f"{round(ss)}{su} serving"
-                        scale = grams / 100.0
-                        found_row = {
-                            "desc": str(chosen.get("description") or comp),
-                            "srv_lbl": f"{srv_lbl} ({round(grams)}g)",
-                            "grams": grams,
-                            "kcal": int(round(k100 * scale)),
-                            "carbs": round(c100 * scale, 1),
-                            "fib": round(fb100 * scale, 1),
-                            "pro": round(p100 * scale, 1),
-                            "fat": round(ft100 * scale, 1),
-                            "source_tag": "USDA",
-                        }
+                        scale = (grams / 100.0) * p_scale
+                        cand_kcal = int(round(k100 * scale))
+                        cand_carbs = round(c100 * scale, 1)
+                        cand_fib = round(fb100 * scale, 1)
+                        cand_pro = round(p100 * scale, 1)
+                        cand_fat = round(ft100 * scale, 1)
+                        if _is_thermodynamically_valid_food_py(cand_kcal, cand_carbs, cand_pro, cand_fat, grams * p_scale):
+                            found_row = {
+                                "desc": str(chosen.get("description") or comp),
+                                "srv_lbl": f"{srv_lbl} ({round(grams * p_scale)}g)",
+                                "grams": grams * p_scale,
+                                "kcal": cand_kcal,
+                                "carbs": cand_carbs,
+                                "fib": cand_fib,
+                                "pro": cand_pro,
+                                "fat": cand_fat,
+                                "source_tag": "USDA FoodData Central",
+                            }
             except urllib.error.HTTPError as he:
                 if he.code == 429 or he.code >= 500:
                     _USDA_SERVER_COOLDOWN_UNTIL = time.time() + 300.0
-                print(f"[MIL-SPEC HANDLED FAULT] Server USDA HTTP {he.code} for '{comp}'; falling back to Open Food Facts.")
+                print(f"[MIL-SPEC HANDLED FAULT] Server USDA HTTP {he.code} for '{comp}'; falling back cleanly.")
             except Exception as e:
                 print(f"[MIL-SPEC HANDLED FAULT] Server USDA component lookup failed for '{comp}': {e}")
 
         if not found_row:
-            found_row = _search_openfoodfacts_component(comp)
+            found_row = _lookup_usda_staple_reference(comp, p_scale)
+
+        if not found_row:
+            off_row = _search_openfoodfacts_component(comp)
+            if off_row:
+                if p_scale != 1.0:
+                    off_row["grams"] = round(off_row["grams"] * p_scale, 1)
+                    off_row["kcal"] = int(round(off_row["kcal"] * p_scale))
+                    off_row["carbs"] = round(off_row["carbs"] * p_scale, 1)
+                    off_row["fib"] = round(off_row["fib"] * p_scale, 1)
+                    off_row["pro"] = round(off_row["pro"] * p_scale, 1)
+                    off_row["fat"] = round(off_row["fat"] * p_scale, 1)
+                    off_row["srv_lbl"] = f"{off_row['srv_lbl']} x{p_scale:g}"
+                found_row = off_row
 
         if found_row:
             net_c = max(0.0, round(found_row["carbs"] - found_row["fib"], 1))
@@ -1065,6 +1248,9 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
             total_fiber += found_row["fib"]
             total_pro += found_row["pro"]
             total_fat += found_row["fat"]
+            st = found_row.get("source_tag") or "USDA FoodData Central"
+            if st not in engines_used:
+                engines_used.append(st)
             matched_items.append({
                 "name": found_row["desc"],
                 "portion": found_row["srv_lbl"],
@@ -1082,25 +1268,26 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
     total_pro = round(total_pro, 1)
     total_fat = round(total_fat, 1)
     net_total = max(0.0, round(total_carbs - total_fiber, 1))
-    gl_val = max(1, round(net_total * 0.52))
+    gl_val = max(1, round(net_total * 0.52)) if net_total > 0 else 0
     gl_cat = "Safe Low" if net_total <= 15 else ("Safe Low-Med" if net_total <= 35 else ("Moderate" if net_total <= 45 else "SEVERE SPIKE HAZARD"))
     meets = net_total <= 45.0
     spike_low = round(net_total * 0.75)
-    spike_high = max(spike_low + 4, round(net_total * 1.15))
+    spike_high = max(spike_low + 4, round(net_total * 1.15)) if net_total > 0 else 2
     walk_min = 10 if net_total <= 15 else min(45, max(15, round(net_total * 0.6)))
     swaps = []
     if net_total > 30:
         swaps = [
-            "Swap half bread/bun for open-face or lettuce wrap (-14g net carbs)",
+            "Swap half bread/bagel for open-face or protein side (-22g net carbs)",
             "Pair with unsweetened beverage & 16 fl oz water buffer",
         ]
+    src_str = " + ".join(engines_used) if engines_used else "USDA FoodData Central"
     if venue:
         loc_text = f"Located: {geo_display}. " if geo_display else f"Venue noted: {venue}. "
-        prefix = f"{loc_text}Official venue nutrition unpublished; grounded via USDA FoodData Central equivalent: "
-        vendor_lbl = f"{venue} (USDA FoodData Central Live)"
+        prefix = f"{loc_text}Official venue nutrition unpublished; grounded via {src_str}: "
+        vendor_lbl = f"{venue} ({src_str})"
     else:
-        prefix = "Grounded via U.S. Gov USDA FoodData Central: "
-        vendor_lbl = "USDA FoodData Central (Zero-Account Live)"
+        prefix = f"Grounded via {src_str}: "
+        vendor_lbl = f"{src_str} (Zero-Account Live)"
     return {
         "meal_name": combined,
         "vendor_matched": vendor_lbl,
@@ -1143,6 +1330,7 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
     
     text = re.sub(r"\bfoot long\b|\bfoot-long\b", "footlong", text)
     text = text.replace("candian", "canadian")
+    text = _normalize_food_typos_py(text)
 
     # Call Real Google Gemini 2.5 Flash (+ Google Search Grounding) FIRST whenever configured
     live_res = call_live_gemini_nutrition(meal_name, custom_notes, photo_data)
@@ -3238,7 +3426,7 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
             matched_any = True; est_carbs = 62.0; est_cals = 720; est_fiber = 8.0; est_protein = 28.0; est_fat = 34.0; est_cost = "12.50"
         elif any(w in text for w in ["nut", "almond", "walnut", "pecan", "pistachio", "seed"]):
             matched_any = True; est_carbs = 4.0; est_cals = 175; est_fiber = 3.0; est_protein = 6.0; est_fat = 15.0; est_cost = "2.50"
-        elif "string cheese" in text or "cheese stick" in text or ("cheese" in text and not any(x in text for x in ["sandwich", "burger", "pizza", "mac", "panini", "melt", "grilled", "quesadilla"])) or "snack" in text:
+        elif "string cheese" in text or "cheese stick" in text or ("cheese" in text and "cream cheese" not in text and not any(x in text for x in ["sandwich", "burger", "pizza", "mac", "panini", "melt", "grilled", "quesadilla", "bagel", "bread", "toast", "muffin", "croissant"])) or "snack" in text:
             matched_any = True; est_carbs = 1.0; est_cals = 110; est_fiber = 0.0; est_protein = 7.0; est_fat = 9.0; est_cost = "1.25"
         elif "granola" in text:
             matched_any = True; est_carbs = 26.0; est_cals = 220; est_fiber = 5.0; est_protein = 6.0; est_fat = 8.0; est_cost = "26g Net Carbs"

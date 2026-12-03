@@ -486,8 +486,34 @@ def run_gate():
         log_fail("Missing verify_gui_3tools.py 3-GUI-tool verification harness!")
     log_pass("Zero legacy fake static HTML defaults, triple-mirror SHA-256 parity, 1-tap APK install, and dedup/nap gates verified.")
 
+    # 22. THERMODYNAMIC NUTRITION ESTIMATOR SANITY & CORRUPT OFF REJECTION GATE (beta.00.01.0084)
+    print("\n[CHECK 22/22] Thermodynamic Nutrition Estimator Sanity & Bagel/Butter Regression Gate...")
+    _corrupt_spread = {
+        "product_name": "Spread",
+        "serving_size": "14 g",
+        "serving_quantity": 14,
+        "nutriments": {
+            "energy-kcal_serving": 3670,
+            "fat_serving": 408.0,
+            "carbohydrates_serving": 0.0,
+            "proteins_serving": 0.0,
+        },
+    }
+    if _bfm_srv._extract_off_nutriments_py(_corrupt_spread, "butter", query_text="butter") is not None:
+        log_fail("Thermodynamic guard FAILED to reject corrupted 14g/408g-fat/3670-kcal Spread record!")
+    _bag1 = _bfm_srv.analyze_meal_with_gemini_backend("one whole whear bagle")
+    _bag2 = _bfm_srv.analyze_meal_with_gemini_backend("bagel whole wheat, butter")
+    _bag3 = _bfm_srv.analyze_meal_with_gemini_backend("half whole wheat bagel with cream cheese")
+    if not (200 <= _bag1["calories"] <= 300):
+        log_fail(f"'one whole whear bagle' returned invalid calories: {_bag1['calories']}")
+    if not (300 <= _bag2["calories"] <= 420):
+        log_fail(f"'bagel whole wheat, butter' returned invalid calories: {_bag2['calories']}")
+    if not (130 <= _bag3["calories"] <= 230):
+        log_fail(f"'half whole wheat bagel with cream cheese' returned invalid calories: {_bag3['calories']}")
+    log_pass(f"Thermodynamic nutrition guards passed (corrupt Spread rejected; whear bagle={_bag1['calories']} kcal, bagel+butter={_bag2['calories']} kcal, half+cc={_bag3['calories']} kcal).")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (21/21)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (22/22)    ")
     print("=================================================================")
 
 if __name__ == "__main__":

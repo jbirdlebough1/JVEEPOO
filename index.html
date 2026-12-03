@@ -1775,7 +1775,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0083</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0084</div>
         </div>
         
       </div>
@@ -16212,7 +16212,7 @@ function switchTab(tabId) {
       // Typo normalization for herbal infusions, spices and common search variants
       text = text.replace(/cinnamoon/g, 'cinnamon').replace(/cinamon/g, 'cinnamon').replace(/cinnimon/g, 'cinnamon');
       text = text.replace(/cloves/g, 'clove').replace(/tisanes?/g, 'tea');
-      text = text.replace(/candian/g, 'canadian');
+      text = text.replace(/candian/g, 'canadian').replace(/\bbagles?\b/g, 'bagel').replace(/\bwhear\b|\bwhet\b|\bweat\b/g, 'wheat').replace(/\bbuter\b|\bbuttr\b/g, 'butter');
 
       if (btn) {
         btn.innerHTML = '✨ GEMINI EVALUATING MEAL...';
