@@ -699,8 +699,68 @@ def run_gate():
 
     log_pass("Check 26 PASSED: Pantry DB, live estimator, 3-day naps, Med Log, CH 13 Rx truth, reconnect sync, 11-WATCH live channels & 12-DATA LOG verified.")
 
+    # Check 27: 02-METABOLIC Daily Intake Summary Occasion Classification & Meal Label Preservation (beta.00.01.0091)
+    print("\n--- [CHECK 27/27] 02-METABOLIC Daily Intake Summary Occasion Classification & Label Preservation ---")
+    _b_res = _bfm_srv.analyze_meal_with_gemini_backend(
+        "Breakfast weekly 3 1.5 oz turkey sausage, mixed berries 3 oz., 1/2 banana, 1/2 cup steel cut oatmeal with cinnamon, coffee 24oz", ""
+    )
+    if (
+        not isinstance(_b_res, dict)
+        or "breakfast" not in str(_b_res.get("meal_name", "")).lower()
+        or not (220 <= float(_b_res.get("calories", 0)) <= 360)
+        or not (25 <= float(_b_res.get("net_carbs", 0)) <= 40)
+    ):
+        log_fail(f"Breakfast label preservation / macro invariant failed: {_b_res}")
+
+    _occ_fn_m = re.search(r"function classifyConsumedMealOccasion\(m, hasExplicitDinnerInDay\)\s*\{[\s\S]*?\n    \}", html)
+    if not _occ_fn_m:
+        log_fail("Missing classifyConsumedMealOccasion() in BFM.HTM!")
+    if "dailyCarbBudget" not in html:
+        log_fail("badgeDailyIntakeStatus in BFM.HTM missing dailyCarbBudget check!")
+
+    _canon_dec3_meals = [
+        {"timestamp": "2026-12-03 14:16:41", "meal_name": "Tea #2 12oz water, ginger, turmeric, green tea, Ceylon cinnamon 1/10 stick, nutmeg, 3 cloves", "calories": 5},
+        {"timestamp": "2026-12-03 14:21:56", "meal_name": "lunch vegetable soup with beef 5 oz, grapes 2 oz, grill cheese sandwich 3 oz., watrer 24 oz", "calories": 533},
+        {"timestamp": "2026-12-03 19:23:58", "meal_name": "Dinner #3 cottage cheese 3 oz, chicken 3 oz, garlic bread 2 oz, green beans and corn 3 oz", "calories": 394},
+        {"timestamp": "2026-12-03 19:24:31", "meal_name": "water 12 oz", "calories": 0},
+        {"timestamp": "2026-12-03 19:28:46", "meal_name": "1.5 oz turkey sausage, mixed berries 3 oz., 1/2 banana, 1/2 cup steel cut oatmeal with cinnamon, coffee 24oz", "calories": 267},
+        {"timestamp": "2026-12-03 21:39:28", "meal_name": "whole wheat Bagel, butter", "calories": 347},
+        {"timestamp": "2026-12-03 21:40:04", "meal_name": "water 12 oz", "calories": 0},
+    ]
+    _conn_occ = _sq3.connect(_db_path)
+    _dec3_rows = _conn_occ.execute(
+        "SELECT timestamp, meal_name, calories FROM meal_entries WHERE timestamp LIKE '2026-12-03%' ORDER BY id"
+    ).fetchall()
+    _conn_occ.close()
+    _test_meals = (
+        [{"timestamp": r[0], "meal_name": r[1], "calories": r[2]} for r in _dec3_rows]
+        if len(_dec3_rows) >= 7 else _canon_dec3_meals
+    )
+    import subprocess as _sp, json as _json
+    _node_script = (
+        _occ_fn_m.group(0)
+        + f"\nconst meals = {_json.dumps(_test_meals)};\n"
+        + "const hasDin = meals.some(x => /\\[dinner\\]|\\bdinner\\b|\\bsupper\\b/i.test(String(x.meal_name || '')));"
+        + "const res = meals.map(m => ({ meal_name: m.meal_name, occ: classifyConsumedMealOccasion(m, hasDin) }));"
+        + "console.log(JSON.stringify(res));"
+    )
+    _nr = _sp.run(["node", "-e", _node_script], capture_output=True, text=True, check=True)
+    _occ_out = _json.loads(_nr.stdout.strip())
+    _counts = {"Breakfast": 0, "Lunch": 0, "Dinner": 0, "Snack": 0}
+    for _item in _occ_out:
+        _counts[_item["occ"]] += 1
+        if "turkey sausage" in _item["meal_name"].lower() and _item["occ"] != "Breakfast":
+            log_fail(f"Breakfast regression: '{_item['meal_name']}' misclassified as {_item['occ']}!")
+        if "dinner #3" in _item["meal_name"].lower() and _item["occ"] != "Dinner":
+            log_fail(f"Dinner regression: '{_item['meal_name']}' misclassified as {_item['occ']}!")
+        if "whole wheat bagel" in _item["meal_name"].lower() and _item["occ"] != "Snack":
+            log_fail(f"Evening snack regression: '{_item['meal_name']}' misclassified as {_item['occ']}!")
+    if len(_test_meals) == 7 and _counts != {"Breakfast": 1, "Lunch": 1, "Dinner": 1, "Snack": 4}:
+        log_fail(f"Expected 2026-12-03 occasion counts B=1,L=1,D=1,S=4, got {_counts}")
+    log_pass(f"Check 27 PASSED: Meal label preservation, DailyCarbBudget status & occasion counts verified ({_counts}).")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (26/26)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (27/27)    ")
     print("=================================================================")
 
 if __name__ == "__main__":

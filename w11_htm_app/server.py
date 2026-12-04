@@ -1192,7 +1192,7 @@ def _search_openfoodfacts_component(query_text):
     ]
     for url in endpoints:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.90"})
+            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.91"})
             with urllib.request.urlopen(req, timeout=7) as r:
                 data = json.loads(r.read().decode("utf-8", errors="ignore"))
             products = data.get("hits") or data.get("products") or []
@@ -1209,7 +1209,7 @@ def _search_openfoodfacts_component(query_text):
                     continue
                 try:
                     pu = f"https://world.openfoodfacts.org/api/v2/product/{urllib.parse.quote(str(code))}.json?fields=product_name,serving_size,serving_quantity,nutriments"
-                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.90"})
+                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.91"})
                     with urllib.request.urlopen(preq, timeout=6) as pr:
                         pd = json.loads(pr.read().decode("utf-8", errors="ignore"))
                     res = _extract_off_nutriments_py(pd.get("product"), pname_hint or query_text, query_text=query_text)
@@ -1225,7 +1225,8 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
     """Zero-account U.S. Gov USDA FoodData Central (+ Open Food Facts + SR Legacy fallback)."""
     global _USDA_SERVER_COOLDOWN_UNTIL
     import urllib.request, urllib.parse, urllib.error
-    combined = _normalize_food_typos_py(_sanitize_nutrition_query_no_phi(meal_name))
+    display_meal_name = _sanitize_nutrition_query_no_phi(meal_name).strip()
+    combined = _normalize_food_typos_py(display_meal_name)
     notes_clean = "" if _is_diagnostic_prose_py(custom_notes) else _normalize_food_typos_py(_sanitize_nutrition_query_no_phi(custom_notes))
     c_key = re.sub(r"[^a-z0-9]+", " ", combined.lower()).strip()
     n_key = re.sub(r"[^a-z0-9]+", " ", notes_clean.lower()).strip()
@@ -1259,7 +1260,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         if not found_row and time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
             try:
                 url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=" + urllib.parse.quote(comp)
-                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.90"})
+                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.91"})
                 with urllib.request.urlopen(req, timeout=6) as r:
                     data = json.loads(r.read().decode("utf-8", errors="ignore"))
                 raw_foods = data.get("foods") or []
@@ -1419,7 +1420,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         prefix = f"Grounded via {src_str}: "
         vendor_lbl = f"{src_str} (Zero-Account Live)"
     return {
-        "meal_name": combined,
+        "meal_name": display_meal_name or combined,
         "vendor_matched": vendor_lbl,
         "photo_filename": "meal_uploaded_capture.jpg",
         "calories": total_kcal,

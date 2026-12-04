@@ -1792,7 +1792,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0090</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0091</div>
         </div>
         
       </div>
@@ -2581,7 +2581,7 @@
                     <span id="summaryCountBreakfast" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
                   </div>
                   <div id="summaryMacroBreakfast" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
-                  <div id="summaryListBreakfast" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 48px; overflow-y: auto;">None recorded</div>
+                  <div id="summaryListBreakfast" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
                 </div>
 
                 <!-- Lunch Bay -->
@@ -2591,7 +2591,7 @@
                     <span id="summaryCountLunch" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
                   </div>
                   <div id="summaryMacroLunch" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
-                  <div id="summaryListLunch" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 48px; overflow-y: auto;">None recorded</div>
+                  <div id="summaryListLunch" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
                 </div>
 
                 <!-- Dinner Bay -->
@@ -2601,7 +2601,7 @@
                     <span id="summaryCountDinner" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
                   </div>
                   <div id="summaryMacroDinner" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
-                  <div id="summaryListDinner" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 48px; overflow-y: auto;">None recorded</div>
+                  <div id="summaryListDinner" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
                 </div>
 
                 <!-- Snacks & Refreshments Bay (Includes all cell uploads) -->
@@ -2611,7 +2611,7 @@
                     <span id="summaryCountSnack" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
                   </div>
                   <div id="summaryMacroSnack" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
-                  <div id="summaryListSnack" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 48px; overflow-y: auto;">None recorded</div>
+                  <div id="summaryListSnack" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
                 </div>
               </div>
 
@@ -9283,7 +9283,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0090";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0091";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -19304,6 +19304,41 @@ Patient`;
       initDietFormTime();
     }
 
+    function classifyConsumedMealOccasion(m, hasExplicitDinnerInDay) {
+      const cal = Number((m && (m.calories || m.cal)) || 0) || 0;
+      let hour = 12;
+      const tm = String((m && m.timestamp) || '').match(/[ T](\d{1,2}):\d{2}/);
+      if (tm) {
+        const parsedH = parseInt(tm[1], 10);
+        if (!Number.isNaN(parsedH)) hour = parsedH;
+      }
+      const mealTitleLower = String((m && m.meal_name) || '').toLowerCase();
+      const hasSolidFood = /\b(soup|sandwich|apple|banana|berries|berry|sausage|oats|oatmeal|egg|eggs|chicken|beef|pork|steak|fish|salmon|salad|pizza|burger|burrito|taco|bowl|pasta|rice|potato|bread|toast|bagel|cheese|granola|yogurt|bacon|pancake|waffle|pie|wrap|chili|stew|roast|turkey|ham|tuna|shrimp|beans|avocado|nuts|almond|cookie|cake|muffin|croissant|biscuit|donut|doughnut|chips|candy|cracker|pretzel|popcorn|fruit|pear|orange|grape|grapes)\b/i.test(mealTitleLower);
+      const hasBeverageWord = /\b(water|tea|infusion|root beer|soda|coffee|drink|beverage|seltzer|sparkling|juice|milk|broth)\b/i.test(mealTitleLower);
+      const isBeverageOnly = hasBeverageWord && !hasSolidFood && cal < 80;
+
+      const hasExplicitBreakfast = /\[breakfast\]|\bbreakfast\b/i.test(mealTitleLower);
+      const hasExplicitLunch = /\[lunch\]|\blunch\b/i.test(mealTitleLower);
+      const hasExplicitDinner = /\[dinner\]|\bdinner\b|\bsupper\b/i.test(mealTitleLower);
+      const hasExplicitSnack = /\[snack\]|\bsnack\b/i.test(mealTitleLower);
+      const isPureSnackItem = /\b(cookie|trail\s*mix|mixed\s*nuts|junior\s*mints|candy|chips|cracker|popcorn|granola)\b/i.test(mealTitleLower);
+      const isBreakfastSignature = /\b(oatmeal|steel\s*cut\s*oats?|oats|pancakes?|waffles?|french\s*toast|scrambled\s*eggs?|fried\s*eggs?|poached\s*eggs?|omelet|omelette|cereal|turkey\s*sausage|breakfast\s*burrito)\b/i.test(mealTitleLower);
+      const isLightSnackFood = /\b(bagel|toast|muffin|donut|doughnut|yogurt|apple|banana|berries|orange|pear|grapes|fruit|nuts|almond|granola|cheese\s*stick|string\s*cheese|pretzel|cracker)\b/i.test(mealTitleLower);
+      const hasMainEntree = /\b(chicken|beef|pork|steak|fish|salmon|tuna|shrimp|roast|chili|stew|soup|sandwich|pizza|burger|burrito|taco|pasta|lasagna|curry|casserole|meatloaf|meatball|turkey\s*breast|pork\s*chop)\b/i.test(mealTitleLower);
+
+      if (hasExplicitSnack) return 'Snack';
+      if (hasExplicitBreakfast) return 'Breakfast';
+      if (hasExplicitLunch) return 'Lunch';
+      if (hasExplicitDinner) return 'Dinner';
+      if (isBeverageOnly || isPureSnackItem) return 'Snack';
+      if (isBreakfastSignature) return 'Breakfast';
+      if ((hour >= 20 || hasExplicitDinnerInDay) && isLightSnackFood && !hasMainEntree) return 'Snack';
+      if (hour >= 21 && !hasMainEntree) return 'Snack';
+      if (hour < 11) return 'Breakfast';
+      if (hour < 16) return 'Lunch';
+      return 'Dinner';
+    }
+
     async function renderDietHistory() {
       const list = document.getElementById('dietHistoryList');
       if (!list) return;
@@ -19384,6 +19419,7 @@ Patient`;
 
       // Use todayMeals if present, otherwise use latest entries for live audit
       const intakeSet = todayMeals.length > 0 ? todayMeals : meals.slice(0, 10);
+      const hasExplicitDinnerInDay = intakeSet.some(x => /\[dinner\]|\bdinner\b|\bsupper\b/i.test(String(x.meal_name || '')));
       intakeSet.forEach(m => {
         const cal = m.calories || m.cal || 0;
         const netC = m.net_carbs !== undefined ? m.net_carbs : (m.carbs || 0);
@@ -19405,32 +19441,8 @@ Patient`;
 
         if (netC > 45) dayMissedGoalCount++;
 
-        // Classify meal occasion: check explicit tags or time of day
-        const nameStr = ((m.meal_name || '') + ' ' + (m.source || '') + ' ' + (m.gemini_notes || '')).toLowerCase();
-        let occ = 'Snack';
-        
-        let hour = 12;
-        if (m.timestamp && m.timestamp.includes(' ')) {
-          const timePart = m.timestamp.split(' ')[1];
-          if (timePart) hour = parseInt(timePart.split(':')[0], 10) || 12;
-        }
-
-        const mealTitleLower = (m.meal_name || '').toLowerCase();
-        const hasSolidFood = /\b(soup|sandwich|apple|banana|berries|sausage|oats|oatmeal|egg|eggs|chicken|beef|pork|steak|fish|salmon|salad|pizza|burger|burrito|taco|bowl|pasta|rice|potato|bread|toast|cheese|granola|yogurt|bacon|pancake|waffle|pie|wrap|chili|stew|roast|turkey|ham|tuna|shrimp|beans|avocado|nuts|almond|cookie|cake|muffin|donut|chips|candy|cracker|fruit|pear|orange|grape)\b/i.test(mealTitleLower);
-        const hasBeverageWord = /\b(water|tea|infusion|root beer|soda|coffee|drink|beverage|seltzer|sparkling|juice|milk|broth)\b/i.test(mealTitleLower);
-        const isBeverageOnly = hasBeverageWord && !hasSolidFood && cal < 80;
-
-        if (mealTitleLower.includes('[snack]') || mealTitleLower.includes('cookie') || (isBeverageOnly && !mealTitleLower.includes('[breakfast]') && !mealTitleLower.includes('[lunch]') && !mealTitleLower.includes('[dinner]'))) {
-          occ = 'Snack';
-        } else if (mealTitleLower.includes('[breakfast]') || (!isBeverageOnly && (mealTitleLower.includes('breakfast') || hour < 11))) {
-          occ = 'Breakfast';
-        } else if (mealTitleLower.includes('[lunch]') || (!isBeverageOnly && (mealTitleLower.includes('lunch') || (hour >= 11 && hour < 16)))) {
-          occ = 'Lunch';
-        } else if (mealTitleLower.includes('[dinner]') || (!isBeverageOnly && (mealTitleLower.includes('dinner') || hour >= 16))) {
-          occ = 'Dinner';
-        } else {
-          occ = 'Snack';
-        }
+        // Classify meal occasion cleanly by explicit tags, food signature, and time of day
+        const occ = classifyConsumedMealOccasion(m, hasExplicitDinnerInDay);
 
         occasions[occ].count++;
         occasions[occ].kcal += cal;
@@ -19480,15 +19492,19 @@ Patient`;
         if (lEl) {
           const cleanItems = data.items.map(s => (s || '').replace(/\[[^\]]+\]/g, '').trim()).filter(Boolean);
           const displayFoods = cleanItems.length > 0 ? cleanItems : data.foodComponents;
-          lEl.textContent = displayFoods.length > 0 ? displayFoods.join(' • ') : 'None recorded';
+          lEl.textContent = displayFoods.length > 0 ? displayFoods.map(s => `• ${s}`).join('\n') : 'None recorded';
           lEl.title = displayFoods.join(' • ');
         }
       });
 
+      const dailyCarbBudget = (typeof getActiveClinicalGoals === 'function' && getActiveClinicalGoals().maxCarbsDay) ? getActiveClinicalGoals().maxCarbsDay : 135;
       const elDayKcal = document.getElementById('lblDayKcal');
       if (elDayKcal) elDayKcal.textContent = `${Math.round(dayTotalKcal)} / 2,000 kcal`;
       const elDayNet = document.getElementById('lblDayNetCarbs');
-      if (elDayNet) elDayNet.textContent = `${Math.round(dayTotalNetC)} / 135 g`;
+      if (elDayNet) {
+        elDayNet.textContent = `${Math.round(dayTotalNetC)} / ${dailyCarbBudget} g`;
+        elDayNet.style.color = Math.round(dayTotalNetC) > dailyCarbBudget ? '#b91c1c' : '#15803d';
+      }
       const elDayPro = document.getElementById('lblDayProtein');
       if (elDayPro) elDayPro.textContent = `${Math.round(dayTotalPro)} / 75 g`;
       const elDayFat = document.getElementById('lblDayFat');
@@ -19498,16 +19514,21 @@ Patient`;
 
       const badgeDaily = document.getElementById('badgeDailyIntakeStatus');
       if (badgeDaily) {
-        if (dayMissedGoalCount === 0) {
-          badgeDaily.textContent = "✅ ALL INTAKES MET DIABETIC GOALS (≤45g NET)";
-          badgeDaily.style.background = "#ecfdf5";
-          badgeDaily.style.color = "#15803d";
-          badgeDaily.style.borderColor = "#10b981";
-        } else {
+        if (dayMissedGoalCount > 0) {
           badgeDaily.textContent = `⚠️ ${dayMissedGoalCount} INTAKE EXCEEDED 45g NET • GLUT4 WALK ADVISORY`;
           badgeDaily.style.background = "#fef2f2";
           badgeDaily.style.color = "#b91c1c";
           badgeDaily.style.borderColor = "#ef4444";
+        } else if (Math.round(dayTotalNetC) > dailyCarbBudget) {
+          badgeDaily.textContent = `⚠️ DAILY NET CARBS ${Math.round(dayTotalNetC)}g / ${dailyCarbBudget}g (+${Math.round(dayTotalNetC) - dailyCarbBudget}g) • PER-MEAL ≤45g MET`;
+          badgeDaily.style.background = "#fffbeb";
+          badgeDaily.style.color = "#b45309";
+          badgeDaily.style.borderColor = "#f59e0b";
+        } else {
+          badgeDaily.textContent = `✅ ALL INTAKES MET DIABETIC GOALS (≤45g NET • ≤${dailyCarbBudget}g/DAY)`;
+          badgeDaily.style.background = "#ecfdf5";
+          badgeDaily.style.color = "#15803d";
+          badgeDaily.style.borderColor = "#10b981";
         }
       }
 
