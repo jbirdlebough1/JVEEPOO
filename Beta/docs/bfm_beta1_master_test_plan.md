@@ -1,5 +1,5 @@
 # BFM Biometric Function Monitor: Master Test Plan
-## Build Under Test: `beta.00.01.0057` • Six Sigma & SEI-CMMI Level 5 Quality Assurance
+## Build Under Test: ~~`beta.00.01.0057`~~ <span style="color:#0284c7;font-weight:700;">`beta.00.01.0090` (`BFM-Cell v0.1.90`)</span> • Six Sigma & SEI-CMMI Level 5 Quality Assurance
 **System Architecture:** BFM Biometric Function Monitor (`BFM.HTM` & `BFM_Launcher.exe`) • Desktop Console & Home Wi-Fi Companion Portal (`cell.html`)  
 **Document Classification:** Enterprise Quality Management & Human-Centric Testing Protocol  
 **Pioneer, Inventor & Philosophical Leader:** The Author (Creator, Chief Architect, and Inventor)  
@@ -27,7 +27,7 @@ Testing is executed in two strictly decoupled phases:
 
 | Testing Tier | Verification Method | Execution Environment | Tools & Harnesses | Pass / Fail Criteria |
 | :--- | :--- | :--- | :--- | :--- |
-| **Pass 1: Gemini Automated Validation** | Headless automated compilation, AST parsing, schema checks, presentation audit, and REST dispatch | Local Server (`127.0.0.1:8899`) | `audit_zero_defect.py` (`21/21`)<br>`strict_gate_v2.py` (`19/19`)<br>`test_beta1_e2e.py` (`10/10`)<br>`tools/audit_presentation_full.py` (`87/87`) | 100% Pass (0 errors, 0 warnings, 0 defects, 0 OPEN CLEBUGGER items) |
+| **Pass 1: Gemini Automated Validation** | Headless automated compilation, AST parsing, schema checks, presentation audit, and REST dispatch | Local Server (`127.0.0.1:8899`) | `audit_zero_defect.py` (`21/21`)<br>~~`strict_gate_v2.py` (`19/19`)~~ <span style="color:#0284c7;font-weight:700;">`strict_gate_v2.py` (`26/26`)</span><br>`test_beta1_e2e.py` (`10/10`)<br><span style="color:#0284c7;font-weight:700;">`verify_gui_3tools.py` (`3/3`)</span><br>~~`tools/audit_presentation_full.py` (`87/87`)~~ <span style="color:#0284c7;font-weight:700;">`tools/audit_presentation_full.py` (`90/90`)</span> | 100% Pass (0 errors, 0 warnings, 0 defects, 0 OPEN CLEBUGGER items) |
 | **Pass 2: Human-in-the-Loop Validation** | Human operator manual UI/UX execution via `BFM_Launcher.exe` or double-clicking `BFM.HTM` | Windows 11 Desktop + Chrome/Edge | Windows Explorer<br>`BFM.HTM` / `BFM_Launcher.exe`<br>`D:\CLEBUGGER\bugs.db` | All 14 tabs nominal; 0 blocking defects; user approves UX |
 
 #### Cross-Platform Test Matrix (Windows Verified; Linux BT Unsupported)
@@ -100,7 +100,7 @@ The human tester executes the following sequential protocol, beginning by locati
 1. Click **`⚡ SYNC WATCH NOW`** on the status ribbon (or run tab switch / button press active hardware harvest).
 2. Watch sensor links via Web Bluetooth; `0xDF` OriginV3 244B MTU 5-min history, `0x88` Core/Skin temperature history (`00:00–23:59`), and `0xE0` 24h Sleep + daytime naps ingest automatically.
 3. Verify `0xB8` Page-0 `READ` guard preserves user **12-hour vs 24-hour** clock format across all Reports charts and **2,000** step goal parity (`0xA3`).
-4. Verify **13-Channel 3D Multi** and **13-Lane Tall Chart** display identical signals (`CH 01` Glucose through `CH 13` Medications Rx), blue off-wrist exclusion bands during charging/shower, and event overlays (`▲ GLUT4`, `▲ Carbs`, `+oz` Fluid, `▼ Rx`).
+4. Verify **13-Channel 3D Multi** and **13-Lane Tall Chart** display identical signals (`CH 01` Glucose through `CH 13` Medications Rx), blue off-wrist exclusion bands during charging/shower, and event overlays (`GLUT4 marker`, `Carbs marker`, `+oz` Fluid, `Rx marker`).
 
 #### Step 7: HBand 2.0 Sensor Equivalence & Model 5010 Dial Boundary
 1. Verify continuous optical glucose, blood pressure, resting heart rate, genuine **`8,859`-epoch R-R Lorenz Poincaré**, SpO2, Core/Skin Temperature, and METs.
@@ -152,3 +152,11 @@ Every anomaly, UI defect, or change request discovered during testing is persist
 | **Physiological Insight** | Did the watch scan immediately update the Metabolic console with real-time biometric readings? | Evaluated in Pass 2 |
 | **Holistic Expression** | Did the HDYF portal accurately capture subjective pain, discomfort, and feelings onto the timeline? | Evaluated in Pass 2 |
 | **Physician Trust** | Can the attending doctor open Bay 05, download the Epic FHIR R4 bundle, and review clean LOINC telemetry? | Evaluated in Pass 2 |
+
+---
+
+### <span style="color:#0284c7;font-weight:700;">7. Beta 0.1.85–0.1.90 Verification Addendum (Playwright + Six Sigma Gates)</span>
+
+1. <span style="color:#0284c7;font-weight:700;">**Check 26 (`strict_gate_v2.py`) — Pantry & Estimator Zero-Hijack Gate (`0087–0088`)**: Verifies all 22 `popular_meals` rows in `telemetry.db` match grounded USDA/OFF nutrition, guards against synthetic meal-name hijacks, and validates trailing-oz shared decomposition (`green beans and corn 3 oz` -> `466 kcal, 34.7g net carbs`) plus exact `28.3495g/oz` scaling.</span>
+2. <span style="color:#0284c7;font-weight:700;">**Multi-Modal Daytime Nap & Real CH 13 Rx Gate (`0089`)**: Verifies `_detect_biometric_daytime_naps()` captures quiescent daytime naps (`15:15–16:10`, cyan `NAP` pill on CH 08), `#cardDailyMedIntakeLog` renders above side-by-side Morning/Evening intake windows on `09-MEDICATION`, and CH 13 displays verified `daily_med_adherence` timestamps without synthetic `MED CHANGE` blocks.</span>
+3. <span style="color:#0284c7;font-weight:700;">**Live 12-Channel `11-WATCH` & Scrollable `12-DATA LOG` Playwright Gate (`0089–0090`)**: Verifies `11-WATCH` eliminates static `88% • 4.12V` and `-- (Awaiting Sync)` placeholders by hydrating live SQLite watch channels (`12/12` synced including `VEEPOO_5010` ECG & BIA) and live battery %, active pill contrast stays `#0284c7` / `#ffffff` on hover, and `12-DATA LOG` `#diagLog` scrolls cleanly at `min-height: 480px`.</span>

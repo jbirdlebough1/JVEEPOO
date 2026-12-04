@@ -14,8 +14,8 @@ This proposal establishes three non-negotiable architectural pillars:
 
 | Workstation Layer | Platforms & Drivers | Key Responsibilities |
 | :--- | :--- | :--- |
-| **Workstation Client** | Windows 11 (`BFM.HTM` / `BFM_Launcher.exe`) | Monolithic `.HTM` workstation console; excludes Cell shortcuts & suppresses W11 Swift Pair toasts. |
-| **Android Cell Companion** | Standalone Signed APK (`BFM-Cell.apk`, `com.bfm.cell`) | Offline-capable intake, HDYF feelings & 3-state daily Med app (zero BLE permissions; auto Wi-Fi sync). |
+| **Workstation Client** | Windows 11 (`BFM.HTM` / `BFM_Launcher.exe`) | Monolithic `.HTM` workstation console; excludes Cell shortcuts & suppresses W11 Swift Pair toasts; <span style="color:#0284c7;font-weight:700;">live 12-channel `11-WATCH` analyzer & scrollable 300-line `12-DATA LOG` SQLite inspector (`beta.00.01.0090`).</span> |
+| **Android Cell Companion** | Standalone Signed APK (`BFM-Cell.apk`, `com.bfm.cell` <span style="color:#0284c7;font-weight:700;">`v0.1.90`</span>) | Offline-capable intake, HDYF feelings & 3-state daily Med app (zero BLE permissions; auto Wi-Fi sync). |
 | **Hardware Driver** | Web Bluetooth GATT (0xFEE7) | Direct continuous BLE telemetry streaming from wrist sensor. |
 | **Deterministic Core** | Standalone JavaScript / WASM | IEEE 754 fixed-precision math, GLUT4 kinetics, eA1C modeling. |
 | **Local Vault** | SQLite-WASM / IndexedDB | 365-day continuous epoch storage (<25MB) with eviction shield. |

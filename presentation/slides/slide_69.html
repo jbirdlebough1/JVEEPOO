@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slide 69: Cell Provisioning: QR Auto-Download of Standalone Android BFM-Cell App</title>
+  <title>Slide 69: Cell Provisioning: QR Auto-Download of Signed BFM Remote App (v0.1.90)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -177,10 +177,10 @@
     <div class="slide-header">
       <div>
         <div class="module-badge">Tab 10: 10-CONFIG</div>
-        <div class="slide-title">Cell Provisioning: QR Auto-Download of Standalone Android BFM-Cell App</div>
-        <div class="slide-desc">Scanning the Tab 10 QR code auto-downloads signed `BFM-Cell.apk` straight to Android Downloads (`41.8 KB`, zero Bluetooth permissions) and blocks desktop install.</div>
+        <div class="slide-title">Cell Provisioning: QR Auto-Download of Signed BFM Remote App (v0.1.90)</div>
+        <div class="slide-desc">Scanning the Tab 10 QR code auto-downloads signed `BFM-Cell.apk` <s style="color:#64748b;">(41.8 KB)</s> <span style="color:#0284c7;font-weight:700;">v0.1.90 (56.9 KB, zero-account USDA nutrition &amp; Home Wi-Fi sync)</span> straight to Android Downloads with zero Bluetooth permissions.</div>
       </div>
-      <div class="slide-num-badge">SLIDE 69 / 89</div>
+      <div class="slide-num-badge">SLIDE 69 / 90</div>
     </div>
 
     <div class="grid-2col">
@@ -199,11 +199,11 @@
       <div class="right-column">
         <div class="content-card">
           <div class="card-header-strip">
-            <span>QR AUTO-DOWNLOAD &amp; W11 SERVER ISOLATION</span>
+            <span>QR AUTO-DOWNLOAD &amp; ZERO-ACCOUNT ONBOARDING</span>
             <span style="color: #64748b;">PATIENT &amp; CLINICIAN WALKTHROUGH</span>
           </div>
           <div class="bullet-item bullet-item-0" data-idx="0">
-            <strong style="color: #0284c7;">3-Step QR Onboarding on Android:</strong> Scan the QR code with Camera or Google Lens -&gt; BFM-Cell APK downloads automatically to Downloads -&gt; tap Open, Install, Open.
+            <strong style="color: #0284c7;">3-Step QR Onboarding on Android:</strong> Scan the QR code with Camera or Google Lens -&gt; <span style="color:#0284c7;font-weight:700;">BFM Remote APK v0.1.90 downloads automatically -&gt; tap Open, Install, Open with zero login keys required</span>.
           </div>
           <div class="bullet-item bullet-item-1" data-idx="1">
             <strong style="color: #0284c7;">Strictly Excluded From Windows 11 Server:</strong> The Cell app only installs on phones (never Windows 11 Start Menu or Desktop), while Windows Bluetooth Quick-Pair toast popups are suppressed automatically.
@@ -212,16 +212,16 @@
             <strong style="color: #0284c7;">Strict Watch vs Cell Separation:</strong> Watch biometrics flow directly to the PC Workstation via Bluetooth; the Android Cell carries zero Bluetooth permissions and only handles food, feelings, and meds.
           </div>
           <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; border-radius: 4px; font-size: 0.75rem; color: #14532d; margin-top: auto; flex-shrink: 0;">
-            <strong style="color: #15803d;">Key Takeaway:</strong> One QR scan installs a true standalone Android Cell app with its own Home Screen cross and Wi-Fi icon—never cluttering Chrome or Windows 11.
+            <strong style="color: #15803d;">Key Takeaway:</strong> One QR scan installs a zero-account signed Android companion (v0.1.90) with live USDA meal estimation and Home Wi-Fi sync.
           </div>
         </div>
 
         <div class="visual-card">
           <div class="card-header-strip">
-            <span>QR APK INSTALL FLOW</span>
+            <span>QR APK INSTALL FLOW (V0.1.90)</span>
             <span style="background: #0284c7; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">ANDROID STANDALONE</span>
           </div>
-          <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;"><span style="font-family:monospace;font-size:0.70rem;font-weight:800;color:#0284c7;">QR APK INSTALL FLOW</span><span style="background:#0284c7;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;">ANDROID STANDALONE</span></div><div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">QR Landing</span><span style="font-family:monospace;color:#475569;">Auto-triggers Android APK download (41.8 KB)</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">ZERO TYPING</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">App Icon</span><span style="font-family:monospace;color:#475569;">Custom navy + cyan cross with Wi-Fi arcs</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">HOME SCREEN</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Role Guard</span><span style="font-family:monospace;color:#475569;">Zero Bluetooth permissions on Android Cell</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">STRICT SPLIT</span></div></div><div style="margin-top:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:5px;padding:6px 9px;"><div style="font-family:monospace;font-size:0.65rem;font-weight:800;color:#15803d;margin-bottom:2px;">PHYSICIAN CALCULUS &amp; MEASUREMENT FITNESS • SEPARATION INVARIANT</div><div style="font-family:monospace;font-size:0.74rem;font-weight:700;color:#0f172a;line-height:1.35;">Watch Biometrics (PC Server Only)  ||  Meals, Feelings &amp; Meds (Android Cell -&gt; Wi-Fi Sync)</div></div></div><div style="margin-top:6px;background:#eff6ff;border-left:3.5px solid #0284c7;padding:6px 9px;border-radius:4px;font-size:0.72rem;color:#1e3a8a;line-height:1.35;"><strong>Clinical Significance:</strong> Isolating BLE watch telemetry on the PC workstation while running portable intake/feelings inside a lightweight APK prevents pairing conflicts and drains.</div>
+          <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;"><span style="font-family:monospace;font-size:0.70rem;font-weight:800;color:#0284c7;">QR APK INSTALL FLOW (V0.1.90)</span><span style="background:#0284c7;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;">ANDROID STANDALONE</span></div><div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">QR Landing</span><span style="font-family:monospace;color:#475569;">Auto-triggers signed APK v0.1.90 (56.9 KB)</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">ZERO API KEY</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">App Icon</span><span style="font-family:monospace;color:#475569;">Custom navy + cyan cross with Wi-Fi arcs</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">HOME SCREEN</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Role Guard</span><span style="font-family:monospace;color:#475569;">Zero Bluetooth permissions on Android Cell</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">STRICT SPLIT</span></div></div><div style="margin-top:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:5px;padding:6px 9px;"><div style="font-family:monospace;font-size:0.65rem;font-weight:800;color:#15803d;margin-bottom:2px;">PHYSICIAN CALCULUS &amp; MEASUREMENT FITNESS • SEPARATION INVARIANT</div><div style="font-family:monospace;font-size:0.74rem;font-weight:700;color:#0f172a;line-height:1.35;">Watch Biometrics (PC Server Only)  ||  Meals, Feelings &amp; Meds (Android Cell -&gt; Wi-Fi Sync)</div></div></div><div style="margin-top:6px;background:#eff6ff;border-left:3.5px solid #0284c7;padding:6px 9px;border-radius:4px;font-size:0.72rem;color:#1e3a8a;line-height:1.35;"><strong>Clinical Significance:</strong> Isolating BLE watch telemetry on the PC workstation while running portable intake/feelings inside a lightweight APK prevents pairing conflicts and drains.</div>
         </div>
       </div>
     </div>

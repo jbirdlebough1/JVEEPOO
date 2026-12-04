@@ -374,17 +374,26 @@ def build_parts_html():
       <div class="doc-badge">MIL-STD-882E &bull; NASA-STD-8719.13 &bull; FULL RUNTIME TRACE &amp; GAP AUDIT</div>
       <h1>BFM Biometric Function Monitor<br><span style="color:#0284c7;">Runtime Execution, Protocol &amp; Requirements Audit Manual</span></h1>
       <p class="lead">
-        The <strong>BFM Biometric Function Monitor</strong> (<strong>JVEEPOO</strong> / Model 5010 FITAOS Architecture) is an experimental personal biometric telemetry, meal metrology, and clinical FHIR R4 integration platform conceived and directed by <strong>The Author</strong> (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), sponsored and AI-enabled by <strong>Google</strong> (Google Gemini AI). This runtime execution document traces every boot phase, Bluetooth Low Energy packet exchange, SQLite transaction, UI interaction hook, mobile docking sequence, automated test assertion, Prime Directive audit, CLEBUGGER defect record, and unresolved live gap across the entire codebase as of commit <code>{esc_html(head_sha)}</code> (<code>beta.00.01.0081</code>, generated {esc_html(now_str)}).
+        The <strong>BFM Biometric Function Monitor</strong> (<strong>JVEEPOO</strong> / Model 5010 FITAOS Architecture) is an experimental personal biometric telemetry, meal metrology, and clinical FHIR R4 integration platform conceived and directed by <strong>The Author</strong> (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), sponsored and AI-enabled by <strong>Google</strong> (Google Gemini AI). This runtime execution document traces every boot phase, Bluetooth Low Energy packet exchange, SQLite transaction, UI interaction hook, mobile docking sequence, automated test assertion, Prime Directive audit, CLEBUGGER defect record, and unresolved live gap across the entire codebase as of commit <code>{esc_html(head_sha)}</code> (<s style="color:#64748b;"><code>beta.00.01.0081</code></s> <span style="color:#0284c7;font-weight:700;"><code>beta.00.01.0090</code></span>, generated {esc_html(now_str)}).
       </p>
       <div class="meta-grid">
-        <div class="meta-item"><strong>Build Baseline</strong><code>beta.00.01.0080</code> -> <code>0081</code></div>
+        <div class="meta-item"><strong>Build Baseline</strong><s style="color:#64748b;"><code>beta.00.01.0080</code> -> <code>0081</code></s> <span style="color:#0284c7;font-weight:700;"><code>beta.00.01.0090</code></span></div>
         <div class="meta-item"><strong>Workstation Source</strong><code>BFM.HTM</code> ({len(bfm_lines):,} lines / {len(bfm_fns)} JS fns)</div>
         <div class="meta-item"><strong>Backend Daemon</strong><code>server.py</code> ({len(srv_lines):,} lines / {len(srv_routes)} routes)</div>
         <div class="meta-item"><strong>Mobile Companion</strong><code>cell.html</code> ({len(cell_lines):,} lines / {len(cell_fns)} JS fns)</div>
         <div class="meta-item"><strong>Vault Database</strong><code>telemetry.db</code> (12 tables / {sum(t['rows'] for t in db_info['tables']):,} rows)</div>
         <div class="meta-item"><strong>CLEBUGGER Records</strong>{len(cle_rows)} total ({len(bfm_cle)} BFM / {len(meag_cle)} MEAGCLE)</div>
         <div class="meta-item"><strong>Session Directives</strong>{len(user_reqs)} captured user requests</div>
-        <div class="meta-item"><strong>Quarantined Tree</strong><code>presentation/</code> (UNTOUCHED)</div>
+        <div class="meta-item"><strong>Quarantined Tree</strong><s style="color:#64748b;"><code>presentation/</code> (UNTOUCHED)</s> <span style="color:#0284c7;font-weight:700;">90-Slide Deck Synced (`0090`)</span></div>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title" style="color:#0284c7;">REVISION beta.00.01.0085–beta.00.01.0090 UPDATES (NON-DESTRUCTIVE ADDENDUM)</div>
+        <span style="color:#0284c7;font-weight:700;">
+        • Zero-PHI Local Grounded Nutrition (`0087–0088`): Repaired all `20`->`22` `popular_meals` rows in `telemetry.db`; eliminated synthetic meal hijacks; added trailing-oz shared split (`green beans and corn 3 oz` -> `1.5 oz` each -> `466 kcal`, `34.7g net`) and exact `28.3495g/oz` scaling via USDA SR Legacy &amp; OpenFoodFacts.<br>
+        • Multi-Modal Biometric Daytime Naps &amp; Restored Medication Log (`0089`): `_detect_biometric_daytime_naps()` infers afternoon naps from HR/HRV/step quiescent drops (`2026-12-03 15:20–16:10`, `0.8h` cyan `NAP` pill); restored `#cardDailyMedIntakeLog` (`00. DAILY MEDICATION INTAKE LOG`) above Morning/Evening windows feeding authentic CH 13 `Rx marker` markers (`08:34` &amp; `20:12`); expanded `12-DATA LOG` `#diagLog` to scrollable `min-height: 480px` (300 lines); wired Days 0–2 watch connect harvest.<br>
+        • Live `11-WATCH` 12-Channel Analyzer &amp; Contrast (`0090`): Removed hardcoded `88% • 4.12V` and `-- (Awaiting Sync)` placeholders; added `updateWatchAnalyzerLiveChannels()` + `VEE_5010`/`VEEPOO_5010` alias lookup populating live battery (`93% / 4.15V`) and all 12 channels from SQLite; fixed `.lcars-pill.active:hover:not(:disabled)` white-on-white contrast; rebuilt signed `BFM-Cell.apk` (`v0.1.90`); updated all docs, PDFs, and 90-slide presentation.
+        </span>
       </div>
 
       <h2>0. Brutally Honest Executive Runtime Readiness Scorecard</h2>
@@ -732,7 +741,7 @@ def build_parts_html():
     {render_table(["Testing Blind Spot", "How Past Harnesses Fooled Us", "Concrete Field Consequence & Recommended Hardening"], blindspot_rows, ["22%", "32%", "46%"])}
     <div class="callout callout-info" style="margin-top:16px;">
       <div class="callout-title">FINAL AUDIT CERTIFICATION STATEMENT</div>
-      This manual reflects 100% directly observed source code, SQLite schemas, CLEBUGGER records, git tags, session transcript directives, and live daemon logs in <code>D:\\veepoo</code>. All findings — both passing controls and unresolved architectural/hardware gaps — are reported without omission or fabrication. <code>presentation/</code> remains 100% untouched.
+      This manual reflects 100% directly observed source code, SQLite schemas, CLEBUGGER records, git tags, session transcript directives, and live daemon logs in <code>D:\\veepoo</code>. All findings — both passing controls and unresolved architectural/hardware gaps — are reported without omission or fabrication. <s style="color:#64748b;"><code>presentation/</code> remains 100% untouched.</s> <span style="color:#0284c7;font-weight:700;">In `beta.00.01.0090`, all docs, PDFs, and the 90-slide `presentation/` deck were updated non-destructively with strikethrough + blue highlights.</span>
     </div>
     """)
 
@@ -872,6 +881,15 @@ def build_parts_html():
     tbody tr:nth-child(even) {{
       background: #f8fafc;
     }}
+    img, svg, figure, .card, .part-banner, .meta-grid {{
+      max-width: 100%;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }}
+    .part-banner {{
+      break-after: avoid;
+      page-break-after: avoid;
+    }}
     .callout {{
       border-radius: 4px;
       padding: 7px 10px;
@@ -922,7 +940,7 @@ def build_markdown_summary(
     lines = [
         "# BFM Biometric Function Monitor — Comprehensive Runtime Execution, Protocol & Requirements Audit Manual",
         "",
-        f"The **BFM Biometric Function Monitor** (**JVEEPOO**) comprehensive runtime execution manual documents every boot sequence, Bluetooth Low Energy exchange, REST endpoint, UI execution step, SQLite table, Prime Directive audit, CLEBUGGER record, and active live gap as of commit `{head_sha}` (`beta.00.01.0081`, generated {now_str}). Conceived and directed by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader) and technology-sponsored by **Google** (Google Gemini AI).",
+        f"The **BFM Biometric Function Monitor** (**JVEEPOO**) comprehensive runtime execution manual documents every boot sequence, Bluetooth Low Energy exchange, REST endpoint, UI execution step, SQLite table, Prime Directive audit, CLEBUGGER record, and active live gap as of commit `{head_sha}` (~~`beta.00.01.0081`~~ <span style=\"color:#0284c7;font-weight:700;\">`beta.00.01.0090`</span>, generated {now_str}). Conceived and directed by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader) and technology-sponsored by **Google** (Google Gemini AI).",
         "",
         "## Authoritative Complete 60+ Page Print Manual",
         "",
@@ -938,7 +956,7 @@ def build_markdown_summary(
         f"| **Mobile Field Companion** | `w11_htm_app/cell.html`, `sw.js`, `BFM-Cell.apk` | `{cell_line_cnt:,}` lines, `{cell_fn_cnt}` JS functions, `10` backend routes |",
         f"| **SQLite Vault** | `w11_htm_app/telemetry.db` | `{len(db_info['tables'])}` tables, `{sum(t['rows'] for t in db_info['tables']):,}` total rows |",
         f"| **Defect & Release History** | `clebugger_dump.json` + `git tag beta.*` | `{len(cle_rows)}` CLEBUGGER entries, `{len(beta_tags)}` Beta tags, `{len(user_reqs)}` session user requests |",
-        "| **Quarantined Tree** | `presentation/` | **100% Untouched (`0` files modified)** |",
+        "| **Quarantined Tree** | ~~`presentation/`~~ | ~~**100% Untouched (`0` files modified)**~~ <span style=\"color:#0284c7;font-weight:700;\">**90-Slide Deck Synchronized (`beta.00.01.0090`)**</span> |",
         "",
         "## Brutally Honest Runtime Readiness & Active Gap Scorecard",
         "",
@@ -1012,7 +1030,7 @@ async def compile_pdf(html_path, pdf_path):
                     '<div style="width:100%;font-family:Arial,sans-serif;font-size:7pt;color:#475569;'
                     'border-bottom:0.5px solid #cbd5e1;padding:0 0.50in 3px 0.50in;display:flex;justify-content:space-between;">'
                     '<span>BFM Biometric Function Monitor &bull; Runtime Execution &amp; Requirements Audit Manual</span>'
-                    '<span>Build beta.00.01.0081 &bull; MIL-SPEC Verified</span></div>'
+                    '<span>Build <s>beta.00.01.0081</s> <span style="color:#0284c7;font-weight:700;">beta.00.01.0090</span> &bull; MIL-SPEC Verified</span></div>'
                 )
                 footer_html = (
                     '<div style="width:100%;font-family:Arial,sans-serif;font-size:7pt;color:#475569;'

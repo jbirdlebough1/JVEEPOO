@@ -199,7 +199,7 @@ To foster an unstoppable open-source movement for global health, Google Gemini p
 
 ### 12. Verification & Quality Gates
 
-* **Six Sigma Quality Standard**: All releases must pass `strict_gate_v2.py` (`13/13`), `audit_zero_defect.py` (`21/21`), and `test_beta1_e2e.py` (`10/10`):
+* **Six Sigma Quality Standard**: All releases must pass `strict_gate_v2.py` (~~`13/13`~~ <span style="color:#0284c7;font-weight:700;">`26/26`</span>), `audit_zero_defect.py` (`21/21`), ~~and `test_beta1_e2e.py` (`10/10`)~~ <span style="color:#0284c7;font-weight:700;">`test_beta1_e2e.py` (`10/10`), `verify_gui_3tools.py` (`3/3`), and `tools/audit_presentation_full.py` (`90/90`)</span>:
   1. Bit-for-bit dual/triple-file SHA-256 mirror parity (`BFM.HTM` == `index.html` == `w11_htm_app/index.html`).
   2. Perfect HTML tag and DOM tree balance (`div` balance = `1,957`, diff = `0`).
   3. Static JavaScript syntax verification via Node.js `--check`.
@@ -207,7 +207,7 @@ To foster an unstoppable open-source movement for global health, Google Gemini p
   5. SQLite deduplication and confectionery safety verification (`15` verified `popular_meals`).
   6. Zero monetary cost strings in nutritional headers.
   7. Multi-tenant database isolation & 3-way binding verification (`UID <-> ESN <-> Watch MAC`).
-  8. Canonical Build Naming Verification (`beta.00.01.0057` match across UI, API, and FHIR metadata).
+  8. Canonical Build Naming Verification (~~`beta.00.01.0057`~~ <span style="color:#0284c7;font-weight:700;">`beta.00.01.0090` / `BFM-Cell v0.1.90`</span> match across UI, API, and FHIR metadata).
   9. Fail-closed CLEBUGGER synchronization (`tools/sync_clebugger.py --check`, `0 OPEN` in `D:\CLEBUGGER\bugs.db`).
   10. Subjective Experiential Telemetry (HDYF) logging, `13-Lane` & `3D Multi` correlation, and HL7 FHIR R4 export.
 
@@ -230,9 +230,9 @@ To foster an unstoppable open-source movement for global health, Google Gemini p
 | **REQ-10** | Personal Goals | Personalized configured targets (fasting glucose, postprandial ceiling, `2,000` daily step goal aligned to watch `0xA3`) overriding legacy defaults. | Goal compliance & `0xA3` test |
 | **REQ-11** | Dial Compatibility | Interactive dial manager supporting F0030001 OTA flash for compatible watches and hiding write UI cleanly on non-writable Model 5010 dials (`#boxDialOverwriteExp`). | Dial UI boundary check |
 | **REQ-12** | Voice Synthesis | Hands-free Web Speech accessibility reading aloud real-time biometric readings and nutritional summaries on demand. | Speech API synthetic event |
-| **REQ-13** | Quality Gate | Six Sigma (`-Werror`) 13-point (`strict_gate_v2.py`) + 21-point (`audit_zero_defect.py`) automated verification gates enforcing zero regressions. | Pre-commit gate execution |
+| **REQ-13** | Quality Gate | Six Sigma (`-Werror`) ~~13-point (`strict_gate_v2.py`)~~ <span style="color:#0284c7;font-weight:700;">26-point (`strict_gate_v2.py`)</span> + 21-point (`audit_zero_defect.py`) automated verification gates enforcing zero regressions. | Pre-commit gate execution |
 | **REQ-14** | Defect Logging | Fail-closed CLEBUGGER synchronization (`tools/sync_clebugger.py --check` against `D:\CLEBUGGER\bugs.db`), enforcing `0 OPEN` items per build. | `strict_gate_v2.py` Check 12 |
-| **REQ-15** | Canonical Taxonomy | Standardized build versioning: `alpha.xx.xx.xx.xxxx` (Alpha) and `beta.00.01.xxxx` (Beta, current `beta.00.01.0057`) pinned across UI and API. | Build badge & AST scanner |
+| **REQ-15** | Canonical Taxonomy | Standardized build versioning: `alpha.xx.xx.xx.xxxx` (Alpha) and `beta.00.01.xxxx` (Beta, ~~current `beta.00.01.0057`~~ <span style="color:#0284c7;font-weight:700;">current `beta.00.01.0090` / `BFM-Cell v0.1.90`</span>) pinned across UI and API. | Build badge & AST scanner |
 | **REQ-16** | Human Success | Primary governing philosophy: daily user adoption and physician trust overriding purely mathematical process rankings. | User & clinician audit |
 | **REQ-17** | HDYF Telemetry | "How Do You Feel?" 360° x 360° spherical telemetry capturing natural language voice/text comments anchored to master timeline (`feeling_entries`). | Experiential journal test |
 | **REQ-18** | Governance | The Author is the sole Pioneer, Inventor, and Philosophical Leader; the project currently has no sponsors and is actively seeking sponsorship (Veepoo / FITAOS, PPG watch vendors, Google Gemini). | Document & legal review |
@@ -243,3 +243,6 @@ To foster an unstoppable open-source movement for global health, Google Gemini p
 | **REQ-23** | Consolidated Export | All EHR, FHIR R4, CSV, and deduplicated SQLite USB backup triggers centralized in **`13-EXPORT`** (`pageExport`, formerly Bay 05), zero duplicate buttons. | DOM button presence audit |
 | **REQ-24** | 13-Channel Chart Parity | Identical 13 channels (`CH 01` Glucose–`CH 13` Medications Rx) with blue off-wrist exclusion bands rendered uniformly in 3D Multi & 13-Lane Tall Chart. | `getTallSynchronizedDataset()` check |
 | **REQ-25** | Native Desktop Launcher | Compiled `BFM_Launcher.exe` enabling Windows 11 Taskbar pinning and dual `file:///` + `127.0.0.1:8899` runtime parity. | Desktop & E2E smoke test |
+| **REQ-26** | <span style="color:#0284c7;font-weight:700;">Zero-PHI USDA + OFF Estimator (`0087–0088`)</span> | <span style="color:#0284c7;font-weight:700;">All pantry templates (`22` verified SQLite `popular_meals`) and compound natural-language meal inputs decompose locally via USDA SR Legacy + OpenFoodFacts without leaking PHI or invoking synthetic fallback presets; enforces trailing shared oz splitting and exact oz-to-gram (`28.3495g`) scaling.</span> | <span style="color:#0284c7;font-weight:700;">`strict_gate_v2.py` Check 26 & Meal API Audit</span> |
+| **REQ-27** | <span style="color:#0284c7;font-weight:700;">Biometric Daytime Nap & Med Intake Truth (`0089`)</span> | <span style="color:#0284c7;font-weight:700;">Detects afternoon naps multi-modally from continuous HR/HRV/step quiescent drops even when firmware `0xE0` omits daytime blocks; restores `00. DAILY MEDICATION INTAKE LOG` above Morning/Evening windows and plots verified CH 13 `Rx marker` markers without synthetic `MED CHANGE` flags.</span> | <span style="color:#0284c7;font-weight:700;">`server.py` Sleep & Timeline Audit</span> |
+| **REQ-28** | <span style="color:#0284c7;font-weight:700;">Live 12-Channel Watch Analyzer & Scrollable Archive (`0089–0090`)</span> | <span style="color:#0284c7;font-weight:700;">`11-WATCH` dynamically populates battery voltage and all 12 hardware channels (`GLUCOSE`, `BP`, `TEMP`, `SPO2`, `HR`, `HRV`, `ECG_QTC`, `MET_5MIN`, `BLOOD_COMP`, `BODY_COMP`, `SLEEP`, `PEDOMETER`) directly from SQLite/watch streams; `12-DATA LOG` exposes 28,184+ SQLite records and a 300-line scrollable packet inspector.</span> | <span style="color:#0284c7;font-weight:700;">Playwright `verify_gui_3tools.py` & `11-WATCH` Gate</span> |

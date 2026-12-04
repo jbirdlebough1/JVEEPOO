@@ -142,8 +142,9 @@ Veepoo is **not** the sole non-invasive PPG glucose-trend vendor. Four main unde
 >  
 > BFM captures **288 automated PPG/biometric readings per day** across multi-year timelines (solving the 90-day clinical sampling blind spot) across watch, phone, and PC, exporting Epic FHIR R4 and SQLite reports for physicians. We currently have no sponsors and are seeking **sponsorship and technical collaboration** (Google Gemini, Veepoo / FITAOS, and PPG watch vendors), plus volunteer Type 2 diabetic clinicians and developers.  
 >  
-> - **Interactive 89-Slide Narrated Presentation:** https://jbirdlebough1.github.io/JVEEPOO/presentation/preview.html  
-> - **Source Tree & Full `.jsonl` AI Trajectory Archive:** https://github.com/jbirdlebough1/JVEEPOO  
+> - ~~**Interactive 89-Slide Narrated Presentation:** https://jbirdlebough1.github.io/JVEEPOO/presentation/preview.html~~
+> - <span style="color:#0284c7;font-weight:700;">**Interactive 90-Slide Narrated Presentation (`beta.00.01.0090`):** https://jbirdlebough1.github.io/JVEEPOO/presentation/preview.html</span>
+> - **Source Tree & Full `.jsonl` AI Trajectory Archive:** https://github.com/jbirdlebough1/JVEEPOO
 >  
 > Best regards,  
 > John Birdlebough  

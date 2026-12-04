@@ -1,6 +1,6 @@
 # BFM Biometric Function Monitor — Comprehensive Runtime Execution, Protocol & Requirements Audit Manual
 
-The **BFM Biometric Function Monitor** (**JVEEPOO**) comprehensive runtime execution manual documents every boot sequence, Bluetooth Low Energy exchange, REST endpoint, UI execution step, SQLite table, Prime Directive audit, CLEBUGGER record, and active live gap as of commit `e1057c7` (`beta.00.01.0081`, generated 2026-11-27 21:51 PST). Conceived and directed by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader) and technology-sponsored by **Google** (Google Gemini AI).
+The **BFM Biometric Function Monitor** (**JVEEPOO**) comprehensive runtime execution manual documents every boot sequence, Bluetooth Low Energy exchange, REST endpoint, UI execution step, SQLite table, Prime Directive audit, CLEBUGGER record, and active live gap as of commit `3d3c008` (~~`beta.00.01.0081`~~ <span style="color:#0284c7;font-weight:700;">`beta.00.01.0090`</span>, generated 2026-12-03 20:41 PST). Conceived and directed by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader) and technology-sponsored by **Google** (Google Gemini AI).
 
 ## Authoritative Complete 60+ Page Print Manual
 
@@ -11,12 +11,12 @@ The **BFM Biometric Function Monitor** (**JVEEPOO**) comprehensive runtime execu
 
 | Layer | Verified Source / DB Artifact | Live Observed Scope |
 | :--- | :--- | :--- |
-| **Desktop Clinical App** | `BFM.HTM` / `index.html` / `w11_htm_app/index.html` | `28,106` lines, `413` JS functions, `14` clinical tabs, `38` `/api/` fetches |
-| **Local Daemon & API** | `w11_htm_app/server.py` | `7,576` lines, `67` HTTP routes, `57` top-level Python functions |
-| **Mobile Field Companion** | `w11_htm_app/cell.html`, `sw.js`, `BFM-Cell.apk` | `2,420` lines, `61` JS functions, `10` backend routes |
-| **SQLite Vault** | `w11_htm_app/telemetry.db` | `12` tables, `78,824` total rows |
-| **Defect & Release History** | `clebugger_dump.json` + `git tag beta.*` | `224` CLEBUGGER entries, `80` Beta tags, `139` session user requests |
-| **Quarantined Tree** | `presentation/` | **100% Untouched (`0` files modified)** |
+| **Desktop Clinical App** | `BFM.HTM` / `index.html` / `w11_htm_app/index.html` | `28,694` lines, `420` JS functions, `14` clinical tabs, `38` `/api/` fetches |
+| **Local Daemon & API** | `w11_htm_app/server.py` | `8,261` lines, `69` HTTP routes, `67` top-level Python functions |
+| **Mobile Field Companion** | `w11_htm_app/cell.html`, `sw.js`, `BFM-Cell.apk` | `2,837` lines, `69` JS functions, `10` backend routes |
+| **SQLite Vault** | `w11_htm_app/telemetry.db` | `12` tables, `28,352` total rows |
+| **Defect & Release History** | `clebugger_dump.json` + `git tag beta.*` | `232` CLEBUGGER entries, `89` Beta tags, `158` session user requests |
+| **Quarantined Tree** | ~~`presentation/`~~ | ~~**100% Untouched (`0` files modified)**~~ <span style="color:#0284c7;font-weight:700;">**90-Slide Deck Synchronized (`beta.00.01.0090`)**</span> |
 
 ## Brutally Honest Runtime Readiness & Active Gap Scorecard
 

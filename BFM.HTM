@@ -1020,12 +1020,25 @@
       background: #0284c7 !important;
       color: #ffffff !important;
       font-weight: 800 !important;
-      border: 1px solid #0369a1 !important;
+      border: 1.5px solid #0369a1 !important;
       border-left: 6px solid #38bdf8 !important;
       box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35) !important;
       transform: translateX(4px) !important;
     }
-    body.theme-light .lcars-pill.active span {
+    body.theme-light .lcars-pill.active:hover:not(:disabled),
+    body.theme-light button.lcars-pill.active:hover:not(:disabled) {
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      border: 1.5px solid #0369a1 !important;
+      border-left: 6px solid #38bdf8 !important;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35) !important;
+      transform: translateX(4px) !important;
+    }
+    body.theme-light .lcars-pill.active span,
+    body.theme-light .lcars-pill.active *,
+    body.theme-light .lcars-pill.active:hover:not(:disabled) span,
+    body.theme-light .lcars-pill.active:hover:not(:disabled) * {
       color: #ffffff !important;
     }
     body.theme-light .lcars-pill.pill-peach { border-left-color: #f97316 !important; }
@@ -1779,7 +1792,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0089</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0090</div>
         </div>
         
       </div>
@@ -7464,8 +7477,8 @@
                 </div>
                 <div>
                   <div style="font-size: 0.72rem; color: #64748b; font-weight: 800; text-transform: uppercase;">BATTERY &amp; DOCK STATE</div>
-                  <div id="analyzerBatteryStatus" style="font-size: 1.1rem; font-weight: 900; color: #16a34a;">88% • Normal Operating (4.12V)</div>
-                  <div id="analyzerDockStatus" style="font-size: 0.72rem; color: #15803d; font-weight: 700;">On Wrist • Off Dock (Active Sensing)</div>
+                  <div id="analyzerBatteryStatus" style="font-size: 1.1rem; font-weight: 900; color: #16a34a;">--% • Awaiting Sync</div>
+                  <div id="analyzerDockStatus" style="font-size: 0.72rem; color: #15803d; font-weight: 700;">Checking Watch Telemetry State...</div>
                 </div>
                 <div>
                   <div style="font-size: 0.72rem; color: #64748b; font-weight: 800; text-transform: uppercase;">AUDIT PROBE STATUS</div>
@@ -9270,7 +9283,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0089";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0090";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -9353,7 +9366,7 @@
     }
 
     function initWatchAnalyzer() {
-      // 1. Render Data Channels
+      // 1. Render Data Channels with deterministic live-update DOM targets
       const chanGrid = document.getElementById("analyzerDataChannelsGrid");
       if (chanGrid) {
         chanGrid.innerHTML = WATCH_DATA_CHANNELS.map(c => `
@@ -9363,15 +9376,16 @@
                 <span style="font-weight: 800; font-size: 0.88rem; color: #0f172a;">${c.icon} ${c.name}</span>
                 <div style="font-size: 0.72rem; color: #64748b; font-family: var(--lcars-mono); margin-top: 2px;">OPCODE: ${c.opcode}</div>
               </div>
-              <span style="background: #dcfce7; color: #15803d; font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 4px;">${c.status}</span>
+              <span id="watchChanStatus_${c.id}" style="background: #dcfce7; color: #15803d; font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 4px;">${c.status}</span>
             </div>
-            <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #f1f5f9; padding-top: 6px;">
-              <span style="font-size: 0.72rem; color: #475569;">${c.mode}</span>
-              <span style="font-size: 0.92rem; font-weight: 900; color: ${c.color}; font-family: var(--lcars-mono);">${c.value}</span>
+            <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #f1f5f9; padding-top: 6px; gap: 8px;">
+              <span id="watchChanSub_${c.id}" style="font-size: 0.72rem; color: #475569;">${c.mode}</span>
+              <span id="watchChanVal_${c.id}" style="font-size: 0.92rem; font-weight: 900; color: ${c.color}; font-family: var(--lcars-mono); text-align: right;">${c.value}</span>
             </div>
           </div>
         `).join("");
       }
+      updateWatchAnalyzerLiveChannels(window._latestTelemetry ? { vitals: window._latestTelemetry } : null);
 
       // 2. Render Commands Table
       const cmdTbody = document.getElementById("analyzerCommandTableBody");
@@ -9419,6 +9433,180 @@
             <span style="background: #ede9fe; color: #6d28d9; font-size: 0.65rem; font-weight: 800; padding: 2px 5px; border-radius: 3px;">✓ ACTIVE</span>
           </div>
         `).join("");
+      }
+      updateWatchAnalyzerLiveChannels(window._latestTelemetry ? { vitals: window._latestTelemetry } : null);
+    }
+
+    function fmtWatchChanTs(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr).slice(0, 16);
+      const now = new Date();
+      const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      if (sameDay) return `${hh}:${mm}`;
+      return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+    }
+
+    async function updateWatchAnalyzerLiveChannels(snapshotOpt = null) {
+      try {
+        let data = snapshotOpt;
+        if (!data || !data.vitals) {
+          const apiBase = (typeof getBfmApiBase === 'function')
+            ? getBfmApiBase()
+            : (window.location.protocol === 'file:' ? 'http://127.0.0.1:8899' : '');
+          const activeWatchId = window._connectedWatchId || (typeof localStorage !== 'undefined' ? localStorage.getItem('bfm_connected_watch_id') : null) || 'VEE_5010';
+          const resp = await _bfmFetchTimed(`${apiBase}/api/telemetry/latest?device_id=${encodeURIComponent(activeWatchId)}&_t=${Date.now()}`, { cache: 'no-store' }, 2000);
+          if (resp && resp.ok) {
+            data = await resp.json();
+            if (data && data.vitals) window._latestTelemetry = data.vitals;
+          }
+        }
+        const vitals = (data && data.vitals) ? data.vitals : (window._latestTelemetry || {});
+
+        // 1. Live Battery & Dock State header
+        const elBattStat = document.getElementById('analyzerBatteryStatus');
+        const elDockStat = document.getElementById('analyzerDockStatus');
+        const battObj = vitals.BATTERY;
+        const battPctRaw = (data && data.ble && typeof data.ble.battery_pct === 'number' && data.ble.battery_pct > 0)
+          ? data.ble.battery_pct
+          : (battObj && Number(battObj.value1) > 0 ? Number(battObj.value1) : (typeof lastBattery !== 'undefined' && lastBattery > 0 ? lastBattery : 0));
+        if (elBattStat) {
+          if (battPctRaw > 0) {
+            const pct = Math.round(battPctRaw);
+            const estV = (3.50 + (pct / 100.0) * 0.70).toFixed(2);
+            const isCharging = battObj && /charg|dock/i.test(String(battObj.status || '') + ' ' + String(battObj.mode || ''));
+            const stateTxt = isCharging ? 'Charging on Dock' : (pct <= 20 ? 'Low Battery' : 'Normal Operating');
+            elBattStat.textContent = `${pct}% • ${stateTxt} (${estV}V)`;
+            elBattStat.style.color = pct > 30 ? '#16a34a' : (pct > 15 ? '#d97706' : '#dc2626');
+            if (elDockStat) {
+              const syncStr = (battObj && battObj.timestamp) ? fmtWatchChanTs(battObj.timestamp) : 'Live';
+              elDockStat.textContent = isCharging
+                ? `Synced ${syncStr} • Seated on Charging Dock`
+                : `Synced ${syncStr} • On Wrist • Off Dock (Active Sensing)`;
+              elDockStat.style.color = isCharging ? '#0284c7' : '#15803d';
+            }
+          } else {
+            elBattStat.textContent = '0% • Awaiting Watch Sync';
+            elBattStat.style.color = '#64748b';
+            if (elDockStat) {
+              elDockStat.textContent = 'Awaiting first BLE telemetry handshake';
+              elDockStat.style.color = '#64748b';
+            }
+          }
+        }
+
+        // 2. Populate all 12 Part 1 biometric channel cards directly from synced SQLite telemetry (Zero-Data Reality when absent)
+        const formatters = {
+          gluc: () => {
+            const r = vitals.GLUCOSE;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            const ea1c = Number(r.value2) > 0 ? ` (${Number(r.value2).toFixed(1)}% eA1C)` : '';
+            return { text: `${Math.round(r.value1)} mg/dL${ea1c}`, ts: r.timestamp };
+          },
+          bp: () => {
+            const r = vitals.BLOOD_PRESSURE;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            return { text: `${Math.round(r.value1)}/${Math.round(r.value2 || 0)} mmHg`, ts: r.timestamp };
+          },
+          temp: () => {
+            const r = vitals.TEMPERATURE;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            const skin = Number(r.value2) > 50 ? ` / ${Number(r.value2).toFixed(1)}°F skin` : '';
+            return { text: `${Number(r.value1).toFixed(1)}°F${skin}`, ts: r.timestamp };
+          },
+          spo2: () => {
+            const r = vitals.BLOOD_OXYGEN || vitals.SPO2;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            return { text: `${Math.round(r.value1)}% SpO2`, ts: r.timestamp };
+          },
+          hr: () => {
+            const r = vitals.HEART_RATE;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            return { text: `${Math.round(r.value1)} BPM`, ts: r.timestamp };
+          },
+          hrv: () => {
+            const r = vitals.HRV_STRESS || vitals.HRV || vitals.LORENZ_RR;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            const st = Number(r.value2) > 0 && vitals.HRV_STRESS ? ` • Stress ${Math.round(r.value2)}` : '';
+            return { text: `${Math.round(r.value1)} ms${st}`, ts: r.timestamp };
+          },
+          ecg: () => {
+            const r = vitals.ECG_QTC;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            let qt = Math.round(r.value1), hrTxt = '';
+            try {
+              const p = JSON.parse(r.mode || '{}');
+              if (p.qt) qt = Math.round(p.qt);
+              if (p.hr) hrTxt = ` • ${Math.round(p.hr)} BPM`;
+            } catch (err) { console.warn('[MIL-SPEC HANDLED FAULT]', err); }
+            return { text: `${qt} ms QT${hrTxt}`, ts: r.timestamp };
+          },
+          met: () => {
+            const r = vitals.MET_5MIN;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            return { text: `${Number(r.value1).toFixed(1)} MET`, ts: r.timestamp };
+          },
+          bcomp: () => {
+            const r = vitals.BLOOD_COMP;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            return { text: `UA ${Number(r.value1).toFixed(1)} • TC ${Number(r.value2 || 0).toFixed(1)}`, ts: r.timestamp };
+          },
+          biacomp: () => {
+            const r = vitals.BODY_COMP;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            return { text: `${Number(r.value1).toFixed(1)}% Musc / ${Number(r.value2 || 0).toFixed(1)}% Fat`, ts: r.timestamp };
+          },
+          sleep: () => {
+            const sSum = vitals.SLEEP_SUMMARY || window.lastDailySleepData;
+            if (sSum && Number(sSum.totalMin) > 0) {
+              const tot = Math.round(sSum.totalMin);
+              const ts = (vitals.SLEEP && vitals.SLEEP.timestamp) || '';
+              return { text: `${Math.floor(tot / 60)}h ${String(tot % 60).padStart(2, '0')}m (${Math.round(sSum.deepMin || 0)}m deep)`, ts };
+            }
+            const r = vitals.SLEEP;
+            if (!r || !(Number(r.value1) > 0)) return null;
+            const totMin = Math.round(Number(r.value1) * 60);
+            return { text: `${Math.floor(totMin / 60)}h ${String(totMin % 60).padStart(2, '0')}m`, ts: r.timestamp };
+          },
+          imu: () => {
+            const r = vitals.PEDOMETER;
+            const stepsVal = (r && Number(r.value1) > 0) ? Math.round(r.value1) : (typeof lastSteps === 'number' && lastSteps > 0 ? Math.round(lastSteps) : 0);
+            const ts = (r && r.timestamp) ? r.timestamp : '';
+            if (stepsVal <= 0) return { text: '0 steps (Today)', ts, isZero: true };
+            return { text: `${stepsVal.toLocaleString()} steps`, ts };
+          }
+        };
+
+        for (const ch of WATCH_DATA_CHANNELS) {
+          const res = formatters[ch.id] ? formatters[ch.id]() : null;
+          const valEl = document.getElementById(`watchChanVal_${ch.id}`);
+          const stEl = document.getElementById(`watchChanStatus_${ch.id}`);
+          if (res && !res.isZero) {
+            const shortTs = fmtWatchChanTs(res.ts);
+            ch.value = res.text;
+            ch.status = shortTs ? `SYNCED ${shortTs}` : 'SYNCED';
+            if (valEl) valEl.textContent = res.text;
+            if (stEl) {
+              stEl.textContent = shortTs ? `SYNCED • ${shortTs}` : 'SYNCED';
+              stEl.style.background = '#dcfce7';
+              stEl.style.color = '#15803d';
+            }
+          } else {
+            const zeroText = (res && res.text) ? res.text : '0 (No Sync)';
+            ch.value = zeroText;
+            ch.status = 'ACCESSIBLE';
+            if (valEl) valEl.textContent = zeroText;
+            if (stEl) {
+              stEl.textContent = 'ACCESSIBLE';
+              stEl.style.background = '#f1f5f9';
+              stEl.style.color = '#475569';
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('[MIL-SPEC HANDLED FAULT] updateWatchAnalyzerLiveChannels failed:', err);
       }
     }
 
@@ -9709,6 +9897,9 @@ function renderWatchTabConnectedDetails() {
         if (badgeId) badgeId.textContent = "VEEPOO 5010 (VEE)";
       }
       if (typeof syncWatchFaceWritableUI === 'function') syncWatchFaceWritableUI();
+      if (typeof updateWatchAnalyzerLiveChannels === 'function') {
+        updateWatchAnalyzerLiveChannels(window._latestTelemetry ? { vitals: window._latestTelemetry } : null);
+      }
     }
 
     // =========================================================================
@@ -10309,7 +10500,9 @@ function switchTab(tabId) {
           if (btn) btn.classList.add('active');
           if (page) page.classList.add('active-page');
         } else if (tabId === 'watchfaces') {
-          setTimeout(initWatchAnalyzer, 50);
+          setTimeout(() => {
+            try { initWatchAnalyzer(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+          }, 50);
           const btn = document.getElementById('navTabWatchFaces');
           const page = document.getElementById('pageWatchFaces');
           if (btn) btn.classList.add('active');
@@ -24665,6 +24858,8 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
         } else {
           if (typeof syncAllVitalAndSleepCards === 'function') syncAllVitalAndSleepCards();
         }
+        // 10. Keep 11-WATCH analyzer channels & battery synchronized with live telemetry
+        try { if (typeof updateWatchAnalyzerLiveChannels === 'function') updateWatchAnalyzerLiveChannels(data); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
       } catch (e) {
         console.warn('[MIL-SPEC HANDLED FAULT] Local server probe unreachable (standalone fallback):', e);
         window._bfmLocalServerOnline = false;

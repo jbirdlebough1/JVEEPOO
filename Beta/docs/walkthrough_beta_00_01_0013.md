@@ -18,7 +18,7 @@ All 25 items have been implemented with surgical minimal-repair modifications, v
 | 04 | Zero Future Data Without Blue Fill | Tab 04 (Reports) | Unelapsed future time intervals on 24-hr charts display 0 with transparent background; future projected fills completely removed. | **PASS** |
 | 05 | Blue Background Strictly Off/Charging | Tab 04 (Reports) | Blue tint background is strictly isolated to confirmed watch disconnected (`0x00`) or charging (`0x02`) telemetry intervals. | **PASS** |
 | 06 | Removal of Overlapping Notices | Tab 04 (Reports) | Removed top overlapping watch notice alert banners; clean presentation above timeline graphs. | **PASS** |
-| 07 | Meds (▲) & Intake (■) Interactive Points | Tab 04 (Reports) | Rendered Triangle (`▲`) markers for medication administrations and Square (`■`) markers for meals with clickable drill-down detail cards. | **PASS** |
+| 07 | Meds ([up]) & Intake (■) Interactive Points | Tab 04 (Reports) | Rendered Triangle (`[up]`) markers for medication administrations and Square (`■`) markers for meals with clickable drill-down detail cards. | **PASS** |
 | 08 | Recalculate Progress Number Fixed | Tab 04 (Reports) | Added `#lblAuditRecalcNumber` to the immediate left of the recalculate button displaying active record tally (`33,193`). | **PASS** |
 | 09 | Temporary Calibration Removed | Tab 04 (Reports) | Purged temporary clinical calibration section from Reports; strictly segregated to Tab 10 (Config). | **PASS** |
 | 10 | Sticky Timeframe Ribbon Header | Tab 04 (Reports) | Wrapped timeframe buttons in `#reportStickyTimeframeBar` with `position: sticky; top: 0; z-index: 90` across all report views. | **PASS** |

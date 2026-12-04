@@ -103,6 +103,12 @@ html_content = """<!DOCTYPE html>
       margin: 10px 0 16px 0;
       page-break-inside: auto;
     }
+    thead { display: table-header-group; }
+    img, svg, figure, .callout, .meta-grid, .header-box {
+      max-width: 100%;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     tr {
       page-break-inside: avoid;
       page-break-after: auto;
@@ -876,6 +882,15 @@ html_content = """<!DOCTYPE html>
   <div class="callout callout-success" style="margin-top: 24px;">
     <div class="callout-title">Document Verification &amp; Clinical Certification</div>
     This technical protocol reference has been compiled from live packet trace audits, decompiled firmware register tables, and validated against actual hardware exchanges with the Veepoo Model 5010 / FITAOS platform. It serves as the definitive engineering manual for physician decision support and clinical workstation integration.
+  </div>
+
+  <div class="callout" style="margin-top: 16px; border: 1.5px solid #0284c7; border-left: 5px solid #0284c7; background: #f0f9ff;">
+    <div class="callout-title" style="color: #0284c7;">Revision Addendum — Release beta.00.01.0090 (2026-12-03)</div>
+    <p style="color: #0369a1; font-weight: 700; margin-bottom: 6px;">
+      • Full Connect History Harvest (Days 0–2): Automatic BLE connect and <code>FULL_SCAN</code> now retrieve 100% of stored watch buffers (<code>0xE0</code> sleep, <code>0xDF</code> 244-byte multi-vital intervals, <code>0x88</code> thermal curve) across Days 0, 1, and 2, eliminating silent morning/afternoon gaps.<br>
+      • Live 12-Channel 11-WATCH Diagnostic Hydration: Replaced legacy static <s><code>88% (4.12V)</code></s> and <s><code>-- (Awaiting Sync)</code></s> strings with live SQLite/GATT hydration (<code>updateWatchAnalyzerLiveChannels()</code>) across all 12 channels including <code>VEEPOO_5010</code> ECG (<code>0x99/0x9A</code>) &amp; BIA (<code>0x9E</code>) sweeps.<br>
+      • Multi-Modal Biometric Daytime Nap Inference &amp; 300-Line 12-DATA LOG Inspector: Reconstructs afternoon naps from HR/HRV/step quiescent drops even when firmware <code>0xE0</code> omits daytime nap headers, and expands raw GATT packet logging to 300 lines alongside the 28,184+ record SQLite Watch Telemetry Archive.
+    </p>
   </div>
 
 </body>

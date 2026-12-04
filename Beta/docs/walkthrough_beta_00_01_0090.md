@@ -1,0 +1,19 @@
+# Walkthrough — BFM Biometric Function Monitor Builds `beta.00.01.0085` through `beta.00.01.0090`
+
+**System:** BFM Biometric Function Monitor (`BFM.HTM` / `index.html` / `w11_htm_app/index.html` & `BFM-Cell.apk v0.1.90`)  
+**Pioneer, Inventor & Architect:** The Author | **Technology Sponsor:** Google (Google Gemini AI)  
+**Target Release:** `beta.00.01.0090` (`2026-12-03`)
+
+---
+
+## Summary of Non-Destructive Revisions (Zero Data Loss)
+
+All superseded specifications from builds `0057–0084` are preserved across living docs with strikethrough formatting (`~~old~~` / `<s>old</s>`) and all verified `beta.00.01.0085`–`0090` updates are highlighted in **blue** (`#0284c7`).
+
+| Build Tag | Primary Scope | Verified Implementation & Evidence | Gate Status |
+| :--- | :--- | :--- | :--- |
+| **`beta.00.01.0085–0086`** | <span style="color:#0284c7;font-weight:700;">Local Privacy & Zero-Cost Gemini Access Architecture</span> | <span style="color:#0284c7;font-weight:700;">Enforced strict Zero-PHI local storage/Epic FHIR R4 exchange rules and eliminated confusing cloud-key prompts from primary end-user flows (`0 USD` local runtime).</span> | Archived & Verified |
+| **`beta.00.01.0087`** | <span style="color:#0284c7;font-weight:700;">Pantry Repairs & Grounded `20`->`22` Meal Catalog</span> | <span style="color:#0284c7;font-weight:700;">Repaired all 20 legacy `popular_meals` rows in `telemetry.db` to verified USDA SR Legacy / manufacturer disclosures and added Check 26 (`strict_gate_v2.py`).</span> | Tagged & Pushed |
+| **`beta.00.01.0088`** | <span style="color:#0284c7;font-weight:700;">Zero-Hallucination Compound Meal Estimator</span> | <span style="color:#0284c7;font-weight:700;">Purged hardcoded `"Breaded Chicken Dinner..."` and `#6.5` hijacks (`server.py` + `BFM.HTM`), added leading label stripping (`Dinner #3 `, `Breakfast weekly 3 `), shared trailing-oz splitting (`green beans and corn 3 oz` -> `1.5 oz` each -> `466 kcal`, `34.7g net carbs`), exact `28.3495g/oz` scaling, and USDA SR Legacy staples (`chicken`, `garlic bread`, `green beans`, `corn`, `cornbread`, `bagel whole wheat`).</span> | Tagged & Pushed |
+| **`beta.00.01.0089`** | <span style="color:#0284c7;font-weight:700;">Biometric Daytime Naps, Restored Daily Med Log, CH 13 Rx Truth & Scrollable `12-DATA LOG`</span> | <span style="color:#0284c7;font-weight:700;">Added `_detect_biometric_daytime_naps()` capturing real afternoon naps (`2026-12-03` `15:20–16:10`, `0.8h` cyan `NAP` pill); restored `#cardDailyMedIntakeLog` (`00. DAILY MEDICATION INTAKE LOG & ADHERENCE REGISTRY`) directly above side-by-side Morning/Evening windows; wired real `daily_med_adherence` CH 13 `Rx marker` markers (`08:34` & `20:12`) removing fake `MED CHANGE` flags; expanded `#diagLog` to scrollable `min-height: 480px` (300 lines); wired full Days 0–2 watch connect harvest.</span> | Tagged & Pushed |
+| **`beta.00.01.0090`** | <span style="color:#0284c7;font-weight:700;">Live `11-WATCH` 12-Channel Analyzer, Battery Readout, Hover Contrast & Non-Destructive Docs/PDFs/90-Slide Presentation</span> | <span style="color:#0284c7;font-weight:700;">Removed hardcoded `88% • Normal Operating (4.12V)` & `-- (Awaiting Sync)` placeholders on `11-WATCH`; expanded `get_latest_telemetry_snapshot()` with all 12 channels & `VEE_5010`/`VEEPOO_5010` alias matching so synced ECG (`535 ms QT`), BIA (`36.1% Musc / 28.1% Fat`), Glucose (`168 mg/dL`), BP (`124/82 mmHg`), Temp (`96.1°F / 86.9°F`), SpO2 (`97%`), HR (`78 BPM`), HRV (`39 ms`), MET (`2.7`), Blood Comp (`UA 190.8`), Sleep (`5h 55m`), Steps (`2,867`), and live Battery (`93% / 4.15V`) render live; fixed `.lcars-pill.active:hover:not(:disabled)` white-on-white contrast; rebuilt `BFM-Cell.apk v0.1.90`; updated all MDs, HTML, 5 PDFs, and the 90-slide narrated presentation non-destructively (strikethrough + blue).</span> | Active (`beta.00.01.0090`) |

@@ -1,8 +1,8 @@
-# BFM Biometric Function Monitor — 89-Slide User & Physician Walkthrough Transcript
+# BFM Biometric Function Monitor — 90-Slide User & Physician Walkthrough Transcript
 
 **Voice Profile:** `en-AU-NatashaNeural` (Australian English Neural)  
-**Build Release:** `beta.00.01.0059`  
-**Structure:** 89 Consolidated Zero-Duplication Slides (360° Closed Loop -> 90-Day Sampling -> Collectors -> FITAOS 5010 Hardware -> 5-Specialist Team -> Info Loss Math -> Tabs 01 to 14 -> Mobile HDYF -> Alpha vs Beta -> Mission)
+**Build Release:** ~~`beta.00.01.0059`~~ <span style="color:#0284c7;font-weight:700;">`beta.00.01.0090`</span>  
+**Structure:** 90 Consolidated Zero-Duplication Slides (360° Closed Loop -> 90-Day Sampling -> Collectors -> FITAOS 5010 Hardware -> 5-Specialist Team -> Info Loss Math -> Tabs 01 to 14 -> Mobile HDYF -> Alpha vs Beta -> Beta 0.1.90 Highlights -> Mission)
 
 ---
 
@@ -154,17 +154,17 @@
 
 - **Section:** Tab 03: 03-MEAL PLANNER
 - **Visual:** `images/bfm_t03_meal_pantry.png` (`03-MEAL PLANNER • SAVED MEAL PANTRY & CLEAN TEXT, VOICE & PHOTO INPUT`)
-- **Key Takeaway:** Keeping 1-click saved favorites beside a clean typing, voice, and photo box avoids repetitive entry while eliminating clutter.
+- **Key Takeaway:** Keeping 1-click saved favorites beside a zero-PHI local USDA/OpenFoodFacts estimator avoids repetitive entry and prevents cloud data leaks.
 
-> Stepping into Tab 03 Meal Planner shifts focus from tracking past meals to planning upcoming choices cleanly before taking a single bite. Pathway A lets you reuse fifteen saved meal templates in one click with Edit and Delete controls, alongside a clean Pathway B box for text, voice, and plate photos.
+> Stepping into Tab 03 Meal Planner shifts focus from tracking past meals to planning upcoming choices cleanly before taking a single bite. Pathway A lets you reuse twenty-two grounded saved meal templates in one click with Edit and Delete controls, alongside a clean Pathway B box that breaks down ingredients locally using official USDA nutrition tables at zero cost and zero cloud exposure.
 
 ## Slide 20: Pre-Choice Metabolic Evaluator: Seven Live Macros, Hydration & GLUT4 Rx
 
 - **Section:** Tab 03: 03-MEAL PLANNER
-- **Visual:** `images/bfm_t03_meal_estimator.png` (`03-MEAL PLANNER • PRE-CHOICE METABOLIC EVALUATOR (420 KCAL / 34G NET)`)
-- **Key Takeaway:** Reviewing all 7 live macro tiles, fluid attenuation, and GLUT4 walk timing BEFORE eating removes diabetes guesswork.
+- **Visual:** `images/bfm_t03_meal_estimator.png` (`03-MEAL PLANNER • PRE-CHOICE METABOLIC EVALUATOR (466 KCAL / 34.7G NET • USDA SR LEGACY)`)
+- **Key Takeaway:** Reviewing all 7 USDA-grounded macro tiles, fluid attenuation, and GLUT4 walk timing BEFORE eating removes diabetes guesswork.
 
-> Directly beneath Step 1 sits the Pre-Choice Evaluator answering: what will this choice cost me metabolically? Shown live for a 7-ounce pot pie at 420 kilocalories and 34 grams net carbs—Glycemic Load 15—seven macro tiles pair with 16-ounce hydration buffering and a timed GLUT4 walk.
+> Directly beneath Step 1 sits the Pre-Choice Evaluator answering: what will this choice cost me metabolically? Shown live for cottage cheese, chicken, garlic bread, green beans and corn at 466 kilocalories and 34.7 grams net carbs—each item grounded directly in USDA SR Legacy weights alongside sixteen ounces of water and a 21-minute post-meal walk.
 
 ## Slide 21: Verified Geo-Located Restaurant Disclosures vs Zero-Guessing Honesty
 
@@ -220,15 +220,15 @@
 - **Visual:** `images/bfm_t04_tall_full_panorama.png` (`04-REPORTS • FULL 13-LANE SYNCHRONIZED COMPOSITE TIMELINE (VOICE-SYNCED SCROLL)`)
 - **Key Takeaway:** Providing both an orbital 3D fly-through and this aligned 2D 13-lane stack gives doctors effortless gestalt patterns and exact numeric inspection.
 
-> Right beneath Clinical Goals opens our second major multi-channel view in Reports: the 360-Degree Synchronized Composite Timeline. Whereas the 3D fly-through excels at orbital depth across time, this flat 2D stacked view aligns the exact same thirteen channels vertically—pairing live HUD numbers at 9 AM cleanly above Glucose, Blood Pressure, Heart Rate, SpO2, Temperature, and HRV.
+> Right beneath Clinical Goals opens our second major multi-channel view in Reports: the 360-Degree Synchronized Composite Timeline. Whereas the 3D fly-through excels at orbital depth across time, this flat 2D stacked view aligns the exact same thirteen channels vertically—pairing live evening HUD numbers at 168 glucose, 124 over 82 blood pressure, and 2,867 steps cleanly above all physiological lanes.
 
 ## Slide 28: Lower Lanes of the 2D Stacked View (CH 07–13): Sleep, Pain, Mood, Carbs, Fluid & Rx
 
 - **Section:** Tab 04: 04-REPORTS
 - **Visual:** `images/bfm_t04_tall_full_panorama.png` (`04-REPORTS • FULL 13-LANE SYNCHRONIZED COMPOSITE TIMELINE (VOICE-SYNCED SCROLL)`)
-- **Key Takeaway:** Scrolling straight down from vitals into sleep, pain, mood, intake, hydration, and medications completes the unified 24-hour picture.
+- **Key Takeaway:** Scrolling straight down from vitals into sleep, biometric naps, pain, mood, intake, hydration, and verified medications completes the unified 24-hour picture.
 
-> Scrolling cleanly down the lower half of the stacked chart brings Channels 7 through 13 into full view: morning steps above overnight sleep blocks, followed smoothly by Pain, Mood, Dietary Carbs, the 64-ounce Hydration line, Medications at the bottom, and the aligned twelve-hour time axis.
+> Scrolling cleanly down the lower half of the stacked chart brings Channels 7 through 13 into full view: staggered GLUT4 markers above overnight sleep and the afternoon cyan NAP session, followed smoothly by Pain, Mood, Dietary Carbs, the 80-ounce Hydration step curve, authentic morning and evening medication markers at the bottom, and the aligned twelve-hour time axis.
 
 ## Slide 29: Interactive Vertical Scrubber & Smooth Full-Chart Inspection Down to CH 13
 
@@ -382,13 +382,13 @@
 
 > As summarized in the blue Diagnostic Utility card beside the plot, monitoring the SD1-to-SD2 ratio—sitting at a balanced 0.323 today inside the 0.30 to 0.50 healthy band—screens early Diabetic Cardiac Autonomic Neuropathy years before clinical symptoms develop.
 
-## Slide 48: Daily 24-Hour Sleep Architecture & Daytime Nap Hypnogram (`9.2h`)
+## Slide 48: Daily 24-Hour Sleep Architecture & Biometric Daytime Nap Hypnogram (5.9h • 5 Sessions • 1 Nap)
 
 - **Section:** Tab 04: 04-REPORTS
 - **Visual:** `images/bfm_t04_14_sleep_0xe0_naps.png` (`04-REPORTS • 24H SLEEP ARCHITECTURE & DAYTIME NAP HYPNOGRAM`)
-- **Key Takeaway:** Seeing both nocturnal splits and daytime naps explains next-day insulin sensitivity and daytime energy honestly.
+- **Key Takeaway:** Seeing both nocturnal splits and biometrically confirmed afternoon naps explains next-day insulin sensitivity and daytime energy honestly.
 
-> Below Lorenz sits the Daily 24-Hour Sleep and Nap Hypnogram. Uniquely combining split nocturnal rest with afternoon naps across the full day, it documents 9.2 total sleep hours—26 percent Deep, 19 percent REM, and just 6 minutes awake for 99 percent sleep efficiency.
+> Below Lorenz sits the Daily 24-Hour Sleep and Nap Hypnogram. Uniquely combining four overnight sleep cycles with our new multi-modal biometric afternoon nap detector, it captures today's fifty-minute afternoon nap cleanly for 5.9 total sleep hours—19 percent Deep, 26 percent REM, and 100 percent efficiency.
 
 ## Slide 49: Hourly Step Activity, `2,000`-Step Watch Goal & Hardware Physics
 
@@ -494,13 +494,13 @@
 
 > Clinicians adjust quarterly milestones safely step-by-step here—preventing overly rapid drops—before transitioning cleanly next into Tab 09 Medication.
 
-## Slide 62: 09-MEDICATION: Medical Data Sanctity & Active Entered Regimen
+## Slide 62: 09-MEDICATION: Daily Intake Log & Verified Split-Dose Regimen
 
 - **Section:** Tab 09: 09-MEDICATION
 - **Visual:** `images/bfm_t09_medication.png` (`09-MEDICATION • USER-ENTERED ACTIVE REGIMEN & TITRATION LOG`)
-- **Key Takeaway:** Combining zero fabricated defaults on fresh installs with faithful tracking of every user-entered prescription builds complete physician trust.
+- **Key Takeaway:** Placing the verified Daily Medication Intake Log directly above Morning and Evening suites keeps daily adherence unmistakable for patients and doctors.
 
-> Tab 09 Medication enforces strict medical sanctity. New installs never fabricate sample prescriptions; instead, what you enter appears cleanly here—your eleven morning medications taken at 10:47 AM, evening split Metformin XR at 7:01 PM, and three logged titration changes below.
+> Tab 09 Medication enforces strict medical sanctity while highlighting today's restored Section 00 Daily Medication Intake Log right above the side-by-side Morning and Evening windows—showing verified SQLite adherence at 8:34 AM and 8:12 PM synced seamlessly from both desktop and mobile.
 
 ## Slide 63: Discrete Morning Suite & Dinner Split Scheduling Controls
 
@@ -550,13 +550,13 @@
 
 > Scrolling further reaches Sections 11 and 12: optional Hospital EHR setup beside the Registered Family Cells Roster—now displaying Cell 1 active with our Android BFM Cell app so every family member's data stays cleanly separated.
 
-## Slide 69: Cell Provisioning: QR Auto-Download of Standalone Android BFM-Cell App
+## Slide 69: Cell Provisioning: QR Auto-Download of Signed BFM Remote App (v0.1.90)
 
 - **Section:** Tab 10: 10-CONFIG
 - **Visual:** `images/bfm_t10_cell_provisioning.png` (`10-CONFIG • ANDROID BFM-CELL QR PROVISIONING & APK AUTO-DOWNLOAD`)
-- **Key Takeaway:** One QR scan installs a true standalone Android Cell app with its own Home Screen cross and Wi-Fi icon—never cluttering Chrome or Windows 11.
+- **Key Takeaway:** One QR scan installs a zero-account signed Android companion (v0.1.90) with live USDA meal estimation and Home Wi-Fi sync.
 
-> Clicking Add Cell inside Config opens our streamlined QR provisioning portal. Scanning it with Google Lens or Camera automatically downloads the signed Android BFM-Cell installer straight into Downloads. Once installed from its new cross and Wi-Fi phone icon, the Cell runs completely independently with zero Bluetooth permissions.
+> Clicking Add Cell inside Config opens our streamlined QR provisioning portal shown on the left. Scanning with Google Lens automatically downloads signed BFM Remote version 0.1.90 with zero account setup or API key needed—delivering live USDA nutrition and Home Wi-Fi sync with zero Bluetooth permissions.
 
 ## Slide 70: Live Cell App Verification: Home Wi-Fi Auto-Sync, Field Mode & 3-State Meds
 
@@ -578,9 +578,9 @@
 
 - **Section:** Tab 11: 11-WATCH
 - **Visual:** `images/bfm_t11_watch_analyzer.png` (`11-WATCH • 12 ACCESSIBLE CHANNELS & HARDWARE HEALTH`)
-- **Key Takeaway:** Interactive capability verification removes all mystery about which health sensors your wearable model actively supports.
+- **Key Takeaway:** Every one of the 12 hardware channels on 11-WATCH now surfaces authentic synced values and timestamps directly from your watch database.
 
-> Stepping into Tab 11 Watch opens the Hardware Capability Analyzer. At a glance it confirms active watch battery health, firmware build, all 12 accessible biometric streams, and 22 live hardware test probes.
+> Stepping into Tab 11 Watch opens the Hardware Capability Analyzer shown on your left. Notice live watch battery at 93 percent and 4.15 volts, and all twelve biometric channels synced with real readings and timestamps straight from your database—from optical glucose and blood pressure through Lead-I ECG, body composition, sleep, and daily steps.
 
 ## Slide 73: Adaptive Watch Dial Studio & Smart Read-Only Hardware Boundaries
 
@@ -598,13 +598,13 @@
 
 > Why use BFM instead of the default phone app? You keep 100 percent of all 12 wearable sensors—while trading fragmented phone rings and overseas clouds for total home privacy, 13-lane cause-and-effect timelines, and direct Epic hospital exports.
 
-## Slide 75: 12-DATA LOG: Transparent Live Telemetry Stream Verification
+## Slide 75: 12-DATA LOG: SQLite Archive (28,184+ Records) & Scrollable Stream Inspector
 
 - **Section:** Tab 12: 12-DATA LOG
 - **Visual:** `images/bfm_t12_datalog.png` (`12-DATA LOG • LIVE TRANSPARENT STREAM VERIFICATION`)
-- **Key Takeaway:** Live arrival confirmation eliminates silent uncertainties about whether wearable syncing is genuinely active.
+- **Key Takeaway:** Pairing the searchable 28,184-record SQLite archive with an unclipped 300-line scrollable log gives total observability.
 
-> Tab 12 Data Log gives immediate transparency that watch data is genuinely flowing. Live timestamped entries confirm incoming vital captures step by step without mysterious black-box delays.
+> Tab 12 Data Log gives immediate observability at two layers: at the top sits your searchable SQLite Watch Telemetry Archive holding over twenty-eight thousand verified watch records across every sensor, and right below sits the expanded scrollable packet stream so every latest line is cleanly visible.
 
 ## Slide 76: Permanent Local Auditability & Reliable History Backfill
 
@@ -710,7 +710,15 @@
 
 > Finally, Part 3 captures ecosystem maturity: moving from a solo desktop prototype to multi-user family isolation, pocket mobile companions capturing How Do You Feel notes on the go, automated nightly USB backups, and one-click Epic hospital exports.
 
-## Slide 89: Empowering Users, Physicians & Open Science — Mind the Gap
+## Slide 89: Latest Release beta.00.01.0090: Live Watch Sync, Biometric Naps & Zero-PHI Estimator
+
+- **Section:** Beta 0.1.90 Release Highlights
+- **Visual:** `images/bfm_t11_watch_analyzer.png` (`11-WATCH • 12 ACCESSIBLE CHANNELS & HARDWARE HEALTH`)
+- **Key Takeaway:** Release beta.00.01.0090 closes the final hardware display, daytime nap, Daily Med Log, and zero-PHI nutrition gaps with Six Sigma proof.
+
+> Welcome to our newest release slide highlighting beta 0.1.90. Across builds 85 through 90, we wired all twelve watch channels and battery state live into Tab 11, added biometric afternoon nap detection, restored the Daily Medication Intake Log above Morning and Evening windows, expanded the Data Log scroll area, enforced a strict Zero-PHI local USDA meal estimator, and updated every manual, PDF, and presentation slide cleanly.
+
+## Slide 90: Empowering Users, Physicians & Open Science — Mind the Gap
 
 - **Section:** Closing: Open Mission
 - **Visual:** `images/bfm_t01_fullscan_top.png` (`01-FULL SCAN • 6-SENSOR WORKFLOW & AUDIT REPORT`)

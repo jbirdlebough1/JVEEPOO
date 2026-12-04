@@ -671,7 +671,7 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.89"
+APK_VERSION = "0.1.90"
 
 
 def _is_private_lan_ip(ip_str):
@@ -1192,7 +1192,7 @@ def _search_openfoodfacts_component(query_text):
     ]
     for url in endpoints:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.89"})
+            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.90"})
             with urllib.request.urlopen(req, timeout=7) as r:
                 data = json.loads(r.read().decode("utf-8", errors="ignore"))
             products = data.get("hits") or data.get("products") or []
@@ -1209,7 +1209,7 @@ def _search_openfoodfacts_component(query_text):
                     continue
                 try:
                     pu = f"https://world.openfoodfacts.org/api/v2/product/{urllib.parse.quote(str(code))}.json?fields=product_name,serving_size,serving_quantity,nutriments"
-                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.89"})
+                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.90"})
                     with urllib.request.urlopen(preq, timeout=6) as pr:
                         pd = json.loads(pr.read().decode("utf-8", errors="ignore"))
                     res = _extract_off_nutriments_py(pd.get("product"), pname_hint or query_text, query_text=query_text)
@@ -1259,7 +1259,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         if not found_row and time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
             try:
                 url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=" + urllib.parse.quote(comp)
-                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.89"})
+                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.90"})
                 with urllib.request.urlopen(req, timeout=6) as r:
                     data = json.loads(r.read().decode("utf-8", errors="ignore"))
                 raw_foods = data.get("foods") or []
@@ -5694,6 +5694,11 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
     mm_dd = f"{target_date_obj.month:02d}/{target_date_obj.day:02d}"
     detected = []
     for run in candidates:
+        edge_cut = quiet_hr_ceil - 2.0
+        while len(run) > 6 and run[0][1]["hr"] >= edge_cut:
+            run = run[1:]
+        while len(run) > 6 and run[-1][1]["hr"] >= edge_cut:
+            run = run[:-1]
         if len(run) < 6:
             continue
         start_m = run[0][0]
@@ -8027,15 +8032,22 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
             max_id_row = cur.fetchone()
             if max_id_row and max_id_row[0]:
                 snapshot["db_version"] = int(max_id_row[0])
-            metrics = ["GLUCOSE", "BLOOD_PRESSURE", "HEART_RATE", "SPO2", "BLOOD_OXYGEN", "TEMPERATURE", "PEDOMETER", "BATTERY", "HRV_STRESS", "HRV", "SLEEP", "FLUID_INTAKE"]
+            metrics = [
+                "GLUCOSE", "BLOOD_PRESSURE", "HEART_RATE", "SPO2", "BLOOD_OXYGEN",
+                "TEMPERATURE", "PEDOMETER", "BATTERY", "HRV_STRESS", "HRV",
+                "LORENZ_RR", "SLEEP", "FLUID_INTAKE", "ECG_QTC", "MET_5MIN",
+                "BLOOD_COMP", "BODY_COMP", "BREATH_RATE",
+            ]
             for m in metrics:
                 if target_device:
-                    cur.execute("""
+                    dev_list = ("VEE_5010", "VEEPOO_5010") if target_device in ("VEE_5010", "VEEPOO_5010") else (target_device,)
+                    ph = ",".join("?" for _ in dev_list)
+                    cur.execute(f"""
                         SELECT timestamp, value1, value2, unit, status, mode 
                         FROM vital_records 
-                        WHERE metric = ? AND (device_id = ? OR device_id IS NULL OR device_id = '')
+                        WHERE metric = ? AND (device_id IN ({ph}) OR device_id IS NULL OR device_id = '')
                         ORDER BY timestamp DESC, id DESC LIMIT 1
-                    """, (m, target_device))
+                    """, (m, *dev_list))
                 else:
                     cur.execute("""
                         SELECT timestamp, value1, value2, unit, status, mode 

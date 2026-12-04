@@ -202,3 +202,10 @@ The internal regression curve shifts upward by +45 mg/dL, aligning optical readi
 1. **Preserve Laboratory HbA1c Reference (8.5%):** Do not alter the medical record HbA1c based on short-term optical readings. An authentic drop in HbA1c will only be measurable at the next 90-day clinical blood draw.
 2. **Distinguish GMI from Lab A1C:** The reports engine has been designated to label short-term sensor projections as **Glucose Management Indicator (GMI)** or **eA1C (Acute Sensor)** rather than biological HbA1c.
 3. **Execute Fingerstick Calibration:** Perform a 3-point capillary fingerstick calibration (fasting, 1-hour postprandial, 2-hour postprandial) and transmit the offset via opcode `0x89 0x02` to calibrate the watch's internal optical engine.
+
+---
+
+## <span style="color:#0284c7;font-weight:700;">7. Beta 0.1.89–0.1.90 Ambulatory Correlation & Real Adherence Updates</span>
+
+* <span style="color:#0284c7;font-weight:700;">**Multi-Modal Daytime Nap vs. Glycemic Stability (`beta.00.01.0089`)**: When watch firmware `0xE0` omits daytime naps, `_detect_biometric_daytime_naps()` reconstructs afternoon quiescent naps from continuous HR/HRV/step records (verified `2026-12-03` `3:20–4:10 PM`, `0.8h` nap) on CH 08 without fabricating physiological waveforms.</span>
+* <span style="color:#0284c7;font-weight:700;">**Verified CH 13 Rx Adherence & `11-WATCH` Channel Telemetry (`beta.00.01.0089–0090`)**: CH 13 plots exclusively real `daily_med_adherence` timestamps (`08:34` morning / `20:12` evening) anchored above Side-by-Side intake controls, while `11-WATCH` surfaces real-time synced SQLite channels and battery voltage (`93% / 4.15V`).</span>

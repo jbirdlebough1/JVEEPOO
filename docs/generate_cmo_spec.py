@@ -647,7 +647,7 @@ def build_html():
 
 <!-- COVER & EXECUTIVE ABSTRACT -->
 <div class="cover-banner">
-  <div class="cover-kicker">Physician's Clinical Engineering Reference &amp; Biophysical Metrology Monograph • Release beta.00.01.0065</div>
+  <div class="cover-kicker">Physician's Clinical Engineering Reference &amp; Biophysical Metrology Monograph • <s style="color:#cbd5e1;">Release beta.00.01.0065</s> <span style="color:#38bdf8;font-weight:800;">Release beta.00.01.0090</span></div>
   <div class="cover-title">BFM Biometric Function Monitor: Multi-Channel Transducer Physics, Glycemic Metrology &amp; Clinical Interoperability Guide</div>
   <p class="cover-sub">Peer-Vetted Evidence Base, Graphical Mathematical Equations, Pure Zero-Data Hardware Telemetry &amp; HL7 FHIR R4 / LOINC Integration Architecture (FITAOS / Veepoo Model 5010)</p>
 </div>
@@ -955,7 +955,7 @@ Rather than auditing diet retrospectively after a spike has occurred, BFM's Tab 
     (22, 23, 25)
 )}
 
-{fig_card("8.1", "Live Pre-Choice Evaluator (7 Macro Tiles, Hydration Buffer, Gemini Notes & GLUT4 Walk Plan)", "../images/bfm_t03_meal_estimator.png", "Live evaluation of a 7 oz Banquet Beef Pot Pie (420 kcal, 34g net carbs, GL 15 Safe Low-Moderate) paired with 16.0 fl oz hydration buffering (-10 to -16 mg/dL) and a 20-minute post-meal GLUT4 walk predicting 128 mg/dL flattened peak.", ["Clear green compliance badge confirms <=45g ceiling before deciding whether to consume, tweak, or swap."], (23, 25))}
+{fig_card("8.1", "Live Pre-Choice Evaluator (7 Macro Tiles, Hydration Buffer, Gemini Notes & GLUT4 Walk Plan)", "../images/bfm_t03_meal_estimator.png", "<s style='color:#64748b;'>Live evaluation of a 7 oz Banquet Beef Pot Pie (420 kcal, 34g net carbs, GL 15 Safe Low-Moderate)</s> <span style='color:#0284c7;font-weight:700;'>Grounded USDA SR Legacy evaluation of Cottage Cheese 3 oz, Chicken 3 oz, Garlic Bread 2 oz, Green Beans &amp; Corn 3 oz (466 kcal, 34.7g net carbs, GL 18 Safe Low-Med)</span> paired with 16.0 fl oz hydration buffering (-10 to -16 mg/dL) and a 21-minute post-meal GLUT4 walk predicting 128 mg/dL flattened peak.", ["Clear green compliance badge confirms <=45g ceiling before deciding whether to consume, tweak, or swap."], (23, 25))}
 
 <!-- SECTION 9 -->
 <div class="page-break"></div>
@@ -974,7 +974,7 @@ Pre-populating sample medications in medical software represents a dangerous cli
   </div>
 </div>
 
-{fig_card("9.1", "Live User-Entered Active Regimen in Tab 09 (11 Morning Intake 1 Agents & Split Evening Metformin)", "../images/bfm_t09_medication.png", "Authentic user-entered regimen displaying Morning Intake 1 (11 active items marked taken at 10:47 AM including Metformin XR 1,000 mg, Benazepril 20 mg, and lipid/GLP-1/SGLT2 agents) alongside Evening Intake 2 split Metformin XR 1,000 mg (07:01 PM), plus chronological titration audit trail below.", ["Every card exposes 1-click TAKEN logging, EDIT, TITRATE, and clean DELETE controls passively without autonomous dosing suggestions."], (7, 8))}
+{fig_card("9.1", "Live User-Entered Active Regimen in Tab 09 (Daily Medication Intake Log & Split Morning/Evening Suites)", "../images/bfm_t09_medication.png", "Authentic user-entered regimen displaying <span style='color:#0284c7;font-weight:700;'>00. DAILY MEDICATION INTAKE LOG (08:34 Morning &amp; 20:12 Evening verified) above side-by-side</span> Morning Intake 1 (Metformin XR 1,000 mg, Benazepril 20 mg, and lipid/GLP-1/SGLT2 agents) and Evening Intake 2 split Metformin XR 1,000 mg.", ["Every card exposes 1-click TAKEN logging, EDIT, TITRATE, and clean DELETE controls passively without autonomous dosing suggestions."], (7, 8))}
 
 <!-- SECTION 10 -->
 <div class="page-break"></div>
@@ -995,6 +995,8 @@ Every hardware number displayed in BFM is traced directly to decompiled Veepoo S
     <tr><td><code>0xB8 Page-0</code></td><td>12h / 24h Display Format Sync</td><td>Protected Page-0 read/write blocking 24h overwrite bugs</td><td>Honors user <code>cfgTimeFormat</code> cleanly</td></tr>
     <tr><td><code>0xA3 / 0x07</code></td><td>Pedometer Target &amp; Live Steps</td><td>Synchronizes 2,000-step senior goal to watch MCU</td><td>Firmware suppresses &lt;15-step random jitter</td></tr>
     <tr><td><code>Dial ROM Boundary</code></td><td>Watch Faces (Slots 0–3)</td><td>Detects fixed-ROM dial storage on Model 5010 hardware</td><td>Gracefully hides flash controls when read-only</td></tr>
+    <tr><td><code><span style="color:#0284c7;font-weight:700;">Multi-Modal Nap &amp; Rx Truth (0089)</span></code></td><td><span style="color:#0284c7;font-weight:700;">Daytime Naps + Daily Med Log</span></td><td><span style="color:#0284c7;font-weight:700;">Reconstructs afternoon quiescent naps from HR/HRV/step streams; aligns CH 13 Rx to <code>daily_med_adherence</code></span></td><td><span style="color:#0284c7;font-weight:700;">Zero synthetic <code>MED CHANGE</code> flags</span></td></tr>
+    <tr><td><code><span style="color:#0284c7;font-weight:700;">11-WATCH Live Grid (0090)</span></code></td><td><span style="color:#0284c7;font-weight:700;">12 Channels + Battery &amp; Voltage</span></td><td><span style="color:#0284c7;font-weight:700;">Dynamic <code>/api/telemetry/latest</code> hydration across <code>VEE_5010</code> + <code>VEEPOO_5010</code> aliases</span></td><td><span style="color:#0284c7;font-weight:700;">Zero hardcoded battery or awaiting placeholders</span></td></tr>
   </tbody>
 </table>
 
@@ -1134,7 +1136,7 @@ async def html_to_pdf(html_path, pdf_path):
                     '<div style="width:100%;font-family:Arial,sans-serif;font-size:7pt;color:#64748b;'
                     'border-bottom:0.5px solid #cbd5e1;padding:0 0.55in 3px 0.55in;display:flex;justify-content:space-between;">'
                     '<span>BFM Biometric Function Monitor &bull; Physician Clinical Monograph</span>'
-                    '<span>Release beta.00.01.0065 &bull; Non-Diagnostic Adjunctive Biofeedback</span></div>'
+                    '<span><s>Release beta.00.01.0065</s> <span style="color:#0284c7;font-weight:700;">Release beta.00.01.0090</span> &bull; Non-Diagnostic Adjunctive Biofeedback</span></div>'
                 )
                 footer_html = (
                     '<div style="width:100%;font-family:Arial,sans-serif;font-size:7pt;color:#64748b;'

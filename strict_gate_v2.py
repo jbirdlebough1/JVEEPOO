@@ -681,7 +681,23 @@ def run_gate():
         if not (_dt_s or "").strip() and any((s.get("med") or {}).get("slot") == "dinner" for s in _today_slots):
             log_fail("Timeline emitted fake evening Rx marker despite empty dinner_taken_at!")
 
-    log_pass("Check 26 PASSED: Pantry DB, live estimator, 3-day naps, Med Log, CH 13 Rx truth, reconnect sync & 12-DATA LOG verified.")
+    # Verify 11-WATCH live channel & battery hydration (beta.00.01.0090 regression guard)
+    if "88% • Normal Operating (4.12V)" in html:
+        log_fail("Hardcoded 88% • Normal Operating (4.12V) battery string still present in BFM.HTM!")
+    if "async function updateWatchAnalyzerLiveChannels" not in html:
+        log_fail("Missing updateWatchAnalyzerLiveChannels() in BFM.HTM!")
+    if not re.search(r"function renderWatchTabConnectedDetails[\s\S]{0,2500}updateWatchAnalyzerLiveChannels", html):
+        log_fail("renderWatchTabConnectedDetails() does not invoke updateWatchAnalyzerLiveChannels!")
+    _p_s = html.find("async function pollLiveTelemetryChanges")
+    _p_e = html.find("setInterval(pollLiveTelemetryChanges", _p_s) if _p_s >= 0 else -1
+    if _p_s < 0 or _p_e < 0 or "updateWatchAnalyzerLiveChannels" not in html[_p_s:_p_e]:
+        log_fail("pollLiveTelemetryChanges() does not invoke updateWatchAnalyzerLiveChannels!")
+    _srv_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "w11_htm_app", "server.py"), encoding="utf-8").read()
+    _snap_m = re.search(r"def get_latest_telemetry_snapshot[\s\S]{0,2200}", _srv_src)
+    if not _snap_m or not all(tok in _snap_m.group(0) for tok in ("ECG_QTC", "MET_5MIN", "BLOOD_COMP", "BODY_COMP", "LORENZ_RR")):
+        log_fail("server.py get_latest_telemetry_snapshot missing full 12-channel metrics!")
+
+    log_pass("Check 26 PASSED: Pantry DB, live estimator, 3-day naps, Med Log, CH 13 Rx truth, reconnect sync, 11-WATCH live channels & 12-DATA LOG verified.")
 
     print("\n=================================================================")
     print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (26/26)    ")

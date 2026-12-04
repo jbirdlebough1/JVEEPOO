@@ -143,7 +143,7 @@
 | "<USER_REQUEST> Medication screen is completely missing we had it perfect before. clinical goals same thing </USER_REQ..." | Historical parity verified against build code and database schema | **PASS** |
 
 ### Charts Timeline And Ui Themes
-*High-contrast luminous clinical theme, tall synchronized multi-lane chart with vertical scrubber, non-overlapping indicator markers (■, ▲, ◆), and zero-data future interval guards.*
+*High-contrast luminous clinical theme, tall synchronized multi-lane chart with vertical scrubber, non-overlapping indicator markers (■, [up], ◆), and zero-data future interval guards.*
 
 | Directive Extract / Historical Requirement | Scope & Verification Criteria | Audit Result |
 |---|---|:---:|
@@ -207,3 +207,4 @@
 | "<USER_REQUEST> Gemini who at Google can this be sent to.  This would be a awsome Google hosted diabetic community too..." | Historical parity verified against build code and database schema | **PASS** |
 | "<USER_REQUEST> note we have not validated Epic is accessable.  What can you find out and we need to add the EPIC stan..." | Historical parity verified against build code and database schema | **PASS** |
 | "<USER_REQUEST> In the intro we need to discuss why this toolset.   author is a type II diabetic, and needed a persona..." | Historical parity verified against build code and database schema | **PASS** |
+| <span style="color:#0284c7;font-weight:700;">**`beta.00.01.0087–0090` Release Suite**: Zero-PHI USDA/OFF Grounded Pantry (`22` meals), Multi-Modal Biometric Naps (`15:15–16:10`), Restored `00. DAILY MEDICATION INTAKE LOG`, Scrollable `12-DATA LOG`, Live 12-Channel `11-WATCH` Analyzer & Battery, Active Tab Hover Contrast, and Non-Destructive Docs/PDF/90-Slide Presentation Update</span> | <span style="color:#0284c7;font-weight:700;">Verified across SQLite `telemetry.db` (`28,184+` vital rows), `strict_gate_v2.py` (`26/26`), `audit_zero_defect.py` (`21/21`), `test_beta1_e2e.py` (`10/10`), `verify_gui_3tools.py` (`3/3`), `audit_presentation_full.py` (`90/90`), and signed `BFM-Cell.apk v0.1.90`</span> | <span style="color:#0284c7;font-weight:700;">**PASS (`beta.00.01.0090`)**</span> |

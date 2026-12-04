@@ -1,0 +1,365 @@
+# BFM Biometric Function Monitor — 90-Slide Narration QA Script (`en-AU-NatashaNeural`)
+
+**Purpose:** Stripped narration-only script (Slide, Module/Topic, exact spoken audio text) for pronunciation & flow QA.
+
+---
+
+### Slide 01 — Intro: Closing the Loop | Closing the Type 2 Diabetes Loop: One Shared View for User & Doctors
+
+G'day, and welcome to the BFM Biometric Function Monitor presentation. The single biggest obstacle in managing Type 2 diabetes is daily consistency—consistently tracking food, estimating carbs before eating, staying active after meals, taking medications on schedule, and noting how you feel. When tracking is random or ad-hoc, most physiological truth is lost before your appointment. BFM closes that loop completely—giving both the user and their entire five-specialist medical team one crystal-clear shared view of cause and effect: that others may survive successfully diabetes.
+
+### Slide 02 — Intro: Closing the Loop | The 360-Degree Closed-Loop Whole Picture: Cause, Effect & Shared Care
+
+Take a step back to see the full 360-degree closed-loop whole picture. At twelve o'clock you estimate carbs before eating; at two o'clock your prescribed medication timing aligns; at four o'clock a short walk triggers natural GLUT4 glucose clearance; at six o'clock your watch records twelve channels continuously; at eight o'clock your How Do You Feel voice note captures context; and at ten o'clock your primary care physician, diabetic pharmacist, dietitian, endocrinologist, and neurologist review that exact chain to guide tomorrow cleanly.
+
+### Slide 03 — Intro: Closing the Loop | The Data-Loss Crisis: Ad-Hoc Sampling vs Continuous Consolidation
+
+Let's look closely at the two graphs on the left explaining why ad-hoc tracking fails. Top shows a 90-day timeline: quarterly A1C gives only two blood draws ninety days apart; random fingersticks give thirty to ninety waking pinpricks; whereas your smartwatch captures 288 continuous readings daily across 12 biometric channels—over three hundred and eleven thousand total observations per quarter. Directly beneath, our Sensitivity and Specificity bar chart proves the medical impact: excursion sensitivity rises from 10 percent with labs and 40 percent with fingersticks to 98 percent with continuous biofunction monitoring.
+
+### Slide 04 — Intro: Closing the Loop | Mathematical Proof of Measurement Fitness: Nyquist Kinetics & Noise Suppression
+
+In medical physics, a measurement is only fit if the clock ticks faster than biology changes. Because digesting carbohydrates shift bloodstream glucose over 15 to 30 minutes, Nyquist kinetics require readings at least every seven and a half minutes. Continuous five-minute watch sampling beats that limit easily—suppressing noise 161-fold over ninety days.
+
+### Slide 05 — Intro: Closing the Loop | How BFM Connects: Smartwatch & Cell Phone Collectors Linked to Your PC Server
+
+Here is how all the hardware works together every day. You wear two simple collectors: first, your smartwatch quietly records twelve physiological streams around the clock over home Bluetooth; second, your cell phone acts as your pocket lifestyle collector for meals, fluids, medications, and How Do You Feel voice notes whenever you are out—even offline. Back home, both collectors feed straight into your own personal computer running the BFM Server, creating one completely private, unified medical picture for your care team.
+
+### Slide 06 — Intro: Closing the Loop | Inside the FITAOS 5010 Watch: Multi-Wavelength Optical LEDs & Metallic Sensors
+
+Now let's look inside the hardware right on your wrist: the FITAOS 5010 smartwatch shown on the left. Beneath its curved sapphire window, multi-wavelength Green, Red, and Infrared LEDs shine gentle light pulses into skin capillaries to read optical glucose, blood pressure, oxygen, pulse, and HRV—while metallic back electrodes and the silver side bezel complete a quiet electrical circuit for Lead-I ECG and core body composition alongside continuous skin temperature.
+
+### Slide 07 — Intro: Closing the Loop | Proactive Team Care: Patient & Five Specialists Catching Hidden Events Early
+
+Now look at the complete human team surrounding the patient. Because BFM eliminates fragmented records, your Primary Care Physician, Diabetic Pharmacist, Dietitian, Endocrinologist, and Neurologist all see the exact same full dataset at the exact same time. Previously hidden events—silent overnight drops, thirty-minute post-meal spikes, breathing pauses, or early autonomic nerve drift—surface immediately rather than slipping through cracks between appointments. Compared with current medical practice, far less information is lost, and your whole care team can proactively guide you early with one consistent plan.
+
+### Slide 08 — Intro: Closing the Loop | Information Loss Management Math: Current Medical Practice vs BFM User Team
+
+Here is the exact mathematics of information loss management. Under standard fragmented medical care, sparse fingersticks capture barely one and a half percent of daily glucose behavior, human memory recalls roughly forty percent, and each serial referral between your five specialists drops another thirty-five percent—leaving just zero point one one percent of the original biological truth intact. By contrast, BFM captures ninety-six percent continuously and shares one unbroken timestamped dataset in parallel across all five doctors with zero handoff decay—preserving ninety-four point one percent of clinical information, an eight hundred and fifty-five fold improvement.
+
+### Slide 09 — Intro: Closing the Loop | Non-Diagnostic Legal Shield & Cryptographic Informed Consent
+
+Every responsible health platform begins with transparent medical ethics. On launch, BFM presents this clear self-help notice affirming that watch optics provide educational biofeedback alongside—never replacing—certified blood tests and physician judgment.
+
+### Slide 10 — Intro: Closing the Loop | Sovereign Zero-Cloud Privacy & Consolidated Top Status Ribbon
+
+Look at the sleek top ribbon visible across every tab: Link State, Authorized Watch, 97 percent Battery, and Vault Sync Complete. Unlike corporate cloud subscriptions costing thousands yearly, your private metabolic vault lives 100 percent locally on your own computer.
+
+### Slide 11 — Intro: Closing the Loop | Logical 14-Tab Architecture: Guided Clinical Flow (Tabs 01 to 14)
+
+Look along the left navigation sidebar to see how cleanly the platform flows: starting from 01 Full Scan into 02 Metabolic, then 03 Meal Planner and 04 Reports, right down through Export and Troubleshooting. Let's now step through every single tab in order.
+
+### Slide 12 — Tab 01: 01-FULL SCAN | 01-FULL SCAN: Guided 6-Sensor Sequential Acquisition
+
+We begin on Tab 01 Full Scan. Clicking Start Full Scan sequences all six core sensors cleanly one after another—optical glucose, body temperature, blood pressure, oxygen saturation, heart rate, and HRV—eliminating sensor cross-talk while showing clear progress across all six cards.
+
+### Slide 13 — Tab 01: 01-FULL SCAN | Consolidated Biometric Audit Report & Instant Status Badges
+
+Directly below the pipeline sits the Consolidated Biometric Audit Report. Notice the exact six cards on screen: 153 milligrams per deciliter optical glucose inside safe range, 92.3 degrees core temperature with 80.1 degrees skin warmth, 127 over 85 blood pressure yielding a 42 millimeter pulse pressure and 99 Mean Arterial Pressure, 98 percent oxygen, 69 beats per minute, and 36 milliseconds HRV.
+
+### Slide 14 — Tab 01: 01-FULL SCAN | Clinical Multi-Vector Synthesis: Whole-System Interpretation
+
+Scrolling down Tab 01 reveals Clinical Multi-Vector Synthesis—weaving glucose, temperature, blood pressure, and autonomic balance into clear plain English while automatically pushing those readings forward into Tab 02 Metabolic.
+
+### Slide 15 — Tab 02: 02-METABOLIC | 02-METABOLIC: Your Live Cardiometabolic & Movement Cockpit
+
+Now we step directly into Tab 02 Metabolic. Across nine crisp live cards you read current vitals—153 glucose, 127 over 85 blood pressure, 98 percent oxygen, 69 BPM—paired directly beside morning steps, miles walked, calories burned, and estimated GLUT4 clearance.
+
+### Slide 16 — Tab 02: 02-METABOLIC | GLUT4 Post-Meal Clearance & Daily Consumed Intake Balance
+
+Just below the vitals grid, Tab 02 connects movement directly to consumed nutrition. Gentle post-meal walks trigger natural GLUT4 muscle uptake without extra insulin—logged automatically from your watch steps—while the four summary cards right beside it show 53 grams net carbs, 98 grams protein, and 1,300 calories across breakfast, lunch, dinner, and snacks with a green compliance pass.
+
+### Slide 17 — Tab 02: 02-METABOLIC | 24-Hour Fluid Progression & Hemoconcentration Prevention
+
+Just beneath the meal cards sits the 24-Hour Fluid Progression chart targeting 64 fluid ounces daily. Notice Pure Zero-Data honesty at 9 AM: until beverages are logged, the line stays faithfully at zero while prompting gentle hydration to protect blood volume.
+
+### Slide 18 — Tab 02: 02-METABOLIC | Chronological Nutrition Journal: Transparent Audit & Headroom
+
+At the bottom of Tab 02 lies the full Chronological Meal Journal—listing every logged dish by time alongside clean delete buttons and showing clearly how much carbohydrate headroom remains before planning our next meal in Tab 03.
+
+### Slide 19 — Tab 03: 03-MEAL PLANNER | 03-MEAL PLANNER: Dual-Pathway Saved Meal Pantry & Clean Multi-Modal Estimator
+
+Stepping into Tab 03 Meal Planner shifts focus from tracking past meals to planning upcoming choices cleanly before taking a single bite. Pathway A lets you reuse twenty-two grounded saved meal templates in one click with Edit and Delete controls, alongside a clean Pathway B box that breaks down ingredients locally using official USDA nutrition tables at zero cost and zero cloud exposure.
+
+### Slide 20 — Tab 03: 03-MEAL PLANNER | Pre-Choice Metabolic Evaluator: Seven Live Macros, Hydration & GLUT4 Rx
+
+Directly beneath Step 1 sits the Pre-Choice Evaluator answering: what will this choice cost me metabolically? Shown live for cottage cheese, chicken, garlic bread, green beans and corn at 466 kilocalories and 34.7 grams net carbs—each item grounded directly in USDA SR Legacy weights alongside sixteen ounces of water and a 21-minute post-meal walk.
+
+### Slide 21 — Tab 03: 03-MEAL PLANNER | Verified Geo-Located Restaurant Disclosures vs Zero-Guessing Honesty
+
+Generic apps often mis-estimate restaurant meals by forty grams or more. BFM verifies exact chain disclosures like Taco Time's 520-kilocalorie, 33-gram net carb Fiesta Platter and regional venues in zip code 98294—while strictly refusing to invent guesses for unknown dishes.
+
+### Slide 22 — Tab 03: 03-MEAL PLANNER | Zero-Cost Metabolic Recipe Bill of Materials & 20-Mile Local Grocers
+
+Here in the Recipe Bill of Materials, ingredients are organized straight by grocery aisle alongside their net carb impact—with zero price clutter—paired directly with three verified local grocers within 20 miles ready to print or copy.
+
+### Slide 23 — Tab 03: 03-MEAL PLANNER | Step 2 Harm-Reduction Trades & Step 3 Pantry Save vs Consume Now
+
+If an initial meal estimate lands above target, Step 2 suggests practical swaps saving 42 to 65 grams of sugar before Step 3 lets you save the recipe to your Meal or Snack Pantry, consume now, or view the 13-lane chart.
+
+### Slide 24 — Tab 03: 03-MEAL PLANNER | Doctor & Patient Longitudinal Meal-to-Metric Explorer
+
+At the bottom of Tab 03, the Meal-to-Metric Explorer proves why pre-planning works. Notice the dashed red 195 curve versus today's actual walked green curve peaking safely at 153—delivering 98.8 percent Time in Range across four logged meals.
+
+### Slide 25 — Tab 04: 04-REPORTS | Animated 3D Multi-Channel Biometric & Behavioral Fly-Through
+
+Welcome to Tab 04 Reports, opening live with our animated 3D Multi-Channel Fly-Through. As the plot gently orbits and dives through time on your left, all 13 channels align in parallel space—linking rear-plane blood sugar, pressure, and temperature peaks straight forward to walking bars, meals, and fluid intake.
+
+### Slide 26 — Tab 04: 04-REPORTS | Clinical Goals & Activity Follow-Up Audit Report (27/27 Met • 100%)
+
+Directly below the 3D viewer sits the Clinical Goals and Activity Follow-Up Audit Report shown on your left. Notice 27 evaluated meal and biometric events, 27 goals met for a 100 percent clinical compliance score, zero unmitigated spikes, timestamped meal rows, and nine color-coded Sub-Report jump buttons sitting cleanly along the bottom.
+
+### Slide 27 — Tab 04: 04-REPORTS | Second Multi-Channel View: 2D 13-Lane Synchronized Composite Timeline
+
+Right beneath Clinical Goals opens our second major multi-channel view in Reports: the 360-Degree Synchronized Composite Timeline. Whereas the 3D fly-through excels at orbital depth across time, this flat 2D stacked view aligns the exact same thirteen channels vertically—pairing live evening HUD numbers at 168 glucose, 124 over 82 blood pressure, and 2,867 steps cleanly above all physiological lanes.
+
+### Slide 28 — Tab 04: 04-REPORTS | Lower Lanes of the 2D Stacked View (CH 07–13): Sleep, Pain, Mood, Carbs, Fluid & Rx
+
+Scrolling cleanly down the lower half of the stacked chart brings Channels 7 through 13 into full view: staggered GLUT4 markers above overnight sleep and the afternoon cyan NAP session, followed smoothly by Pain, Mood, Dietary Carbs, the 80-ounce Hydration step curve, authentic morning and evening medication markers at the bottom, and the aligned twelve-hour time axis.
+
+### Slide 29 — Tab 04: 04-REPORTS | Interactive Vertical Scrubber & Smooth Full-Chart Inspection Down to CH 13
+
+Finally, let's watch the full vertical sweep in action. Starting at the top amber scrubber and live HUD cards, sweeping the dotted crosshair aligns upper blood sugar and pressure readings, then glides smoothly down through Sleep, Pain, Mood, Carbs, Hydration, Medications, and the bottom time axis—where clicking any dot pops a spacious clinical Point Card.
+
+### Slide 30 — Tab 04: 04-REPORTS | Watch Off-Wrist Outage Integrity: Blue Gap Bands Across Every 2D Chart
+
+Whenever you take the watch off your wrist—like today's real twenty-five-minute shower pause from 10:50 to 11:15 AM—every two-dimensional Reports chart from Glucose and A1C through Temperature, Heart Rate, Blood Pressure, SpO2, Hydration, HRV, Sleep, and Steps renders an identical sky-blue Watch Off-Wrist band, cleanly breaking each line with zero synthetic guessing.
+
+### Slide 31 — Tab 04: 04-REPORTS | Step Target Correlator: Proving Your Personal Active vs Sedentary Gain
+
+Here in the Exercise Metabolic Correlator, your own data proves how movement stabilizes blood sugar—contrasting active versus sedentary average glucose alongside a live slider modeling step-by-step A1C and spike reduction.
+
+### Slide 32 — Tab 04: 04-REPORTS | Sub-Report 1: Live Watch Lead-I ECG Protocol & QT / QTc Ventricular Safety
+
+Entering our five specialized Sub-Reports opens with live synced Lead-I ECG from your watch at 10:23 AM: 250 milliseconds raw QT, plotted directly as 388.6 milliseconds Bazett-corrected QTc well below the 412 millisecond baseline and 440 millisecond ceiling lines.
+
+### Slide 33 — Tab 04: 04-REPORTS | Sub-Report 2: Continuous 24-Hour MET Energy Expenditure
+
+Sub-Report 2 tracks continuous 24-hour MET Energy Expenditure across 101 live five-minute epochs—separating quiet sleep and seated hours from productive 3.5 MET brisk walking toward a strong 34.2 MET-hours daily total.
+
+### Slide 34 — Tab 04: 04-REPORTS | Sub-Report 3: Microvascular Blood Viscosity & Uric Acid Tonometry
+
+Sub-Report 3 plots 115 live optical Blood Composition sweeps—tracking blood viscosity near 3.8 centipoise alongside lower serum uric acid safely under the 6.5 threshold, with every Watch Off-Wrist outage window marked cleanly in sky blue.
+
+### Slide 35 — Tab 04: 04-REPORTS | Sub-Report 4: Live Synced BIA Skeletal Muscle & Body Composition
+
+Sub-Report 4 displays your real Bioelectrical Impedance scan synced at 11:20 AM: 37.3 percent skeletal muscle mass—47.5 kilograms of primary glucose-clearing tissue—alongside 26.5 percent body fat, a normal 24.4 BMI, and 57.4 percent cellular water.
+
+### Slide 36 — Tab 04: 04-REPORTS | Sub-Report 5: Continuous 24h Respiratory Rate & Nocturnal Mechanics
+
+Completing our five-panel Sub-Reports bay is dedicated Respiratory Rate tracking across 227 live epochs—confirming calm 14-breath-per-minute resting cadence, a normal 2.4-per-hour nocturnal apnea index, and 95.8 percent breathing regularity.
+
+### Slide 37 — Tab 04: 04-REPORTS | All 5 Watch Sub-Reports Live Synced: ECG, MET, Blood Comp, BIA & Breath
+
+Looking across all five Sub-Reports together confirms complete live hardware sync: plotted watch ECG from 10:23 AM at 388.6 milliseconds QTc and BIA Body Composition from 11:20 AM join 102 MET epochs, 115 Blood Composition sweeps, and 229 Breathing Rate samples—all stamped consistently with blue Watch Off-Wrist intervals.
+
+### Slide 38 — Tab 04: 04-REPORTS | Daily 24-Hour Continuous Glucose Curve & Time-in-Range Velocity
+
+Next appear our individual Daily 24-Hour charts, opening with today's Continuous Glucose Timeline. You can read every sleeping hour around 60 to 66 milligrams per deciliter, afternoon climbs peaking at 188 milligrams, and honest Watch Off-Wrist breaks straight through 8 PM.
+
+### Slide 39 — Tab 04: 04-REPORTS | Daily 24-Hour Estimated A1C (eA1C) vs 120-Day Lab HbA1c Kinetics
+
+Directly beneath glucose sits today's Daily 24-Hour Estimated A1C curve—tracking hourly fluctuations from 3.7 percent overnight up to an 8.2 percent daytime peak against the 7.0 ADA standard and 8.3 percent lab anchor, while true venous HbA1c integrates slowly over 120 days.
+
+### Slide 40 — Tab 04: 04-REPORTS | Optical Photodiode Repeatability (`5.36% CV`) & Personal Calibration Fitness
+
+Our empirical study across twenty manual checks and continuous runs proved a tight 5.36 percent coefficient of variation—confirming crisp optical hardware stability once aligned cleanly to a fasting fingerstick reference.
+
+### Slide 41 — Tab 04: 04-REPORTS | Daily 24-Hour Body Temperature Matrix: Core vs Epidermal Warmth
+
+Moving next to the Daily 24-Hour Body Temperature Matrix, core and epidermal curves trace cleanly from 97.2 degrees at midnight continuously through waking—offering clear circadian thermal gradients alongside normal physiological bands.
+
+### Slide 42 — Tab 04: 04-REPORTS | Daily 24-Hour Heart Rate & 5-Zone Cardiac Recovery Envelope
+
+Directly below temperature, Daily Heart Rate maps pulse response across all five cardiac zones—showing overnight recovery, a realistic waking orthostatic spike reaching the 100 ceiling, and calm settlement at 69 beats per minute.
+
+### Slide 43 — Tab 04: 04-REPORTS | 24-Hour Ambulatory Blood Pressure & Healthy Nocturnal Dipping
+
+Beneath heart rate sits 24-Hour Ambulatory Blood Pressure—charting systolic pressure between 124 and 133 alongside parallel diastolic trends to expose morning surges and nighttime dipping clearly.
+
+### Slide 44 — Tab 04: 04-REPORTS | Nocturnal SpO2 Oximetry (`>=95%`) & Sky-Blue Charging Transparency
+
+On Nocturnal SpO2, dual-wavelength optical ratios keep worn oxygen saturation clearly visible above the 95 percent hypoxia floor—while sky-blue vertical columns denote charging removal cleanly so off-wrist gaps never trigger false zero-percent alarms.
+
+### Slide 45 — Tab 04: 04-REPORTS | Daily Fluid & Hydration Clearance Analytics Card
+
+Inside Reports, the Daily Hydration and Renal Clearance bay expands on Tab 02—displaying ounces, milliliters, remaining daily targets, dehydration risk, and renal clearance metrics in six live boxes.
+
+### Slide 46 — Tab 04: 04-REPORTS | Genuine Watch 2D Lorenz (Poincaré) Scatter Plot (`4,831`+ Real Epochs)
+
+Now look closely at the Clinical 2D Lorenz Poincaré Scatter Plot. Every violet dot marks two genuine consecutive heartbeats measured on your wrist—4,831 beat pairs by 9 AM today—computing an exact 46.7 millisecond RMSSD vagal score and 87 out of 100 Autonomic Health.
+
+### Slide 47 — Tab 04: 04-REPORTS | Early Screening for Diabetic Cardiac Autonomic Neuropathy (CAN)
+
+As summarized in the blue Diagnostic Utility card beside the plot, monitoring the SD1-to-SD2 ratio—sitting at a balanced 0.323 today inside the 0.30 to 0.50 healthy band—screens early Diabetic Cardiac Autonomic Neuropathy years before clinical symptoms develop.
+
+### Slide 48 — Tab 04: 04-REPORTS | Daily 24-Hour Sleep Architecture & Biometric Daytime Nap Hypnogram (5.9h • 5 Sessions • 1 Nap)
+
+Below Lorenz sits the Daily 24-Hour Sleep and Nap Hypnogram. Uniquely combining four overnight sleep cycles with our new multi-modal biometric afternoon nap detector, it captures today's fifty-minute afternoon nap cleanly for 5.9 total sleep hours—19 percent Deep, 26 percent REM, and 100 percent efficiency.
+
+### Slide 49 — Tab 04: 04-REPORTS | Hourly Step Activity, `2,000`-Step Watch Goal & Hardware Physics
+
+Beneath Sleep sits Today's Hourly Step Activity, charting real cumulative steps seamlessly along the 12-hour clock toward the 2,000-step senior goal—respecting real hardware motion filtering without ever inventing fake micro-steps.
+
+### Slide 50 — Tab 04: 04-REPORTS | Longitudinal YTD Summary & Transparent Raw Telemetry Audit Logs
+
+At the foot of Reports, longitudinal YTD tables and Raw Telemetry Audit Logs give full numerical transparency—listing exact timestamps, glucose readings, core temperatures, step counts, and explicit off-wrist charging markers.
+
+### Slide 51 — Tab 05: 05-LEARNING | 05-LEARNING: Movement Correlation (-38 mg/dL) & Carb Threshold (<=22g Net)
+
+Stepping out of Reports into Tab 05 Learning opens with Section 01 Discovery and the first two phenotype cards visible on screen: taking a 15 to 20 minute post-meal walk cuts glucose spikes by an average of 38 milligrams per deciliter, while keeping meals at or under 22 grams of net carbs preserves 100 percent Time-in-Range.
+
+### Slide 52 — Tab 05: 05-LEARNING | Macro Sequencing (+0.8 mg/dL/min) & Sleep / Circadian Nadir
+
+Look at the next two purple and sky-blue cards right beside them: eating 25 grams of protein or leafy greens before carbs slows sugar absorption rate down to zero point eight milligrams per deciliter per minute, while nights with oxygen above 96 percent and seven-plus hours of sleep lower morning fasting sugar by up to 18 points and lift Time-in-Range 16 percent.
+
+### Slide 53 — Tab 05: 05-LEARNING | Section 03: Pre-Meal Coaching vs. Post-Meal Watch Metrics Tracker
+
+Finally, at the bottom of Tab 05 sits Section 03 Pre-Meal Coaching versus Post-Meal Metrics. Here your 28-gram evening snack appears beside your actual watch curve—moving cleanly from 96 up to 123 for a 100 percent Time-in-Range pass—right next to zero-carb dinner and water checks.
+
+### Slide 54 — Tab 06: 06-OPERATIONS | 06-OPERATIONS: Standard Clinical Operation & Real-Time Sensor Workflow
+
+Turning to Tab 06 Operations, Section 01 outlines standard clinical workflow: verifying the connected Bluetooth link to your authorized VEE watch, starting a sequential six-sensor scan while badges shift from orange Scanning to green Complete, and opening the Clinical Specification PDF anytime.
+
+### Slide 55 — Tab 06: 06-OPERATIONS | Precision Transducer Calibration Protocol (Venous Lab Sync <=5.0% Error)
+
+Moving cleanly down to Section 02 Precision Transducer Calibration, clinical tests confirm crisp 5.36 percent repeatability. Following the five-step blood-draw procedure and exact field mapping table converts lab HbA1c—like 8.3 percent into 191.5 milligrams—aligning home trends within five percent.
+
+### Slide 56 — Tab 07: 07-FAQ | 07-FAQ: Built-In Offline Reference Manual for Families & Physicians
+
+Tab 07 FAQ turns the console into a complete offline manual—opening with Q1 through Q3 on personalized Private calibration, collaborative family mentoring, and transparent 1-second scan packets.
+
+### Slide 57 — Tab 07: 07-FAQ | Q5–Q7: Doctor Print Reports, Manual Watch Tests & Long-Term Trends
+
+Scrolling through Questions 5 to 7 in Tab 07 clarifies practical day-to-day execution: printing white-paper clinical packets for doctor visits, knowing when ECG or BIA requires touching the bezel versus automatic 24/7 MET tracking, and switching multi-month trend horizons.
+
+### Slide 58 — Tab 07: 07-FAQ | Sensor Placement, Wrist Strap Fit & Signal Integrity Guidelines
+
+Bottom guidelines close Tab 07 alongside Q8 and Q9: maintaining snug strap tension, cleaning the bottom optical crystal and thermal pads with isopropyl alcohol, and resting your arm flat for 25 seconds keeps signal quality crisp and cache-free.
+
+### Slide 59 — Tab 08: 08-CLINICAL GOALS | 08-CLINICAL GOALS: Individualizing Your Personal Target Corridor
+
+Next in order is Tab 08 Clinical Goals, where user and doctor collaborate to customize fasting ceilings, safe glucose bands, and daily net-carb targets that immediately update compliance gauges across the entire platform.
+
+### Slide 60 — Tab 08: 08-CLINICAL GOALS | The Realistic 2,000-Step Senior Floor Synchronized With Your Watch
+
+Notice our signature baseline: 2,000 steps per day—synchronized directly with your smartwatch rather than punishing seniors with arbitrary 8,000-step defaults. Consistently clearing three brief post-meal walks turns this floor into daily confidence.
+
+### Slide 61 — Tab 08: 08-CLINICAL GOALS | Quarterly Stepped Milestones & Avoiding Over-Aggressive Drops
+
+Clinicians adjust quarterly milestones safely step-by-step here—preventing overly rapid drops—before transitioning cleanly next into Tab 09 Medication.
+
+### Slide 62 — Tab 09: 09-MEDICATION | 09-MEDICATION: Daily Intake Log & Verified Split-Dose Regimen
+
+Tab 09 Medication enforces strict medical sanctity while highlighting today's restored Section 00 Daily Medication Intake Log right above the side-by-side Morning and Evening windows—showing verified SQLite adherence at 8:34 AM and 8:12 PM synced seamlessly from both desktop and mobile.
+
+### Slide 63 — Tab 09: 09-MEDICATION | Discrete Morning Suite & Dinner Split Scheduling Controls
+
+When prescriptions are entered, discrete morning and evening schedules anchor exact dose markers cleanly beneath post-meal glucose peaks so physicians immediately verify pharmacokinetic alignment.
+
+### Slide 64 — Tab 09: 09-MEDICATION | Pharmacist & Endocrinologist Titration Partnership
+
+Clean edit controls preserve exact prescription history for pharmacists and endocrinologists—leading naturally now into Tab 10 Config for watch preferences, USB backups, and household setup.
+
+### Slide 65 — Tab 10: 10-CONFIG | 10-CONFIG: Critical Contraindications & 11-Step Onboarding Guide
+
+Opening Tab 10 Configuration highlights clear medical safety disclaimers alongside our 11-Step Chronological Setup Checklist—walking every user smoothly from initial doctor consultation through desktop pairing.
+
+### Slide 66 — Tab 10: 10-CONFIG | Watch Preferences, 12-Hour Clock Parity & Calibration Anchors
+
+Scrolling inside Config reveals hardware display switches—including Imperial miles and Fahrenheit, notification alerts, and the 12-hour clock selector that instantaneously synchronizes both your wrist watch and every chart timeline.
+
+### Slide 67 — Tab 10: 10-CONFIG | Automated Nightly USB Backup & Smart Storage Deduplication
+
+Right below watch settings sits our Automated Nightly USB Backup engine. Shown live on screen, content deduplication preserves all 14 vault snapshots onto an external thumb drive while actively saving 10.7 percent flash capacity.
+
+### Slide 68 — Tab 10: 10-CONFIG | Hospital EHR Setup & Shared-PC Multi-User Family Binding Roster
+
+Scrolling further reaches Sections 11 and 12: optional Hospital EHR setup beside the Registered Family Cells Roster—now displaying Cell 1 active with our Android BFM Cell app so every family member's data stays cleanly separated.
+
+### Slide 69 — Tab 10: 10-CONFIG | Cell Provisioning: QR Auto-Download of Signed BFM Remote App (v0.1.90)
+
+Clicking Add Cell inside Config opens our streamlined QR provisioning portal shown on the left. Scanning with Google Lens automatically downloads signed BFM Remote version 0.1.90 with zero account setup or API key needed—delivering live USDA nutrition and Home Wi-Fi sync with zero Bluetooth permissions.
+
+### Slide 70 — Tab 10: 10-CONFIG | Live Cell App Verification: Home Wi-Fi Auto-Sync, Field Mode & 3-State Meds
+
+And here is our verified Android device test result: the installed BFM Cell app boots straight into Connected to BFM Server mode with zero install cards, logs meals, photos, feelings, and the new three-state daily medication toggle verified live at 9:22 AM, and switches seamlessly to local field storage whenever away from home Wi-Fi.
+
+### Slide 71 — Tab 10: 10-CONFIG | Section 13 Hardware Transducer Reference & Physical Sensor Bounds
+
+Closing Tab 10 is Section 13's complete Hardware Transducer Table—documenting physical light sensors, thermistors, ECG resolution bounds, and live streaming readiness before inspecting the watch hardware itself in Tab 11.
+
+### Slide 72 — Tab 11: 11-WATCH | 11-WATCH: Live 12-Channel Watch Capability & Command Diagnostics
+
+Stepping into Tab 11 Watch opens the Hardware Capability Analyzer shown on your left. Notice live watch battery at 93 percent and 4.15 volts, and all twelve biometric channels synced with real readings and timestamps straight from your database—from optical glucose and blood pressure through Lead-I ECG, body composition, sleep, and daily steps.
+
+### Slide 73 — Tab 11: 11-WATCH | Adaptive Watch Dial Studio & Smart Read-Only Hardware Boundaries
+
+Scrolling down Tab 11 displays watch face slot controls cleanly. When connected to a fixed-ROM watch that cannot overwrite factory dials, BFM automatically hides unsupported custom flash controls below this boundary so users never encounter frustrating failed uploads.
+
+### Slide 74 — Tab 11: 11-WATCH | Why BFM Workstation Surpasses Proprietary Mobile Watch Apps
+
+Why use BFM instead of the default phone app? You keep 100 percent of all 12 wearable sensors—while trading fragmented phone rings and overseas clouds for total home privacy, 13-lane cause-and-effect timelines, and direct Epic hospital exports.
+
+### Slide 75 — Tab 12: 12-DATA LOG | 12-DATA LOG: SQLite Archive (28,184+ Records) & Scrollable Stream Inspector
+
+Tab 12 Data Log gives immediate observability at two layers: at the top sits your searchable SQLite Watch Telemetry Archive holding over twenty-eight thousand verified watch records across every sensor, and right below sits the expanded scrollable packet stream so every latest line is cleanly visible.
+
+### Slide 76 — Tab 12: 12-DATA LOG | Permanent Local Auditability & Reliable History Backfill
+
+Because every captured interval writes durably to local disk, brief PC restarts never wipe out recent history—preparing rock-solid verified data for hospital export next in Tab 13.
+
+### Slide 77 — Tab 13: 13-EXPORT | 13-EXPORT: Consolidated Single-Bay Clinical Interoperability Center
+
+Step into Tab 13 Export—the single consolidated home for sharing records with healthcare teams. Four clear cards put Epic FHIR bundles, Excel spreadsheets, doctor emails, and our Physician Handbook all in one effortless view.
+
+### Slide 78 — Tab 13: 13-EXPORT | 1-Click HL7 FHIR R4 Collection Bundles & Standardized LOINC Codes
+
+Clicking Card 1 generates an official HL7 FHIR R4 JSON bundle pre-mapped with standardized LOINC codes—2339-0 for glucose, 4548-4 for estimated A1C, 8480-6 for blood pressure, 8867-4 for heart rate, and 59408-5 for oxygen—ingesting straight into Epic or Cerner.
+
+### Slide 79 — Tab 13: 13-EXPORT | Card 2 Clinical CSV Spreadsheets & Card 3 Doctor Email Handoff
+
+Need a spreadsheet or quick clinic handoff? Card 2 downloads an Excel-ready clinical CSV, while Card 3 opens your own email client pre-addressed with step-by-step import instructions so you keep full control before sending.
+
+### Slide 80 — Tab 13: 13-EXPORT | Card 4: The 23-Page Physician Clinical Monograph & Vetted Citations
+
+Finally, Card 4 opens the comprehensive 23-page Physician Clinical Reference Monograph—complete with clean graphical mathematical equations, five live sub-report chapters, LOINC mapping, and thirty hyperlinked peer-reviewed citations before finishing at Tab 14 Troubleshooting.
+
+### Slide 81 — Tab 14: 14-TROUBLESHOOTING | 14-TROUBLESHOOTING: Guided Self-Help Without Technical Jargon
+
+Completing all 14 workstation tabs is Tab 14 Troubleshooting. Crafted in plain non-technical language, it guides users calmly through re-linking Bluetooth, verifying storage readiness, and maintaining clean optical posture without needing IT support.
+
+### Slide 82 — Tab 14: 14-TROUBLESHOOTING | Proactive Overdue Sync Protection & Transparent Charging Guidance
+
+Proactive 24-hour overdue sync reminders safeguard watch flash memory against accidental rollovers—wrapping up our 14 desktop tabs before checking how the Mobile Companion follows you on the road.
+
+### Slide 83 — Mobile Companion & HDYF | Mobile Companion Portal: On-the-Go Meal Estimation & Travel Autonomy
+
+Away from your desk, BFM's lightweight Mobile Companion turns any smartphone into an instant pocket nutritionist—capturing meal estimates, voice notes, and photos cleanly offline throughout busy days or vacations.
+
+### Slide 84 — Mobile Companion & HDYF | Automatic Homecoming Wi-Fi Synchronization With Verified Zero Loss
+
+Walking back onto home Wi-Fi synchronizes every away-from-home meal straight into your desktop vault—confirming verified storage before clearing the phone queue so nothing ever vanishes.
+
+### Slide 85 — Mobile Companion & HDYF | 'How Do You Feel?' (HDYF): Completing the 360° Human Telemetry Loop
+
+Finally, the How Do You Feel portal captures the missing human dimension: daily vitality, stress, and pain. Knowing whether a busy day carried burning toes or stiff knees helps physicians understand why steps dropped—completing BFM's 360-degree view.
+
+### Slide 86 — Alpha vs Beta Evolution | Alpha vs Beta (1/3): Luminous Visual Clarity, 12h Clocks & Zero-Data Reality
+
+To appreciate how far BFM has evolved, slides 80 through 82 summarize the leap from Alpha to Beta. Part 1 shows the UI transformation: moving from dark early screens to clean high-contrast light cards, locking 12-hour AM/PM clocks, and enforcing strict Zero-Data honesty.
+
+### Slide 87 — Alpha vs Beta Evolution | Alpha vs Beta (2/3): 13-Channel 3D Parity, Real Lorenz, 24h Naps & Overnight Temp
+
+Part 2 highlights clinical depth: Alpha's partial 8-lane views expanded into 13 synchronized 2D and 3D channels—adding complete midnight-to-morning temperatures, daytime naps, 80-ounce hydration tracks, blue off-wrist honesty, and authentic beat-to-beat Lorenz plots.
+
+### Slide 88 — Alpha vs Beta Evolution | Alpha vs Beta (3/3): Household Vaults, Mobile HDYF, USB Backup & EHR Export
+
+Finally, Part 3 captures ecosystem maturity: moving from a solo desktop prototype to multi-user family isolation, pocket mobile companions capturing How Do You Feel notes on the go, automated nightly USB backups, and one-click Epic hospital exports.
+
+### Slide 89 — Beta 0.1.90 Release Highlights | Latest Release beta.00.01.0090: Live Watch Sync, Biometric Naps & Zero-PHI Estimator
+
+Welcome to our newest release slide highlighting beta 0.1.90. Across builds 85 through 90, we wired all twelve watch channels and battery state live into Tab 11, added biometric afternoon nap detection, restored the Daily Medication Intake Log above Morning and Evening windows, expanded the Data Log scroll area, enforced a strict Zero-PHI local USDA meal estimator, and updated every manual, PDF, and presentation slide cleanly.
+
+### Slide 90 — Closing: Open Mission | Empowering Users, Physicians & Open Science — Mind the Gap
+
+And with that, we conclude our presentation with London's classic platform reminder: Mind the Gap! Because bridging the clinical gap between quarterly blood tests, meals, walks, medications, sleep, and all five doctors is everything the BFM Biometric Function Monitor stands for. Built with Google Gemini, our open-source toolkit ensures others may survive successfully diabetes. Mind the gap, and thank you, mate!
