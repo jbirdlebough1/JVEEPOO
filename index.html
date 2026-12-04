@@ -1792,7 +1792,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0091</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0092</div>
         </div>
         
       </div>
@@ -9283,7 +9283,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0091";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0092";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -9905,27 +9905,80 @@ function renderWatchTabConnectedDetails() {
     // =========================================================================
     // DAILY HYDRATION & WATER CONSUMED SVG STEP-CHART
     // =========================================================================
+    function formatLocalTimestamp(d) {
+      const dt = d instanceof Date ? d : new Date();
+      const y = dt.getFullYear();
+      const mo = String(dt.getMonth() + 1).padStart(2, '0');
+      const da = String(dt.getDate()).padStart(2, '0');
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mi = String(dt.getMinutes()).padStart(2, '0');
+      const ss = String(dt.getSeconds()).padStart(2, '0');
+      return `${y}-${mo}-${da} ${hh}:${mi}:${ss}`;
+    }
+
+    function parseLocalDateAndHour(timeStr) {
+      const s = String(timeStr || '').trim();
+      if (!s) return null;
+      if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+        const dt = new Date(s);
+        if (Number.isNaN(dt.getTime())) return null;
+        return {
+          datePrefix: `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`,
+          hour: dt.getHours(),
+          ms: dt.getTime()
+        };
+      }
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!m) return null;
+      const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), da = parseInt(m[3], 10);
+      const hh = parseInt(m[4], 10), mi = parseInt(m[5], 10), ss = parseInt(m[6] || '0', 10);
+      if ([y, mo, da, hh, mi, ss].some(Number.isNaN)) return null;
+      const dt = new Date(y, mo - 1, da, hh, mi, ss);
+      return {
+        datePrefix: `${m[1]}-${m[2]}-${m[3]}`,
+        hour: Math.min(23, Math.max(0, hh)),
+        ms: dt.getTime()
+      };
+    }
+
     function renderDailyHydrationChart(containerId = 'curveTimelineFluidWater') {
       let container = document.getElementById(containerId);
       if (!container) return;
 
-      // Unified multi-source hydration intake aggregator (DB + Ingested Log + Memory)
-      const allSources = [];
-      if (typeof patientDietaryLog !== 'undefined' && Array.isArray(patientDietaryLog)) allSources.push(...patientDietaryLog);
-      if (typeof window._cachedRecentMeals !== 'undefined' && Array.isArray(window._cachedRecentMeals)) allSources.push(...window._cachedRecentMeals);
-      if (typeof dietJournal !== 'undefined' && Array.isArray(dietJournal)) allSources.push(...dietJournal);
-      if (typeof mealJournal !== 'undefined' && Array.isArray(mealJournal)) allSources.push(...mealJournal);
-
-      // Asynchronous hydration cache population if empty
-      if (allSources.length === 0 && !window._fetchingHydrMeals) {
+      // Always verify authoritative SQLite meal_entries once before falling back to localStorage
+      if (!window._serverMealsLoaded && !window._serverMealsOffline && !window._fetchingHydrMeals) {
         window._fetchingHydrMeals = true;
         const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8899' : '');
-        fetch(apiBase + '/api/meal/recent?limit=100&_t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(data => {
-          if (data && data.meals && data.meals.length > 0) {
-            window._cachedRecentMeals = data.meals;
+        fetch(apiBase + '/api/meal/recent?limit=100&_t=' + Date.now(), { cache: 'no-store' })
+          .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          })
+          .then(data => {
+            if (data && Array.isArray(data.meals)) {
+              window._serverMealsLoaded = true;
+              window._serverMealsOffline = false;
+              window._cachedRecentMeals = data.meals;
+              renderDailyHydrationChart('svgDailyIntakeFluidChart');
+              renderDailyHydrationChart('curveTimelineFluidWater');
+            }
+          })
+          .catch((err) => {
+            console.warn('[MIL-SPEC ASYNC REJECTION]', err);
+            window._serverMealsOffline = true;
             renderDailyHydrationChart(containerId);
-          }
-        }).catch((err) => { console.warn('[MIL-SPEC ASYNC REJECTION]', err); }).finally(() => { window._fetchingHydrMeals = false; });
+          })
+          .finally(() => { window._fetchingHydrMeals = false; });
+      }
+
+      // Single source of truth: SQLite when server reached; localStorage only when strictly offline
+      const allSources = [];
+      if (window._serverMealsLoaded && Array.isArray(window._cachedRecentMeals)) {
+        allSources.push(...window._cachedRecentMeals);
+      } else if (window._serverMealsOffline) {
+        if (typeof patientDietaryLog !== 'undefined' && Array.isArray(patientDietaryLog)) allSources.push(...patientDietaryLog);
+        if (typeof dietJournal !== 'undefined' && Array.isArray(dietJournal)) allSources.push(...dietJournal);
+        if (typeof mealJournal !== 'undefined' && Array.isArray(mealJournal)) allSources.push(...mealJournal);
       }
       
       const seenHydrKeys = new Set();
@@ -9942,12 +9995,15 @@ function renderWatchTabConnectedDetails() {
       let cumulative = 0;
       const cumulativeByHour = [];
 
-      const todayIsoPrefix = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
+      const nowLocal = new Date();
+      const curH = nowLocal.getHours();
+      const todayIsoPrefix = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
 
       journalEntries.forEach(entry => {
         const timeStr = entry.timestamp || entry.time || entry.ts || '';
-        // Only include today's fluid intakes in the 24-hour daily chart
-        if (timeStr && !timeStr.startsWith(todayIsoPrefix)) {
+        const parsed = parseLocalDateAndHour(timeStr);
+        // Reject unparseable timestamps, non-today dates, or future hours beyond current clock hour
+        if (!parsed || parsed.datePrefix !== todayIsoPrefix || parsed.hour > curH) {
           return;
         }
 
@@ -9967,11 +10023,7 @@ function renderWatchTabConnectedDetails() {
           }
         }
         
-        let hr = 12;
-        const m = timeStr.match(/(\d{1,2}):(\d{2})/);
-        if (m) {
-          hr = Math.min(23, Math.max(0, parseInt(m[1], 10)));
-        }
+        const hr = parsed.hour;
         hourlyFluid[hr] += flOz;
       });
 
@@ -9980,7 +10032,6 @@ function renderWatchTabConnectedDetails() {
         cumulativeByHour.push({ hour: h, totalOz: cumulative });
       }
 
-      const curH = new Date().getHours();
       const currentTotalOz = cumulativeByHour[curH].totalOz;
       const targetOz = 64;
       const targetPct = Math.min(100, Math.round((currentTotalOz / targetOz) * 100));
@@ -15835,11 +15886,16 @@ function switchTab(tabId) {
         console.warn("Could not post meal to server:", err);
       }
 
+      const nowMealLocal = formatLocalTimestamp(new Date());
       const newMeal = {
         id: Date.now(),
-        ts: new Date().toISOString().replace('T', ' ').slice(0, 16),
+        ts: nowMealLocal.slice(0, 16),
+        timestamp: nowMealLocal,
+        localTz: true,
         type: "meal",
+        meal_name: currentAnalyzedMealData?.title || mealDesc,
         desc: currentAnalyzedMealData?.title || mealDesc,
+        fluid_oz: currentAnalyzedMealData?.fluidOz || parseFloat(document.getElementById('inpMealFluidOz')?.value) || 8.0,
         carbs: netCarbs,
         protein: currentAnalyzedMealData?.protein || 28,
         cal: calories,
@@ -19221,7 +19277,22 @@ Patient`;
     let mealJournal = [];
     try {
       const savedMeals = localStorage.getItem('veepoo_meal_journal');
-      if (savedMeals) mealJournal = JSON.parse(savedMeals);
+      if (savedMeals) {
+        const parsedMeals = JSON.parse(savedMeals);
+        if (Array.isArray(parsedMeals)) {
+          const nowMs = Date.now();
+          const cleaned = parsedMeals.filter(e => {
+            if (!e || (e.context === 'Gemini Meal Builder' && !e.localTz)) return false;
+            const parsedTs = parseLocalDateAndHour(e.timestamp || e.ts);
+            if (!parsedTs || parsedTs.ms > nowMs + 60000) return false;
+            return true;
+          });
+          if (cleaned.length !== parsedMeals.length) {
+            localStorage.setItem('veepoo_meal_journal', JSON.stringify(cleaned));
+          }
+          mealJournal = cleaned;
+        }
+      }
     } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
 
     function initDietFormTime() {
@@ -19350,20 +19421,23 @@ Patient`;
         const resp = await fetch(apiBase + '/api/meal/recent?limit=100&_t=' + Date.now(), { cache: 'no-store' });
         if (resp.ok) {
           const data = await resp.json();
-          if (data && data.meals && data.meals.length > 0) {
+          if (data && Array.isArray(data.meals)) {
+            window._serverMealsLoaded = true;
+            window._serverMealsOffline = false;
             meals = data.meals;
             window._cachedRecentMeals = meals;
           }
         }
       } catch (e) {
         console.warn("Could not fetch remote meal history, falling back to local journal:", e);
+        window._serverMealsOffline = true;
       }
 
-      // If remote empty, fallback to local mealJournal
-      if (meals.length === 0 && typeof mealJournal !== 'undefined' && mealJournal.length > 0) {
+      // If server unreachable/offline, fallback to local mealJournal with local timestamps
+      if (!window._serverMealsLoaded && meals.length === 0 && typeof mealJournal !== 'undefined' && mealJournal.length > 0) {
         meals = mealJournal.map(m => ({
           id: m.id,
-          timestamp: m.ts || new Date().toISOString(),
+          timestamp: m.timestamp || m.ts || formatLocalTimestamp(new Date()),
           meal_name: m.desc || m.type,
           calories: m.cal || 0,
           net_carbs: m.carbs || 0,
@@ -19685,7 +19759,7 @@ Patient`;
     function saveExerciseEntry() {
       soundButtonPress();
       const tsEl = document.getElementById('exTimestamp');
-      const tsVal = tsEl ? tsEl.value.replace('T', ' ') : new Date().toISOString().slice(0, 16).replace('T', ' ');
+      const tsVal = tsEl ? tsEl.value.replace('T', ' ') : formatLocalTimestamp(new Date()).slice(0, 16);
       const type = document.getElementById('exType') ? document.getElementById('exType').value : "Post-Meal Walk";
       const duration = parseInt(document.getElementById('exDuration').value) || 15;
       const timing = document.getElementById('exTiming') ? document.getElementById('exTiming').value : "15-min Post-Meal";
@@ -19940,7 +20014,7 @@ Patient`;
     function saveMedicationChange() {
       soundButtonPress();
       const tsEl = document.getElementById('medChangeTimestamp');
-      const tsVal = tsEl ? tsEl.value.replace('T', ' ') : new Date().toISOString().slice(0, 16).replace('T', ' ');
+      const tsVal = tsEl ? tsEl.value.replace('T', ' ') : formatLocalTimestamp(new Date()).slice(0, 16);
       const name = document.getElementById('medChangeName') ? document.getElementById('medChangeName').value.trim() : "";
       if (!name) {
         alert("Please enter a medication name.");

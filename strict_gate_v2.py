@@ -759,8 +759,46 @@ def run_gate():
         log_fail(f"Expected 2026-12-03 occasion counts B=1,L=1,D=1,S=4, got {_counts}")
     log_pass(f"Check 27 PASSED: Meal label preservation, DailyCarbBudget status & occasion counts verified ({_counts}).")
 
+    # Check 28: Hydration Chart Local-Time Parsing & SQLite Single-Source-of-Truth Gate (beta.00.01.0092)
+    print("\n--- [CHECK 28/28] Hydration Local-Time Parsing & Zero UTC Ghost Drinks ---")
+    if "new Date().toISOString().replace('T', ' ').slice(0, 16)" in html:
+        log_fail("Legacy UTC timestamp string `new Date().toISOString().replace('T', ' ').slice(0, 16)` still present in BFM.HTM!")
+    _hydr_s = html.find("function renderDailyHydrationChart(")
+    _hydr_e = html.find("const seenHydrKeys = new Set();", _hydr_s) if _hydr_s >= 0 else -1
+    if _hydr_s < 0 or _hydr_e < 0 or "window._serverMealsLoaded" not in html[_hydr_s:_hydr_e]:
+        log_fail("renderDailyHydrationChart() does not enforce window._serverMealsLoaded single source of truth!")
+    _diet_s = html.find("async function renderDietHistory()")
+    _diet_e = html.find("meals.sort(", _diet_s) if _diet_s >= 0 else -1
+    if _diet_s < 0 or _diet_e < 0 or "window._serverMealsLoaded = true" not in html[_diet_s:_diet_e]:
+        log_fail("renderDietHistory() does not set window._serverMealsLoaded = true on server response!")
+    _ts_helpers_m = re.search(
+        r"function formatLocalTimestamp\(d\)[\s\S]*?\n    \}\s*\r?\n\s*function parseLocalDateAndHour\(timeStr\)[\s\S]*?\n    \}",
+        html,
+    )
+    if not _ts_helpers_m:
+        log_fail("Missing formatLocalTimestamp() / parseLocalDateAndHour() helpers in BFM.HTM!")
+    _ts_node = (
+        _ts_helpers_m.group(0)
+        + "\nconst emptyP = parseLocalDateAndHour('');"
+        + "\nconst localP = parseLocalDateAndHour('2026-12-04 03:23');"
+        + "\nconst utcStr = '2026-12-04T03:28:46Z';"
+        + "\nconst utcP = parseLocalDateAndHour(utcStr);"
+        + "\nconst expDt = new Date(utcStr);"
+        + "\nconst expPrefix = `${expDt.getFullYear()}-${String(expDt.getMonth()+1).padStart(2,'0')}-${String(expDt.getDate()).padStart(2,'0')}`;"
+        + "\nconsole.log(JSON.stringify({ emptyP, localP, utcP, expPrefix, expHour: expDt.getHours() }));"
+    )
+    _ts_res = _sp.run(["node", "-e", _ts_node], capture_output=True, text=True, check=True)
+    _ts_out = _json.loads(_ts_res.stdout.strip())
+    if _ts_out.get("emptyP") is not None:
+        log_fail(f"parseLocalDateAndHour('') must return null, got {_ts_out.get('emptyP')}")
+    if (_ts_out.get("localP") or {}).get("datePrefix") != "2026-12-04" or (_ts_out.get("localP") or {}).get("hour") != 3:
+        log_fail(f"parseLocalDateAndHour('2026-12-04 03:23') mismatch: {_ts_out.get('localP')}")
+    if (_ts_out.get("utcP") or {}).get("datePrefix") != _ts_out.get("expPrefix") or (_ts_out.get("utcP") or {}).get("hour") != _ts_out.get("expHour"):
+        log_fail(f"parseLocalDateAndHour('Z') failed local conversion: {_ts_out}")
+    log_pass("Check 28 PASSED: Zero UTC localStorage writers, SQLite single-source-of-truth & local timestamp parsing verified.")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (27/27)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (28/28)    ")
     print("=================================================================")
 
 if __name__ == "__main__":
