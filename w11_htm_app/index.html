@@ -551,7 +551,9 @@
     }
 
     .log-page-container {
-      height: calc(100vh - 160px);
+      height: auto;
+      max-height: calc(100vh - 145px);
+      overflow-y: auto;
     }
 
     .log-page-header {
@@ -598,7 +600,9 @@
     }
 
     .full-diag-log {
-      flex: 1;
+      flex: 0 0 auto;
+      min-height: 480px;
+      max-height: 640px;
       background: var(--lcars-darker);
       border: 1px solid #1c2636;
       border-radius: 0 0 8px 8px;
@@ -1775,7 +1779,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0088</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0089</div>
         </div>
         
       </div>
@@ -5524,7 +5528,7 @@
           </div>
 
           <!-- SQLite Persistent Watch Database Archive (vital_records) -->
-          <div id="dbWatchLogArchiveCard" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 6px solid #0284c7; border-radius: 8px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.06);">
+          <div id="dbWatchLogArchiveCard" style="flex-shrink: 0; background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 6px solid #0284c7; border-radius: 8px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.06);">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px;">
               <div>
                 <span style="font-size: 1.05rem; font-weight: 800; color: #0f172a; letter-spacing: 0.4px;">SQLITE WATCH TELEMETRY DATABASE ARCHIVE</span>
@@ -8443,6 +8447,44 @@
 
           
 
+          <!-- COMPONENT 0: DAILY MEDICATION INTAKE LOG & ADHERENCE REGISTRY (DIRECTLY ABOVE SIDE-BY-SIDE INTAKES) -->
+          <div id="cardDailyMedIntakeLog" class="diet-form-card" style="border-left: 6px solid #2563eb; background: #ffffff !important; color: #0f172a !important; margin-bottom: 14px;">
+            <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px;">
+              <div>
+                <span style="color: #0f172a; font-size: 1.12rem; font-weight: 800;">00. DAILY MEDICATION INTAKE LOG &amp; ADHERENCE REGISTRY</span>
+                <span style="font-size: 0.80rem; color: #475569; display: block; margin-top: 2px;">REAL-TIME VERIFIED DOSE TIMESTAMPS FROM SQLITE &bull; SYNCED ACROSS CELL &amp; CONSOLE</span>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span id="badgeMedLogToday" class="badge" style="background: #eff6ff; color: #1e40af; border: 1.5px solid #2563eb; font-size: 0.78rem; font-weight: 800; padding: 4px 10px;">CHECKING TODAY...</span>
+                <button type="button" class="lcars-btn btn-blue" style="padding: 5px 12px; font-size: 0.78rem; font-weight: bold;" onclick="refreshMedicationIntakeLog(true)">&#x1F504; REFRESH LOG</button>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 10px 0;">
+              <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #ca8a04; border-radius: 6px; padding: 8px 12px; font-family: var(--lcars-mono); font-size: 0.84rem; font-weight: 800; color: #0f172a;">
+                MORNING INTAKE (1): <span id="lblMedLogMorningToday" style="color: #475569;">[CHECKING...]</span>
+              </div>
+              <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #2563eb; border-radius: 6px; padding: 8px 12px; font-family: var(--lcars-mono); font-size: 0.84rem; font-weight: 800; color: #0f172a;">
+                EVENING INTAKE (2): <span id="lblMedLogEveningToday" style="color: #475569;">[CHECKING...]</span>
+              </div>
+            </div>
+            <div style="max-height: 185px; overflow-y: auto; border: 1.5px solid #cbd5e1; border-radius: 6px;">
+              <table style="width: 100%; border-collapse: collapse; font-family: var(--lcars-mono); font-size: 0.80rem;">
+                <thead style="position: sticky; top: 0; background: #f1f5f9; color: #0f172a; border-bottom: 2px solid #2563eb; text-align: left;">
+                  <tr>
+                    <th style="padding: 6px 10px;">DATE</th>
+                    <th style="padding: 6px 10px;">MORNING INTAKE (1)</th>
+                    <th style="padding: 6px 10px;">EVENING INTAKE (2)</th>
+                    <th style="padding: 6px 10px;">STATUS</th>
+                    <th style="padding: 6px 10px;">SOURCE</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyMedIntakeLog">
+                  <tr><td colspan="5" style="padding: 10px; text-align: center; color: #64748b;">[NO MEDICATION INTAKES LOGGED]</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <!-- COMPONENT 1: ACTIVE MEDICATION REGIMEN & DAILY INTAKE SCHEDULE -->
           <div class="diet-form-card" style="border-left: 6px solid #d97706; background: #ffffff !important; color: #0f172a !important;">
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px;">
@@ -9228,7 +9270,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0088";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0089";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -10023,6 +10065,9 @@ function renderWatchTabConnectedDetails() {
       safeRun(() => { if (typeof renderLongitudinalView === 'function') renderLongitudinalView(); });
       safeRun(() => { if (typeof renderMedicationRegimen === 'function') renderMedicationRegimen(); });
       safeRun(() => { if (typeof renderMedicationChangeHistory === 'function') renderMedicationChangeHistory(); });
+      if (typeof refreshMedicationIntakeLog === 'function') {
+        try { await refreshMedicationIntakeLog(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+      }
       safeRun(() => { if (typeof renderWatchTabConnectedDetails === 'function') renderWatchTabConnectedDetails(); });
       safeRun(() => { if (typeof syncExportPageWithConfig === 'function') syncExportPageWithConfig(); });
       safeRun(() => { if (typeof updateWatchMetabolicSubReports === 'function') updateWatchMetabolicSubReports(); });
@@ -10292,6 +10337,7 @@ function switchTab(tabId) {
           if (page) page.classList.add('active-page');
           try { renderMedicationView(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           try { hydrateMedicationsFromServer(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+          try { if (typeof refreshMedicationIntakeLog === 'function') refreshMedicationIntakeLog(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
         } else if (tabId === 'goals') {
           const btn = document.getElementById('navTabGoals');
           const page = document.getElementById('pageGoals');
@@ -10572,15 +10618,12 @@ function switchTab(tabId) {
         }
         await new Promise(r => setTimeout(r, 350));
 
-        // Step 6: Nocturnal Sleep & Daytime Nap Architecture (0xE0 Day 0, fallback Day 1 if empty)
+        // Step 6: Nocturnal Sleep & Daytime Nap Architecture (0xE0 Day 0, Day 1, and Day 2 — full history harvest)
         if (typeof querySleepData === 'function') {
-          const sleepWait = _waitForBleStream('_sleepDayResolve', 12000, 2200);
-          querySleepData(0, true);
-          await sleepWait;
-          if (!window.lastDailySleepData || !(window.lastDailySleepData.sessions && window.lastDailySleepData.sessions.length)) {
-            const sleepWait1 = _waitForBleStream('_sleepDayResolve', 10000, 2200);
-            querySleepData(1, true);
-            await sleepWait1;
+          for (const sDay of [0, 1, 2]) {
+            const sleepWait = _waitForBleStream('_sleepDayResolve', sDay === 0 ? 12000 : 10000, 2200);
+            querySleepData(sDay, true);
+            await sleepWait;
           }
         }
 
@@ -10824,6 +10867,9 @@ function switchTab(tabId) {
               await setupGattChannels();
               updateConnectionStateUI();
               isAutoReconnecting = false;
+              if (typeof executeFullWatchConnectSync === 'function') {
+                executeFullWatchConnectSync(bluetoothDevice && bluetoothDevice.name).catch(e => console.warn('[MIL-SPEC HANDLED FAULT] reconnect sync:', e));
+              }
               return;
             }
           }
@@ -13350,7 +13396,7 @@ function switchTab(tabId) {
         </div>
       `;
       logBox.appendChild(entry);
-      while (logBox.children.length > 150) {
+      while (logBox.children.length > 300) {
         logBox.removeChild(logBox.firstChild);
       }
 
@@ -17991,6 +18037,16 @@ function switchTab(tabId) {
       `;
     }
     
+    function formatDailySleepHypnogramTitle(totH, sDataOverride) {
+      const s = sDataOverride || ((window.lastDailySleepData && Array.isArray(window.lastDailySleepData.sessions)) ? window.lastDailySleepData : null);
+      const hVal = (s && s.totalMin > 0) ? (s.totalMin / 60.0) : (parseFloat(totH) || 0);
+      if (!(hVal > 0)) return 'DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (NO RECORDED SLEEP)';
+      const spanLbl = (typeof formatClockMin === 'function') ? `${formatClockMin(1)}–${formatClockMin(1439)}` : '12:01 AM–11:59 PM';
+      const sessCnt = s && s.sessions ? s.sessions.length : 0;
+      const napCnt = s && s.sessions ? s.sessions.filter(x => x.isNap).length : 0;
+      return `DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (${spanLbl} • ${hVal.toFixed(1)} HRS${sessCnt > 0 ? ' • ' + sessCnt + ' SESSIONS' : ''}${napCnt > 0 ? ' • ' + napCnt + ' NAP' : ''})`;
+    }
+
     function renderReportsView() {
       if (typeof render3DMultiChannelScene === 'function') render3DMultiChannelScene();
       updateWatchMetabolicSubReports();
@@ -18019,11 +18075,8 @@ function switchTab(tabId) {
         document.getElementById('repChartTempTitle').textContent = "DAILY 24-HOUR BODY TEMPERATURE MATRIX (CORE °F VS SKIN °F)";
         const sData = (window.lastDailySleepData && window.lastDailySleepData.totalMin > 0) ? window.lastDailySleepData : null;
         const liveSleepH = sData ? (sData.totalMin / 60.0).toFixed(1) : ((typeof lastSleepTotalHours !== 'undefined' && lastSleepTotalHours > 0) ? lastSleepTotalHours.toFixed(1) : '0.0');
-        const sessCnt = sData && sData.sessions ? sData.sessions.length : 0;
-        const effStr = sData && sData.efficiency ? ` • ${sData.efficiency}% EFFICIENCY` : '';
         const sT = document.getElementById('repChartSleepTitle');
-        const spanLbl1 = (typeof formatClockMin === 'function') ? `${formatClockMin(1)}–${formatClockMin(1439)}` : '12:01 AM–11:59 PM';
-        if (sT) sT.textContent = (parseFloat(liveSleepH) > 0) ? `DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (${spanLbl1} • ${liveSleepH} HRS • ${sessCnt} SESSIONS${effStr})` : "DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (AWAITING WATCH SYNC)";
+        if (sT) sT.textContent = formatDailySleepHypnogramTitle(liveSleepH, sData);
         const totMilesTitle = (bestDailySteps * 0.000473).toFixed(2);
         const eT = document.getElementById('repChartExerciseTitle');
         if (eT) eT.textContent = `TODAY HOURLY STEP ACTIVITY (${bestDailySteps.toLocaleString()} TOTAL STEPS • ${totMilesTitle} MI)`;
@@ -18148,9 +18201,7 @@ function switchTab(tabId) {
         const sT = document.getElementById('repChartSleepTitle');
         const sDataEnd = (window.lastDailySleepData && window.lastDailySleepData.totalMin > 0) ? window.lastDailySleepData : null;
         const liveSleepEndH = sDataEnd ? (sDataEnd.totalMin / 60.0).toFixed(1) : ((typeof lastSleepTotalHours !== 'undefined' && lastSleepTotalHours > 0) ? lastSleepTotalHours.toFixed(1) : '0.0');
-        const sessCntEnd = sDataEnd && sDataEnd.sessions ? sDataEnd.sessions.length : 0;
-        const spanLbl2 = (typeof formatClockMin === 'function') ? `${formatClockMin(1)}–${formatClockMin(1439)}` : '12:01 AM–11:59 PM';
-        if (sT) sT.textContent = (parseFloat(liveSleepEndH) > 0) ? `DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (${spanLbl2} • ${liveSleepEndH} HRS • ${sessCntEnd} SESSIONS)` : "DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (AWAITING WATCH SYNC)";
+        if (sT) sT.textContent = formatDailySleepHypnogramTitle(liveSleepEndH, sDataEnd);
         const eT = document.getElementById('repChartExerciseTitle');
         if (eT) {
           const totMiles = (bestDailySteps * 0.000473).toFixed(2);
@@ -19748,6 +19799,110 @@ Patient`;
       }
     }
 
+    async function refreshMedicationIntakeLog(fromUserClick = false) {
+      try {
+        const now = new Date();
+        const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const [histResp, todayResp] = await Promise.all([
+          fetch('/api/meds/daily_history', { cache: 'no-store' }),
+          fetch(`/api/meds/daily_status?date_key=${encodeURIComponent(todayKey)}`, { cache: 'no-store' })
+        ]);
+        const histJson = histResp.ok ? await histResp.json() : { records: [] };
+        const todayJson = todayResp.ok ? await todayResp.json() : { state: 0, morning_taken_at: '', dinner_taken_at: '' };
+        const records = Array.isArray(histJson.records) ? histJson.records : [];
+
+        const mornAt = String(todayJson.morning_taken_at || '').trim();
+        const dinAt = String(todayJson.dinner_taken_at || '').trim();
+        const st = parseInt(todayJson.state || 0, 10);
+
+        const elMorn = document.getElementById('lblMedLogMorningToday');
+        const elDin = document.getElementById('lblMedLogEveningToday');
+        const elBadge = document.getElementById('badgeMedLogToday');
+        const btnMorn = document.getElementById('btnTakeAllMorning');
+        const btnDin = document.getElementById('btnTakeDinnerMeds');
+
+        if (elMorn) {
+          elMorn.textContent = mornAt ? `TAKEN AT ${mornAt}` : 'PENDING';
+          elMorn.style.color = mornAt ? '#15803d' : '#b45309';
+        }
+        if (elDin) {
+          elDin.textContent = dinAt ? `TAKEN AT ${dinAt}` : 'PENDING';
+          elDin.style.color = dinAt ? '#15803d' : '#b45309';
+        }
+        if (elBadge) {
+          if (st >= 2 || (mornAt && dinAt)) {
+            elBadge.textContent = `TODAY: COMPLETE (${mornAt || '--'} & ${dinAt || '--'})`;
+            elBadge.style.background = '#ecfdf5'; elBadge.style.color = '#15803d'; elBadge.style.borderColor = '#16a34a';
+          } else if (st === 1 || mornAt) {
+            elBadge.textContent = `TODAY: MORNING TAKEN (${mornAt}) • EVENING PENDING`;
+            elBadge.style.background = '#eff6ff'; elBadge.style.color = '#1d4ed8'; elBadge.style.borderColor = '#2563eb';
+          } else if (dinAt) {
+            elBadge.textContent = `TODAY: EVENING TAKEN (${dinAt}) • MORNING PENDING`;
+            elBadge.style.background = '#eff6ff'; elBadge.style.color = '#1d4ed8'; elBadge.style.borderColor = '#2563eb';
+          } else {
+            elBadge.textContent = 'TODAY: PENDING INTAKES';
+            elBadge.style.background = '#fffbeb'; elBadge.style.color = '#b45309'; elBadge.style.borderColor = '#f59e0b';
+          }
+        }
+        if (btnMorn) {
+          if (mornAt) {
+            btnMorn.style.background = '#10b981';
+            btnMorn.textContent = `✔ MORNING TAKEN (${mornAt})`;
+          } else {
+            btnMorn.style.background = '#2563eb';
+            btnMorn.textContent = '✓ TAKE ALL MORNING';
+          }
+        }
+        if (btnDin) {
+          if (dinAt) {
+            btnDin.style.background = '#10b981';
+            btnDin.textContent = `✔ EVENING TAKEN (${dinAt})`;
+          } else {
+            btnDin.style.background = '#2563eb';
+            btnDin.textContent = '✓ TAKE EVENING';
+          }
+        }
+        if (Array.isArray(medicationList) && medicationList.length > 0) {
+          let medUiDirty = false;
+          medicationList = medicationList.map(m => {
+            const exp = (m.slot === 'dinner')
+              ? (dinAt ? `Today ${dinAt} (Verified)` : 'Pending today')
+              : (mornAt ? `Today ${mornAt} (Verified)` : 'Pending today');
+            if (m.lastTaken !== exp) {
+              medUiDirty = true;
+              return Object.assign({}, m, { lastTaken: exp });
+            }
+            return m;
+          });
+          if (medUiDirty) {
+            try { localStorage.setItem('veepoo_medication_list', JSON.stringify(medicationList)); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+            if (typeof renderMedicationView === 'function') renderMedicationView();
+          }
+        }
+
+        const tbody = document.getElementById('tbodyMedIntakeLog');
+        if (tbody) {
+          if (!records.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="padding: 10px; text-align: center; color: #64748b;">[NO MEDICATION INTAKES LOGGED]</td></tr>';
+          } else {
+            tbody.innerHTML = records.map(r => {
+              const mStr = r.morning_taken_at ? `✔ ${r.morning_taken_at}` : '—';
+              const dStr = r.dinner_taken_at ? `✔ ${r.dinner_taken_at}` : '—';
+              const rSt = (r.state >= 2 || (r.morning_taken_at && r.dinner_taken_at))
+                ? '<span style="color:#15803d;font-weight:800;">COMPLETE (2/2)</span>'
+                : ((r.morning_taken_at || r.dinner_taken_at)
+                    ? '<span style="color:#1d4ed8;font-weight:800;">PARTIAL (1/2)</span>'
+                    : '<span style="color:#64748b;">NONE (0/2)</span>');
+              return `<tr style="border-bottom: 1px solid #e2e8f0;"><td style="padding:6px 10px;font-weight:700;color:#0f172a;">${r.date_key}</td><td style="padding:6px 10px;color:${r.morning_taken_at ? '#15803d' : '#64748b'};font-weight:700;">${mStr}</td><td style="padding:6px 10px;color:${r.dinner_taken_at ? '#15803d' : '#64748b'};font-weight:700;">${dStr}</td><td style="padding:6px 10px;">${rSt}</td><td style="padding:6px 10px;color:#475569;">${r.source || 'SYSTEM'}</td></tr>`;
+            }).join('');
+          }
+        }
+        if (fromUserClick && typeof showToast === 'function') showToast('Medication intake log synced from SQLite.');
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] refreshMedicationIntakeLog:', e);
+      }
+    }
+
     function takeAllMorningMeds() {
       soundButtonPress();
       const now = new Date();
@@ -19771,6 +19926,9 @@ Patient`;
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ date_key: _dkey1, state: 1, morning_taken_at: _hhmm1, source: 'BFM_DESKTOP' })
+      }).then(() => {
+        if (typeof refreshMedicationIntakeLog === 'function') refreshMedicationIntakeLog();
+        if (typeof scheduleUniversalAllPagesRefresh === 'function') scheduleUniversalAllPagesRefresh(true);
       }).catch(e => console.warn('[MIL-SPEC HANDLED FAULT] sync morning med failed:', e));
     }
 
@@ -19797,6 +19955,9 @@ Patient`;
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ date_key: _dkey2, state: 2, dinner_taken_at: _hhmm2, source: 'BFM_DESKTOP' })
+      }).then(() => {
+        if (typeof refreshMedicationIntakeLog === 'function') refreshMedicationIntakeLog();
+        if (typeof scheduleUniversalAllPagesRefresh === 'function') scheduleUniversalAllPagesRefresh(true);
       }).catch(e => console.warn('[MIL-SPEC HANDLED FAULT] sync dinner med failed:', e));
     }
 
@@ -20431,22 +20592,7 @@ Patient`;
           }
           if (item.sleepPct === undefined || item.sleepPct === null) item.sleepPct = 0;
 
-          // Map real user medications (never fake hardcoded prescriptions)
-          if (!item.med && !item.isFuture && item.time && /^\d{2}:\d{2}/.test(item.time)) {
-            if (item.time === '08:30' && morningMeds.length > 0) {
-              item.med = {
-                name: morningMeds.map(m => `${m.name}${m.dose ? ' ' + m.dose : ''}`).join(', '),
-                taken: morningMeds.some(m => m.lastTaken && !String(m.lastTaken).includes('Pending')),
-                isMedChange: medChanges.length > 0 && item.day === 'TODAY'
-              };
-            } else if (item.time === '19:00' && dinnerMeds.length > 0) {
-              item.med = {
-                name: dinnerMeds.map(m => `${m.name}${m.dose ? ' ' + m.dose : ''}`).join(', '),
-                taken: dinnerMeds.some(m => m.lastTaken && !String(m.lastTaken).includes('Pending')),
-                isMedChange: false
-              };
-            }
-          }
+          // Medications come strictly from backend real daily_med_adherence & dated changes_json (no hardcoded 08:30/19:00 or fake MED CHANGE)
 
           // Merge real feeling_entries (Pain / Mood) fallback
           if (!item.isFuture && (item.pain == null || item.mood == null) && typeof feelingCache3D !== 'undefined' && Array.isArray(feelingCache3D) && feelingCache3D.length > 0 && item.time && /^\d{2}:\d{2}/.test(item.time)) {
@@ -20866,31 +21012,40 @@ Patient`;
       }));
       svg += `<path d="${buildSegmentedPath(hrvPtsList, hrvLane).pathD}" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/>`;
 
-      // CH 07: Steps & Real GLUT4 Walk Badges
+      // CH 07: Steps & Real GLUT4 Walk Badges (stagger labels so adjacent bursts never collide)
       const exLane = lanes[6];
+      let lastGlut4X = -999;
+      let glut4Stagger = false;
       data.forEach((d, i) => {
         if (d.isChargingGap || d.isFuture) return;
         const barH = (d.steps / maxSteps) * (exLane.h - 18);
         const barY = exLane.y + exLane.h - barH - 4;
         svg += `<rect x="${(xCoords[i] - 8).toFixed(1)}" y="${barY.toFixed(1)}" width="16" height="${Math.max(1, barH).toFixed(1)}" fill="rgba(16, 185, 129, 0.30)" stroke="#10b981" stroke-width="1" rx="2"/>`;
         if (d.ex) {
+          glut4Stagger = (xCoords[i] - lastGlut4X < 48) ? !glut4Stagger : false;
+          lastGlut4X = xCoords[i];
+          const lblY = glut4Stagger ? (exLane.y + 42) : (exLane.y + 30);
           svg += `
             <g style="cursor: pointer;" onclick="openTimelinePointCard(${i})">
-              <polygon points="${xCoords[i]},${exLane.y + 8} ${xCoords[i] + 7},${exLane.y + 20} ${xCoords[i] - 7},${exLane.y + 20}" fill="#f97316" stroke="#ffffff" stroke-width="1.4"/>
-              <text x="${xCoords[i]}" y="${exLane.y + 31}" text-anchor="middle" fill="#9a3412" font-size="8" font-weight="900">▲ GLUT4</text>
+              <polygon points="${xCoords[i]},${exLane.y + 7} ${xCoords[i] + 7},${exLane.y + 19} ${xCoords[i] - 7},${exLane.y + 19}" fill="#f97316" stroke="#ffffff" stroke-width="1.4"/>
+              <rect x="${(xCoords[i] - 18).toFixed(1)}" y="${(lblY - 8.5).toFixed(1)}" width="36" height="10.5" rx="2" fill="#ffffff" fill-opacity="0.88"/>
+              <text x="${xCoords[i]}" y="${lblY}" text-anchor="middle" fill="#9a3412" font-size="7.5" font-weight="900">GLUT4</text>
             </g>
           `;
         }
       });
 
-      // CH 08: Sleep Architecture (% from 0xE0 nocturnal + daytime nap sessions)
+      // CH 08: Sleep Architecture (% from 0xE0 nocturnal + daytime nap sessions; naps always cyan + NAP label)
       const slLane = lanes[7];
       data.forEach((d, i) => {
         if (d.isFuture || d.isChargingGap || !d.sleepPct || d.sleepPct <= 0) return;
-        const barH = (Math.min(100, d.sleepPct) / 100) * (slLane.h - 12);
+        const barH = (Math.min(100, d.sleepPct) / 100) * (slLane.h - 14);
         const barY = slLane.y + slLane.h - barH - 2;
-        const slColor = d.sleepPct >= 90 ? "#15803d" : (d.isNap ? "#0891b2" : "#6366f1");
-        svg += `<rect x="${(xCoords[i] - 9).toFixed(1)}" y="${barY.toFixed(1)}" width="18" height="${barH.toFixed(1)}" fill="${slColor}" fill-opacity="0.38" stroke="${slColor}" stroke-width="1.2" rx="2"/>`;
+        const slColor = d.isNap ? "#0891b2" : (d.sleepPct >= 90 ? "#15803d" : "#6366f1");
+        svg += `<rect x="${(xCoords[i] - 9).toFixed(1)}" y="${barY.toFixed(1)}" width="18" height="${barH.toFixed(1)}" fill="${slColor}" fill-opacity="0.42" stroke="${slColor}" stroke-width="1.2" rx="2"/>`;
+        if (d.isNap && (!data[i - 1] || !data[i - 1].isNap)) {
+          svg += `<rect x="${(xCoords[i] - 12).toFixed(1)}" y="${slLane.y + 1}" width="24" height="10" rx="2" fill="#ecfeff" stroke="#0891b2" stroke-width="0.8"/><text x="${xCoords[i]}" y="${slLane.y + 8.5}" text-anchor="middle" fill="#0e7490" font-size="7" font-weight="900">NAP</text>`;
+        }
       });
 
       // CH 09: Pain Index (0-10 from feeling_entries)
@@ -20909,24 +21064,30 @@ Patient`;
         svg += `<circle cx="${xCoords[i].toFixed(1)}" cy="${my.toFixed(1)}" r="4" fill="#14b8a6" stroke="#ffffff" stroke-width="1.2"/><text x="${xCoords[i].toFixed(1)}" y="${(my - 6).toFixed(1)}" text-anchor="middle" fill="#0f766e" font-size="7.5" font-weight="900">M:${d.mood}</text>`;
       });
 
-      // CH 11: Dietary Intake & Carbs
+      // CH 11: Dietary Intake & Carbs (clean white halo behind grams label + horizontal stagger)
       const dLane = lanes[10];
+      let lastCarbX = -999;
+      let carbStagger = false;
       data.forEach((d, i) => {
         if (d.meal) {
           const isLowCarb = d.meal.carbs <= 20;
           const markerColor = isLowCarb ? "#15803d" : (d.meal.carbs > 40 ? "#b91c1c" : "#8b5cf6");
           const carbs = d.meal.carbs || 0;
+          carbStagger = (xCoords[i] - lastCarbX < 40) ? !carbStagger : false;
+          lastCarbX = xCoords[i];
+          const lblY = carbStagger ? (dLane.y + 49) : (dLane.y + 38);
           svg += `
             <g style="cursor: pointer;" onclick="openTimelinePointCard(${i})">
               <line x1="${xCoords[i]}" y1="${lanes[0].y + lanes[0].h}" x2="${xCoords[i]}" y2="${dLane.y + dLane.h}" stroke="${markerColor}" stroke-dasharray="3 3" stroke-width="1.3" opacity="0.45"/>
-              <polygon points="${xCoords[i]},${dLane.y + 10} ${xCoords[i] + 8},${dLane.y + 25} ${xCoords[i] - 8},${dLane.y + 25}" fill="${markerColor}" stroke="#ffffff" stroke-width="1.4"/>
-              <text x="${xCoords[i]}" y="${dLane.y + 38}" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">${carbs}g</text>
+              <polygon points="${xCoords[i]},${dLane.y + 8} ${xCoords[i] + 8},${dLane.y + 23} ${xCoords[i] - 8},${dLane.y + 23}" fill="${markerColor}" stroke="#ffffff" stroke-width="1.4"/>
+              <rect x="${(xCoords[i] - 18).toFixed(1)}" y="${(lblY - 9.5).toFixed(1)}" width="36" height="12" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.6"/>
+              <text x="${xCoords[i]}" y="${lblY}" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="900">${carbs}g</text>
             </g>
           `;
         }
       });
 
-      // CH 12: Fluid / Hydration (Cumulative fl oz + Per-Slot Intake Drops)
+      // CH 12: Fluid / Hydration (Cumulative fl oz + Per-Slot Intake Drops with clean halo avoiding line collision)
       const flLane = lanes[11];
       const flPtsList = data.map((d, i) => {
         const flVal = (d.cumFluidOz !== undefined && d.cumFluidOz !== null) ? d.cumFluidOz : (d.fluidOz || 0);
@@ -20942,33 +21103,42 @@ Patient`;
       data.forEach((d, i) => {
         if (!d.isFuture && d.fluidOz > 0) {
           const py = flPtsList[i].y;
+          const placeSide = (py < flLane.y + 20);
+          const lblX = placeSide ? (xCoords[i] - 25) : xCoords[i];
+          const lblY = placeSide ? (py + 3) : Math.max(flLane.y + 11, py - 8);
           svg += `
             <g style="cursor: pointer;" onclick="openTimelinePointCard(${i})">
               <circle cx="${xCoords[i].toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="#0284c7" stroke="#ffffff" stroke-width="1.4"/>
-              <text x="${xCoords[i].toFixed(1)}" y="${Math.max(flLane.y + 11, py - 7).toFixed(1)}" text-anchor="middle" fill="#0369a1" font-size="8" font-weight="900">+${d.fluidOz}oz</text>
+              <rect x="${(lblX - 19).toFixed(1)}" y="${(lblY - 9).toFixed(1)}" width="38" height="11.5" rx="3" fill="#ffffff" fill-opacity="0.94" stroke="#bae6fd" stroke-width="0.6"/>
+              <text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" fill="#0369a1" font-size="8" font-weight="900">+${d.fluidOz}oz</text>
             </g>
           `;
         }
       });
 
-      // CH 13: Medications & Titration Changes (Strictly Real User medicationList)
+      // CH 13: Medications & Titration Changes (Strictly Real DB Adherence + Real Dated Changes)
       const mLane = lanes[12];
       data.forEach((d, i) => {
         if (d.med) {
-          const isChange = d.med.isMedChange || (d.notes && d.notes.includes("MED CHANGE"));
+          const isChange = Boolean(d.med.isMedChange || (d.notes && d.notes.includes("MED CHANGE")));
+          const isTaken = Boolean(d.med.taken);
+          if (isTaken) {
+            const rxLbl = d.med.takenAt ? `Rx ${d.med.takenAt}` : 'Rx';
+            svg += `
+              <g style="cursor: pointer;" onclick="openTimelinePointCard(${i})">
+                <polygon points="${xCoords[i]},${mLane.y + 42} ${xCoords[i] - 7},${mLane.y + 27} ${xCoords[i] + 7},${mLane.y + 27}" fill="#2563eb" stroke="#ffffff" stroke-width="1.4"/>
+                <rect x="${(xCoords[i] - 24).toFixed(1)}" y="${mLane.y + 10}" width="48" height="13" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.8"/>
+                <text x="${xCoords[i]}" y="${mLane.y + 20}" text-anchor="middle" fill="#1e40af" font-size="8.2" font-weight="900">▼ ${rxLbl}</text>
+              </g>
+            `;
+          }
           if (isChange) {
+            const chY = isTaken ? (mLane.y - 14) : (mLane.y + 8);
             svg += `
               <line x1="${xCoords[i]}" y1="18" x2="${xCoords[i]}" y2="${H - 42}" stroke="#ff5555" stroke-dasharray="4 4" stroke-width="1.8"/>
               <g style="cursor: pointer;" onclick="openTimelinePointCard(${i})">
-                <rect x="${xCoords[i] - 42}" y="${mLane.y + 8}" width="84" height="22" fill="#fef2f2" stroke="#ef4444" stroke-width="1.6" rx="4"/>
-                <text x="${xCoords[i]}" y="${mLane.y + 22}" text-anchor="middle" fill="#991b1b" font-size="8.5" font-weight="900">💊 MED CHANGE</text>
-              </g>
-            `;
-          } else {
-            svg += `
-              <g style="cursor: pointer;" onclick="openTimelinePointCard(${i})">
-                <polygon points="${xCoords[i]},${mLane.y + 38} ${xCoords[i] - 7},${mLane.y + 23} ${xCoords[i] + 7},${mLane.y + 23}" fill="#2563eb" stroke="#ffffff" stroke-width="1.4"/>
-                <text x="${xCoords[i]}" y="${mLane.y + 19}" text-anchor="middle" fill="#1e40af" font-size="8.5" font-weight="900">▼ Rx</text>
+                <rect x="${xCoords[i] - 42}" y="${chY}" width="84" height="20" fill="#fef2f2" stroke="#ef4444" stroke-width="1.6" rx="4"/>
+                <text x="${xCoords[i]}" y="${chY + 13}" text-anchor="middle" fill="#991b1b" font-size="8.2" font-weight="900">💊 MED CHANGE</text>
               </g>
             `;
           }
@@ -23096,6 +23266,9 @@ All 14 LCARS consoles, 8-lane metabolic chart, and clinical database now match y
             body: JSON.stringify(pkt)
           }).catch((err) => { console.warn('[MIL-SPEC ASYNC REJECTION]', err); })
         )).then(() => {
+          if (typeof triggerLiveWatchDeltaSync === 'function' && txCharacteristic && gattServer && gattServer.connected) {
+            triggerLiveWatchDeltaSync('full_scan_complete', true).catch(e => console.warn('[MIL-SPEC HANDLED FAULT]', e));
+          }
           if (typeof runFullPipelineAndRefreshAllScreens === 'function') {
             try { runFullPipelineAndRefreshAllScreens(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           }
@@ -24127,8 +24300,7 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
           badgeQ.style.color = '#ffffff';
         }
         if (repTitle) {
-          const spanLbl = (typeof formatClockMin === 'function') ? `${formatClockMin(1)}–${formatClockMin(1439)}` : '12:01 AM–11:59 PM';
-          repTitle.textContent = `DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (${spanLbl} • ${totH.toFixed(1)} HRS • ${sData.sessions.length} SESSIONS${naps.length > 0 ? ' • ' + naps.length + ' NAP' : ''})`;
+          repTitle.textContent = formatDailySleepHypnogramTitle(totH, sData);
         }
       } else {
         if (elSleep) elSleep.textContent = '--.-';
@@ -24421,10 +24593,11 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
             }
           }
 
-          // 8. Update Sleep Telemetry
-          if (vitals.SLEEP) {
-            const totH = parseFloat(vitals.SLEEP.value1);
-            const deepH = parseFloat(vitals.SLEEP.value2);
+          // 8. Update Sleep Telemetry (prefer 24h sleep + nap summary when available)
+          if (vitals.SLEEP || (window.lastDailySleepData && window.lastDailySleepData.totalMin > 0)) {
+            const sSum8 = (window.lastDailySleepData && window.lastDailySleepData.totalMin > 0) ? window.lastDailySleepData : null;
+            const totH = sSum8 ? (sSum8.totalMin / 60.0) : (vitals.SLEEP ? parseFloat(vitals.SLEEP.value1) : 0);
+            const deepH = sSum8 ? ((sSum8.deepMin || 0) / 60.0) : (vitals.SLEEP ? parseFloat(vitals.SLEEP.value2) : 0);
             if (!isNaN(totH) && totH > 0) {
               const elSleep = document.getElementById("valSleep");
               if (elSleep) elSleep.textContent = totH.toFixed(1);
@@ -24434,9 +24607,7 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
                 elDeep.textContent = `${deepH.toFixed(1)}h (${pct}%)`;
               }
               const sT = document.getElementById('repChartSleepTitle');
-              const sSessCnt = (window.lastDailySleepData && Array.isArray(window.lastDailySleepData.sessions)) ? window.lastDailySleepData.sessions.length : 0;
-              const spanLbl3 = (typeof formatClockMin === 'function') ? `${formatClockMin(1)}–${formatClockMin(1439)}` : '12:01 AM–11:59 PM';
-              if (sT) sT.textContent = `DAILY 24-HOUR SLEEP & NAP HYPNOGRAM (${spanLbl3} • ${totH.toFixed(1)} HRS${sSessCnt > 0 ? ' • ' + sSessCnt + ' SESSIONS' : ''})`;
+              if (sT) sT.textContent = formatDailySleepHypnogramTitle(totH, sSum8);
               const tileSleep = document.getElementById('tile360Sleep');
               if (tileSleep) tileSleep.innerHTML = `${totH.toFixed(1)}h <span style="font-size: 0.85rem;">(${deepH.toFixed(1)}h deep)</span>`;
             }

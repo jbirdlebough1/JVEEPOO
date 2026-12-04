@@ -649,7 +649,39 @@ def run_gate():
         _res = _bfm_srv.analyze_meal_with_gemini_backend(_q, "")
         if not isinstance(_res, dict) or not _check(_res):
             log_fail(f"Live estimator invariant failed ({_desc}) for '{_q}': cal={_res.get('calories') if isinstance(_res, dict) else _res}")
-    log_pass("Check 26 PASSED: All 20 pantry DB rows + 5 live estimator regressions verified.")
+
+    import datetime as _dt_nap
+    for _nd in (_dt_nap.date(2026, 12, 1), _dt_nap.date(2026, 12, 2), _dt_nap.date(2026, 12, 3)):
+        _nsum = _bfm_srv.get_today_sleep_summary(_nd)
+        _nsess = [s for s in (_nsum.get("sessions") or []) if s.get("isNap")]
+        if not _nsess or _nsum.get("napCount", 0) < 1 or not any(s.get("napSource") == "0xDF_BIOMETRIC_NAP" for s in _nsess):
+            log_fail(f"Multi-day biometric nap regression failed for {_nd}: napCount={_nsum.get('napCount')}, sessions={_nsess}")
+
+    # Verify Sev-0 Med Log panel placement, zero fake CH 13 Rx/MedChange, full reconnect sync, & 12-DATA LOG scroll height
+    _idx_med_log = html.find('id="cardDailyMedIntakeLog"')
+    _idx_morn_grid = html.find('id="gridMorningMeds"')
+    if _idx_med_log < 0 or _idx_morn_grid < 0 or _idx_med_log > _idx_morn_grid:
+        log_fail("Tab 11 missing #cardDailyMedIntakeLog directly above side-by-side intake windows!")
+    if "isMedChange: medChanges.length > 0" in html:
+        log_fail("Hardcoded fake CH 13 isMedChange trigger still present in BFM.HTM!")
+    if "min-height: 480px" not in html:
+        log_fail("Tab 12-DATA LOG .full-diag-log missing min-height: 480px scrollable floor!")
+    _reconn_m = re.search(r"async function startAutoReconnectLoop[\s\S]{0,1800}executeFullWatchConnectSync", html)
+    if not _reconn_m:
+        log_fail("startAutoReconnectLoop does not trigger executeFullWatchConnectSync on BLE restore!")
+    _tl = _bfm_srv.get_two_day_timeline()
+    _today_slots = [s for s in (_tl if isinstance(_tl, list) else (_tl.get("timeline") or [])) if s.get("day") == "TODAY"]
+    _conn2 = _sq3.connect(_db_path)
+    _trow = _conn2.execute("SELECT morning_taken_at, dinner_taken_at FROM daily_med_adherence WHERE date_key = ?", (_dt_nap.date.today().isoformat(),)).fetchone()
+    _conn2.close()
+    if _trow:
+        _mt, _dt_s = _trow
+        if _mt and not any((s.get("med") or {}).get("taken") and (s.get("med") or {}).get("slot") == "morning" for s in _today_slots):
+            log_fail(f"Timeline missing real morning med dose '{_mt}' in TODAY slots!")
+        if not (_dt_s or "").strip() and any((s.get("med") or {}).get("slot") == "dinner" for s in _today_slots):
+            log_fail("Timeline emitted fake evening Rx marker despite empty dinner_taken_at!")
+
+    log_pass("Check 26 PASSED: Pantry DB, live estimator, 3-day naps, Med Log, CH 13 Rx truth, reconnect sync & 12-DATA LOG verified.")
 
     print("\n=================================================================")
     print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (26/26)    ")

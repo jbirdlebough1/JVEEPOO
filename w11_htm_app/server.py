@@ -671,7 +671,7 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.88"
+APK_VERSION = "0.1.89"
 
 
 def _is_private_lan_ip(ip_str):
@@ -1192,7 +1192,7 @@ def _search_openfoodfacts_component(query_text):
     ]
     for url in endpoints:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.88"})
+            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.89"})
             with urllib.request.urlopen(req, timeout=7) as r:
                 data = json.loads(r.read().decode("utf-8", errors="ignore"))
             products = data.get("hits") or data.get("products") or []
@@ -1209,7 +1209,7 @@ def _search_openfoodfacts_component(query_text):
                     continue
                 try:
                     pu = f"https://world.openfoodfacts.org/api/v2/product/{urllib.parse.quote(str(code))}.json?fields=product_name,serving_size,serving_quantity,nutriments"
-                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.88"})
+                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.89"})
                     with urllib.request.urlopen(preq, timeout=6) as pr:
                         pd = json.loads(pr.read().decode("utf-8", errors="ignore"))
                     res = _extract_off_nutriments_py(pd.get("product"), pname_hint or query_text, query_text=query_text)
@@ -1259,7 +1259,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         if not found_row and time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
             try:
                 url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=" + urllib.parse.quote(comp)
-                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.88"})
+                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.89"})
                 with urllib.request.urlopen(req, timeout=6) as r:
                     data = json.loads(r.read().decode("utf-8", errors="ignore"))
                 raw_foods = data.get("foods") or []
@@ -5580,8 +5580,9 @@ def _parse_a1_precision_sleep_bytes(raw_bytes, target_date_obj):
 
 def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
     """Detects genuine daytime naps (>= 30 min) strictly from real watch 0xDF 5-min epochs:
-    0 steps, on-wrist (no WATCH_OFF_WRIST, valid optical HEART_RATE), and HR suppressed
-    relative to awake daytime median / nocturnal baseline. Zero synthetic hardcoded naps."""
+    0 steps, on-wrist (no WATCH_OFF_WRIST, valid optical HEART_RATE), basal MET_5MIN,
+    HR suppressed relative to active-awake daytime reference / preceding window,
+    and slowed nocturnal-like BREATH_RATE. Zero synthetic hardcoded naps."""
     existing = existing_sessions or []
     try:
         day_iso = target_date_obj.isoformat()
@@ -5592,7 +5593,7 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
                 SELECT timestamp, metric, value1
                 FROM vital_records
                 WHERE substr(timestamp, 1, 10) = ?
-                  AND metric IN ('HEART_RATE', 'PEDOMETER_5MIN', 'WATCH_OFF_WRIST')
+                  AND metric IN ('HEART_RATE', 'PEDOMETER_5MIN', 'MET_5MIN', 'BREATH_RATE', 'WATCH_OFF_WRIST')
                 ORDER BY timestamp ASC
             """, (day_iso,))
             rows = cur.fetchall()
@@ -5606,6 +5607,7 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
 
     by_slot = {}
     noct_hrs = []
+    noct_brs = []
     awake_hrs = []
     all_day_hrs = []
 
@@ -5615,15 +5617,23 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
             continue
         tot_m = dt.hour * 60 + dt.minute
         slot_m = (tot_m // 5) * 5
-        slot = by_slot.setdefault(slot_m, {"hr": None, "steps": None, "off": False})
+        slot = by_slot.setdefault(slot_m, {"hr": None, "steps": None, "met": None, "br": None, "off": False})
         if metric == "HEART_RATE" and v1 is not None and 35 <= float(v1) <= 180:
-            slot["hr"] = float(v1)
+            val = float(v1)
+            slot["hr"] = val
             if 0 <= dt.hour < 7:
-                noct_hrs.append(float(v1))
+                noct_hrs.append(val)
             elif 8 <= dt.hour < 22:
-                all_day_hrs.append(float(v1))
+                all_day_hrs.append(val)
         elif metric == "PEDOMETER_5MIN" and v1 is not None:
             slot["steps"] = float(v1)
+        elif metric == "MET_5MIN" and v1 is not None:
+            slot["met"] = float(v1)
+        elif metric == "BREATH_RATE" and v1 is not None and 4 <= float(v1) <= 40:
+            val = float(v1)
+            slot["br"] = val
+            if 0 <= dt.hour < 7:
+                noct_brs.append(val)
         elif metric == "WATCH_OFF_WRIST":
             slot["off"] = True
 
@@ -5632,12 +5642,16 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
             if sdata["steps"] is not None and sdata["steps"] > 0:
                 awake_hrs.append(sdata["hr"])
 
-    day_ref_pool = sorted(all_day_hrs) if len(all_day_hrs) >= 6 else sorted(awake_hrs)
-    if len(day_ref_pool) < 6:
+    if len(all_day_hrs) < 6:
         return []
-    day_median_hr = day_ref_pool[len(day_ref_pool) // 2]
-    noct_avg_hr = (sum(noct_hrs) / len(noct_hrs)) if noct_hrs else (day_median_hr - 6.0)
-    quiet_hr_ceil = day_median_hr - 4.0
+    s_all = sorted(all_day_hrs)
+    day_median_hr = s_all[len(s_all) // 2]
+    day_p65_hr = s_all[int(len(s_all) * 0.65)]
+    awake_med_hr = sorted(awake_hrs)[len(awake_hrs) // 2] if len(awake_hrs) >= 6 else day_p65_hr
+    noct_avg_hr = (sum(noct_hrs) / len(noct_hrs)) if noct_hrs else (day_median_hr - 4.0)
+    noct_br_avg = (sum(noct_brs) / len(noct_brs)) if noct_brs else 14.5
+    ref_awake_hr = max(awake_med_hr, day_p65_hr)
+    quiet_hr_ceil = min(ref_awake_hr - 1.5, max(noct_avg_hr + 1.0, ref_awake_hr - 3.0))
 
     def _overlaps_existing(m_val):
         for s in existing:
@@ -5651,7 +5665,7 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
     miss_gap = 0
     for sm in range(540, 1290, 5):
         if _overlaps_existing(sm):
-            if len(cur_run) >= 7:
+            if len(cur_run) >= 6:
                 candidates.append(cur_run)
             cur_run = []
             miss_gap = 0
@@ -5659,47 +5673,68 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
         sd = by_slot.get(sm)
         if sd and not sd["off"] and sd["hr"] is not None:
             is_still = (sd["steps"] is None or sd["steps"] == 0)
-            if is_still and sd["hr"] <= quiet_hr_ceil:
-                cur_run.append((sm, sd["hr"]))
+            is_low_met = (sd["met"] is None or sd["met"] <= 2.4)
+            if is_still and is_low_met and sd["hr"] <= quiet_hr_ceil:
+                cur_run.append((sm, sd))
                 miss_gap = 0
                 continue
         elif sd is None and cur_run and miss_gap == 0 and sm + 5 < 1290:
             nxt = by_slot.get(sm + 5)
             if nxt and not nxt["off"] and nxt["hr"] is not None and (nxt["steps"] is None or nxt["steps"] == 0) and nxt["hr"] <= quiet_hr_ceil:
-                cur_run.append((sm, cur_run[-1][1]))
+                cur_run.append((sm, {"hr": cur_run[-1][1]["hr"], "steps": 0, "met": None, "br": None, "off": False}))
                 miss_gap = 1
                 continue
-        if len(cur_run) >= 7:
+        if len(cur_run) >= 6:
             candidates.append(cur_run)
         cur_run = []
         miss_gap = 0
-    if len(cur_run) >= 7:
+    if len(cur_run) >= 6:
         candidates.append(cur_run)
 
-    # Require sustained >= 35 min (7 x 5-min epochs), 0 steps, on-wrist, avg_hr <= day_median - 6.0 BPM
     mm_dd = f"{target_date_obj.month:02d}/{target_date_obj.day:02d}"
     detected = []
     for run in candidates:
-        if len(run) < 7:
-            continue
-        hrs = [p[1] for p in run]
-        avg_hr = sum(hrs) / len(hrs)
-        min_hr = min(hrs)
-        max_hr = max(hrs)
-        if not (avg_hr <= day_median_hr - 6.0 and max_hr <= quiet_hr_ceil and min_hr <= day_median_hr - 8.0):
+        if len(run) < 6:
             continue
         start_m = run[0][0]
         end_m = run[-1][0] + 5
         dur_m = end_m - start_m
-        if dur_m < 30 or dur_m > 240:
+        if dur_m < 30 or dur_m > 180:
             continue
+        hrs = [p[1]["hr"] for p in run]
+        mets = [p[1]["met"] for p in run if p[1]["met"] is not None]
+        brs = [p[1]["br"] for p in run if p[1]["br"] is not None]
+        avg_hr = sum(hrs) / len(hrs)
+        min_hr = min(hrs)
+        std_hr = (sum((h - avg_hr) ** 2 for h in hrs) / len(hrs)) ** 0.5
+        pre_hrs = [by_slot[k]["hr"] for k in range(start_m - 35, start_m, 5) if k in by_slot and by_slot[k]["hr"] is not None]
+        pre_avg = (sum(pre_hrs) / len(pre_hrs)) if pre_hrs else ref_awake_hr
+        hr_drop_pre = pre_avg - avg_hr
+        hr_drop_awake = ref_awake_hr - avg_hr
+        met_avg = (sum(mets) / len(mets)) if mets else 1.4
+        br_avg = (sum(brs) / len(brs)) if brs else None
+
+        cond_a1 = (dur_m >= 35 and avg_hr <= day_median_hr - 5.5 and min_hr <= day_median_hr - 7.5)
+        cond_a2 = (
+            dur_m >= 35 and std_hr <= 3.5 and met_avg <= 1.55
+            and hr_drop_awake >= 7.5 and hr_drop_pre >= 7.5 and min_hr <= day_median_hr - 6.0
+        )
+        cond_b = (
+            dur_m >= 30 and std_hr <= 3.5 and met_avg <= 1.65
+            and hr_drop_awake >= 5.0 and hr_drop_pre >= 4.0
+            and br_avg is not None and br_avg <= min(13.8, noct_br_avg - 0.5)
+        )
+        if not (cond_a1 or cond_a2 or cond_b):
+            continue
+
         sh, smin = divmod(start_m, 60)
         eh, emin = divmod(end_m, 60)
         epochs = []
         deep_m = 0
         light_m = 0
-        for sm, hr_v in run:
-            st_code = 3 if hr_v <= min(noct_avg_hr, day_median_hr - 5.0) else 2
+        deep_thresh = min(noct_avg_hr - 2.0, avg_hr - 1.0)
+        for sm, sd_v in run:
+            st_code = 3 if sd_v["hr"] <= deep_thresh else 2
             if st_code == 3:
                 deep_m += 5
             else:
@@ -5884,6 +5919,24 @@ def get_two_day_timeline():
             feeling_rows = cur.fetchall()
         except Exception as fe_err:
             print(f"[MIL-SPEC HANDLED FAULT] feeling_entries timeline query: {fe_err}")
+
+        med_adherence_rows = []
+        med_change_rows = []
+        try:
+            cur.execute("""
+                SELECT date_key, state, morning_taken_at, dinner_taken_at, source
+                FROM daily_med_adherence
+                WHERE date_key IN (?, ?)
+            """, (str(yesterday_date), str(today_date)))
+            med_adherence_rows = cur.fetchall()
+            cur.execute("SELECT changes_json FROM user_medications_store WHERE id = 1")
+            chg_r = cur.fetchone()
+            if chg_r and chg_r[0]:
+                parsed_chg = json.loads(chg_r[0])
+                if isinstance(parsed_chg, list):
+                    med_change_rows = parsed_chg
+        except Exception as med_tl_err:
+            print(f"[MIL-SPEC HANDLED FAULT] medication timeline query: {med_tl_err}")
         conn.close()
 
     today_sleep_summary = get_today_sleep_summary(today_date)
@@ -6000,6 +6053,63 @@ def get_two_day_timeline():
         except Exception as fe_parse_err:
             print(f"[MIL-SPEC HANDLED FAULT] feeling_entries parse: {fe_parse_err}")
 
+    med_by_slot = {}
+    for mrow in med_adherence_rows:
+        d_key, _mstate, morn_t, din_t, m_src = mrow
+        day_off = 1 if d_key == str(today_date) else (0 if d_key == str(yesterday_date) else None)
+        if day_off is None:
+            continue
+        for slot_lbl, t_val in (("morning", morn_t), ("dinner", din_t)):
+            t_str = str(t_val or "").strip()
+            m_hm = re.match(r"^(\d{1,2}):(\d{2})$", t_str)
+            if not m_hm:
+                continue
+            hh, mm = int(m_hm.group(1)), int(m_hm.group(2))
+            if not (0 <= hh <= 23 and 0 <= mm <= 59):
+                continue
+            s_key = (day_off, hh, 0 if mm < 30 else 30)
+            lbl = f"{'Morning' if slot_lbl == 'morning' else 'Evening'} Meds Taken ({hh:02d}:{mm:02d})"
+            prev_m = med_by_slot.get(s_key)
+            if prev_m:
+                prev_m["name"] = prev_m["name"] + " + " + lbl
+                prev_m["taken"] = True
+                prev_m["takenAt"] = prev_m.get("takenAt") or f"{hh:02d}:{mm:02d}"
+            else:
+                med_by_slot[s_key] = {
+                    "name": lbl,
+                    "taken": True,
+                    "slot": slot_lbl,
+                    "takenAt": f"{hh:02d}:{mm:02d}",
+                    "source": str(m_src or ""),
+                    "isMedChange": False,
+                }
+    for chg in med_change_rows:
+        try:
+            if not isinstance(chg, dict):
+                continue
+            ts_c = chg.get("timestamp") or chg.get("date") or ""
+            dt_c = _parse_to_local_dt(str(ts_c))
+            if not dt_c:
+                continue
+            day_off = 1 if dt_c.date() == today_date else (0 if dt_c.date() == yesterday_date else None)
+            if day_off is None:
+                continue
+            s_key = (day_off, dt_c.hour, 0 if dt_c.minute < 30 else 30)
+            c_desc = f"{chg.get('name', 'Medication')} ({chg.get('type', 'Change')}: {chg.get('newDose', '')})".strip()
+            existing_m = med_by_slot.get(s_key)
+            if existing_m:
+                existing_m["isMedChange"] = True
+                existing_m["changeNote"] = c_desc
+            else:
+                med_by_slot[s_key] = {
+                    "name": c_desc,
+                    "taken": False,
+                    "isMedChange": True,
+                    "changeNote": c_desc,
+                }
+        except Exception as chg_err:
+            print(f"[MIL-SPEC HANDLED FAULT] med_change_rows timeline parse: {chg_err}")
+
     timeline = []
     for day_off in [0, 1]:
         date_obj = yesterday_date if day_off == 0 else today_date
@@ -6084,8 +6194,8 @@ def get_two_day_timeline():
 
                 slot_step_delta = 0 if (is_future or is_gap) else max(s5_slot, max(0, running_steps - prev_running_steps))
 
-                # Medications are intentionally NOT hardcoded on the server (Prime Directive 4: Medical Data Sanctity)
-                med_obj = None
+                # Real logged medication doses & dated titration changes only (Prime Directive 4: Medical Data Sanctity)
+                med_obj = None if is_future else med_by_slot.get(slot_key)
 
                 # Genuine GLUT4 Ambulatory Walks detected from real 30-min step bursts (zero hardcoded fake times)
                 ex_obj = None
@@ -6456,6 +6566,29 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                     "source": "",
                     "updated_at": "",
                 })
+            return
+
+        if self.path.startswith("/api/meds/daily_history"):
+            with db_lock:
+                conn = sqlite3.connect(DB_PATH)
+                cur = conn.cursor()
+                cur.execute(
+                    "SELECT date_key, state, morning_taken_at, dinner_taken_at, source, updated_at FROM daily_med_adherence ORDER BY date_key DESC LIMIT 30"
+                )
+                rows = cur.fetchall()
+                conn.close()
+            records = [
+                {
+                    "date_key": r[0] or "",
+                    "state": int(r[1] or 0),
+                    "morning_taken_at": r[2] or "",
+                    "dinner_taken_at": r[3] or "",
+                    "source": r[4] or "",
+                    "updated_at": r[5] or "",
+                }
+                for r in rows
+            ]
+            self.send_json_response({"status": "OK", "records": records})
             return
 
         if self.path.startswith("/api/meds/regimen"):
