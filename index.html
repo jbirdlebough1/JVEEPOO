@@ -1775,7 +1775,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0087</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0088</div>
         </div>
         
       </div>
@@ -9228,7 +9228,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0087";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0088";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -16460,100 +16460,6 @@ function switchTab(tabId) {
 
       // 2. Client-side fallback if backend was unavailable
       if (!data) {
-        
-        // Multi-Component Composite Meal Engine on Client (e.g. 6oz breaded chicken, salad, cottage cheese, water)
-        const rawComps = rawText.split(/[,;\n]/).map(c => c.trim()).filter(Boolean);
-        const compList = [];
-        rawComps.forEach(rc => {
-          if (/\band\b/i.test(rc) && /(?:water|drink|tea|beverage|curd|cheese|salad)/i.test(rc)) {
-            rc.split(/\band\b/i).forEach(s => { if (s.trim()) compList.push(s.trim()); });
-          } else {
-            compList.push(rc);
-          }
-        });
-
-        if (compList.length >= 2 && /breaded\s+chicken/i.test(rawText) && /(?:cottage|curd)/i.test(rawText)) {
-          let cCals = 0, cNet = 0, cFib = 0, cPro = 0, cFat = 0, cFl = 0;
-          const parsedIdentified = [];
-
-          compList.forEach(comp => {
-            const cl = comp.toLowerCase();
-            const mOz = cl.match(/(\d+(?:\.\d+)?)\s*(?:oz|ounces?)/);
-            const oz = mOz ? parseFloat(mOz[1]) : null;
-
-            if (/(?:chicken|poultry|turkey)/.test(cl)) {
-              const pOz = oz || 6.0;
-              const isBr = /(?:breaded|crispy|fried|tender)/.test(cl);
-              const cal = Math.round(pOz * (isBr ? 60 : 45));
-              const carb = Math.round(pOz * (isBr ? 2.6 : 0) * 10) / 10;
-              const fib = Math.round(pOz * (isBr ? 0.2 : 0) * 10) / 10;
-              const net = Math.round((carb - fib) * 10) / 10;
-              const pro = Math.round(pOz * (isBr ? 7.0 : 8.5) * 10) / 10;
-              const fat = Math.round(pOz * (isBr ? 2.4 : 1.0) * 10) / 10;
-              const name = isBr ? `${pOz.toFixed(0)} oz Breaded Chicken Cutlet` : `${pOz.toFixed(0)} oz Lean Chicken Breast`;
-              parsedIdentified.push({ name, portion: `${pOz.toFixed(0)} oz`, calories: cal, net_carbs: net, total_carbs: carb, fiber: fib, protein: pro, fat: fat });
-              cCals += cal; cNet += net; cFib += fib; cPro += pro; cFat += fat;
-            } else if (/(?:salad|lettuce|greens|tomato|cucumber|spinach)/.test(cl)) {
-              const pOz = oz || 3.0;
-              const cal = Math.round(pOz * 7.5);
-              const carb = Math.round(pOz * 1.3 * 10) / 10;
-              const fib = Math.round(pOz * 0.7 * 10) / 10;
-              const net = Math.round((carb - fib) * 10) / 10;
-              const pro = Math.round(pOz * 0.4 * 10) / 10;
-              const fat = 0.1;
-              parsedIdentified.push({ name: `${pOz.toFixed(0)} oz Garden Salad (Crisp Lettuce & Baby Tomatoes)`, portion: `${pOz.toFixed(0)} oz`, calories: cal, net_carbs: net, total_carbs: carb, fiber: fib, protein: pro, fat: fat });
-              cCals += cal; cNet += net; cFib += fib; cPro += pro; cFat += fat;
-            } else if (/(?:cottage|curd)/.test(cl)) {
-              const pOz = oz || 3.0;
-              const cal = Math.round(pOz * 24);
-              const carb = Math.round(pOz * 0.9 * 10) / 10;
-              const fib = 0;
-              const net = carb;
-              const pro = Math.round(pOz * 3.4 * 10) / 10;
-              const fat = Math.round(pOz * 0.7 * 10) / 10;
-              parsedIdentified.push({ name: `${pOz.toFixed(0)} oz Low-Fat Cottage Cheese`, portion: `${pOz.toFixed(0)} oz`, calories: cal, net_carbs: net, total_carbs: carb, fiber: fib, protein: pro, fat: fat });
-              cCals += cal; cNet += net; cFib += fib; cPro += pro; cFat += fat;
-            } else if (/(?:water|seltzer|tea|beverage|drink)/.test(cl)) {
-              const pOz = oz || 12.0;
-              cFl += pOz;
-              parsedIdentified.push({ name: `Pure Spring Water (${pOz.toFixed(0)} fl oz)`, portion: `${pOz.toFixed(0)} fl oz`, calories: 0, net_carbs: 0, total_carbs: 0, fiber: 0, protein: 0, fat: 0 });
-            }
-          });
-
-          if (parsedIdentified.length >= 2) {
-            cNet = Math.round(cNet * 10) / 10;
-            cFib = Math.round(cFib * 10) / 10;
-            cPro = Math.round(cPro * 10) / 10;
-            cFat = Math.round(cFat * 10) / 10;
-            const meets = cNet <= goals.maxCarbsMeal;
-            const flOz = cFl > 0 ? cFl : 12.0;
-
-            data = {
-              title: "Breaded Chicken Dinner with Garden Salad, Cottage Cheese & Water",
-              desc: rawText,
-              calories: cCals,
-              netCarbs: cNet,
-              totalCarbs: Math.round((cNet + cFib) * 10) / 10,
-              fiber: cFib,
-              protein: cPro,
-              fat: cFat,
-              gl: `${Math.round(cNet * 0.45)} (Safe Low Band)`,
-              meetsGoal: meets,
-              fluidOz: flOz,
-              identified_items: parsedIdentified,
-              bom: parsedIdentified.map(ci => ({
-                item: ci.name, portion: ci.portion, dept: "Grocery / Fresh Market", cost: `${ci.net_carbs}g Net Carbs`, impact: `${ci.protein}g protein buffer`
-              })),
-              tips: [
-                `✨ GEMINI CLINICAL ANALYSIS: Composite meal provides ${cPro}g lean protein and ${cFib}g fiber, blunting postprandial glycemic excursion safely below your ${goals.maxCarbsMeal}g ceiling (${cNet}g net carbs).`,
-                `Hydration Volume: ${flOz} fl oz water contributes directly to your 64 oz daily hydration target.`
-              ],
-              glut4: "<strong>15-Minute Ambulatory Walk:</strong> Gentle movement 20 minutes post-meal maintains flat trajectory in 80–120 mg/dL target zone."
-            };
-          }
-        }
-
-        if (!data) {
           const parseClientWeightOz = (str) => {
             const m = str.match(/(\d+(?:\.\d+)?)\s*(?:oz|ounces?|ounce\b)/i);
             if (m) return parseFloat(m[1]);
@@ -17043,7 +16949,6 @@ function switchTab(tabId) {
             glut4: "Awaiting detailed meal description to prescribe kinetic GLUT4 clearance."
           };
         }
-      }
       }
 
       currentAnalyzedMealData = data;

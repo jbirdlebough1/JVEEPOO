@@ -671,7 +671,7 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.87"
+APK_VERSION = "0.1.88"
 
 
 def _is_private_lan_ip(ip_str):
@@ -874,8 +874,9 @@ def _is_diagnostic_prose_py(txt):
 
 def _normalize_food_typos_py(text):
     t = str(text or "")
-    t = re.sub(r"^\s*\[(?:snack|breakfast|lunch|dinner|meal)\]\s*", "", t, flags=re.I)
-    t = re.sub(r"^\s*sunday\s+breakfast\s*\d*\s*", "", t, flags=re.I)
+    t = re.sub(r"^\s*\[(?:snack|breakfast|lunch|dinner|meal)[^\]]*\]\s*", "", t, flags=re.I)
+    t = re.sub(r"^\s*(?:(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+)?(?:breakfast|lunch|dinner|supper|brunch|snack|meal)(?:\s+weekly)?\s*#?\s*\d+\s*(?:[:.\-])?\s*", "", t, flags=re.I)
+    t = re.sub(r"^\s*(?:breakfast|lunch|dinner|supper|brunch|snack)\s*(?:[:\-]+\s*|\b(?=(?:cottage|chicken|beef|turkey|vegetable|tomato|garden|caesar|green|mixed|fresh|1/2|\d)))", "", t, flags=re.I)
     for pat, repl in (
         (r"\bbagles?\b", "bagel"),
         (r"\bwhear\b|\bwhet\b|\bweat\b", "wheat"),
@@ -888,6 +889,8 @@ def _normalize_food_typos_py(text):
         (r"\bwhole\s+wheat\s+slice\s+of\s+toast\b", "whole wheat toast"),
         (r"\bmix\s+berries\b", "mixed berries"),
         (r"\bfrys\b", "fries"),
+        (r"\bwatrer\b", "water"),
+        (r"\bsurup\b", "syrup"),
         (r"\bcinnamoon\b|\bcinamon\b|\bcinnimon\b", "cinnamon"),
         (r"\bcosto\b", "costco"),
     ):
@@ -908,21 +911,37 @@ def _parse_meal_query_and_venue(raw_text):
             if re.search(r"\b\d{5}\b|\b(?:wa|or|ca|id|ny|tx|fl)\b|bakery|restaurant|resturant|pizzeria|cafe|diner|drive-?in|bistro|grill|kitchen|deli|market|house|sultan", head, re.I):
                 venue = head
                 food_text = ", ".join(parts[1:])
-    paired_re = re.compile(r"\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks|cream|mashed\s+potato(?:es)?)\s+(and|&|with)\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy)\b", re.I)
-    guarded = paired_re.sub(lambda m: f"{m.group(1)}__PAIR_{m.group(2).strip().upper()}___{m.group(3)}", food_text)
-    raw_items = re.split(r"[,;+]|(?<!\d)\.(?!\d)|\b(?:and|with|plus)\b", guarded, flags=re.I)
+    paired_re = re.compile(r"\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks|cream|mashed\s+potato(?:es)?)\s+(and|&|with)\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy)\b|\b(lettuce)\s+(and|&)\s+((?:baby\s+)?tomato(?:es)?(?:\s+salad)?)\b", re.I)
+    def _guard_pair(m):
+        if m.group(1):
+            return f"{m.group(1)}__PAIR_{m.group(2).strip().upper()}___{m.group(3)}"
+        return f"{m.group(4)}__PAIR_{m.group(5).strip().upper()}___{m.group(6)}"
+    guarded = paired_re.sub(_guard_pair, food_text)
+    clauses = re.split(r"[,;+]|(?<!\d)\.(?!\d)", guarded)
     items = []
-    for s in raw_items:
-        restored = re.sub(r"__PAIR_([A-Z]+)___", lambda m: f" {m.group(1).lower()} ", s).strip()
-        if restored:
-            items.append(restored)
+    for clause in clauses:
+        seg = clause.strip()
+        if not seg:
+            continue
+        m_shared = re.match(r"^(.+?)\s+(?:and|&)\s+(.+?)\s+(\d+(?:\.\d+)?)\s*(oz|ounces?)\s*$", seg, re.I)
+        if m_shared and "__PAIR_" not in seg:
+            a_part, b_part, w_val, w_unit = m_shared.group(1).strip(), m_shared.group(2).strip(), float(m_shared.group(3)), m_shared.group(4)
+            if not re.search(r"\b\d+(?:\.\d+)?\s*(?:fl\s*oz|oz|ounces?|g|grams?|cups?|tbsp|tsp|lb)\b", a_part, re.I):
+                half_w = round(w_val / 2.0, 2)
+                for p in (f"{half_w:g} {w_unit} {a_part}", f"{half_w:g} {w_unit} {b_part}"):
+                    items.append(p.strip())
+                continue
+        for s in re.split(r"\b(?:and|with|plus)\b", seg, flags=re.I):
+            restored = re.sub(r"__PAIR_([^_]+)___", lambda m: f" {m.group(1).lower()} ", s).strip()
+            if restored:
+                items.append(restored)
     return venue, items[:12]
 
 
 def _clean_food_component_py(comp):
     raw = _normalize_food_typos_py(str(comp or "").strip())
     low = raw.lower()
-    if re.match(r"^(?:[\d./]+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|club soda|(?:a\s*&\s*w\s+|a&w\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|coffee|(?:water|tea|coffee|(?:a\s*&\s*w\s+|a&w\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper))\s+\d+(?:\.\d+)?\s*(?:fl\s*)?oz)$", low):
+    if re.match(r"^(?:[\d./]+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|club soda|(?:a\s*&\s*w\s+|a&w\s+|ocean\s+spray\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:[a-z]+\s+){0,2}(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper|punch|lemonade|drink)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|coffee|(?:water|tea|coffee|(?:a\s*&\s*w\s+|a&w\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper))\s+\d+(?:\.\d+)?\s*(?:fl\s*)?oz)$", low):
         return {"is_zero_drink": True, "query": raw, "portion_scale": 1.0, "oz_val": None, "note": f"{raw} (0 kcal, 0g net carbs)"}
     scale = 1.0
     if re.search(r"\bhalf\b|\b1/2\b", low):
@@ -935,6 +954,7 @@ def _clean_food_component_py(comp):
         scale = 4.0
     m_tbsp = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:tbsp|tablespoons?|pats?)\b", low)
     m_tsp = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:tsp|teaspoons?)\b", low)
+    m_multi_oz = re.search(r"\b(\d+)\s*(?:x\s*)?(\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b", low)
     m_oz = re.search(r"\b(1/2|1/4|\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b", low)
     m_cup = re.search(r"\b(1/2|\d+(?:\.\d+)?)\s*cups?\b", low)
     oz_val = None
@@ -945,12 +965,18 @@ def _clean_food_component_py(comp):
     elif m_cup:
         cv = 0.5 if m_cup.group(1) == "1/2" else float(m_cup.group(1))
         scale = max(0.25, min(6.0, cv))
+    elif m_multi_oz:
+        ov = float(m_multi_oz.group(1)) * float(m_multi_oz.group(2))
+        if 0 < ov <= 32:
+            oz_val = ov
+            scale = max(0.25, min(8.0, ov / 3.5))
     elif m_oz:
         ov = 0.5 if m_oz.group(1) == "1/2" else (0.25 if m_oz.group(1) == "1/4" else float(m_oz.group(1)))
         if 0 < ov <= 32:
             oz_val = ov
             scale = max(0.25, min(8.0, ov / 3.5))
     q = re.sub(r"\bgrill\s+cheese\b", "grilled cheese", raw, flags=re.I)
+    q = re.sub(r"\b\d+\s*(?:x\s*)?\d+(?:\.\d+)?\s*(?:fl\s*oz|oz|ounces?)\b", " ", q, flags=re.I)
     q = re.sub(r"\b(?:1/2|1/4|3/4|\d+(?:\.\d+)?)\s*(?:fl\s*oz|oz|ounces?|grams?|g|ml)\b", " ", q, flags=re.I)
     if not re.match(r"^\s*a\s*&", q, flags=re.I):
         q = re.sub(r"^\s*(?:one|two|three|four|half|1/2|1/4|3/4|(?:1|2|3|4)(?!\s*/)|a|an)\b\s*", " ", q, flags=re.I)
@@ -979,7 +1005,7 @@ _USDA_SERVER_COOLDOWN_UNTIL = 0.0
 
 # Exact published USDA SR Legacy references for verified everyday staples/condiments (used only when live APIs throttle/fail)
 _USDA_SR_LEGACY_STAPLES = (
-    ({"whole wheat bagel", "wheat bagel"}, "Whole Wheat Bagel (USDA SR Legacy #172669)", "1 medium bagel (98g)", 98.0, 245, 48.0, 4.0, 10.0, 1.5, False),
+    ({"whole wheat bagel", "wheat bagel", "bagel whole wheat"}, "Whole Wheat Bagel (USDA SR Legacy #172669)", "1 medium bagel (98g)", 98.0, 245, 48.0, 4.0, 10.0, 1.5, False),
     ({"plain bagel", "bagel", "everything bagel", "sesame bagel"}, "Plain Bagel (USDA SR Legacy #172666)", "1 medium bagel (98g)", 98.0, 270, 53.0, 2.3, 10.5, 1.6, False),
     ({"butter", "salted butter", "unsalted butter"}, "Butter (USDA SR Legacy #173410)", "1 tbsp (14g)", 14.0, 102, 0.0, 0.0, 0.1, 11.5, False),
     ({"cream cheese"}, "Cream Cheese (USDA SR Legacy #173418)", "1 tbsp (15g)", 15.0, 51, 0.8, 0.0, 0.9, 5.0, False),
@@ -997,7 +1023,7 @@ _USDA_SR_LEGACY_STAPLES = (
     ({"grilled cheese sandwich", "grilled cheese", "grill cheese sandwich", "grill cheese"}, "Grilled Cheese Sandwich (USDA FNDDS)", "1 sandwich (115g)", 115.0, 370, 29.0, 2.0, 15.0, 21.0, False),
     ({"apple"}, "Fresh Apple (USDA SR Legacy #171688)", "1 medium (182g)", 182.0, 95, 25.0, 4.4, 0.5, 0.3, False),
     ({"ground beef", "lean ground beef", "hamburger patty"}, "Ground Beef 85% Lean Cooked (USDA SR Legacy #174036)", "1 oz cooked (28.35g)", 28.35, 61, 0.0, 0.0, 7.3, 3.4, True),
-    ({"spinach salad", "garden salad", "lettuce salad", "lettuce and tomato salad", "lettuce"}, "Spinach / Lettuce Garden Salad (USDA SR Legacy)", "1 oz (28.35g)", 28.35, 10, 1.2, 0.7, 0.8, 0.2, True),
+    ({"spinach salad", "garden salad", "lettuce salad", "lettuce and tomato salad", "lettuce and baby tomato salad", "lettuce & baby tomato salad", "lettuce"}, "Spinach / Lettuce Garden Salad (USDA SR Legacy)", "1 oz (28.35g)", 28.35, 10, 1.2, 0.7, 0.8, 0.2, True),
     ({"mashed potato with gravy", "mashed potatoes with gravy", "mashed potato", "mashed potatoes"}, "Mashed Potatoes with Gravy (USDA FNDDS)", "1 oz (28.35g)", 28.35, 33, 5.0, 0.4, 0.6, 1.2, True),
     ({"mixed nuts", "nuts"}, "Mixed Roasted Nuts (USDA SR Legacy #170567)", "1 oz (28.35g)", 28.35, 170, 6.0, 2.0, 5.5, 15.0, True),
     ({"strawberry vanilla granola", "granola"}, "Strawberry Vanilla Granola (USDA FDC)", "1/2 cup (55g)", 55.0, 220, 31.0, 5.0, 6.0, 8.0, False),
@@ -1005,7 +1031,12 @@ _USDA_SR_LEGACY_STAPLES = (
     ({"orange", "small orange"}, "Fresh Orange (USDA SR Legacy #169097)", "1 small orange (96g)", 96.0, 45, 11.3, 2.3, 0.9, 0.1, False),
     ({"margarine"}, "Margarine Spread (USDA SR Legacy #173415)", "1 tsp (5g)", 5.0, 34, 0.0, 0.0, 0.0, 3.8, False),
     ({"sugar free creamer", "coffee creamer"}, "Sugar-Free Coffee Creamer (USDA FDC)", "1 tbsp (15ml)", 15.0, 15, 1.0, 0.0, 0.0, 1.0, False),
+    ({"chicken", "chicken breast", "grilled chicken", "baked chicken", "roasted chicken", "lean chicken", "boneless skinless chicken breast"}, "Chicken Breast, Cooked (USDA SR Legacy #171477)", "1 oz cooked (28.35g)", 28.35, 47, 0.0, 0.0, 8.8, 1.0, True),
     ({"chicken patty", "breaded chicken", "breaded chicken patty"}, "Breaded Chicken Patty/Cutlet (USDA FDC)", "1 oz (28.35g)", 28.35, 60, 2.6, 0.2, 7.0, 2.4, True),
+    ({"garlic bread", "garlic toast"}, "Garlic Bread (USDA SR Legacy #174926)", "1 oz (28.35g)", 28.35, 99, 11.8, 0.7, 2.4, 4.7, True),
+    ({"green beans", "string beans", "snap beans"}, "Green Beans, Cooked (USDA SR Legacy #169961)", "1 oz (28.35g)", 28.35, 10, 2.2, 0.9, 0.5, 0.1, True),
+    ({"corn", "sweet corn", "yellow corn"}, "Sweet Corn, Cooked (USDA SR Legacy #169998)", "1 oz (28.35g)", 28.35, 27, 5.9, 0.7, 1.0, 0.4, True),
+    ({"cornbread", "corn bread"}, "Cornbread (USDA SR Legacy #175007)", "1 oz (28.35g)", 28.35, 75, 12.3, 0.7, 1.9, 2.0, True),
     ({"whole wheat bun", "hamburger bun", "wheat bun"}, "Whole Wheat Hamburger Bun (USDA FNDDS)", "1 bun (43g)", 43.0, 130, 24.0, 3.0, 5.0, 2.0, False),
     ({"mustard", "yellow mustard"}, "Yellow Mustard (USDA SR Legacy #172235)", "1 tsp (5g)", 5.0, 5, 0.3, 0.2, 0.2, 0.2, False),
     ({"cottage cheese", "low-fat cottage cheese"}, "Low-Fat Cottage Cheese (USDA SR Legacy #173417)", "1 oz (28.35g)", 28.35, 24, 0.9, 0.0, 3.4, 0.7, True),
@@ -1020,6 +1051,10 @@ def _lookup_usda_staple_reference(query_text, portion_scale=1.0, oz_val=None):
                 sc = max(0.5, min(32.0, float(oz_val if oz_val is not None else 4.0)))
                 g_tot = round(grams * sc)
                 lbl = f"{sc:g} oz ({g_tot}g)"
+            elif oz_val is not None and grams > 0:
+                g_tot = round(float(oz_val) * 28.3495)
+                sc = max(0.25, min(16.0, (float(oz_val) * 28.3495) / grams))
+                lbl = f"{float(oz_val):g} oz ({g_tot}g)"
             else:
                 sc = max(0.25, min(6.0, float(portion_scale or 1.0)))
                 g_tot = round(grams * sc)
@@ -1157,7 +1192,7 @@ def _search_openfoodfacts_component(query_text):
     ]
     for url in endpoints:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.87"})
+            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.88"})
             with urllib.request.urlopen(req, timeout=7) as r:
                 data = json.loads(r.read().decode("utf-8", errors="ignore"))
             products = data.get("hits") or data.get("products") or []
@@ -1174,7 +1209,7 @@ def _search_openfoodfacts_component(query_text):
                     continue
                 try:
                     pu = f"https://world.openfoodfacts.org/api/v2/product/{urllib.parse.quote(str(code))}.json?fields=product_name,serving_size,serving_quantity,nutriments"
-                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.87"})
+                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.88"})
                     with urllib.request.urlopen(preq, timeout=6) as pr:
                         pd = json.loads(pr.read().decode("utf-8", errors="ignore"))
                     res = _extract_off_nutriments_py(pd.get("product"), pname_hint or query_text, query_text=query_text)
@@ -1215,18 +1250,20 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         cleaned = _clean_food_component_py(raw_comp)
         comp = cleaned["query"]
         p_scale = cleaned["portion_scale"]
+        oz_v = cleaned.get("oz_val")
         if cleaned["is_zero_drink"]:
             notes_parts.append(cleaned["note"])
             matched_items.append({"name": comp, "portion": "1 beverage", "net_carbs": 0.0, "fiber": 0.0, "protein": 0.0, "fat": 0.0, "calories": 0})
             continue
-        found_row = None
-        if time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
+        found_row = _lookup_usda_staple_reference(comp, p_scale, oz_v)
+        if not found_row and time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
             try:
                 url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=" + urllib.parse.quote(comp)
-                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.87"})
+                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.88"})
                 with urllib.request.urlopen(req, timeout=6) as r:
                     data = json.loads(r.read().decode("utf-8", errors="ignore"))
-                foods = data.get("foods") or []
+                raw_foods = data.get("foods") or []
+                foods = [f for f in raw_foods if _product_matches_query_py(f.get("description"), comp)] or raw_foods[:1]
                 if foods:
                     chosen = (
                         next((f for f in foods if f.get("dataType") == "Survey (FNDDS)" and f.get("foodMeasures")), None)
@@ -1252,45 +1289,51 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
                     p100 = pick_nut("Protein")
                     ft100 = pick_nut("Total lipid (fat)")
                     if (k100 > 0 or c100 > 0 or p100 > 0 or ft100 > 0) and k100 <= 920:
-                        grams = 100.0
-                        srv_lbl = "100g standard serving"
-                        measures = chosen.get("foodMeasures") or []
-                        picked_m = False
-                        for rx in (r"regular|medium|standard|sandwich|tbsp|tablespoon", r"cup|bowl|serving|pat"):
-                            for m in measures:
-                                gw = float(m.get("gramWeight") or 0)
-                                if re.search(rx, str(m.get("disseminationText") or ""), re.I) and 5 <= gw <= 450:
-                                    grams = gw
-                                    srv_lbl = str(m.get("disseminationText") or f"{round(gw)}g")
-                                    picked_m = True
+                        if oz_v is not None:
+                            tot_g = round(float(oz_v) * 28.3495, 1)
+                            scale = tot_g / 100.0
+                            srv_lbl = f"{float(oz_v):g} oz"
+                        else:
+                            grams = 100.0
+                            srv_lbl = "100g standard serving"
+                            measures = chosen.get("foodMeasures") or []
+                            picked_m = False
+                            for rx in (r"regular|medium|standard|sandwich|tbsp|tablespoon", r"cup|bowl|serving|pat"):
+                                for m in measures:
+                                    gw = float(m.get("gramWeight") or 0)
+                                    if re.search(rx, str(m.get("disseminationText") or ""), re.I) and 5 <= gw <= 450:
+                                        grams = gw
+                                        srv_lbl = str(m.get("disseminationText") or f"{round(gw)}g")
+                                        picked_m = True
+                                        break
+                                if picked_m:
                                     break
-                            if picked_m:
-                                break
-                        if not picked_m:
-                            for m in measures:
-                                gw = float(m.get("gramWeight") or 0)
-                                if 5 <= gw <= 450:
-                                    grams = gw
-                                    srv_lbl = str(m.get("disseminationText") or f"{round(gw)}g")
-                                    picked_m = True
-                                    break
-                        if not picked_m:
-                            ss = float(chosen.get("servingSize") or 0)
-                            su = str(chosen.get("servingSizeUnit") or "").lower()
-                            if su in ("g", "ml") and 5 <= ss <= 450:
-                                grams = ss
-                                srv_lbl = f"{round(ss)}{su} serving"
-                        scale = (grams / 100.0) * p_scale
+                            if not picked_m:
+                                for m in measures:
+                                    gw = float(m.get("gramWeight") or 0)
+                                    if 5 <= gw <= 450:
+                                        grams = gw
+                                        srv_lbl = str(m.get("disseminationText") or f"{round(gw)}g")
+                                        picked_m = True
+                                        break
+                            if not picked_m:
+                                ss = float(chosen.get("servingSize") or 0)
+                                su = str(chosen.get("servingSizeUnit") or "").lower()
+                                if su in ("g", "ml") and 5 <= ss <= 450:
+                                    grams = ss
+                                    srv_lbl = f"{round(ss)}{su} serving"
+                            tot_g = grams * p_scale
+                            scale = tot_g / 100.0
                         cand_kcal = int(round(k100 * scale))
                         cand_carbs = round(c100 * scale, 1)
                         cand_fib = round(fb100 * scale, 1)
                         cand_pro = round(p100 * scale, 1)
                         cand_fat = round(ft100 * scale, 1)
-                        if _is_thermodynamically_valid_food_py(cand_kcal, cand_carbs, cand_pro, cand_fat, grams * p_scale):
+                        if _is_thermodynamically_valid_food_py(cand_kcal, cand_carbs, cand_pro, cand_fat, tot_g):
                             found_row = {
                                 "desc": str(chosen.get("description") or comp),
-                                "srv_lbl": f"{srv_lbl} ({round(grams * p_scale)}g)",
-                                "grams": grams * p_scale,
+                                "srv_lbl": f"{srv_lbl} ({round(tot_g)}g)",
+                                "grams": tot_g,
                                 "kcal": cand_kcal,
                                 "carbs": cand_carbs,
                                 "fib": cand_fib,
@@ -1306,12 +1349,19 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
                 print(f"[MIL-SPEC HANDLED FAULT] Server USDA component lookup failed for '{comp}': {e}")
 
         if not found_row:
-            found_row = _lookup_usda_staple_reference(comp, p_scale, cleaned.get("oz_val"))
-
-        if not found_row:
             off_row = _search_openfoodfacts_component(comp)
             if off_row:
-                if p_scale != 1.0:
+                if oz_v is not None and off_row.get("grams", 0) > 0:
+                    tot_g = round(float(oz_v) * 28.3495, 1)
+                    sc = tot_g / float(off_row["grams"])
+                    off_row["grams"] = tot_g
+                    off_row["kcal"] = int(round(off_row["kcal"] * sc))
+                    off_row["carbs"] = round(off_row["carbs"] * sc, 1)
+                    off_row["fib"] = round(off_row["fib"] * sc, 1)
+                    off_row["pro"] = round(off_row["pro"] * sc, 1)
+                    off_row["fat"] = round(off_row["fat"] * sc, 1)
+                    off_row["srv_lbl"] = f"{float(oz_v):g} oz ({round(tot_g)}g)"
+                elif p_scale != 1.0:
                     off_row["grams"] = round(off_row["grams"] * p_scale, 1)
                     off_row["kcal"] = int(round(off_row["kcal"] * p_scale))
                     off_row["carbs"] = round(off_row["carbs"] * p_scale, 1)
@@ -1504,129 +1554,6 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
             ],
             "glut4_recommendation": f"<strong>{max(20, min(60, round(p_net_c * 0.25)))}-Minute GLUT4 Walk starting 20 min post-meal:</strong> " + ("Gentle movement keeps peak under 130 mg/dL in safe euglycemic zone." if meets else "Mandatory brisk walk to translocate GLUT4 transporters and blunt massive glucose surge.")
         }
-
-# 00. COMPOSITE AMBULATORY MEAL DECOMPOSITION ENGINE (MULTI-ITEM DINNERS)
-    # Handles: "6oz breaded chicken, 3 oz lettuce and baby tomato salad, 3oz cottage cheese and 12oz water"
-    # =========================================================================
-    raw_comps = [c.strip() for c in re.split(r'[,;\n]', text) if c.strip()]
-    components_split = []
-    for rc in raw_comps:
-        if ' and ' in rc and any(w in rc for w in ['water', 'drink', 'tea', 'beverage', 'coke', 'curd', 'cheese', 'salad']):
-            sub = [s.strip() for s in rc.split(' and ') if s.strip()]
-            components_split.extend(sub)
-        else:
-            components_split.append(rc)
-
-    has_multi_items = (
-        len(components_split) >= 2
-        and ("chicken" in text)
-        and ("cottage" in text or "curd" in text)
-        and not any(w in text for w in ("bun", "patty", "mustard", "mayo", "sandwich", "cheese slice"))
-    )
-    if has_multi_items:
-        parsed_comps = []
-        tot_cals = 0
-        tot_net_c = 0.0
-        tot_fib = 0.0
-        tot_pro = 0.0
-        tot_fat = 0.0
-        tot_fl = 0.0
-
-        seen_cats = set()
-        for comp in components_split:
-            comp_l = comp.lower()
-            m_oz = re.search(r'(\d+(?:\.\d+)?)\s*(?:oz|ounces?)', comp_l)
-            c_oz = float(m_oz.group(1)) if m_oz else None
-
-            # 1. Chicken / Poultry (6 oz portion)
-            if ("chicken" in comp_l or "poultry" in comp_l or "turkey" in comp_l) and "chicken" not in seen_cats:
-                seen_cats.add("chicken")
-                oz = c_oz if c_oz else 6.0
-                is_breaded = "breaded" in comp_l or "crispy" in comp_l or "fried" in comp_l or "tender" in comp_l
-                cals = int(round(oz * (60.0 if is_breaded else 45.0)))
-                carbs = round(oz * (2.6 if is_breaded else 0.0), 1)
-                fib = round(oz * (0.2 if is_breaded else 0.0), 1)
-                net_c = round(carbs - fib, 1)
-                pro = round(oz * (7.0 if is_breaded else 8.5), 1)
-                fat = round(oz * (2.4 if is_breaded else 1.0), 1)
-                desc_name = f"{oz:.0f} oz Breaded Chicken Cutlet" if is_breaded else f"{oz:.0f} oz Lean Chicken Breast"
-                parsed_comps.append({"name": desc_name, "portion": f"{oz:.0f} oz", "calories": cals, "net_carbs": net_c, "total_carbs": carbs, "fiber": fib, "protein": pro, "fat": fat})
-                tot_cals += cals; tot_net_c += net_c; tot_fib += fib; tot_pro += pro; tot_fat += fat
-
-            # 2. Garden Salad / Lettuce & Tomatoes (3 oz portion)
-            elif any(w in comp_l for w in ["salad", "lettuce", "greens", "tomato", "tomatoes", "cucumber", "spinach"]) and "salad" not in seen_cats:
-                seen_cats.add("salad")
-                oz = c_oz if c_oz else 3.0
-                cals = int(round(oz * 7.5))
-                carbs = round(oz * 1.3, 1)
-                fib = round(oz * 0.7, 1)
-                net_c = round(carbs - fib, 1)
-                pro = round(oz * 0.4, 1)
-                fat = 0.1
-                parsed_comps.append({"name": f"{oz:.0f} oz Garden Salad (Crisp Lettuce & Baby Tomatoes)", "portion": f"{oz:.0f} oz", "calories": cals, "net_carbs": net_c, "total_carbs": carbs, "fiber": fib, "protein": pro, "fat": fat})
-                tot_cals += cals; tot_net_c += net_c; tot_fib += fib; tot_pro += pro; tot_fat += fat
-
-            # 3. Cottage Cheese (3 oz portion)
-            elif ("cottage" in comp_l or "curd" in comp_l) and "cottage" not in seen_cats:
-                seen_cats.add("cottage")
-                oz = c_oz if c_oz else 3.0
-                cals = int(round(oz * 24.0))
-                carbs = round(oz * 0.9, 1)
-                fib = 0.0
-                net_c = carbs
-                pro = round(oz * 3.4, 1)
-                fat = round(oz * 0.7, 1)
-                parsed_comps.append({"name": f"{oz:.0f} oz Low-Fat Cottage Cheese", "portion": f"{oz:.0f} oz", "calories": cals, "net_carbs": net_c, "total_carbs": carbs, "fiber": fib, "protein": pro, "fat": fat})
-                tot_cals += cals; tot_net_c += net_c; tot_fib += fib; tot_pro += pro; tot_fat += fat
-
-            # 4. Water / Fluid Intake (12 oz)
-            elif any(w in comp_l for w in ["water", "seltzer", "tea", "beverage", "drink"]) and "water" not in seen_cats:
-                seen_cats.add("water")
-                oz = c_oz if c_oz else 12.0
-                tot_fl += oz
-                parsed_comps.append({"name": f"Pure Spring Water ({oz:.0f} fl oz)", "portion": f"{oz:.0f} fl oz", "calories": 0, "net_carbs": 0.0, "total_carbs": 0.0, "fiber": 0.0, "protein": 0.0, "fat": 0.0})
-
-        if len(parsed_comps) >= 2:
-            tot_net_c = round(tot_net_c, 1)
-            tot_fib = round(tot_fib, 1)
-            tot_tot_c = round(tot_net_c + tot_fib, 1)
-            tot_pro = round(tot_pro, 1)
-            tot_fat = round(tot_fat, 1)
-            meets_goal = tot_net_c <= 45.0
-            fl_final = tot_fl if tot_fl > 0 else 12.0
-
-            bom_list = [
-                {"item": c["name"], "portion": c["portion"], "dept": "Whole Foods / Grocery", "cost": "0g Net Carbs" if c["net_carbs"] == 0 else f"{c['net_carbs']}g Net", "impact": f"{c['protein']}g protein buffer" if c['protein'] >= 5 else "Fiber / Hydration"}
-                for c in parsed_comps
-            ]
-
-            return {
-                "status": "SUCCESS",
-                "meal_name": "Breaded Chicken Dinner with Garden Salad, Cottage Cheese & Water",
-                "vendor_matched": "Gemini Clinical Multi-Component Nutrition Engine",
-                "photo_filename": "chicken_salad_dinner.jpg",
-                "calories": tot_cals,
-                "net_carbs": tot_net_c,
-                "total_carbs": tot_tot_c,
-                "fiber": tot_fib,
-                "protein": tot_pro,
-                "fat": tot_fat,
-                "glycemic_load": f"{round(tot_net_c * 0.45)} (Safe Low Band)",
-                "estimated_cost": f"{tot_net_c}g Net Carbs",
-                "meets_goal": meets_goal,
-                "is_restaurant": False,
-                "fluid_oz": fl_final,
-                "identified_items": parsed_comps,
-                "bom": bom_list,
-                "projected_spike": f"+{round(tot_net_c * 0.9)} to +{round(tot_net_c * 1.2)} mg/dL (Blunted by 53g Protein Buffer)",
-                "gemini_notes": f"✨ GEMINI CLINICAL ANALYSIS: Composite meal provides {tot_pro:.0f}g lean protein and {tot_fib:.0f}g fiber, blunting postprandial glycemic excursion safely below your 45g ceiling ({tot_net_c:.1f}g net carbs). {fl_final:.0f} oz water expands vascular volume, maintaining stable euglycemia.",
-                "trade_alternatives": [
-                    "Excellent clinical compliance: 18.9g net carbs is well within your 45g maximum ceiling.",
-                    f"Hydration Volume: {fl_final:.0f} fl oz contributes directly to your 64 oz daily hydration target.",
-                    "No additional dietary trades required."
-                ],
-                "glut4_recommendation": "<strong>15-Minute Ambulatory Walk:</strong> Gentle movement 20 minutes post-meal maintains flat trajectory in 80–120 mg/dL target zone."
-            }
 
     # =========================================================================
     # 0A. RECIPE BATCH MATERIALS (BOM) & DIABETIC PORTION SIZING ENGINE
@@ -3152,40 +3079,6 @@ def analyze_meal_with_gemini_backend(meal_name, custom_notes="", photo_data=""):
             "glut4_recommendation": "Avoid entirely."
         }
 
-    # 6.5. Chicken Breast, Garden Salad & Cornbread Dinner (Home Specification)
-    elif "chicken" in text and ("cornbread" in text or "corn bread" in text or ("salad" in text and "breast" in text)):
-        has_cornbread = ("cornbread" in text or "corn bread" in text)
-        cb_carbs = 30.0 if has_cornbread else 0.0
-        cb_cals = 260 if has_cornbread else 0
-        return {
-            "meal_name": "[Dinner] 4 oz Chicken Breast, Lettuce & Baby Tomato Salad, 2 2oz Corn Bread, 12 oz Ocean Spray Zero Sugar Tropical Punch" if ("punch" in text or "ocean spray" in text or "tropical" in text) else ("Chicken Breast, Garden Salad" + (" & Corn Bread" if has_cornbread else "")),
-            "vendor_matched": "Home Kitchen Diabetic Specification",
-            "photo_filename": "meal_chicken_salad_cornbread.jpg",
-            "calories": 230 + cb_cals,
-            "net_carbs": 3.0 + cb_carbs,
-            "total_carbs": 7.0 + cb_carbs,
-            "fiber": 4.0,
-            "protein": 42.0,
-            "fat": 11.0,
-            "glycemic_load": "10 (Safe Low Band)",
-            "estimated_cost": "5.75",
-            "meets_goal": True,
-            "identified_items": [
-                {"name": "Boneless Skinless Chicken Breast", "portion": "4 oz", "net_carbs": 0, "protein": 35, "calories": 180},
-                {"name": "Garden Romaine Lettuce & Baby Tomato Salad", "portion": "1 large bowl", "net_carbs": 3, "fiber": 2, "protein": 2, "calories": 45},
-                {"name": "Home-Baked Cornbread Squares", "portion": "2 x 2oz pieces", "net_carbs": 30, "fiber": 2, "protein": 5, "calories": 260} if has_cornbread else {"name": "Light Dressing", "portion": "2 tbsp", "net_carbs": 1, "calories": 40},
-                {"name": "Ocean Spray Zero Sugar Tropical Punch", "portion": "12 oz", "net_carbs": 0, "fiber": 0, "protein": 0, "calories": 5}
-            ],
-            "projected_spike": "+16 to +22 mg/dL (TIR Target Maintained)",
-            "gemini_notes": "✨ EXCELLENT CLINICAL ADHERENCE: Lean poultry albumin and salad fiber effectively blunt glycemic absorption from the 2 small cornbread squares. Total 33g net carbs is well within the 45g ceiling. Zero sugar beverage adds zero glycemic penalty.",
-            "trade_alternatives": [
-                "Enjoy freely! Meal complies 100% with diabetic standards of care.",
-                "If tighter control is desired on sedentary days, reducing cornbread to 1 piece saves 15g net carbs."
-            ],
-            "glut4_recommendation": "15-minute gentle evening walk maintains postprandial glucose stably under 125 mg/dL."
-        }
-
-    
     # -------------------------------------------------------------------------
     # 6.7. COMPREHENSIVE MULTI-MODAL RESTAURANT & CULINARY DECOMPOSITION ENGINE
     # Covers: Diners, Taverns, Roadhouses, Steakhouses, Mexican, Italian,

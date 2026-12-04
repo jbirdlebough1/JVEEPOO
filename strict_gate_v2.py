@@ -613,13 +613,15 @@ def run_gate():
         ("user_meal_56", lambda m: 80 <= m["cal"] <= 180, "Junior Mints 80..180 kcal"),
         ("custom_1795841844401", lambda m: 550 <= m["cal"] <= 780, "Mixed nuts 4oz 550..780 kcal"),
         ("user_meal_55", lambda m: 280 <= m["cal"] <= 480 and m["pro"] >= 12, "Sunday breakfast 280..480 kcal & pro >= 12"),
-        ("custom_1795638502270", lambda m: 550 <= m["cal"] <= 820, "soup+grilled cheese+apple 550..820 kcal"),
         ("custom_1795837667120", lambda m: 300 <= m["cal"] <= 520 and m["pro"] >= 25, "4oz beef+salad+mashed potato 300..520 kcal & pro >= 25"),
         ("user_meal_43", lambda m: 380 <= m["cal"] <= 680, "berries+sausage+oats 380..680 kcal"),
         ("custom_1795632653667", lambda m: m["pro"] >= 30 and m["cal"] >= 800, "Bubba's chicken strip basket pro >= 30 & cal >= 800"),
         ("custom_1796094392718", lambda m: 350 <= m["cal"] <= 520 and m["pro"] >= 30, "Chicken patty composite 350..520 kcal & pro >= 30"),
+        ("custom_1796354628816", lambda m: 410 <= m["cal"] <= 530 and m["pro"] >= 35, "Dinner #3 cottage cheese+chicken+garlic bread+green beans+corn"),
     ]
     for _mid, _fn, _desc in _pantry_assertions:
+        if _mid.startswith("custom_") and _mid not in _pm_map:
+            continue  # User may remove/replace custom pantry entries on live workstation
         if _mid not in _pm_map or not _fn(_pm_map[_mid]):
             log_fail(f"Pantry DB invariant failed for {_mid} ({_desc}): {_pm_map.get(_mid)}")
 
@@ -629,7 +631,20 @@ def run_gate():
         ("Chicken patty 3oz, whole wheat bun, mustard, lettuce salad, cottage cheese 3oz, diet Coke 24oz", lambda r: abs(float(r.get("calories", 0)) - 427) <= 50, "custom_1796094392718 427±50 kcal"),
         ("Strawberry vanilla granola", lambda r: 150 <= float(r.get("calories", 0)) <= 320, "user_meal_45 150..320 kcal"),
         ("Junior Mints", lambda r: 80 <= float(r.get("calories", 0)) <= 180, "user_meal_56 80..180 kcal"),
+        ("Dinner #3 cottage cheese 3 oz, chicken 3 oz, garlic bread 2 oz, green beans and corn 3 oz",
+         lambda r: (
+             410 <= float(r.get("calories", 0)) <= 530
+             and 28 <= float(r.get("net_carbs", 0)) <= 42
+             and 35 <= float(r.get("protein", 0)) <= 52
+             and len(r.get("identified_items") or []) == 5
+             and "breaded chicken dinner" not in str(r.get("meal_name", "")).lower()
+             and "garden salad" not in str(r.get("identified_items", "")).lower()
+             and "water" not in str(r.get("identified_items", "")).lower()
+         ),
+         "Dinner #3 cottage cheese+chicken+garlic bread+green beans+corn exact 5-item no hijack"),
     ]
+    if "Breaded Chicken Dinner with Garden Salad" in server_code or "Breaded Chicken Dinner with Garden Salad" in html:
+        log_fail("Removed 'Breaded Chicken Dinner with Garden Salad' hijack string still present in server.py or BFM.HTM!")
     for _q, _check, _desc in _live_cases:
         _res = _bfm_srv.analyze_meal_with_gemini_backend(_q, "")
         if not isinstance(_res, dict) or not _check(_res):

@@ -1374,8 +1374,9 @@
 
     function _normalizeCellFoodTypos(text) {
       return String(text || '')
-        .replace(/^\s*\[(?:snack|breakfast|lunch|dinner|meal)\]\s*/i, '')
-        .replace(/^\s*sunday\s+breakfast\s*\d*\s*/i, '')
+        .replace(/^\s*\[(?:snack|breakfast|lunch|dinner|meal)[^\]]*\]\s*/i, '')
+        .replace(/^\s*(?:(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+)?(?:breakfast|lunch|dinner|supper|brunch|snack|meal)(?:\s+weekly)?\s*#?\s*\d+\s*(?:[:.\-])?\s*/i, '')
+        .replace(/^\s*(?:breakfast|lunch|dinner|supper|brunch|snack)\s*(?:[:\-]+\s*|\b(?=(?:cottage|chicken|beef|turkey|vegetable|tomato|garden|caesar|green|mixed|fresh|1\/2|\d)))/i, '')
         .replace(/\bbagles?\b/gi, 'bagel')
         .replace(/\bwhear\b|\bwhet\b|\bweat\b/gi, 'wheat')
         .replace(/\bbuter\b|\bbuttr\b/gi, 'butter')
@@ -1387,6 +1388,8 @@
         .replace(/\bwhole\s+wheat\s+slice\s+of\s+toast\b/gi, 'whole wheat toast')
         .replace(/\bmix\s+berries\b/gi, 'mixed berries')
         .replace(/\bfrys\b/gi, 'fries')
+        .replace(/\bwatrer\b/gi, 'water')
+        .replace(/\bsurup\b/gi, 'syrup')
         .replace(/\bcinnamoon\b|\bcinamon\b|\bcinnimon\b/gi, 'cinnamon');
     }
 
@@ -1406,20 +1409,38 @@
           }
         }
       }
-      const pairedRe = /\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks|cream|mashed\s+potato(?:es)?)\s+(and|&|with)\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy|dreamwip|cool\s*whip|whipped\s+cream)\b/gi;
-      const guarded = foodText.replace(pairedRe, (_, a, conj, b) => `${a}__PAIR_CONJ_${conj.trim()}__${b}`);
-      const items = guarded
-        .split(/,|;|\+|(?<!\d)\.(?!\d)|\b(?:and|with|plus)\b/i)
-        .map(s => s.replace(/__PAIR_CONJ_([^_]+)__/g, ' $1 ').trim())
-        .filter(Boolean)
-        .slice(0, 12);
-      return { venue, items };
+      const pairedRe = /\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks|cream|mashed\s+potato(?:es)?)\s+(and|&|with)\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy|dreamwip|cool\s*whip|whipped\s+cream)\b|\b(lettuce)\s+(and|&)\s+((?:baby\s+)?tomato(?:es)?(?:\s+salad)?)\b/gi;
+      const guarded = foodText.replace(pairedRe, (_, a, conj, b, la, lconj, lb) => a
+        ? `${a}__PAIR_CONJ_${conj.trim()}__${b}`
+        : `${la}__PAIR_CONJ_${lconj.trim()}__${lb}`);
+      const clauses = guarded.split(/,|;|\+|(?<!\d)\.(?!\d)/);
+      const items = [];
+      for (const clause of clauses) {
+        const seg = clause.trim();
+        if (!seg) continue;
+        const mShared = seg.match(/^(.+?)\s+(?:and|&)\s+(.+?)\s+(\d+(?:\.\d+)?)\s*(oz|ounces?)\s*$/i);
+        if (mShared && !seg.includes('__PAIR_CONJ_')) {
+          const aPart = mShared[1].trim(), bPart = mShared[2].trim();
+          const wVal = parseFloat(mShared[3]), wUnit = mShared[4];
+          if (!/\b\d+(?:\.\d+)?\s*(?:fl\s*oz|oz|ounces?|g|grams?|cups?|tbsp|tsp|lb)\b/i.test(aPart)) {
+            const halfW = Math.round((wVal / 2.0) * 100) / 100;
+            items.push(`${halfW} ${wUnit} ${aPart}`.trim());
+            items.push(`${halfW} ${wUnit} ${bPart}`.trim());
+            continue;
+          }
+        }
+        for (const s of seg.split(/\b(?:and|with|plus)\b/i)) {
+          const restored = s.replace(/__PAIR_CONJ_([^_]+)__/g, ' $1 ').trim();
+          if (restored) items.push(restored);
+        }
+      }
+      return { venue, items: items.slice(0, 12) };
     }
 
     function _cleanFoodComponentQuery(comp) {
       const raw = _normalizeCellFoodTypos(String(comp || '').trim());
       const low = raw.toLowerCase();
-      if (/^(?:[\d.\/]+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|club soda|(?:a\s*&\s*w\s+|a&w\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|coffee|(?:water|tea|coffee|(?:a\s*&\s*w\s+|a&w\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper))\s+\d+(?:\.\d+)?\s*(?:fl\s*)?oz)$/i.test(low)) {
+      if (/^(?:[\d.\/]+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|club soda|(?:a\s*&\s*w\s+|a&w\s+|ocean\s+spray\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:[a-z]+\s+){0,2}(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper|punch|lemonade|drink)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|coffee|(?:water|tea|coffee|(?:a\s*&\s*w\s+|a&w\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper))\s+\d+(?:\.\d+)?\s*(?:fl\s*)?oz)$/i.test(low)) {
         return { isZeroCalDrink: true, query: raw, portionScale: 1.0, ozVal: null, note: `${raw} (0 kcal, 0g net carbs)` };
       }
       let portionScale = 1.0;
@@ -1431,6 +1452,7 @@
       const mTbsp = low.match(/\b(\d+(?:\.\d+)?)\s*(?:tbsp|tablespoons?|pats?)\b/);
       const mTsp = low.match(/\b(\d+(?:\.\d+)?)\s*(?:tsp|teaspoons?)\b/);
       const mCup = low.match(/\b(1\/2|\d+(?:\.\d+)?)\s*cups?\b/);
+      const mMultiOz = low.match(/\b(\d+)\s*(?:x\s*)?(\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b/);
       const mOz = low.match(/\b(1\/2|1\/4|\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b/);
       let ozVal = null;
       if (mTbsp && parseFloat(mTbsp[1]) > 0) portionScale = Math.max(0.25, Math.min(6.0, parseFloat(mTbsp[1])));
@@ -1438,6 +1460,12 @@
       else if (mCup) {
         const cv = mCup[1] === '1/2' ? 0.5 : parseFloat(mCup[1]);
         portionScale = Math.max(0.25, Math.min(6.0, cv));
+      } else if (mMultiOz) {
+        const ov = parseFloat(mMultiOz[1]) * parseFloat(mMultiOz[2]);
+        if (ov > 0 && ov <= 32) {
+          ozVal = ov;
+          portionScale = Math.max(0.25, Math.min(8.0, ov / 3.5));
+        }
       } else if (mOz) {
         const ov = mOz[1] === '1/2' ? 0.5 : (mOz[1] === '1/4' ? 0.25 : parseFloat(mOz[1]));
         if (ov > 0 && ov <= 32) {
@@ -1447,6 +1475,7 @@
       }
       let q = raw
         .replace(/\bgrill\s+cheese\b/gi, 'grilled cheese')
+        .replace(/\b\d+\s*(?:x\s*)?\d+(?:\.\d+)?\s*(?:fl\s*oz|oz|ounces?)\b/gi, ' ')
         .replace(/\b(?:1\/2|1\/4|3\/4|\d+(?:\.\d+)?)\s*(?:fl\s*oz|oz|ounces?|grams?|g|ml)\b/gi, ' ');
       if (!/^\s*a\s*&/i.test(q)) {
         q = q.replace(/^\s*(?:one|two|three|four|half|1\/2|1\/4|3\/4|(?:1|2|3|4)(?!\s*\/)|a|an)\b\s*/gi, ' ');
@@ -1480,7 +1509,7 @@
 
     function _lookupCellUsdaStaple(queryText, portionScale = 1.0, ozVal = null) {
       const staples = [
-        [['whole wheat bagel', 'wheat bagel'], 'Whole Wheat Bagel (USDA SR Legacy #172669)', '1 medium bagel (98g)', 98, 245, 48.0, 4.0, 10.0, 1.5, false],
+        [['whole wheat bagel', 'wheat bagel', 'bagel whole wheat'], 'Whole Wheat Bagel (USDA SR Legacy #172669)', '1 medium bagel (98g)', 98, 245, 48.0, 4.0, 10.0, 1.5, false],
         [['plain bagel', 'bagel', 'everything bagel', 'sesame bagel'], 'Plain Bagel (USDA SR Legacy #172666)', '1 medium bagel (98g)', 98, 270, 53.0, 2.3, 10.5, 1.6, false],
         [['butter', 'salted butter', 'unsalted butter'], 'Butter (USDA SR Legacy #173410)', '1 tbsp (14g)', 14, 102, 0.0, 0.0, 0.1, 11.5, false],
         [['cream cheese'], 'Cream Cheese (USDA SR Legacy #173418)', '1 tbsp (15g)', 15, 51, 0.8, 0.0, 0.9, 5.0, false],
@@ -1498,7 +1527,7 @@
         [['grilled cheese sandwich', 'grilled cheese', 'grill cheese sandwich', 'grill cheese'], 'Grilled Cheese Sandwich (USDA FNDDS)', '1 sandwich (115g)', 115, 370, 29.0, 2.0, 15.0, 21.0, false],
         [['apple'], 'Fresh Apple (USDA SR Legacy #171688)', '1 medium (182g)', 182, 95, 25.0, 4.4, 0.5, 0.3, false],
         [['ground beef', 'lean ground beef', 'hamburger patty'], 'Ground Beef 85% Lean Cooked (USDA SR Legacy #174036)', '1 oz cooked (28.35g)', 28.35, 61, 0.0, 0.0, 7.3, 3.4, true],
-        [['spinach salad', 'garden salad', 'lettuce salad', 'lettuce and tomato salad', 'lettuce'], 'Spinach / Lettuce Garden Salad (USDA SR Legacy)', '1 oz (28.35g)', 28.35, 10, 1.2, 0.7, 0.8, 0.2, true],
+        [['spinach salad', 'garden salad', 'lettuce salad', 'lettuce and tomato salad', 'lettuce and baby tomato salad', 'lettuce & baby tomato salad', 'lettuce'], 'Spinach / Lettuce Garden Salad (USDA SR Legacy)', '1 oz (28.35g)', 28.35, 10, 1.2, 0.7, 0.8, 0.2, true],
         [['mashed potato with gravy', 'mashed potatoes with gravy', 'mashed potato', 'mashed potatoes'], 'Mashed Potatoes with Gravy (USDA FNDDS)', '1 oz (28.35g)', 28.35, 33, 5.0, 0.4, 0.6, 1.2, true],
         [['mixed nuts', 'nuts'], 'Mixed Roasted Nuts (USDA SR Legacy #170567)', '1 oz (28.35g)', 28.35, 170, 6.0, 2.0, 5.5, 15.0, true],
         [['strawberry vanilla granola', 'granola'], 'Strawberry Vanilla Granola (USDA FDC)', '1/2 cup (55g)', 55, 220, 31.0, 5.0, 6.0, 8.0, false],
@@ -1506,7 +1535,12 @@
         [['orange', 'small orange'], 'Fresh Orange (USDA SR Legacy #169097)', '1 small orange (96g)', 96, 45, 11.3, 2.3, 0.9, 0.1, false],
         [['margarine'], 'Margarine Spread (USDA SR Legacy #173415)', '1 tsp (5g)', 5, 34, 0.0, 0.0, 0.0, 3.8, false],
         [['sugar free creamer', 'coffee creamer'], 'Sugar-Free Coffee Creamer (USDA FDC)', '1 tbsp (15ml)', 15, 15, 1.0, 0.0, 0.0, 1.0, false],
+        [['chicken', 'chicken breast', 'grilled chicken', 'baked chicken', 'roasted chicken', 'lean chicken', 'boneless skinless chicken breast'], 'Chicken Breast, Cooked (USDA SR Legacy #171477)', '1 oz cooked (28.35g)', 28.35, 47, 0.0, 0.0, 8.8, 1.0, true],
         [['chicken patty', 'breaded chicken', 'breaded chicken patty'], 'Breaded Chicken Patty/Cutlet (USDA FDC)', '1 oz (28.35g)', 28.35, 60, 2.6, 0.2, 7.0, 2.4, true],
+        [['garlic bread', 'garlic toast'], 'Garlic Bread (USDA SR Legacy #174926)', '1 oz (28.35g)', 28.35, 99, 11.8, 0.7, 2.4, 4.7, true],
+        [['green beans', 'string beans', 'snap beans'], 'Green Beans, Cooked (USDA SR Legacy #169961)', '1 oz (28.35g)', 28.35, 10, 2.2, 0.9, 0.5, 0.1, true],
+        [['corn', 'sweet corn', 'yellow corn'], 'Sweet Corn, Cooked (USDA SR Legacy #169998)', '1 oz (28.35g)', 28.35, 27, 5.9, 0.7, 1.0, 0.4, true],
+        [['cornbread', 'corn bread'], 'Cornbread (USDA SR Legacy #175007)', '1 oz (28.35g)', 28.35, 75, 12.3, 0.7, 1.9, 2.0, true],
         [['whole wheat bun', 'hamburger bun', 'wheat bun'], 'Whole Wheat Hamburger Bun (USDA FNDDS)', '1 bun (43g)', 43, 130, 24.0, 3.0, 5.0, 2.0, false],
         [['mustard', 'yellow mustard'], 'Yellow Mustard (USDA SR Legacy #172235)', '1 tsp (5g)', 5, 5, 0.3, 0.2, 0.2, 0.2, false],
         [['cottage cheese', 'low-fat cottage cheese'], 'Low-Fat Cottage Cheese (USDA SR Legacy #173417)', '1 oz (28.35g)', 28.35, 24, 0.9, 0.0, 3.4, 0.7, true]
@@ -1514,11 +1548,20 @@
       const ql = String(queryText || '').toLowerCase().replace(/\s+/g, ' ').trim();
       for (const [aliases, name, srv, g, kc, cb, fb, pr, ft, perOz] of staples) {
         if (aliases.includes(ql)) {
-          const sc = perOz
-            ? Math.max(0.5, Math.min(32.0, parseFloat(ozVal !== null && ozVal !== undefined ? ozVal : 4.0)))
-            : Math.max(0.25, Math.min(6.0, parseFloat(portionScale || 1.0)));
-          const gTot = Math.round(g * sc);
-          const srvLbl = perOz ? `${sc} oz (${gTot}g)` : (sc !== 1.0 ? `${srv} x${sc} (${gTot}g)` : srv);
+          let sc, gTot, srvLbl;
+          if (perOz) {
+            sc = Math.max(0.5, Math.min(32.0, parseFloat(ozVal !== null && ozVal !== undefined ? ozVal : 4.0)));
+            gTot = Math.round(g * sc);
+            srvLbl = `${sc} oz (${gTot}g)`;
+          } else if (ozVal !== null && ozVal !== undefined && g > 0) {
+            gTot = Math.round(parseFloat(ozVal) * 28.3495);
+            sc = Math.max(0.25, Math.min(16.0, (parseFloat(ozVal) * 28.3495) / g));
+            srvLbl = `${parseFloat(ozVal)} oz (${gTot}g)`;
+          } else {
+            sc = Math.max(0.25, Math.min(6.0, parseFloat(portionScale || 1.0)));
+            gTot = Math.round(g * sc);
+            srvLbl = sc !== 1.0 ? `${srv} x${sc} (${gTot}g)` : srv;
+          }
           return {
             name,
             srvLbl,
@@ -1583,7 +1626,7 @@
         return null;
       }
       if (!_isThermodynamicallyValidFood(kcal, carbs, pro, fat, grams)) return null;
-      return { name, srvLbl, kcal, carbs, fib, pro, fat, sourceTag: 'Open Food Facts' };
+      return { name, srvLbl, grams, kcal, carbs, fib, pro, fat, sourceTag: 'Open Food Facts' };
     }
 
     async function searchOpenFoodFactsComponent(searchQuery) {
@@ -1680,8 +1723,8 @@
           matchedNotes.push(cleaned.note);
           continue;
         }
-        let foundItem = null;
-        if (Date.now() > window._usdaCooldownUntil) {
+        let foundItem = _lookupCellUsdaStaple(cleaned.query, cleaned.portionScale, cleaned.ozVal);
+        if (!foundItem && Date.now() > window._usdaCooldownUntil) {
           try {
             const url = `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=${encodeURIComponent(cleaned.query)}`;
             const ctrl = new AbortController();
@@ -1693,7 +1736,9 @@
               console.warn('[MIL-SPEC HANDLED FAULT] USDA rate limited (HTTP ' + resp.status + '); switching to Open Food Facts.');
             } else if (resp.ok) {
               const data = await resp.json();
-              const foods = Array.isArray(data.foods) ? data.foods : [];
+              const rawFoods = Array.isArray(data.foods) ? data.foods : [];
+              const matchedFoods = rawFoods.filter(f => _productMatchesQuery(f.description, cleaned.query));
+              const foods = matchedFoods.length ? matchedFoods : rawFoods.slice(0, 1);
               if (foods.length > 0) {
                 const chosen = foods.find(f => f.dataType === 'Survey (FNDDS)' && Array.isArray(f.foodMeasures) && f.foodMeasures.length > 0)
                   || foods.find(f => (f.dataType === 'Survey (FNDDS)' || f.dataType === 'SR Legacy'))
@@ -1705,17 +1750,25 @@
                 const pro100 = pickUsdaNutrient(chosen, 'Protein', false);
                 const fat100 = pickUsdaNutrient(chosen, 'Total lipid (fat)', false);
                 if ((kcal100 > 0 || carb100 > 0 || pro100 > 0 || fat100 > 0) && kcal100 <= 920) {
-                  const srv = pickUsdaServingGrams(chosen);
-                  const scale = (srv.grams / 100.0) * cleaned.portionScale;
+                  let totG, srvLblStr;
+                  if (cleaned.ozVal !== null && cleaned.ozVal !== undefined) {
+                    totG = Math.round(cleaned.ozVal * 28.3495 * 10) / 10;
+                    srvLblStr = `${cleaned.ozVal} oz, ${Math.round(totG)}g`;
+                  } else {
+                    const srv = pickUsdaServingGrams(chosen);
+                    totG = srv.grams * cleaned.portionScale;
+                    srvLblStr = `${srv.label}, ${Math.round(totG)}g`;
+                  }
+                  const scale = totG / 100.0;
                   const cK = Math.round(kcal100 * scale);
                   const cC = Math.round(carb100 * scale * 10) / 10;
                   const cF = Math.round(fib100 * scale * 10) / 10;
                   const cP = Math.round(pro100 * scale * 10) / 10;
                   const cFt = Math.round(fat100 * scale * 10) / 10;
-                  if (_isThermodynamicallyValidFood(cK, cC, cP, cFt, srv.grams * cleaned.portionScale)) {
+                  if (_isThermodynamicallyValidFood(cK, cC, cP, cFt, totG)) {
                     foundItem = {
                       name: chosen.description,
-                      srvLbl: `${srv.label}, ${Math.round(srv.grams * cleaned.portionScale)}g`,
+                      srvLbl: srvLblStr,
                       kcal: cK,
                       carbs: cC,
                       fib: cF,
@@ -1733,17 +1786,18 @@
         }
 
         if (!foundItem) {
-          const staple = _lookupCellUsdaStaple(cleaned.query, cleaned.portionScale, cleaned.ozVal);
-          if (staple) foundItem = staple;
-        }
-
-        if (!foundItem) {
           const off = await searchOpenFoodFactsComponent(cleaned.query);
           if (off) {
-            const sc = cleaned.portionScale;
+            let sc = cleaned.portionScale;
+            let srvLblOff = off.srvLbl;
+            if (cleaned.ozVal !== null && cleaned.ozVal !== undefined && off.grams > 0) {
+              const totG = Math.round(cleaned.ozVal * 28.3495 * 10) / 10;
+              sc = totG / off.grams;
+              srvLblOff = `${cleaned.ozVal} oz (${Math.round(totG)}g)`;
+            }
             foundItem = {
               name: off.name,
-              srvLbl: off.srvLbl,
+              srvLbl: srvLblOff,
               kcal: Math.round(off.kcal * sc),
               carbs: Math.round(off.carbs * sc * 10) / 10,
               fib: Math.round(off.fib * sc * 10) / 10,
