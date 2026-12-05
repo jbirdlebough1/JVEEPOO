@@ -248,7 +248,7 @@ def init_charlie_schema(db_path, db_lock):
             )
         """)
 
-        # 6. Path 1B Dial Upload Queue & Empirical Report Log
+        # 6. BFM Server Dial Upload Audit Log
         cur.execute("""
             CREATE TABLE IF NOT EXISTS dial_upload_tasks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -609,20 +609,6 @@ def save_workout_session(db_path, db_lock, session, user_uid="USR-9482-01", devi
 # ---------------------------------------------------------------------------
 def handle_charlie_get(handler, clean_path, qs, db_lock):
     """Handle Charlie-exclusive GET endpoints. Returns True if handled, False otherwise."""
-    if clean_path == "/BFM-Cell-Charlie.apk":
-        apk_p = os.path.join(W11_DIR, "BFM-Cell-Charlie.apk")
-        if os.path.exists(apk_p):
-            data = open(apk_p, "rb").read()
-            handler.send_response(200)
-            handler.send_header("Content-Type", "application/vnd.android.package-archive")
-            handler.send_header("Content-Disposition", 'attachment; filename="BFM-Cell-Charlie.apk"')
-            handler.send_header("Content-Length", str(len(data)))
-            handler.end_headers()
-            handler.wfile.write(data)
-        else:
-            handler.send_json_response({"error": "BFM-Cell-Charlie.apk not built"}, 404)
-        return True
-
     if clean_path == "/api/dials/library":
         handler.send_json_response(jde.get_full_library())
         return True
@@ -651,15 +637,6 @@ def handle_charlie_get(handler, clean_path, qs, db_lock):
                     handler.wfile.write(data)
                     return True
         handler.send_json_response({"error": "Dial file not found"}, 404)
-        return True
-
-    if clean_path == "/api/dials/cell_queue":
-        with db_lock:
-            conn = sqlite3.connect(DB_PATH)
-            conn.row_factory = sqlite3.Row
-            rows = [dict(r) for r in conn.execute("SELECT * FROM dial_upload_tasks WHERE transport = 'queue_for_cell' AND status IN ('QUEUED', 'SENT_TO_OEM_SDK') ORDER BY id DESC LIMIT 20").fetchall()]
-            conn.close()
-        handler.send_json_response({"tasks": rows})
         return True
 
     if clean_path == "/api/family/profiles":
@@ -741,66 +718,32 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
         watch_mac = payload.get("watch_mac", "8B:DE:40:83:F6:16")
         widget_cfg = payload.get("widget_cfg") or {}
 
-        if transport == "pc_rcsp":
-            if dial_kind == "cloud" and dial_id:
-                try:
-                    jde.ensure_cloud_dial_downloaded(dial_id)
-                except Exception as e:
-                    handler.send_json_response({"ok": False, "error": f"Cloud dial download error: {e}"}, 400)
-                    return True
-            uploader = jde.JieLiBleDialUploader(target_mac=watch_mac)
-            res = asyncio.run(uploader.probe_and_test_upload(
-                mode="upload_cloud" if dial_kind == "cloud" else "upload_custom",
-                dial_name=dial_id,
-                widget_cfg=widget_cfg,
-            ))
-            now_iso = datetime.datetime.now().isoformat()
-            with db_lock:
-                conn = sqlite3.connect(DB_PATH)
-                conn.execute("""
-                    INSERT INTO dial_upload_tasks (transport, dial_kind, dial_id, watch_mac, status, result_json, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, ("pc_rcsp", dial_kind, dial_id, watch_mac, "OK" if res.get("ok") else "AUTH_GATED", json.dumps(res), now_iso, now_iso))
-                conn.commit()
-                conn.close()
-            handler.send_json_response(res)
+        if transport != "pc_rcsp":
+            handler.send_json_response({"ok": False, "error": "BFM Server direct BLE (pc_rcsp) only; Cell watch-face upload is disabled."}, 400)
             return True
 
-        # transport == "queue_for_cell": prepare download URLs so BFM-Cell-Charlie.apk (Path 1B) flashes via OEM SDK!
         if dial_kind == "cloud" and dial_id:
             try:
                 jde.ensure_cloud_dial_downloaded(dial_id)
             except Exception as e:
-                handler.send_json_response({"ok": False, "error": str(e)}, 400)
+                handler.send_json_response({"ok": False, "error": f"Cloud dial download error: {e}"}, 400)
                 return True
+        uploader = jde.JieLiBleDialUploader(target_mac=watch_mac)
+        res = asyncio.run(uploader.probe_and_test_upload(
+            mode="upload_cloud" if dial_kind == "cloud" else "upload_custom",
+            dial_name=dial_id,
+            widget_cfg=widget_cfg,
+        ))
         now_iso = datetime.datetime.now().isoformat()
         with db_lock:
             conn = sqlite3.connect(DB_PATH)
-            cur = conn.cursor()
-            cur.execute("""
+            conn.execute("""
                 INSERT INTO dial_upload_tasks (transport, dial_kind, dial_id, watch_mac, status, result_json, created_at, updated_at)
-                VALUES (?, ?, ?, ?, 'QUEUED', ?, ?, ?)
-            """, ("queue_for_cell", dial_kind, dial_id, watch_mac, json.dumps({"widget_cfg": widget_cfg}), now_iso, now_iso))
-            tid = cur.lastrowid
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, ("pc_rcsp", dial_kind, dial_id, watch_mac, "OK" if res.get("ok") else "AUTH_GATED", json.dumps(res), now_iso, now_iso))
             conn.commit()
             conn.close()
-        handler.send_json_response({"ok": True, "transport": "queue_for_cell", "task_id": tid, "status": "QUEUED"})
-        return True
-
-    if clean_path == "/api/dials/upload_report":
-        tid = payload.get("task_id")
-        status = payload.get("status", "REPORTED")
-        now_iso = datetime.datetime.now().isoformat()
-        with db_lock:
-            conn = sqlite3.connect(DB_PATH)
-            if tid:
-                conn.execute("UPDATE dial_upload_tasks SET status=?, result_json=?, updated_at=? WHERE id=?", (status, json.dumps(payload), now_iso, tid))
-            else:
-                conn.execute("INSERT INTO dial_upload_tasks (transport, dial_kind, dial_id, watch_mac, status, result_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                             ("cell_oem", payload.get("dial_kind", "photo"), payload.get("dial_id", ""), payload.get("watch_mac", ""), status, json.dumps(payload), now_iso, now_iso))
-            conn.commit()
-            conn.close()
-        handler.send_json_response({"ok": True})
+        handler.send_json_response(res)
         return True
 
     if clean_path == "/api/watches/analyze":

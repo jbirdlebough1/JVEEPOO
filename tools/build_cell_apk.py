@@ -13,20 +13,21 @@ import sys
 import zipfile
 import zlib
 
-WORKSPACE = r"D:\veepoo"
-W11_DIR = os.path.join(WORKSPACE, "w11_htm_app")
+ROOT_WORKSPACE = r"D:\veepoo"
+CHARLIE_DIR = os.path.join(ROOT_WORKSPACE, "Charlie")
+W11_DIR = os.path.join(CHARLIE_DIR, "w11_htm_app")
 CELL_HTML_SRC = os.path.join(W11_DIR, "cell.html")
 APK_OUT = os.path.join(W11_DIR, "BFM-Cell.apk")
 
-BUILD_DIR = os.path.join(WORKSPACE, "tools", "android_cell_apk")
-JDK_BIN = os.path.join(WORKSPACE, "tools", "jdk17", "bin")
-SDK_ROOT = os.path.join(WORKSPACE, "tools", "android_sdk")
+BUILD_DIR = os.path.join(CHARLIE_DIR, "tools", "android_cell_apk")
+JDK_BIN = os.path.join(ROOT_WORKSPACE, "tools", "jdk17", "bin")
+SDK_ROOT = os.path.join(ROOT_WORKSPACE, "tools", "android_sdk")
 BUILD_TOOLS = os.path.join(SDK_ROOT, "build-tools", "34.0.0")
 ANDROID_JAR = os.path.join(SDK_ROOT, "platforms", "android-34", "android.jar")
 
-KEYSTORE_PATH = os.path.join(BUILD_DIR, "bfm_cell_release.jks")
-KEY_ALIAS = "bfmcell"
-KEY_PASS = "bfm5010cell"
+KEYSTORE_PATH = os.path.join(BUILD_DIR, "bfm_charlie_release.jks")
+KEY_ALIAS = "bfmcharlie"
+KEY_PASS = "bfm5010charlie"
 
 
 def get_wifi_ip():
@@ -136,9 +137,9 @@ def write_android_sources(lan_ip):
 
     manifest_xml = """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.bfm.cell"
-    android:versionCode="93"
-    android:versionName="0.1.93">
+    package="com.bfm.cell.charlie"
+    android:versionCode="94"
+    android:versionName="0.1.94">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -169,13 +170,13 @@ def write_android_sources(lan_ip):
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="BFM Remote"
+        android:label="BFM Remote Charlie"
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
         <provider
             android:name=".CellPhotoProvider"
-            android:authorities="com.bfm.cell.photos"
+            android:authorities="com.bfm.cell.charlie.photos"
             android:exported="false"
             android:grantUriPermissions="true" />
 
@@ -183,7 +184,7 @@ def write_android_sources(lan_ip):
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
-            android:label="BFM Remote"
+            android:label="BFM Remote Charlie"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -197,7 +198,7 @@ def write_android_sources(lan_ip):
     with open(os.path.join(BUILD_DIR, "AndroidManifest.xml"), "w", encoding="utf-8") as fp:
         fp.write(manifest_xml)
 
-    provider_java = """package com.bfm.cell;
+    provider_java = """package com.bfm.cell.charlie;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -279,7 +280,7 @@ public class CellPhotoProvider extends ContentProvider {
 }
 """
 
-    main_java = f"""package com.bfm.cell;
+    main_java = f"""package com.bfm.cell.charlie;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -375,7 +376,7 @@ public class MainActivity extends Activity {{
                     FileOutputStream fos = new FileOutputStream(outFile);
                     fos.write(imgBytes);
                     fos.close();
-                    Uri shareUri = Uri.parse("content://com.bfm.cell.photos/" + outFile.getName());
+                    Uri shareUri = Uri.parse("content://com.bfm.cell.charlie.photos/" + outFile.getName());
                     sendIntent.setType("image/jpeg");
                     sendIntent.putExtra(Intent.EXTRA_STREAM, shareUri);
                     sendIntent.setClipData(ClipData.newRawUri("meal_photo", shareUri));
@@ -425,7 +426,7 @@ public class MainActivity extends Activity {{
                 photosDir.mkdirs();
             }}
             File photoFile = new File(photosDir, "meal_" + System.currentTimeMillis() + ".jpg");
-            pendingCameraUri = Uri.parse("content://com.bfm.cell.photos/" + photoFile.getName());
+            pendingCameraUri = Uri.parse("content://com.bfm.cell.charlie.photos/" + photoFile.getName());
             Intent capIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             capIntent.putExtra(MediaStore.EXTRA_OUTPUT, pendingCameraUri);
             capIntent.setClipData(ClipData.newRawUri("meal_photo", pendingCameraUri));
@@ -480,7 +481,7 @@ public class MainActivity extends Activity {{
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {{
                 try {{
                     Uri u = request.getUrl();
-                    if (u != null && "localhost".equals(u.getHost()) && u.getPort() == 18899 && "/cell.html".equals(u.getPath())) {{
+                    if (u != null && "localhost".equals(u.getHost()) && u.getPort() == 18999 && "/cell.html".equals(u.getPath())) {{
                         InputStream is = getAssets().open("cell.html");
                         return new WebResourceResponse("text/html", "UTF-8", is);
                     }}
@@ -577,7 +578,7 @@ public class MainActivity extends Activity {{
             }}
         }});
 
-        webView.loadUrl("http://localhost:18899/cell.html?server=http://{lan_ip}:8899&native=1");
+        webView.loadUrl("http://localhost:18999/cell.html?server=http://{lan_ip}:8999&native=1");
     }}
 
     @Override
@@ -660,7 +661,7 @@ public class MainActivity extends Activity {{
     }}
 }}
 """
-    java_dir = os.path.join(BUILD_DIR, "src", "com", "bfm", "cell")
+    java_dir = os.path.join(BUILD_DIR, "src", "com", "bfm", "cell", "charlie")
     os.makedirs(java_dir, exist_ok=True)
     with open(os.path.join(java_dir, "CellPhotoProvider.java"), "w", encoding="utf-8") as fp:
         fp.write(provider_java)
@@ -676,14 +677,16 @@ def run_cmd(cmd, env):
 
 
 def build_apk():
+    for stale_sub in ("src", "libs", "jni_stage", "oem_jars", "bin", "obj", "gen", "assets", "res"):
+        sp = os.path.join(BUILD_DIR, stale_sub)
+        if os.path.exists(sp):
+            shutil.rmtree(sp)
     for sub in ("gen", "obj", "bin", "assets"):
         p = os.path.join(BUILD_DIR, sub)
-        if os.path.exists(p):
-            shutil.rmtree(p)
         os.makedirs(p, exist_ok=True)
 
     lan_ip = get_wifi_ip()
-    print(f"[APK] Packaging BFM-Cell.apk (default home Wi-Fi server: http://{lan_ip}:8899)")
+    print(f"[APK] Packaging BFM-Cell.apk (default home Wi-Fi server: http://{lan_ip}:8999)")
     render_cell_icons()
     write_android_sources(lan_ip)
 
@@ -693,7 +696,7 @@ def build_apk():
         shutil.copy2(local_gem_key, os.path.join(BUILD_DIR, "assets", "gemini_key.local"))
 
     env = os.environ.copy()
-    env["JAVA_HOME"] = os.path.join(WORKSPACE, "tools", "jdk17")
+    env["JAVA_HOME"] = os.path.join(ROOT_WORKSPACE, "tools", "jdk17")
     env["PATH"] = f"{JDK_BIN};{BUILD_TOOLS};{env.get('PATH', '')}"
 
     aapt2 = os.path.join(BUILD_TOOLS, "aapt2.exe")

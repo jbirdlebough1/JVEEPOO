@@ -4017,7 +4017,7 @@
       ],
       [
         "Smart Read-Only Watch Protection",
-        "~~Fixed-ROM models like Model 5010 cannot overwrite factory faces; BFM detects that automatically and hides broken flash menus cleanly.~~ [[BLUE:Superseded in Charlie: Model 5010 & H8 5115 use JieLi Shape-50 (240x284 bgp_w001 + 172x200 bgp_w000) via Path 1A PC RCSP & Path 1B BFM-Cell-Charlie.apk (see Slide 91).]]"
+        "~~Fixed-ROM models like Model 5010 cannot overwrite factory faces; BFM detects that automatically and hides broken flash menus cleanly.~~ [[BLUE:Superseded in Charlie: Model 5010 & H8 5115 use JieLi Shape-50 (240x284 bgp_w001 + 172x200 bgp_w000) managed strictly by BFM Server PC Bleak RCSP; Cell stays pure data collector (see Slide 91).]]"
       ],
       [
         "Supports Writable Models Seamlessly",
@@ -4960,14 +4960,14 @@
     "id": 91,
     "num": "91",
     "module": "Charlie R&D Track \u2022 charlie.00.01.0001",
-    "title": "BFM Charlie: Shape-50 Dual Uploaders, H8 (5115), Family Modes & 0xD4 Walk Telemetry",
+    "title": "BFM Charlie: Shape-50 Server Dials, H8 (5115), Family Modes & 0xD4 Walk Telemetry",
     "desc": "~~Single-watch Model 5010 hidden faces & single-user LAN assumptions~~ [[BLUE:upgraded in isolated Charlie (:8999) without touching production Beta (:8899).]]",
-    "narration": "Welcome to the BFM Charlie R&D briefing shown on the left inside Tab 11 on isolated Port 8999. While production Beta stays untouched on Port 8899, Charlie unlocks unlimited 240 by 284 Shape-50 photo and live-glucose dials plus 165 cloud themes through both a PC Bleak RCSP prober and our signed Android OEM dial bridge APK. It also adds live 0xA7 capability auditing for Veepoo 5010 and H8 Model 5115 hardware, isolated multi-user family and phone-only fitness profiles, and 60-sample-per-hour Walk Mode telemetry synced cleanly into Hour Expand.",
+    "narration": "Welcome to the BFM Charlie R&D briefing shown on the left inside Tab 11 on isolated Port 8999. While production Beta stays untouched on Port 8899, Charlie unlocks unlimited 240 by 284 Shape-50 photo and live-glucose dials plus 165 cloud themes managed directly by BFM Server over PC Bleak RCSP, while Cell stays strictly a pure data collector with zero watch Bluetooth. It also adds live 0xA7 capability auditing for Veepoo 5010 and H8 Model 5115 hardware, isolated multi-user family and phone-only fitness profiles, and 60-sample-per-hour Walk Mode telemetry synced cleanly into Hour Expand.",
     "card_title": "CHARLIE WORKSTREAMS 1\u20134 ARCHITECTURE",
     "bullets": [
       [
-        "WS-1 Shape-50 Dial Library & Path 1A/1B Uploaders",
-        "[[BLUE:Stores unlimited 240x284 bgp_w001 + 172x200 bgp_w000 photo/glucose dials + 165 cloud themes; flashes via PC Bleak RCSP (0000AE00) or signed BFM-Cell-Charlie.apk OEM SDK.]]"
+        "WS-1 Shape-50 Dial Library & Server RCSP",
+        "[[BLUE:Stores unlimited 240x284 bgp_w001 + 172x200 bgp_w000 photo/glucose dials + 165 cloud themes; managed strictly by BFM Server PC Bleak RCSP (0000AE00), zero Watch BLE on Cell.]]"
       ],
       [
         "WS-2 Universal Veepoo/H8 (5115) & Family Modes",
@@ -4982,13 +4982,13 @@
     "right_header": "CHARLIE EMPIRICAL DELTA VS. BETA 0.1.90",
     "right_badge": "CHARLIE \u2022 PORT 8999",
     "right_badge_col": "#0066cc",
-    "right_html": "<div style=\"background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;\"><span style=\"font-family:monospace;font-size:0.70rem;font-weight:800;color:#0066cc;\">CHARLIE WORKSTREAMS 1\u20134</span><span style=\"background:#0066cc;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;\">charlie.00.01.0001</span></div><div style=\"background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;font-size:0.72rem;\"><div style=\"padding:4px 8px;border-bottom:1px solid #e2e8f0;\"><strong>WS-1:</strong> <del>Shape 4 DOOG only</del> -&gt; <span style=\"color:#0066cc;font-weight:700;\">Shape-50 RCSP + OEM APK</span></div><div style=\"padding:4px 8px;border-bottom:1px solid #e2e8f0;\"><strong>WS-2:</strong> <del>5010 / silent H8 fail</del> -&gt; <span style=\"color:#0066cc;font-weight:700;\">0xA7 Matrix + 0xA1 RX Gate + Family Modes</span></div><div style=\"padding:4px 8px;\"><strong>WS-3/4:</strong> <del>12/hr only</del> -&gt; <span style=\"color:#0066cc;font-weight:700;\">60/hr 0xD4 Walk + Read-Only RE Report</span></div></div></div>",
+    "right_html": "<div style=\"background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;\"><div style=\"display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;\"><span style=\"font-family:monospace;font-size:0.70rem;font-weight:800;color:#0066cc;\">CHARLIE WORKSTREAMS 1\u20134</span><span style=\"background:#0066cc;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;\">charlie.00.01.0004</span></div><div style=\"background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;font-size:0.72rem;\"><div style=\"padding:4px 8px;border-bottom:1px solid #e2e8f0;\"><strong>WS-1:</strong> <del>Shape 4 DOOG only</del> -&gt; <span style=\"color:#0066cc;font-weight:700;\">Shape-50 Server RCSP (Zero Cell BLE)</span></div><div style=\"padding:4px 8px;border-bottom:1px solid #e2e8f0;\"><strong>WS-2:</strong> <del>5010 / silent H8 fail</del> -&gt; <span style=\"color:#0066cc;font-weight:700;\">0xA7 Matrix + 0xA1 RX Gate + Family Modes</span></div><div style=\"padding:4px 8px;\"><strong>WS-3/4:</strong> <del>12/hr only</del> -&gt; <span style=\"color:#0066cc;font-weight:700;\">60/hr 0xD4 Walk + Read-Only RE Report</span></div></div></div>",
     "tab_screenshot": "images/charlie_11watch_dials.png",
     "tab_title": "CHARLIE 11-WATCH \u2022 0xA7 ANALYZE WATCH + SHAPE-50 DIAL LIBRARY",
     "no_scroll": true,
     "scroll_stops": [0.0, 0.0, 0.0],
     "step_focus": [
-      {"bullet": 0, "focus_desc": "WS-1 Shape-50 Dial Library & Path 1A/1B Uploaders", "scroll_pct": 0.0},
+      {"bullet": 0, "focus_desc": "WS-1 Shape-50 Dial Library & Server RCSP", "scroll_pct": 0.0},
       {"bullet": 1, "focus_desc": "WS-2 Universal Veepoo/H8 (5115) & Family Modes", "scroll_pct": 0.0},
       {"bullet": 2, "focus_desc": "WS-3 & WS-4 0xD4 Walk Mode (60/hr) + Read-Only RE", "scroll_pct": 0.0}
     ]

@@ -297,7 +297,7 @@
       </div>
       <div>
         <h1 style="font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; color: #38bdf8;">BFM REMOTE &bull; CHARLIE</h1>
-        <div class="sub">PORTABLE MEAL, FEELINGS &amp; DIAL COMPANION &bull; <span id="lblMobileEsn">CELL 1 (ACTIVE)</span></div>
+        <div class="sub">PORTABLE MEAL, FEELINGS &amp; MEDS DATA COLLECTOR &bull; <span id="lblMobileEsn">CELL 1 (ACTIVE)</span></div>
       </div>
     </div>
     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
@@ -568,24 +568,6 @@
     <div id="lblFeelingSubmitSuccess" style="display: none; background: #f3e8ff; color: #7e22ce; border: 1px solid #a855f7; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 0.82rem; text-align: center; margin-top: 8px;">
       ✅ Feeling entry saved! Timeline channels updated.
     </div>
-  </div>
-
-  <!-- CHARLIE PATH 1B: JIELI WATCH DIAL UPLOADER (OEM BmpConvert + JL_Watch SDK) -->
-  <div class="card" id="cardCellDialBridge" style="border: 1.5px solid #0284c7;">
-    <div class="card-title">
-      <span>⌚ WATCH DIAL BRIDGE (PATH 1B • OEM SDK)</span>
-      <span id="lblCellOemBridgeState" style="font-size: 0.70rem; font-weight: 800; color: #0369a1;">CHECKING...</span>
-    </div>
-    <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
-      <input type="text" id="inpCellWatchMac" value="8B:DE:40:83:F6:16" placeholder="Watch MAC (8B:DE:40:83:F6:16)" style="flex: 1; min-width: 150px; padding: 6px 8px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-family: monospace; font-size: 0.78rem;">
-      <button type="button" class="btn" style="background: #0284c7; color: #ffffff; padding: 6px 10px; font-size: 0.76rem; font-weight: bold; width: auto;" onclick="connectCellJieLiWatch()">🔗 CONNECT BLE</button>
-      <button type="button" class="btn" style="background: #334155; color: #ffffff; padding: 6px 10px; font-size: 0.76rem; font-weight: bold; width: auto;" onclick="listCellWatchDials()">📋 SLOTS</button>
-      <button type="button" class="btn" style="background: #0f172a; color: #38bdf8; padding: 6px 10px; font-size: 0.76rem; font-weight: bold; width: auto;" onclick="refreshCellDialQueue()">↻ QUEUE</button>
-    </div>
-    <div id="cellDialQueueList" style="font-size: 0.78rem; color: #334155; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px;">
-      [NO QUEUED WATCH DIALS]
-    </div>
-    <pre id="cellDialBridgeLog" style="margin-top: 8px; background: #0f172a; color: #38bdf8; font-family: monospace; font-size: 0.70rem; padding: 6px 8px; border-radius: 6px; max-height: 90px; overflow-y: auto; white-space: pre-wrap;">Ready for Path 1B dial flashing (BFMAndroid OEM SDK).</pre>
   </div>
 
   <script>
@@ -2931,10 +2913,6 @@
       if (btnMed) {
         btnMed.style.display = (pMode === 'FITNESS_NON_DIABETIC') ? 'none' : 'block';
       }
-      const dialCard = document.getElementById('cardCellDialBridge');
-      if (dialCard) {
-        dialCard.style.display = (hMode === 'PHONE_ONLY') ? 'none' : 'block';
-      }
     }
 
     function onCellFamilyUserChange(uid) {
@@ -2968,123 +2946,8 @@
       }
     }
 
-    function _appendCellDialLog(msg) {
-      const el = document.getElementById('cellDialBridgeLog');
-      if (el) {
-        el.textContent += `\n${msg}`;
-        el.scrollTop = el.scrollHeight;
-      }
-    }
-
-    function connectCellJieLiWatch() {
-      const mac = (document.getElementById('inpCellWatchMac')?.value || '8B:DE:40:83:F6:16').trim();
-      if (window.BFMAndroid && typeof window.BFMAndroid.jlConnect === 'function') {
-        const res = window.BFMAndroid.jlConnect(mac);
-        _appendCellDialLog(`[BLE CONNECT] ${res}`);
-      } else {
-        _appendCellDialLog(`[BROWSER PREVIEW] Install BFM-Cell-Charlie.apk on Android for Path 1B native JL_Watch BLE (${mac}).`);
-      }
-    }
-
-    async function refreshCellDialQueue() {
-      const box = document.getElementById('cellDialQueueList');
-      const badge = document.getElementById('lblCellOemBridgeState');
-      const hasBridge = Boolean(window.BFMAndroid && typeof window.BFMAndroid.jlConnect === 'function');
-      if (badge) {
-        badge.textContent = hasBridge ? 'OEM SDK READY' : 'BROWSER VIEW (INSTALL APK)';
-        badge.style.color = hasBridge ? '#15803d' : '#b45309';
-      }
-      if (!box) return;
-      try {
-        const resp = await fetch('/api/dials/cell_queue', { cache: 'no-store' });
-        if (!resp.ok) return;
-        const data = await resp.json();
-        const tasks = Array.isArray(data.tasks) ? data.tasks : [];
-        if (tasks.length === 0) {
-          box.textContent = '[NO QUEUED WATCH DIALS]';
-          return;
-        }
-        window._cellDialTasks = tasks;
-        box.innerHTML = tasks.map((t, i) => `
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid #e2e8f0;">
-            <div><strong>#${t.id}</strong> ${t.dial_kind}: ${t.dial_id} (${t.watch_mac || 'auto'})</div>
-            <button type="button" class="btn" style="background: #16a34a; color: #fff; padding: 4px 8px; font-size: 0.72rem; width: auto;" onclick="executeCellDialTask(${i})">⚡ FLASH</button>
-          </div>
-        `).join('');
-      } catch (e) {
-        console.warn('[MIL-SPEC HANDLED FAULT] refreshCellDialQueue:', e);
-      }
-    }
-
-    window._activeCellDialTask = null;
-    window.onCharlieJieLiEvent = function(jsonStr) {
-      try {
-        const ev = JSON.parse(jsonStr);
-        _appendCellDialLog(`[OEM:${ev.event || 'INFO'}] ${ev.ok ? 'OK' : 'FAIL'} — ${ev.message || ''}`);
-        if ((ev.event === 'upload_done' || ev.event === 'upload_err') && window._activeCellDialTask) {
-          const t = window._activeCellDialTask;
-          fetch('/api/dials/upload_report', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              task_id: t.id, dial_kind: t.dial_kind, dial_id: t.dial_id,
-              watch_mac: document.getElementById('inpCellWatchMac')?.value || t.watch_mac || '',
-              status: ev.ok ? 'FLASHED_TO_WATCH' : 'FLASH_FAILED',
-              detail: ev.message || ''
-            })
-          }).then(() => refreshCellDialQueue()).catch(e => console.warn('[MIL-SPEC HANDLED FAULT]', e));
-        }
-      } catch (e) {
-        console.warn('[MIL-SPEC HANDLED FAULT] onCharlieJieLiEvent:', e);
-      }
-    };
-
-    function listCellWatchDials() {
-      if (window.BFMAndroid && typeof window.BFMAndroid.jlListDials === 'function') {
-        window.BFMAndroid.jlListDials();
-        _appendCellDialLog('[SLOTS] Requested FatFS dial directory from watch...');
-      } else {
-        _appendCellDialLog('[BROWSER PREVIEW] Install BFM-Cell-Charlie.apk for FatFS slot listing.');
-      }
-    }
-
-    async function executeCellDialTask(idx) {
-      const t = (window._cellDialTasks || [])[idx];
-      if (!t) return;
-      window._activeCellDialTask = t;
-      const macInp = document.getElementById('inpCellWatchMac');
-      if (macInp && t.watch_mac) macInp.value = t.watch_mac;
-      const base = getBfmApiBase() || window.location.origin;
-      let resultObj = { task_id: t.id, dial_kind: t.dial_kind, dial_id: t.dial_id, status: 'FAILED', detail: 'BFMAndroid bridge unavailable in browser' };
-      try {
-        if (window.BFMAndroid && typeof window.BFMAndroid.jlUploadCloudDial === 'function') {
-          if (t.dial_kind === 'cloud') {
-            const url = `${base}/api/dials/file/cloud/${encodeURIComponent(t.dial_id)}.watch`;
-            window.BFMAndroid.jlUploadCloudDial(url, t.dial_id);
-          } else {
-            const bigUrl = `${base}/api/dials/file/custom/${encodeURIComponent(t.dial_id)}_bgp_w001.png`;
-            const thumbUrl = `${base}/api/dials/file/thumb/${encodeURIComponent(t.dial_id)}_bgp_w000.png`;
-            window.BFMAndroid.jlUploadPhotoDial(bigUrl, thumbUrl, 1, 5, 3, 0x38bdf8);
-          }
-          _appendCellDialLog(`[OEM FLASH #${t.id}] Dispatched ${t.dial_kind}:${t.dial_id} to JieLi WatchOpImpl SDK...`);
-          resultObj = { task_id: t.id, dial_kind: t.dial_kind, dial_id: t.dial_id, status: 'SENT_TO_OEM_SDK', detail: `Dispatched ${t.dial_id} to JieLiWatchBridge` };
-        } else {
-          _appendCellDialLog(`[BROWSER] Cannot flash directly without Android APK bridge.`);
-        }
-        await fetch('/api/dials/upload_report', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(resultObj)
-        });
-        await refreshCellDialQueue();
-      } catch (e) {
-        console.warn('[MIL-SPEC HANDLED FAULT] executeCellDialTask:', e);
-      }
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
       loadCellFamilyProfiles();
-      refreshCellDialQueue();
       const banner = document.getElementById('pwaInstallBanner');
       if (!banner) return;
       if (BFM_IS_NATIVE_APP) {

@@ -3,8 +3,9 @@
 Enforces:
   1. Beta Immutability Gate: all 108 files in beta_immutability_manifest.json match 100% SHA-256.
   2. Dual-Server Health: Production Beta (:8899) AND Charlie (:8999) both return HTTP 200.
-  3. Workstream 1 (Shape-50 Dials & Path 1A/1B): Library API (165 cloud dials + custom PNG/RGB565 CRUD),
-     Path 1A RCSP frame pack/parse verification, Path 1B queue + BFM-Cell-Charlie.apk native .so & apksigner verify.
+  3. Workstream 1 (Shape-50 Dials & BFM Server Uploader): Library API (165 cloud dials + custom PNG/RGB565 CRUD),
+     RCSP frame pack/parse verification, rejection of Cell dial upload/queue routes, zero Watch BLE UI in cell.html,
+     and pure data-collector BFM-Cell.apk (0 libjl_ .so libs, 0 BLUETOOTH permissions, apksigner verify).
   4. Workstream 2 (Universal Watch & Family DB): 0xA7 Pkgs 1-5 decoder (5010 & H8 Model 5115),
      Multi-user DB isolation (USR-9482-01 vs synthetic user), PHONE_ONLY (linked_watch_mac='') & WATCH_ONLY profiles,
      and clean rollback/cleanup of synthetic test rows so telemetry.db stays pure real Beta data.
@@ -25,6 +26,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -95,43 +97,61 @@ def check_3_workstream1_dials_and_apk():
     assert st_s == 200 and sv.get("ok"), f"Custom dial save failed: {sv}"
     did = sv["dial"]["id"]
 
-    # Queue for Path 1B Cell OEM SDK and check /api/dials/cell_queue
-    st_q, qv = http_json(f"{BASE_URL}/api/dials/upload", method="POST", body={
-        "transport": "queue_for_cell",
-        "dial_kind": "custom",
-        "dial_id": did,
-    })
-    assert st_q == 200 and qv.get("status") == "QUEUED"
-    tid = qv["task_id"]
-    _, cq = http_json(f"{BASE_URL}/api/dials/cell_queue")
-    assert any(t["id"] == tid for t in cq.get("tasks", [])), "Task missing from cell_queue"
+    # Verify Cell watch-face upload & queue routes are disabled/removed
+    cell_rej_code = None
+    try:
+        http_json(f"{BASE_URL}/api/dials/upload", method="POST", body={
+            "transport": "queue_for_cell",
+            "dial_kind": "custom",
+            "dial_id": did,
+        })
+    except urllib.error.HTTPError as e:
+        cell_rej_code = e.code
+    assert cell_rej_code == 400, f"Expected HTTP 400 for queue_for_cell, got {cell_rej_code}"
 
-    # Clean up test custom dial and upload queue row
+    cq_code = None
+    try:
+        http_json(f"{BASE_URL}/api/dials/cell_queue")
+    except urllib.error.HTTPError as e:
+        cq_code = e.code
+    assert cq_code == 404, f"Expected HTTP 404 for /api/dials/cell_queue, got {cq_code}"
+
+    # Clean up test custom dial
     http_json(f"{BASE_URL}/api/dials/custom/delete", method="POST", body={"id": did})
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute("DELETE FROM dial_upload_tasks WHERE id = ?", (tid,))
-    conn.commit()
-    conn.close()
 
-    # Path 1A RCSP frame pack/parse verification
+    # BFM Server RCSP frame pack/parse verification
     frame = jde.pack_rcsp_packet(0x03, b"\xff\xff\xff\xff\x01", sn=1)
     assert frame.startswith(b"\xfe\xdc\xba") and frame.endswith(b"\xef")
     parsed_frames = jde.parse_rcsp_frames(frame)
     assert len(parsed_frames) == 1 and parsed_frames[0]["opcode"] == "0x03"
 
-    # Path 1B BFM-Cell-Charlie.apk bundle & signature check
-    apk = CHARLIE_DIR / "w11_htm_app" / "BFM-Cell-Charlie.apk"
-    assert apk.exists() and apk.stat().st_size > 1_000_000
+    # Verify zero Watch BLE / Path 1B remnants in cell.html & index.html
+    cell_txt = (CHARLIE_DIR / "w11_htm_app" / "cell.html").read_text(encoding="utf-8")
+    for forbidden in ("cardCellDialBridge", "jlConnect", "jlUpload", "WATCH DIAL BRIDGE"):
+        assert forbidden not in cell_txt, f"Forbidden watch-face token in cell.html: {forbidden}"
+    idx_txt = (CHARLIE_DIR / "w11_htm_app" / "index.html").read_text(encoding="utf-8")
+    for forbidden in ("queue_for_cell", "1B CELL APK", "BFM-Cell-Charlie.apk"):
+        assert forbidden not in idx_txt, f"Forbidden Path 1B token in index.html: {forbidden}"
+
+    # Pure data-collector BFM-Cell.apk check (and ensure BFM-Cell-Charlie.apk is gone)
+    charlie_apk = CHARLIE_DIR / "w11_htm_app" / "BFM-Cell-Charlie.apk"
+    assert not charlie_apk.exists(), f"Deprecated BFM-Cell-Charlie.apk must be removed: {charlie_apk}"
+    apk = CHARLIE_DIR / "w11_htm_app" / "BFM-Cell.apk"
+    assert apk.exists() and apk.stat().st_size > 20_000, f"Pure data-collector BFM-Cell.apk missing/too small: {apk}"
     with zipfile.ZipFile(apk, "r") as zf:
-        names = set(zf.namelist())
-        for so in ("lib/arm64-v8a/libjl_bmp_convert.so", "lib/arm64-v8a/libjl_fatfs.so", "lib/arm64-v8a/libjl_rcsp.so" if "lib/arm64-v8a/libjl_rcsp.so" in names else "lib/arm64-v8a/libjl_pack_format.so"):
-            assert so in names, f"Missing native lib in APK: {so}"
+        names = zf.namelist()
+        jl_sos = [n for n in names if "libjl_" in n or n.endswith(".so")]
+        assert len(jl_sos) == 0, f"Unexpected native .so libs in pure data-collector APK: {jl_sos}"
     env = os.environ.copy()
     env["JAVA_HOME"] = r"D:\veepoo\tools\jdk17"
     env["PATH"] = r"D:\veepoo\tools\jdk17\bin;" + env.get("PATH", "")
+    aapt2 = r"D:\veepoo\tools\android_sdk\build-tools\34.0.0\aapt2.exe"
+    perm_res = subprocess.run([aapt2, "dump", "permissions", str(apk)], capture_output=True, text=True, env=env)
+    assert perm_res.returncode == 0, f"aapt2 dump permissions failed: {perm_res.stderr}"
+    assert "BLUETOOTH" not in perm_res.stdout.upper(), f"Unexpected BLUETOOTH permission in BFM-Cell.apk:\n{perm_res.stdout}"
     apksig = subprocess.run([r"D:\veepoo\tools\android_sdk\build-tools\34.0.0\apksigner.bat", "verify", str(apk)], capture_output=True, text=True, env=env)
     assert apksig.returncode == 0, f"apksigner failed: {apksig.stderr} {apksig.stdout}"
-    print(f"[PASS] Check 3: Workstream 1 Dial Library ({len(lib['cloud_dials'])} cloud dials), RCSP Frame, & Signed APK ({apk.stat().st_size//1024} KB)")
+    print(f"[PASS] Check 3: Workstream 1 Dial Library ({len(lib['cloud_dials'])} cloud dials), RCSP Frame, & Pure Data-Collector APK ({apk.stat().st_size//1024} KB, 0 BLE perms)")
 
 
 def check_4_workstream2_watches_and_family():

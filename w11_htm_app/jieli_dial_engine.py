@@ -621,7 +621,7 @@ class JieLiBleDialUploader:
                     "parsed_rcsp_frames": parsed_frames,
                     "rcsp_auth_required": rcsp_auth_required,
                     "recommendation": (
-                        "5010 enforces proprietary JieLi libjl_auth.so + libjl_fatfs.so JNI binary auth/FatFS on AE00. Use Path 1B (BFM-Cell-Charlie.apk OEM AAR bridge) for full bgp_w000/bgp_w001 & .watch flashing!"
+                        "5010 enforces proprietary JieLi libjl_auth.so + libjl_fatfs.so auth/FatFS on AE00. PC-side BFM Server RCSP authentication implementation required for direct flashing."
                         if rcsp_auth_required else
                         "AE02 RCSP channel responded! Ready for PC FatFS streaming."
                     ),
