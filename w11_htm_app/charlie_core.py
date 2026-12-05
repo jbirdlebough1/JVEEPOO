@@ -657,7 +657,7 @@ def handle_charlie_get(handler, clean_path, qs, db_lock):
         with db_lock:
             conn = sqlite3.connect(DB_PATH)
             conn.row_factory = sqlite3.Row
-            rows = [dict(r) for r in conn.execute("SELECT * FROM dial_upload_tasks ORDER BY id DESC LIMIT 20").fetchall()]
+            rows = [dict(r) for r in conn.execute("SELECT * FROM dial_upload_tasks WHERE transport = 'queue_for_cell' AND status IN ('QUEUED', 'SENT_TO_OEM_SDK') ORDER BY id DESC LIMIT 20").fetchall()]
             conn.close()
         handler.send_json_response({"tasks": rows})
         return True

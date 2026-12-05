@@ -702,7 +702,8 @@ def _is_private_lan_ip(ip_str):
 
 def get_system_setup_status():
     lan_ip = get_local_wifi_ip()
-    apk_path = os.path.join(BASE_DIR, "BFM-Cell.apk")
+    apk_charlie = os.path.join(BASE_DIR, "BFM-Cell-Charlie.apk")
+    apk_path = apk_charlie if os.path.exists(apk_charlie) else os.path.join(BASE_DIR, "BFM-Cell.apk")
     ip_marker_path = os.path.join(BASE_DIR, ".apk_lan_ip")
     apk_ready = os.path.exists(apk_path) and os.path.getsize(apk_path) > 10000
     apk_lan_ip = ""
@@ -6913,16 +6914,18 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json_response({"entries": entries, "count": len(entries)})
                 return
 
-        # 0. Android APK Direct Download Route (supports versioned BFM-Cell-vX.Y.Z.apk filenames for 1-tap Chrome/Lens Open->Install)
+        # 0. Android APK Direct Download Route (supports BFM-Cell-Charlie-vX.Y.Z.apk & BFM-Cell-vX.Y.Z.apk for 1-tap Chrome/Lens Open->Install)
         req_path_only = self.path.split("?")[0]
-        if req_path_only in ["/download/BFM-Cell.apk", "/download/bfm-cell.apk", "/bfm-cell.apk", "/download/BFM-Remote.apk", "/download/bfm-remote.apk", "/bfm-remote.apk"] or re.match(r"^/download/BFM-(?:Cell|Remote)(?:-v[0-9.]+)?\.apk$", req_path_only, re.I):
-            apk_path = os.path.join(BASE_DIR, "BFM-Cell.apk")
+        if req_path_only in ["/download/BFM-Cell-Charlie.apk", "/download/bfm-cell-charlie.apk", "/bfm-cell-charlie.apk", "/BFM-Cell-Charlie.apk", "/download/BFM-Cell.apk", "/download/bfm-cell.apk", "/bfm-cell.apk", "/BFM-Cell.apk", "/download/BFM-Remote.apk", "/download/bfm-remote.apk", "/bfm-remote.apk"] or re.match(r"^/download/BFM-(?:Cell|Remote)(?:-Charlie)?(?:-v[0-9.]+)?\.apk$", req_path_only, re.I):
+            apk_charlie = os.path.join(BASE_DIR, "BFM-Cell-Charlie.apk")
+            apk_fallback = os.path.join(BASE_DIR, "BFM-Cell.apk")
+            apk_path = apk_charlie if os.path.exists(apk_charlie) else apk_fallback
             if not os.path.exists(apk_path):
-                self.send_json_response({"error": "BFM-Cell.apk not built yet"}, 404)
+                self.send_json_response({"error": "BFM-Cell-Charlie.apk not built yet"}, 404)
                 return
             with open(apk_path, "rb") as f:
                 data = f.read()
-            apk_dl_name = f"BFM-Cell-v{APK_VERSION}.apk"
+            apk_dl_name = f"BFM-Cell-Charlie-v{APK_VERSION}.apk" if apk_path == apk_charlie else f"BFM-Cell-v{APK_VERSION}.apk"
             self.send_response(200)
             self.send_header("Content-Type", "application/vnd.android.package-archive")
             self.send_header("Content-Disposition", f'attachment; filename="{apk_dl_name}"')
@@ -6938,7 +6941,8 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
         if req_path_only in ["/install/cell", "/install/cell/"]:
             ip = get_local_wifi_ip()
             key_armed = bool(get_gemini_api_key())
-            apk_href = f"/download/BFM-Cell-v{APK_VERSION}.apk"
+            apk_href = f"/download/BFM-Cell-Charlie-v{APK_VERSION}.apk"
+            apk_dl_label = f"BFM-Cell-Charlie-v{APK_VERSION}.apk"
             key_badge = (
                 '<div style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:12px;background:#dcfce7;color:#15803d;font-weight:800;font-size:0.74rem;border:1px solid #16a34a;">Zero-Account Ready &bull; Live USDA + Gemini AI Armed</div>'
                 if key_armed else
@@ -6949,7 +6953,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Install BFM Remote v{APK_VERSION} (Android)</title>
+  <title>Install BFM Remote Charlie v{APK_VERSION} (Android)</title>
   <style>
     body {{ margin:0; padding:18px; background:#091428; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; text-align:center; }}
     .card {{ max-width:440px; margin:12px auto; background:#ffffff; color:#0f172a; border:2px solid #38bdf8; border-radius:14px; padding:22px 18px; box-shadow:0 8px 24px rgba(0,0,0,0.35); }}
@@ -6965,9 +6969,9 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
 <body>
   <div class="card">
     <img class="icon" src="/icon-192.png" alt="BFM Remote Icon">
-    <h1>BFM Remote Android App</h1>
-    <div class="sub">Portable Meal, Feelings &amp; Daily Meds Companion<br>(Home Wi-Fi Server: <strong>{ip}:{PORT}</strong> &bull; No Watch BLE)<br>{key_badge}</div>
-    <a id="dlLink" class="dl-btn" href="{apk_href}" download="BFM-Cell-v{APK_VERSION}.apk">⬇️ TAP TO DOWNLOAD &amp; INSTALL v{APK_VERSION}</a>
+    <h1>BFM Remote Charlie (Android + JieLi OEM Dial Bridge)</h1>
+    <div class="sub">Portable Meal, Feelings, Meds &amp; Watch Face Uploader<br>(Home Wi-Fi Server: <strong>{ip}:{PORT}</strong> &bull; JieLi RCSP Bridge)<br>{key_badge}</div>
+    <a id="dlLink" class="dl-btn" href="{apk_href}" download="{apk_dl_label}">⬇️ TAP TO DOWNLOAD &amp; INSTALL CHARLIE v{APK_VERSION}</a>
     <a id="btnOpenLiveCell" class="live-btn" href="/cell.html">⚡ OPEN LIVE CELL APP NOW (NO INSTALL)</a>
     <div class="steps">
       <strong>1-Tap Gesture Install (Android Chrome / Lens):</strong><br>
@@ -6975,7 +6979,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
       2. Tap <strong>Open &rarr; Install</strong> when Android prompts (Android requires 1 OS confirmation tap for security).<br>
       3. Or tap the blue button above to use <strong>BFM Remote</strong> immediately with zero install.
     </div>
-    <div class="note">Hardened Signed APK v{APK_VERSION} &bull; Offline Field Queue &bull; Auto Home Wi-Fi Sync</div>
+    <div class="note">Hardened Signed Charlie APK v{APK_VERSION} &bull; Offline Field Queue &bull; JieLi Watch Face Bridge</div>
   </div>
 </body>
 </html>"""
