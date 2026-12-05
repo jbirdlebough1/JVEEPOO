@@ -7977,7 +7977,11 @@
                 <!-- Saved Custom & Cloud Shape-50 Browser -->
                 <div>
                   <div style="display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap;">
-                    <input type="text" id="inpDialLibrarySearch" class="setup-input" placeholder="Filter 165 cloud Shape-50 or custom dials..." oninput="renderCharlieDialGrid()" style="max-width: 280px; padding: 5px 8px;">
+                    <input type="text" id="inpDialLibrarySearch" class="setup-input" placeholder="Filter 165 cloud Shape-50 or custom dials..." oninput="renderCharlieDialGrid()" style="max-width: 240px; padding: 5px 8px;">
+                    <select id="selDialTargetWatchMac" class="setup-select" style="max-width: 230px; padding: 5px 8px; font-family: var(--lcars-mono); font-size: 0.74rem;" title="Target Watch MAC for Path 1A/1B">
+                      <option value="8B:DE:40:83:F6:16">VEE 5010 (8B:DE:40:83:F6:16)</option>
+                      <option value="5A:26:B2:3A:D8:52">H8 / 5115 (5A:26:B2:3A:D8:52)</option>
+                    </select>
                     <span id="lblDialLibraryCount" style="font-size: 0.78rem; font-weight: 800; color: #0369a1;">Loading dial library...</span>
                   </div>
                   <div id="charlieCustomDialsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 10px;"></div>
@@ -29527,7 +29531,7 @@ You logged: Entire Box (3.5 Servings / 99g)
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name: title, big_png_base64: bigB64, thumb_png_base64: thumbB64,
+            title: title, big_png_base64: bigB64, thumb_png_base64: thumbB64,
             glucose_mgdl: gl, user_uid: window.activeUserUid || 'USR-9482-01'
           })
         });
@@ -29571,24 +29575,44 @@ You logged: Entire Box (3.5 Servings / 99g)
 
     function renderCharlieDialGrid() {
       const q = (document.getElementById('inpDialLibrarySearch')?.value || '').trim().toLowerCase();
-      const custom = (window._charlieDialLib.custom_dials || []).filter(d => !q || String(d.name || '').toLowerCase().includes(q) || String(d.id || '').toLowerCase().includes(q));
+      const custom = (window._charlieDialLib.custom_dials || []).filter(d => !q || String(d.title || d.name || '').toLowerCase().includes(q) || String(d.id || '').toLowerCase().includes(q));
       const cloud = (window._charlieDialLib.cloud_dials || []).filter(d => !q || String(d.name || '').toLowerCase().includes(q));
       const lbl = document.getElementById('lblDialLibraryCount');
       if (lbl) lbl.textContent = `${custom.length} Custom Dials • ${cloud.length} Shape-50 Cloud Dials`;
 
+      const selMac = document.getElementById('selDialTargetWatchMac');
+      if (selMac && Array.isArray(window._charlieFamilyState?.watches)) {
+        const curVal = selMac.value;
+        const knownMacs = new Map([
+          ['8B:DE:40:83:F6:16', 'VEE 5010 (8B:DE:40:83:F6:16)'],
+          ['5A:26:B2:3A:D8:52', 'H8 / 5115 (5A:26:B2:3A:D8:52)']
+        ]);
+        window._charlieFamilyState.watches.forEach(w => {
+          if (w.watch_mac && !w.watch_mac.startsWith('UNADDRESSED_')) {
+            knownMacs.set(w.watch_mac.toUpperCase(), `${w.ble_name || w.watch_id} (${w.watch_mac.toUpperCase()})`);
+          }
+        });
+        selMac.innerHTML = Array.from(knownMacs.entries()).map(([m, label]) => `<option value="${_escapeHtml(m)}">${_escapeHtml(label)}</option>`).join('');
+        if (curVal && knownMacs.has(curVal.toUpperCase())) selMac.value = curVal.toUpperCase();
+      }
+
       const cGrid = document.getElementById('charlieCustomDialsGrid');
       if (cGrid) {
-        cGrid.innerHTML = custom.length === 0 ? '<div style="grid-column: 1 / -1; color: #64748b; font-size: 0.78rem; padding: 6px;">No custom photo dials saved yet — compose one on the left and click Save.</div>' : custom.map(d => `
+        cGrid.innerHTML = custom.length === 0 ? '<div style="grid-column: 1 / -1; color: #64748b; font-size: 0.78rem; padding: 6px;">No custom photo dials saved yet — compose one on the left and click Save.</div>' : custom.map(d => {
+          const thumbName = d.thumb_file || d.thumb_png || d.big_file || d.big_png || '';
+          const dialTitle = d.title || d.name || d.id;
+          return `
           <div style="border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 6px; background: #f8fafc; font-size: 0.72rem;">
-            <img src="${_charlieApiBase()}/api/dials/file/thumb/${encodeURIComponent(d.thumb_png || d.big_png)}" alt="${_escapeHtml(d.name)}" style="width: 86px; height: 100px; border-radius: 10px; display: block; margin: 0 auto 4px auto; object-fit: cover; border: 1px solid #0284c7;">
-            <div style="font-weight: 800; color: #0f172a; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${_escapeHtml(d.name)}</div>
+            <img src="${_charlieApiBase()}/api/dials/file/thumb/${encodeURIComponent(thumbName)}" alt="${_escapeHtml(dialTitle)}" style="width: 86px; height: 100px; border-radius: 10px; display: block; margin: 0 auto 4px auto; object-fit: cover; border: 1px solid #0284c7;">
+            <div style="font-weight: 800; color: #0f172a; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${_escapeHtml(dialTitle)}</div>
             <div style="display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap;">
-              <button class="lcars-btn btn-blue" style="flex: 1; font-size: 0.65rem; padding: 3px;" onclick="uploadCharlieDial('custom','${_escapeHtml(d.id)}','pc_rcsp')">1A RCSP</button>
-              <button class="lcars-btn btn-green" style="flex: 1; font-size: 0.65rem; padding: 3px;" onclick="uploadCharlieDial('custom','${_escapeHtml(d.id)}','queue_for_cell')">1B CELL</button>
+              <button class="lcars-btn btn-blue" style="flex: 1; font-size: 0.65rem; padding: 3px;" onclick="uploadCharlieDial('custom','${_escapeHtml(d.id)}','pc_rcsp')">1A PROBE</button>
+              <button class="lcars-btn btn-green" style="flex: 1; font-size: 0.65rem; padding: 3px;" onclick="uploadCharlieDial('custom','${_escapeHtml(d.id)}','queue_for_cell')">1B CELL APK</button>
               <button class="lcars-btn btn-orange" style="font-size: 0.65rem; padding: 3px 6px;" onclick="deleteCharlieCustomDial('${_escapeHtml(d.id)}')">✕</button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const clGrid = document.getElementById('charlieCloudDialsGrid');
@@ -29599,8 +29623,8 @@ You logged: Entire Box (3.5 Servings / 99g)
             <div style="font-weight: 800; color: #0f172a; text-align: center;">${_escapeHtml(d.name)}</div>
             <div style="color: #64748b; text-align: center;">${Math.round((d.fileLenght || 0) / 1024)} KB • Shape 50</div>
             <div style="display: flex; gap: 3px; margin-top: 4px;">
-              <button class="lcars-btn btn-blue" style="flex: 1; font-size: 0.65rem; padding: 3px;" onclick="uploadCharlieDial('cloud','${_escapeHtml(d.name)}','pc_rcsp')">1A RCSP</button>
-              <button class="lcars-btn btn-green" style="flex: 1; font-size: 0.65rem; padding: 3px;" onclick="uploadCharlieDial('cloud','${_escapeHtml(d.name)}','queue_for_cell')">1B CELL</button>
+              <button class="lcars-btn btn-blue" style="flex: 1; font-size: 0.65rem; padding: 3px;" onclick="uploadCharlieDial('cloud','${_escapeHtml(d.name)}','pc_rcsp')">1A PROBE</button>
+              <button class="lcars-btn btn-green" style="flex: 1; font-size: 0.65rem; padding: 3px;" onclick="uploadCharlieDial('cloud','${_escapeHtml(d.name)}','queue_for_cell')">1B CELL APK</button>
             </div>
           </div>
         `).join('');
@@ -29609,12 +29633,13 @@ You logged: Entire Box (3.5 Servings / 99g)
 
     async function uploadCharlieDial(kind, dialId, transport) {
       const logEl = document.getElementById('dialUploaderReportLog');
-      if (logEl) logEl.textContent += `\n[${transport.toUpperCase()}] Dispatching ${kind} dial ${dialId}...`;
+      const targetMac = (document.getElementById('selDialTargetWatchMac')?.value || '8B:DE:40:83:F6:16').trim();
+      if (logEl) logEl.textContent += `\n[${transport.toUpperCase()}] Dispatching ${kind} dial ${dialId} -> ${targetMac}...`;
       try {
         const resp = await _bfmFetchTimed(`${_charlieApiBase()}/api/dials/upload`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ dial_kind: kind, dial_id: dialId, transport: transport })
+          body: JSON.stringify({ dial_kind: kind, dial_id: dialId, transport: transport, watch_mac: targetMac })
         }, 30000);
         const res = await resp.json();
         if (logEl) logEl.textContent += `\n[RESULT] ${JSON.stringify(res)}`;

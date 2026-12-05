@@ -579,6 +579,7 @@
     <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
       <input type="text" id="inpCellWatchMac" value="8B:DE:40:83:F6:16" placeholder="Watch MAC (8B:DE:40:83:F6:16)" style="flex: 1; min-width: 150px; padding: 6px 8px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-family: monospace; font-size: 0.78rem;">
       <button type="button" class="btn" style="background: #0284c7; color: #ffffff; padding: 6px 10px; font-size: 0.76rem; font-weight: bold; width: auto;" onclick="connectCellJieLiWatch()">🔗 CONNECT BLE</button>
+      <button type="button" class="btn" style="background: #334155; color: #ffffff; padding: 6px 10px; font-size: 0.76rem; font-weight: bold; width: auto;" onclick="listCellWatchDials()">📋 SLOTS</button>
       <button type="button" class="btn" style="background: #0f172a; color: #38bdf8; padding: 6px 10px; font-size: 0.76rem; font-weight: bold; width: auto;" onclick="refreshCellDialQueue()">↻ QUEUE</button>
     </div>
     <div id="cellDialQueueList" style="font-size: 0.78rem; color: #334155; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px;">
@@ -3015,24 +3016,58 @@
       }
     }
 
+    window._activeCellDialTask = null;
+    window.onCharlieJieLiEvent = function(jsonStr) {
+      try {
+        const ev = JSON.parse(jsonStr);
+        _appendCellDialLog(`[OEM:${ev.event || 'INFO'}] ${ev.ok ? 'OK' : 'FAIL'} — ${ev.message || ''}`);
+        if ((ev.event === 'upload_done' || ev.event === 'upload_err') && window._activeCellDialTask) {
+          const t = window._activeCellDialTask;
+          fetch('/api/dials/upload_report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              task_id: t.id, dial_kind: t.dial_kind, dial_id: t.dial_id,
+              watch_mac: document.getElementById('inpCellWatchMac')?.value || t.watch_mac || '',
+              status: ev.ok ? 'FLASHED_TO_WATCH' : 'FLASH_FAILED',
+              detail: ev.message || ''
+            })
+          }).then(() => refreshCellDialQueue()).catch(e => console.warn('[MIL-SPEC HANDLED FAULT]', e));
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] onCharlieJieLiEvent:', e);
+      }
+    };
+
+    function listCellWatchDials() {
+      if (window.BFMAndroid && typeof window.BFMAndroid.jlListDials === 'function') {
+        window.BFMAndroid.jlListDials();
+        _appendCellDialLog('[SLOTS] Requested FatFS dial directory from watch...');
+      } else {
+        _appendCellDialLog('[BROWSER PREVIEW] Install BFM-Cell-Charlie.apk for FatFS slot listing.');
+      }
+    }
+
     async function executeCellDialTask(idx) {
       const t = (window._cellDialTasks || [])[idx];
       if (!t) return;
+      window._activeCellDialTask = t;
+      const macInp = document.getElementById('inpCellWatchMac');
+      if (macInp && t.watch_mac) macInp.value = t.watch_mac;
       const base = getBfmApiBase() || window.location.origin;
       let resultObj = { task_id: t.id, dial_kind: t.dial_kind, dial_id: t.dial_id, status: 'FAILED', detail: 'BFMAndroid bridge unavailable in browser' };
       try {
         if (window.BFMAndroid && typeof window.BFMAndroid.jlUploadCloudDial === 'function') {
-          let sdkRes = '';
           if (t.dial_kind === 'cloud') {
             const url = `${base}/api/dials/file/cloud/${encodeURIComponent(t.dial_id)}.watch`;
-            sdkRes = window.BFMAndroid.jlUploadCloudDial(url, t.dial_id);
+            window.BFMAndroid.jlUploadCloudDial(url, t.dial_id);
           } else {
-            const bigUrl = `${base}/api/dials/file/custom/${encodeURIComponent(t.dial_id)}_240x284.png`;
-            const thumbUrl = `${base}/api/dials/file/thumb/${encodeURIComponent(t.dial_id)}_172x200.png`;
-            sdkRes = window.BFMAndroid.jlUploadPhotoDial(bigUrl, thumbUrl, t.dial_id);
+            const bigUrl = `${base}/api/dials/file/custom/${encodeURIComponent(t.dial_id)}_bgp_w001.png`;
+            const thumbUrl = `${base}/api/dials/file/thumb/${encodeURIComponent(t.dial_id)}_bgp_w000.png`;
+            window.BFMAndroid.jlUploadPhotoDial(bigUrl, thumbUrl, 1, 5, 3, 0x38bdf8);
           }
-          _appendCellDialLog(`[OEM FLASH #${t.id}] ${sdkRes}`);
-          resultObj = { task_id: t.id, dial_kind: t.dial_kind, dial_id: t.dial_id, status: 'SENT_TO_OEM_SDK', detail: String(sdkRes) };
+          _appendCellDialLog(`[OEM FLASH #${t.id}] Dispatched ${t.dial_kind}:${t.dial_id} to JieLi WatchOpImpl SDK...`);
+          resultObj = { task_id: t.id, dial_kind: t.dial_kind, dial_id: t.dial_id, status: 'SENT_TO_OEM_SDK', detail: `Dispatched ${t.dial_id} to JieLiWatchBridge` };
         } else {
           _appendCellDialLog(`[BROWSER] Cannot flash directly without Android APK bridge.`);
         }
