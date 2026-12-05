@@ -817,8 +817,31 @@ def run_gate():
         log_fail("MainActivity.java missing onResume() checkHostConnection() trigger!")
     log_pass("Check 29 PASSED: SW /api/ bypass, PNA CORS, grounded /api/shuttle/dock, quota-safe cell staging & APK onResume verified.")
 
+    # Check 30: 04-REPORTS 13-Channel Hour Expand Zoom Function & Individual Point API (beta.00.01.0094)
+    print("\n--- [CHECK 30/30] 04-REPORTS 13-Channel Hour Expand (1-Hr Zoom & Individual Points) ---")
+    for _hz_tok in ('id="btnTallHourExpand"', 'id="btnScrubberHourExpand"', "function toggleTallChartHourExpand", "/api/telemetry/timeline/hour"):
+        if _hz_tok not in html:
+            log_fail(f"BFM.HTM missing Hour Expand feature token '{_hz_tok}'!")
+    _hz_res = _bfm_srv.get_hour_zoom_timeline("2026-12-05T08:30:00")
+    _hz_pts = _hz_res.get("points") or []
+    _hz_measured = [p for p in _hz_pts if p.get("isIndividualPoint") and (p.get("hr") or p.get("g"))]
+    if (
+        _hz_res.get("status") != "OK"
+        or _hz_res.get("start") != "08:00"
+        or _hz_res.get("end") != "09:00"
+        or len(_hz_pts) < 13
+        or _hz_res.get("raw_point_count", 0) < 5
+        or len(_hz_measured) < 5
+    ):
+        log_fail(f"get_hour_zoom_timeline('2026-12-05T08:30:00') invariant failed: start={_hz_res.get('start')}, end={_hz_res.get('end')}, pts={len(_hz_pts)}, raw={_hz_res.get('raw_point_count')}, measured={len(_hz_measured)}")
+    _decl_hz = next((i for i, ln in enumerate(_js_lines, 1) if "let tallHourZoomActive = false;" in ln), None)
+    _ref_hz = next((i for i, ln in enumerate(_js_lines, 1) if "tallHourZoomActive" in ln and "let tallHourZoomActive" not in ln and not ln.strip().startswith("//")), None)
+    if _decl_hz is None or (_ref_hz is not None and _ref_hz < _decl_hz):
+        log_fail(f"tallHourZoomActive TDZ/declaration error: decl={_decl_hz}, ref={_ref_hz}")
+    log_pass(f"Check 30 PASSED: 1-Hour Zoom endpoint & BFM.HTM controls verified (08:00-09:00, {len(_hz_pts)} pts, {len(_hz_measured)} measured individual points).")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (29/29)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (30/30)    ")
     print("=================================================================")
 
 if __name__ == "__main__":

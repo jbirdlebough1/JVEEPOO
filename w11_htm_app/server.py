@@ -6271,6 +6271,339 @@ def get_two_day_timeline():
                 timeline.append(entry)
 
     return timeline
+
+
+def get_hour_zoom_timeline(center_str=None):
+    """Builds a 1-hour (60-minute) high-resolution individual-point timeline centered on center_str."""
+    now = datetime.datetime.now()
+    center_dt = None
+    if center_str:
+        center_dt = _parse_to_local_dt(str(center_str))
+        if not center_dt:
+            m_hm = re.search(r"(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})", str(center_str))
+            if m_hm:
+                try:
+                    y, mo, d = [int(x) for x in m_hm.group(1).split("-")]
+                    hh, mm = int(m_hm.group(2)), int(m_hm.group(3))
+                    center_dt = datetime.datetime(y, mo, d, min(23, max(0, hh)), min(59, max(0, mm)))
+                except Exception as dt_err:
+                    print(f"[MIL-SPEC HANDLED FAULT] get_hour_zoom_timeline center parse fallback: {dt_err}")
+    if not center_dt:
+        center_dt = now.replace(second=0, microsecond=0)
+
+    target_date = center_dt.date()
+    center_min = center_dt.hour * 60 + center_dt.minute
+    start_min = max(0, min(23 * 60, center_min - 30))
+    end_min = min(23 * 60 + 59, start_min + 60)
+    span_min = max(1, end_min - start_min)
+    win_start = datetime.datetime.combine(target_date, datetime.time(start_min // 60, start_min % 60))
+    win_end = win_start + datetime.timedelta(minutes=span_min)
+
+    day_start_iso = f"{target_date - datetime.timedelta(days=1)}T00:00:00"
+    day_end_iso = f"{target_date + datetime.timedelta(days=1)}T23:59:59"
+
+    with db_lock:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT timestamp, metric, value1, value2, mode
+            FROM vital_records
+            WHERE timestamp >= ? AND timestamp <= ?
+            ORDER BY timestamp ASC
+        """, (day_start_iso, day_end_iso))
+        db_records = cur.fetchall()
+
+        cur.execute("""
+            SELECT timestamp, meal_name, net_carbs, calories, COALESCE(fluid_oz, 0)
+            FROM meal_entries
+            WHERE timestamp >= ? AND timestamp <= ?
+            ORDER BY timestamp ASC
+        """, (f"{target_date} 00:00:00", f"{target_date} 23:59:59"))
+        meal_rows = cur.fetchall()
+
+        feeling_rows = []
+        try:
+            cur.execute("""
+                SELECT timestamp, pain_score, mood_score
+                FROM feeling_entries
+                WHERE timestamp >= ? AND timestamp <= ?
+                ORDER BY timestamp ASC
+            """, (f"{target_date} 00:00:00", f"{target_date} 23:59:59"))
+            feeling_rows = cur.fetchall()
+        except Exception as fe_err:
+            print(f"[MIL-SPEC HANDLED FAULT] hour zoom feeling_entries query: {fe_err}")
+
+        med_adherence_rows = []
+        med_change_rows = []
+        try:
+            cur.execute("""
+                SELECT date_key, state, morning_taken_at, dinner_taken_at, source
+                FROM daily_med_adherence
+                WHERE date_key = ?
+            """, (str(target_date),))
+            med_adherence_rows = cur.fetchall()
+            cur.execute("SELECT changes_json FROM user_medications_store WHERE id = 1")
+            chg_r = cur.fetchone()
+            if chg_r and chg_r[0]:
+                parsed_chg = json.loads(chg_r[0])
+                if isinstance(parsed_chg, list):
+                    med_change_rows = parsed_chg
+        except Exception as med_err:
+            print(f"[MIL-SPEC HANDLED FAULT] hour zoom med query: {med_err}")
+        conn.close()
+
+    sleep_summary = get_today_sleep_summary(target_date)
+    sleep_sessions = sleep_summary.get("sessions", []) if isinstance(sleep_summary, dict) else []
+
+    prior_steps = 0
+    prior_cum_5min = 0
+    buckets = {}
+    minute_steps_5min = {}
+    for r in db_records:
+        dt = _parse_to_local_dt(r[0])
+        if not dt or dt.date() != target_date:
+            continue
+        metric = r[1]
+        val1 = r[2]
+        val2 = r[3]
+        if dt < win_start:
+            if metric == "PEDOMETER":
+                v1_f = round(float(val1 or 0))
+                if v1_f > prior_steps:
+                    prior_steps = v1_f
+            elif metric == "PEDOMETER_5MIN":
+                prior_cum_5min += round(float(val1 or 0))
+            continue
+        if dt > win_end:
+            continue
+        m_off = int((dt.replace(second=0, microsecond=0) - win_start).total_seconds() // 60)
+        if m_off < 0 or m_off > span_min:
+            continue
+        if m_off not in buckets:
+            buckets[m_off] = {}
+        if metric == "PEDOMETER_5MIN":
+            minute_steps_5min[m_off] = minute_steps_5min.get(m_off, 0) + round(float(val1 or 0))
+            continue
+        if metric == "PEDOMETER":
+            prev = buckets[m_off].get("PEDOMETER")
+            v1_f = float(val1 or 0)
+            if prev and float(prev[0] or 0) > v1_f:
+                continue
+        buckets[m_off][metric] = (val1, val2)
+
+    prior_fluid_oz = 0.0
+    meals_by_min = {}
+    for m in meal_rows:
+        try:
+            dt = _parse_to_local_dt(m[0])
+            if not dt or dt.date() != target_date:
+                continue
+            m_fl = float(m[4] or 0)
+            if dt < win_start:
+                prior_fluid_oz = round(prior_fluid_oz + m_fl, 1)
+                continue
+            if dt > win_end:
+                continue
+            m_off = int((dt.replace(second=0, microsecond=0) - win_start).total_seconds() // 60)
+            m_name = (m[1] or "Meal").strip()
+            m_carbs = float(m[2] or 0)
+            m_cal = float(m[3] or 0)
+            if m_off in meals_by_min:
+                prev_m = meals_by_min[m_off]
+                names = prev_m["_names"]
+                if m_name and m_name not in names:
+                    names.append(m_name)
+                prev_m["name"] = " + ".join(names)
+                prev_m["carbs"] = round(prev_m["carbs"] + m_carbs, 1)
+                prev_m["cal"] = round(prev_m["cal"] + m_cal)
+                prev_m["fluid_oz"] = round(prev_m["fluid_oz"] + m_fl, 1)
+            else:
+                meals_by_min[m_off] = {
+                    "_names": [m_name] if m_name else [],
+                    "name": m_name,
+                    "carbs": round(m_carbs, 1),
+                    "cal": round(m_cal),
+                    "fluid_oz": round(m_fl, 1)
+                }
+        except Exception as m_err:
+            print(f"[MIL-SPEC HANDLED FAULT] hour zoom meal parse: {m_err}")
+
+    feelings_by_min = {}
+    for fr in feeling_rows:
+        try:
+            dt = _parse_to_local_dt(fr[0])
+            if not dt or dt < win_start or dt > win_end:
+                continue
+            m_off = int((dt.replace(second=0, microsecond=0) - win_start).total_seconds() // 60)
+            feelings_by_min[m_off] = (fr[1], fr[2])
+        except Exception as fe_p_err:
+            print(f"[MIL-SPEC HANDLED FAULT] hour zoom feeling parse: {fe_p_err}")
+
+    med_by_min = {}
+    for mrow in med_adherence_rows:
+        _d_key, _mstate, morn_t, din_t, m_src = mrow
+        for slot_lbl, t_val in (("morning", morn_t), ("dinner", din_t)):
+            m_hm = re.match(r"^(\d{1,2}):(\d{2})$", str(t_val or "").strip())
+            if not m_hm:
+                continue
+            hh, mm = int(m_hm.group(1)), int(m_hm.group(2))
+            if not (0 <= hh <= 23 and 0 <= mm <= 59):
+                continue
+            med_dt = datetime.datetime(target_date.year, target_date.month, target_date.day, hh, mm)
+            if med_dt < win_start or med_dt > win_end:
+                continue
+            m_off = int((med_dt - win_start).total_seconds() // 60)
+            lbl = f"{'Morning' if slot_lbl == 'morning' else 'Evening'} Meds Taken ({hh:02d}:{mm:02d})"
+            med_by_min[m_off] = {
+                "name": lbl, "taken": True, "slot": slot_lbl,
+                "takenAt": f"{hh:02d}:{mm:02d}", "source": str(m_src or ""), "isMedChange": False,
+            }
+    for chg in med_change_rows:
+        try:
+            if not isinstance(chg, dict):
+                continue
+            dt_c = _parse_to_local_dt(str(chg.get("timestamp") or chg.get("date") or ""))
+            if not dt_c or dt_c < win_start or dt_c > win_end:
+                continue
+            m_off = int((dt_c.replace(second=0, microsecond=0) - win_start).total_seconds() // 60)
+            c_desc = f"{chg.get('name', 'Medication')} ({chg.get('type', 'Change')}: {chg.get('newDose', '')})".strip()
+            existing_m = med_by_min.get(m_off)
+            if existing_m:
+                existing_m["isMedChange"] = True
+                existing_m["changeNote"] = c_desc
+            else:
+                med_by_min[m_off] = {"name": c_desc, "taken": False, "isMedChange": True, "changeNote": c_desc}
+        except Exception as chg_err:
+            print(f"[MIL-SPEC HANDLED FAULT] hour zoom med change parse: {chg_err}")
+
+    grid_ticks = set(range(0, span_min + 1, 5))
+    raw_minutes = set(buckets.keys()) | set(minute_steps_5min.keys()) | set(meals_by_min.keys()) | set(feelings_by_min.keys()) | set(med_by_min.keys())
+    all_minutes = sorted(grid_ticks | raw_minutes)
+
+    def _min_sleep_info(pt_dt):
+        if not sleep_sessions:
+            return (0, None, False)
+        pt_m = pt_dt.hour * 60 + pt_dt.minute
+        for sess in sleep_sessions:
+            if sess.get("startM", 0) <= pt_m <= sess.get("endM", 0):
+                st_map = {3: (95, "DEEP"), 1: (85, "REM"), 2: (75, "LIGHT"), 0: (25, "AWAKE")}
+                for ep in sess.get("epochs", []):
+                    if ep.get("startM", 0) <= pt_m <= ep.get("endM", 0):
+                        st_pct, st_lbl = st_map.get(ep.get("stage", 2), (75, "LIGHT"))
+                        return (st_pct, st_lbl, bool(sess.get("isNap")))
+                return (75 if sess.get("isNap") else 85, "NAP" if sess.get("isNap") else "SLEEP", bool(sess.get("isNap")))
+        return (0, None, False)
+
+    running_steps = max(prior_steps, prior_cum_5min)
+    cum_5min_steps = prior_cum_5min
+    running_fluid_oz = prior_fluid_oz
+    raw_point_count = 0
+    today_date = now.date()
+    yesterday_date = today_date - datetime.timedelta(days=1)
+    day_label = "TODAY" if target_date == today_date else ("YESTERDAY" if target_date == yesterday_date else str(target_date))
+
+    points = []
+    for m_off in all_minutes:
+        pt_dt = win_start + datetime.timedelta(minutes=m_off)
+        slot_time = f"{pt_dt.hour:02d}:{pt_dt.minute:02d}"
+        is_future = pt_dt > now
+        slot_data = buckets.get(m_off, {})
+        s5 = minute_steps_5min.get(m_off, 0) if not is_future else 0
+        if s5 > 0:
+            cum_5min_steps += s5
+
+        g_val = round(slot_data["GLUCOSE"][0]) if "GLUCOSE" in slot_data else None
+        sys_val = round(slot_data["BLOOD_PRESSURE"][0]) if "BLOOD_PRESSURE" in slot_data else None
+        dia_val = round(slot_data["BLOOD_PRESSURE"][1]) if "BLOOD_PRESSURE" in slot_data else None
+        hr_val = round(slot_data["HEART_RATE"][0]) if "HEART_RATE" in slot_data else None
+        hrv_val = round(slot_data["HRV_STRESS"][0]) if "HRV_STRESS" in slot_data else None
+        spo2_raw = slot_data.get("BLOOD_OXYGEN", slot_data.get("SPO2"))
+        spo2_val = round(spo2_raw[0], 1) if spo2_raw else None
+        temp_val = round(slot_data["TEMPERATURE"][0], 1) if "TEMPERATURE" in slot_data else None
+        skin_temp_val = None
+        if "TEMPERATURE" in slot_data and slot_data["TEMPERATURE"][1] and float(slot_data["TEMPERATURE"][1]) > 50:
+            skin_temp_val = round(float(slot_data["TEMPERATURE"][1]), 1)
+
+        prev_steps = running_steps
+        if not is_future and "PEDOMETER" in slot_data:
+            ped_v = round(slot_data["PEDOMETER"][0])
+            if ped_v > running_steps:
+                running_steps = ped_v
+        if not is_future and cum_5min_steps > running_steps:
+            running_steps = cum_5min_steps
+        slot_step_delta = 0 if is_future else max(s5, max(0, running_steps - prev_steps))
+
+        meal_data = meals_by_min.get(m_off)
+        meal_obj = None
+        slot_fluid_oz = 0.0
+        if meal_data and not is_future:
+            slot_fluid_oz = float(meal_data.get("fluid_oz") or 0.0)
+            running_fluid_oz = round(running_fluid_oz + slot_fluid_oz, 1)
+            meal_obj = {
+                "type": "Meal", "desc": meal_data["name"][:42],
+                "carbs": meal_data["carbs"], "cal": meal_data["cal"], "fluidOz": round(slot_fluid_oz, 1),
+            }
+
+        ex_obj = None
+        if not is_future and slot_step_delta >= 30:
+            ex_obj = {
+                "type": "Ambulatory GLUT4 Walk", "dur": 5, "steps": slot_step_delta,
+                "delta": -max(4, min(20, round(slot_step_delta / 18))),
+                "desc": f"Real watch step burst (+{slot_step_delta} steps in minute window)",
+            }
+
+        sleep_pct, sleep_stage, is_nap_slot = (0, None, False) if is_future else _min_sleep_info(pt_dt)
+        f_pair = feelings_by_min.get(m_off)
+        pain_val = float(f_pair[0]) if (f_pair and f_pair[0] is not None and not is_future) else None
+        mood_val = float(f_pair[1]) if (f_pair and f_pair[1] is not None and not is_future) else None
+        med_obj = None if is_future else med_by_min.get(m_off)
+
+        has_raw = m_off in raw_minutes and not is_future
+        if has_raw:
+            raw_point_count += 1
+
+        notes = "Awaiting Live Telemetry (Future Window)" if is_future else ("Individual Watch Point" if has_raw else "5-Min Zoom Grid")
+        points.append({
+            "day": day_label,
+            "date": str(target_date),
+            "time": slot_time,
+            "fullTime": f"{target_date} {slot_time}",
+            "zoomMinuteOffset": m_off,
+            "isIndividualPoint": has_raw,
+            "isNap": is_nap_slot,
+            "g": g_val if not is_future else None,
+            "sys": sys_val if not is_future else None,
+            "dia": dia_val if not is_future else None,
+            "hr": hr_val if not is_future else None,
+            "hrv": hrv_val if not is_future else None,
+            "spo2": spo2_val if not is_future else None,
+            "temp": temp_val if not is_future else None,
+            "skinTemp": skin_temp_val if not is_future else None,
+            "steps": running_steps if not is_future else 0,
+            "slotSteps": slot_step_delta,
+            "fluidOz": round(slot_fluid_oz, 1),
+            "cumFluidOz": 0.0 if is_future else round(running_fluid_oz, 1),
+            "sleepPct": sleep_pct,
+            "sleepStage": sleep_stage,
+            "pain": pain_val,
+            "mood": mood_val,
+            "isChargingGap": False,
+            "isFuture": is_future,
+            "meal": meal_obj,
+            "ex": ex_obj,
+            "med": med_obj,
+            "notes": notes,
+        })
+
+    return {
+        "status": "OK",
+        "date": str(target_date),
+        "center": f"{target_date} {center_dt.hour:02d}:{center_dt.minute:02d}",
+        "start": f"{win_start.hour:02d}:{win_start.minute:02d}",
+        "end": f"{win_end.hour:02d}:{win_end.minute:02d}",
+        "raw_point_count": raw_point_count,
+        "points": points,
+    }
 class VeepooHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
@@ -6727,6 +7060,12 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
 
         # 3. Latest Telemetry Snapshot API
                 # Two-Day De-duped Continuous Telemetry Timeline API
+        elif self.path.startswith("/api/telemetry/timeline/hour"):
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            center_param = (qs.get("center") or [None])[0]
+            hour_data = get_hour_zoom_timeline(center_param)
+            self.send_json_response(hour_data)
+
         elif self.path.startswith("/api/telemetry/timeline"):
             timeline_data = get_two_day_timeline()
             self.send_json_response(timeline_data)
@@ -7969,7 +8308,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                                 VALUES (?, ?, 'PHONE_SYNC', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                             """, (m_time, m_name, cals, nc, tc, fib, prot, fat, gl, v_matched, g_notes, m_goal, raw_json_str, fluid_oz_v, cell_uid))
                             cur.execute("""
-                                INSERT INTO vital_records (timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex)
+                                INSERT OR REPLACE INTO vital_records (timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex)
                                 VALUES (?, 'DIET_MEAL', ?, ?, 'g_net_carbs', 100, 'COMMITTED', 'PHONE_SYNC', ?)
                             """, (m_time, nc, cals, m_name[:32]))
                             docked_count += 1

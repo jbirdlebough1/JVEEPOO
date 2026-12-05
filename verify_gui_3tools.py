@@ -199,7 +199,7 @@ const {{ chromium }} = require('playwright');
   if (!tab12DbCheck || tab12DbCheck.countNum < 4000 || tab12DbCheck.rows < 10) {{
     allErrors.push('Playwright Tab 12 DB archive check failed: ' + JSON.stringify(tab12DbCheck));
   }}
-  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0093') {{
+  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0094') {{
     allErrors.push('Playwright buildStamp mismatch: ' + JSON.stringify(tab12DbCheck));
   }}
   if (dbVersSeen.size <= 1) {{
@@ -400,7 +400,7 @@ const puppeteer = require('puppeteer-core');
   if (!tab12DbCheck || tab12DbCheck.countNum < 4000 || tab12DbCheck.rows < 10) {{
     allErrors.push('Puppeteer Tab 12 DB archive check failed: ' + JSON.stringify(tab12DbCheck));
   }}
-  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0093') {{
+  if (!tab12DbCheck || tab12DbCheck.buildStamp !== 'BUILD beta.00.01.0094') {{
     allErrors.push('Puppeteer buildStamp mismatch: ' + JSON.stringify(tab12DbCheck));
   }}
   if (dbVersSeen.size <= 1) {{
@@ -598,7 +598,7 @@ async def run_tool3_cdp_async(truth):
                         errors.append(f"CDP {tid}: valSleep '{snap['valSleep']}' != '{exp_h}'")
                 if not tab12_db_check or tab12_db_check.get("countNum", 0) < 4000 or tab12_db_check.get("rows", 0) < 10:
                     errors.append(f"CDP Tab 12 DB archive check failed: {tab12_db_check}")
-                if not tab12_db_check or tab12_db_check.get("buildStamp") != "BUILD beta.00.01.0093":
+                if not tab12_db_check or tab12_db_check.get("buildStamp") != "BUILD beta.00.01.0094":
                     errors.append(f"CDP buildStamp mismatch: {tab12_db_check}")
                 if len(db_vers_seen) <= 1:
                     for k, vals in history.items():

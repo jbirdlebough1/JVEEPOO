@@ -1792,7 +1792,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0093</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0094</div>
         </div>
         
       </div>
@@ -3261,6 +3261,7 @@
               </div>
               <!-- Timeframe Selector Pills for Tall Chart -->
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button id="btnTallHourExpand" class="lcars-btn btn-ice" style="font-size: 0.8rem; padding: 4px 12px; font-weight: 800;" onclick="toggleTallChartHourExpand()" title="Zoom into a 1-hour scale centered on the vertical scrubber bar showing individual points">🔍 HOUR EXPAND</button>
                 <button id="btnTallDaily" class="lcars-btn btn-banana" style="font-size: 0.8rem; padding: 4px 12px;" onclick="setTallChartTimeframe('daily')">DAILY 24-HOUR</button>
                 <button id="btnTallWeekly" class="lcars-btn btn-blue" style="font-size: 0.8rem; padding: 4px 12px;" onclick="setTallChartTimeframe('weekly')">WEEKLY 7-DAY</button>
                 <button id="btnTallMonthly" class="lcars-btn btn-blue" style="font-size: 0.8rem; padding: 4px 12px;" onclick="setTallChartTimeframe('monthly')">MONTHLY 30-DAY</button>
@@ -3276,8 +3277,11 @@
                   <span>↔ VERTICAL TIMELINE SCRUBBER:</span>
                   <span style="color: var(--lcars-gray); font-weight: normal;">(Drag slider or move cursor across chart to inspect synchronized biometrics)</span>
                 </div>
-                <div style="font-family: var(--lcars-mono); font-size: 0.88rem; color: var(--lcars-banana); font-weight: bold;" id="tallScrubberTimeBadge">
-                  TIMESTAMP: 13:30 (Lunch Peak)
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <div style="font-family: var(--lcars-mono); font-size: 0.88rem; color: var(--lcars-banana); font-weight: bold;" id="tallScrubberTimeBadge">
+                    TIMESTAMP: 13:30 (Lunch Peak)
+                  </div>
+                  <button id="btnScrubberHourExpand" class="lcars-btn btn-ice" style="font-size: 0.76rem; padding: 3px 10px; font-weight: 800; flex: none;" onclick="toggleTallChartHourExpand()" title="Expand centered 1-hour window around scrubber position">🔍 HOUR EXPAND (1HR ZOOM)</button>
                 </div>
               </div>
 
@@ -3341,7 +3345,10 @@
                     POINT AUDIT: 13:30 (Lunch Peak)
                   </strong>
                 </div>
-                <button class="lcars-btn btn-orange" style="flex: none; padding: 3px 10px; font-size: 0.8rem;" onclick="closeTimelinePointCard()">✕ CLOSE</button>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <button id="btnModalHourExpand" class="lcars-btn btn-ice" style="flex: none; padding: 3px 10px; font-size: 0.8rem;" onclick="toggleTallChartHourExpand(lastTallScrubberPt)">🔍 HOUR EXPAND</button>
+                  <button class="lcars-btn btn-orange" style="flex: none; padding: 3px 10px; font-size: 0.8rem;" onclick="closeTimelinePointCard()">✕ CLOSE</button>
+                </div>
               </div>
 
               <!-- Biometric Matrix at this point -->
@@ -9087,6 +9094,11 @@
     let currentGlobalTimeframe = 'daily';
     let currentReportTimeframe = 'daily';
     let currentRawDataTimeframe = 'daily';
+    let tallHourZoomActive = false;
+    let tallHourZoomData = null;
+    let tallHourZoomMeta = null;
+    let tallHourZoomPrevTf = 'daily';
+    let lastTallScrubberPt = null;
 
     window._dbWatchLogOffset = 0;
     window._dbWatchLogTotalFiltered = 0;
@@ -9283,7 +9295,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0093";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0094";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -20688,8 +20700,91 @@ Patient`;
     // -------------------------------------------------------------------------
     // currentTallChartTimeframe & currentGlobalTimeframe hoisted cleanly at top of script
 
+    function updateHourExpandButtons() {
+      const btnTop = document.getElementById('btnTallHourExpand');
+      const btnScr = document.getElementById('btnScrubberHourExpand');
+      if (tallHourZoomActive) {
+        if (btnTop) { btnTop.textContent = '↩ EXIT 1HR ZOOM'; btnTop.className = 'lcars-btn btn-orange'; }
+        if (btnScr) { btnScr.textContent = '↩ EXIT 1HR ZOOM'; btnScr.className = 'lcars-btn btn-orange'; }
+      } else {
+        if (btnTop) { btnTop.textContent = '🔍 HOUR EXPAND'; btnTop.className = 'lcars-btn btn-ice'; }
+        if (btnScr) { btnScr.textContent = '🔍 HOUR EXPAND (1HR ZOOM)'; btnScr.className = 'lcars-btn btn-ice'; }
+      }
+    }
+
+    async function toggleTallChartHourExpand(overridePt) {
+      if (typeof soundButtonPress === 'function') soundButtonPress();
+      if (tallHourZoomActive && !overridePt) {
+        tallHourZoomActive = false;
+        tallHourZoomData = null;
+        tallHourZoomMeta = null;
+        updateHourExpandButtons();
+        setTallChartTimeframe(tallHourZoomPrevTf || 'daily');
+        return;
+      }
+
+      const fallbackPt = (Array.isArray(activeTallDataset) && activeTallDataset.length > 0)
+        ? activeTallDataset[Math.floor(activeTallDataset.length / 2)]
+        : null;
+      const pt = overridePt || lastTallScrubberPt || fallbackPt;
+
+      const nowLocal = new Date();
+      const pad2 = n => String(n).padStart(2, '0');
+      let centerDate = `${nowLocal.getFullYear()}-${pad2(nowLocal.getMonth() + 1)}-${pad2(nowLocal.getDate())}`;
+      let centerHHMM = `${pad2(nowLocal.getHours())}:${pad2(nowLocal.getMinutes())}`;
+
+      if (pt) {
+        if (pt.date && /^\d{4}-\d{2}-\d{2}$/.test(String(pt.date))) {
+          centerDate = String(pt.date);
+        } else if (pt.day === 'YESTERDAY') {
+          const yDt = new Date(nowLocal.getTime() - 86400000);
+          centerDate = `${yDt.getFullYear()}-${pad2(yDt.getMonth() + 1)}-${pad2(yDt.getDate())}`;
+        }
+        const cleanedTime = String(pt.time || '').replace(/^[TY]-/i, '');
+        const tm = cleanedTime.match(/(\d{1,2}):(\d{2})/);
+        if (tm) {
+          centerHHMM = `${pad2(parseInt(tm[1], 10))}:${tm[2]}`;
+        } else if (pt.day !== 'TODAY') {
+          centerHHMM = '12:00';
+        }
+      }
+
+      if (!tallHourZoomActive) {
+        tallHourZoomPrevTf = (currentTallChartTimeframe && currentTallChartTimeframe !== 'hour_zoom') ? currentTallChartTimeframe : 'daily';
+      }
+
+      try {
+        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8899' : (window.location.hostname && window.location.hostname.endsWith('github.io') ? 'http://127.0.0.1:8899' : ''));
+        const resp = await _bfmFetchTimed(`${apiBase}/api/telemetry/timeline/hour?center=${encodeURIComponent(centerDate + 'T' + centerHHMM)}&_t=${Date.now()}`, { cache: 'no-store' }, 4000);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const res = await resp.json();
+        if (res && Array.isArray(res.points) && res.points.length >= 2) {
+          tallHourZoomActive = true;
+          tallHourZoomData = res.points;
+          tallHourZoomMeta = res;
+          if (typeof closeTimelinePointCard === 'function') closeTimelinePointCard();
+          updateHourExpandButtons();
+          renderTallSynchronizedChart('hour_zoom');
+          if (typeof logLCARS === 'function') {
+            logLCARS(`[🔍 HOUR EXPAND] 1-Hour Zoom (${res.start}–${res.end}) • ${res.raw_point_count || 0} individual watch points.`, 'rx');
+          }
+          return;
+        }
+        throw new Error('No 1-hour points returned');
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] Hour expand fetch failed:', e);
+        alert('Could not load 1-hour zoom telemetry from BFM Server.');
+      }
+    }
+
     function setTallChartTimeframe(tf) {
       soundButtonPress();
+      if (tf !== 'hour_zoom') {
+        tallHourZoomActive = false;
+        tallHourZoomData = null;
+        tallHourZoomMeta = null;
+        updateHourExpandButtons();
+      }
       currentTallChartTimeframe = tf;
       currentGlobalTimeframe = tf;
       ['btnTallDaily', 'btnTallWeekly', 'btnTallMonthly', 'btnTallQuarterly', 'btnTallYearly',
@@ -21006,7 +21101,12 @@ Patient`;
       const container = document.getElementById('tallChartSvgContainer');
       if (!container) return;
 
-      activeTallDataset = getTallSynchronizedDataset(tf);
+      const isHourZoom = (tf === 'hour_zoom') || (tallHourZoomActive && Array.isArray(tallHourZoomData) && tallHourZoomData.length > 0);
+      if (isHourZoom && Array.isArray(tallHourZoomData) && tallHourZoomData.length > 0) {
+        activeTallDataset = tallHourZoomData;
+      } else {
+        activeTallDataset = getTallSynchronizedDataset(tf);
+      }
       const data = activeTallDataset;
       const n = data.length;
 
@@ -21019,8 +21119,13 @@ Patient`;
       // Update slider bounds & labels
       const sStart = document.getElementById('tallScrubberStartLbl');
       const sEnd = document.getElementById('tallScrubberEndLbl');
-      if (sStart && data[0]) sStart.textContent = formatTimeDisplay(data[0].time);
-      if (sEnd && data[n-1]) sEnd.textContent = formatTimeDisplay(data[n-1].time);
+      if (isHourZoom && tallHourZoomMeta) {
+        if (sStart) sStart.textContent = formatTimeDisplay(tallHourZoomMeta.start);
+        if (sEnd) sEnd.textContent = formatTimeDisplay(tallHourZoomMeta.end);
+      } else {
+        if (sStart && data[0]) sStart.textContent = formatTimeDisplay(data[0].time);
+        if (sEnd && data[n-1]) sEnd.textContent = formatTimeDisplay(data[n-1].time);
+      }
 
       const maxCumFl = Math.max(80, ...data.map(d => d.cumFluidOz || d.fluidOz || 0));
       const maxSteps = Math.max(2500, ...data.map(d => d.steps || 0));
@@ -21102,7 +21207,26 @@ Patient`;
         }
       });
 
-      const xCoords = data.map((d, i) => padLeft + (n > 1 ? (i / (n - 1)) * plotW : plotW / 2));
+      const xCoords = data.map((d, i) => {
+        if (isHourZoom && d.zoomMinuteOffset !== undefined && d.zoomMinuteOffset !== null) {
+          return padLeft + (Math.max(0, Math.min(60, Number(d.zoomMinuteOffset))) / 60.0) * plotW;
+        }
+        return padLeft + (n > 1 ? (i / (n - 1)) * plotW : plotW / 2);
+      });
+
+      if (isHourZoom) {
+        for (let mGrid = 0; mGrid <= 60; mGrid += 5) {
+          const gx = padLeft + (mGrid / 60.0) * plotW;
+          svg += `<line x1="${gx.toFixed(1)}" y1="20" x2="${gx.toFixed(1)}" y2="${H - 35}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2 3"/>`;
+        }
+        const zStart = (tallHourZoomMeta && tallHourZoomMeta.start) ? formatTimeDisplay(tallHourZoomMeta.start) : (data[0] ? formatTimeDisplay(data[0].time) : '');
+        const zEnd = (tallHourZoomMeta && tallHourZoomMeta.end) ? formatTimeDisplay(tallHourZoomMeta.end) : (data[n-1] ? formatTimeDisplay(data[n-1].time) : '');
+        const zRaw = (tallHourZoomMeta && tallHourZoomMeta.raw_point_count !== undefined) ? tallHourZoomMeta.raw_point_count : data.filter(x => x.isIndividualPoint).length;
+        svg += `
+          <rect x="${padLeft + 6}" y="2" width="380" height="15" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+          <text x="${padLeft + 14}" y="12.5" fill="#0369a1" font-size="9" font-weight="900">🔍 1-HR ZOOM: ${zStart} – ${zEnd} (${zRaw} INDIVIDUAL POINTS)</text>
+        `;
+      }
 
       // Contiguous Off-Wrist / Charging / Shower Blue Holes
       const gapBlocks = [];
@@ -21253,6 +21377,20 @@ Patient`;
         val: d.dia, isGap: d.isChargingGap
       }));
       svg += `<path d="${buildSegmentedPath(sysPtsList, bpLane).pathD}" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/><path d="${buildSegmentedPath(diaPtsList, bpLane).pathD}" fill="none" stroke="#38b6ff" stroke-width="2" stroke-linecap="round"/>`;
+      if (isHourZoom) {
+        sysPtsList.forEach((p, idx) => {
+          if (!p.isGap && p.val !== null && p.val > 0) {
+            const dPt = diaPtsList[idx];
+            const dStr = (dPt && dPt.val > 0) ? `/${dPt.val}` : '';
+            svg += `<g style="cursor: pointer;" onclick="openTimelinePointCard(${idx})"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"><title>${formatTimeDisplay(data[idx].time)} BP ${p.val}${dStr} mmHg</title></circle><text x="${p.x.toFixed(1)}" y="${Math.max(bpLane.y + 10, p.y - 6).toFixed(1)}" text-anchor="middle" fill="#991b1b" font-size="7.5" font-weight="900">${p.val}${dStr}</text></g>`;
+          }
+        });
+        diaPtsList.forEach((p, idx) => {
+          if (!p.isGap && p.val !== null && p.val > 0) {
+            svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#0284c7" stroke="#ffffff" stroke-width="1" style="cursor: pointer;" onclick="openTimelinePointCard(${idx})"><title>${formatTimeDisplay(data[idx].time)} Diastolic ${p.val} mmHg</title></circle>`;
+          }
+        });
+      }
 
       // CH 03: Heart Rate
       const hrLane = lanes[2];
@@ -21262,6 +21400,13 @@ Patient`;
         val: d.hr, isGap: d.isChargingGap
       }));
       svg += `<path d="${buildSegmentedPath(hrPtsList, hrLane).pathD}" fill="none" stroke="#ec4899" stroke-width="2.2" stroke-linecap="round"/>`;
+      if (isHourZoom) {
+        hrPtsList.forEach((p, idx) => {
+          if (!p.isGap && p.val !== null && p.val > 0) {
+            svg += `<g style="cursor: pointer;" onclick="openTimelinePointCard(${idx})"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#db2777" stroke="#ffffff" stroke-width="1.2"><title>${formatTimeDisplay(data[idx].time)} HR ${p.val} BPM</title></circle><text x="${p.x.toFixed(1)}" y="${Math.max(hrLane.y + 10, p.y - 6).toFixed(1)}" text-anchor="middle" fill="#9d174d" font-size="7.5" font-weight="900">${p.val}</text></g>`;
+          }
+        });
+      }
 
       // CH 04: SpO2
       const spLane = lanes[3];
@@ -21271,9 +21416,13 @@ Patient`;
         val: d.spo2, isGap: d.isChargingGap
       }));
       svg += `<path d="${buildSegmentedPath(spPtsList, spLane).pathD}" fill="none" stroke="#06b6d4" stroke-width="2.2" stroke-linecap="round"/>`;
-      spPtsList.forEach(p => {
+      spPtsList.forEach((p, idx) => {
         if (!p.isGap && p.val !== null && p.val > 0) {
-          svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6" fill="#06b6d4" stroke="#ffffff" stroke-width="1"/>`;
+          const rSp = isHourZoom ? '3.5' : '2.6';
+          svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${rSp}" fill="#06b6d4" stroke="#ffffff" stroke-width="1" style="cursor: pointer;" onclick="openTimelinePointCard(${idx})"><title>${formatTimeDisplay(data[idx].time)} SpO2 ${p.val}%</title></circle>`;
+          if (isHourZoom) {
+            svg += `<text x="${p.x.toFixed(1)}" y="${Math.max(spLane.y + 10, p.y - 6).toFixed(1)}" text-anchor="middle" fill="#0e7490" font-size="7.5" font-weight="900">${p.val}%</text>`;
+          }
         }
       });
 
@@ -21285,9 +21434,13 @@ Patient`;
         val: d.temp, isGap: d.isChargingGap
       }));
       svg += `<path d="${buildSegmentedPath(tPtsList, tLane).pathD}" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round"/>`;
-      tPtsList.forEach(p => {
+      tPtsList.forEach((p, idx) => {
         if (!p.isGap && p.val !== null && p.val > 0) {
-          svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6" fill="#f97316" stroke="#ffffff" stroke-width="1"/>`;
+          const rTp = isHourZoom ? '3.5' : '2.6';
+          svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${rTp}" fill="#f97316" stroke="#ffffff" stroke-width="1" style="cursor: pointer;" onclick="openTimelinePointCard(${idx})"><title>${formatTimeDisplay(data[idx].time)} Temp ${p.val}°F</title></circle>`;
+          if (isHourZoom) {
+            svg += `<text x="${p.x.toFixed(1)}" y="${Math.max(tLane.y + 10, p.y - 6).toFixed(1)}" text-anchor="middle" fill="#9a3412" font-size="7.5" font-weight="900">${p.val}</text>`;
+          }
         }
       });
 
@@ -21299,6 +21452,13 @@ Patient`;
         val: d.hrv, isGap: d.isChargingGap
       }));
       svg += `<path d="${buildSegmentedPath(hrvPtsList, hrvLane).pathD}" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/>`;
+      if (isHourZoom) {
+        hrvPtsList.forEach((p, idx) => {
+          if (!p.isGap && p.val !== null && p.val > 0) {
+            svg += `<g style="cursor: pointer;" onclick="openTimelinePointCard(${idx})"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.2"><title>${formatTimeDisplay(data[idx].time)} HRV ${p.val} ms</title></circle><text x="${p.x.toFixed(1)}" y="${Math.max(hrvLane.y + 10, p.y - 6).toFixed(1)}" text-anchor="middle" fill="#5b21b6" font-size="7.5" font-weight="900">${p.val}</text></g>`;
+          }
+        });
+      }
 
       // CH 07: Steps & Real GLUT4 Walk Badges (stagger labels so adjacent bursts never collide)
       const exLane = lanes[6];
@@ -21448,27 +21608,42 @@ Patient`;
         }
       });
 
-      // Bottom Shared Time Axis Labels (Honors 12/24h Watch Setting)
-      let tickStep = 1;
-      if (n > 30) tickStep = 6;
-      else if (n > 16) tickStep = 4;
-      else if (n > 8) tickStep = 2;
+      // Bottom Shared Time Axis Labels (Honors 12/24h Watch Setting; 5-min ticks in 1-hr zoom)
+      if (isHourZoom) {
+        const startStr = (tallHourZoomMeta && tallHourZoomMeta.start) ? tallHourZoomMeta.start : (data[0] ? data[0].time : '00:00');
+        const hmP = String(startStr).split(':');
+        const baseM = (parseInt(hmP[0] || '0', 10) * 60) + parseInt(hmP[1] || '0', 10);
+        for (let mTick = 0; mTick <= 60; mTick += 5) {
+          const tx = padLeft + (mTick / 60.0) * plotW;
+          const absM = Math.min(23 * 60 + 59, baseM + mTick);
+          const lbl24 = `${String(Math.floor(absM / 60)).padStart(2, '0')}:${String(absM % 60).padStart(2, '0')}`;
+          svg += `
+            <text x="${tx.toFixed(1)}" y="${H - 16}" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="bold">${formatTimeDisplay(lbl24)}</text>
+            <line x1="${tx.toFixed(1)}" y1="${H - 35}" x2="${tx.toFixed(1)}" y2="${H - 28}" stroke="#0284c7" stroke-width="1.3"/>
+          `;
+        }
+      } else {
+        let tickStep = 1;
+        if (n > 30) tickStep = 6;
+        else if (n > 16) tickStep = 4;
+        else if (n > 8) tickStep = 2;
 
-      for (let i = 0; i < n; i += tickStep) {
-        svg += `
-          <text x="${xCoords[i]}" y="${H - 16}" text-anchor="middle" fill="var(--lcars-gray)" font-size="10.5" font-weight="bold">${formatTimeDisplay(data[i].time)}</text>
-          <line x1="${xCoords[i]}" y1="${H - 35}" x2="${xCoords[i]}" y2="${H - 28}" stroke="#253549" stroke-width="1.2"/>
-        `;
-      }
-      if ((n - 1) % tickStep !== 0) {
-        const lastIdx = n - 1;
-        svg += `
-          <text x="${xCoords[lastIdx]}" y="${H - 16}" text-anchor="middle" fill="var(--lcars-gray)" font-size="10.5" font-weight="bold">${formatTimeDisplay(data[lastIdx].time)}</text>
-          <line x1="${xCoords[lastIdx]}" y1="${H - 35}" x2="${xCoords[lastIdx]}" y2="${H - 28}" stroke="#253549" stroke-width="1.2"/>
-        `;
+        for (let i = 0; i < n; i += tickStep) {
+          svg += `
+            <text x="${xCoords[i]}" y="${H - 16}" text-anchor="middle" fill="var(--lcars-gray)" font-size="10.5" font-weight="bold">${formatTimeDisplay(data[i].time)}</text>
+            <line x1="${xCoords[i]}" y1="${H - 35}" x2="${xCoords[i]}" y2="${H - 28}" stroke="#253549" stroke-width="1.2"/>
+          `;
+        }
+        if ((n - 1) % tickStep !== 0) {
+          const lastIdx = n - 1;
+          svg += `
+            <text x="${xCoords[lastIdx]}" y="${H - 16}" text-anchor="middle" fill="var(--lcars-gray)" font-size="10.5" font-weight="bold">${formatTimeDisplay(data[lastIdx].time)}</text>
+            <line x1="${xCoords[lastIdx]}" y1="${H - 35}" x2="${xCoords[lastIdx]}" y2="${H - 28}" stroke="#253549" stroke-width="1.2"/>
+          `;
+        }
       }
 
-      // Vertical Scrubber Line Spanning All 12 Lanes
+      // Vertical Scrubber Line Spanning All 13 Lanes
       const initialScrubberX = padLeft + (plotW * 0.5);
       svg += `
         <line id="tallVerticalScrubberLine" x1="${initialScrubberX.toFixed(1)}" y1="18" x2="${initialScrubberX.toFixed(1)}" y2="${H - 35}" stroke="var(--lcars-banana)" stroke-width="2.5" stroke-dasharray="6 3" opacity="0.95" style="pointer-events: none;"/>
@@ -21478,14 +21653,17 @@ Patient`;
       svg += `</svg>`;
       container.innerHTML = svg;
 
-      let initIdx = Math.floor(n / 2);
-      for (let i = n - 1; i >= 0; i--) {
-        if (data[i] && !data[i].isChargingGap && data[i].g !== null && !data[i].isFuture) {
-          initIdx = i;
-          break;
+      let initPct = 50;
+      if (!isHourZoom) {
+        let initIdx = Math.floor(n / 2);
+        for (let i = n - 1; i >= 0; i--) {
+          if (data[i] && !data[i].isChargingGap && data[i].g !== null && !data[i].isFuture) {
+            initIdx = i;
+            break;
+          }
         }
+        initPct = n > 1 ? (initIdx / (n - 1)) * 100 : 50;
       }
-      const initPct = n > 1 ? (initIdx / (n - 1)) * 100 : 50;
       const sld = document.getElementById('tallScrubberSlider');
       if (sld) sld.value = initPct;
       onTallScrubberMoved(initPct);
@@ -21515,8 +21693,20 @@ Patient`;
       }
 
       const n = data.length;
-      const idx = Math.min(n - 1, Math.max(0, Math.round(pNorm * (n - 1))));
+      let idx = Math.min(n - 1, Math.max(0, Math.round(pNorm * (n - 1))));
+      if (tallHourZoomActive && n > 0 && data[0].zoomMinuteOffset !== undefined) {
+        const targetMin = pNorm * 60.0;
+        let bestDist = Infinity;
+        data.forEach((item, ii) => {
+          const dist = Math.abs(Number(item.zoomMinuteOffset || 0) - targetMin) - (item.isIndividualPoint ? 0.45 : 0);
+          if (dist < bestDist) {
+            bestDist = dist;
+            idx = ii;
+          }
+        });
+      }
       const pt = data[idx];
+      lastTallScrubberPt = pt;
 
       const timeBadge = document.getElementById('tallScrubberTimeBadge');
       const hG = document.getElementById('hudGlucose');
@@ -21562,6 +21752,8 @@ Patient`;
       const container = document.getElementById('tallChartSvgContainer');
       if (!container) return;
       const rect = container.getBoundingClientRect();
+      const relY = evt.clientY - rect.top;
+      if (relY < 14) return;
       const relX = evt.clientX - rect.left;
       const padLeft = (132 / 1000) * rect.width;
       const padRight = (45 / 1000) * rect.width;
