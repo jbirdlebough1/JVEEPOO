@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="theme-color" content="#091428">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BFM Remote">
+  <title>BFM Remote • Portable Companion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #091428;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 12px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      background: #1e293b;
+      border-left: 6px solid #38bdf8;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header h1 {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+    }
+    .header .sub {
+      font-size: 0.70rem;
+      color: #94a3b8;
+      margin-top: 2px;
+      font-family: monospace;
+    }
+    .wifi-pill {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1.5px solid #22c55e;
+      color: #4ade80;
+      font-size: 0.68rem;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-family: monospace;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .wifi-pill.offline {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: #ef4444;
+      color: #f87171;
+    }
+    .card {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #0284c7;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .meal-type-strip {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .meal-type-btn {
+      flex: 1;
+      min-width: 72px;
+      padding: 8px 4px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .meal-type-btn.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #0f172a;
+      background: #f8fafc;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: #0284c7;
+      background: #ffffff;
+    }
+    .upload-dropzone {
+      border: 2px dashed #0284c7;
+      background: #f0f9ff;
+      border-radius: 8px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: background 0.2s;
+    }
+    .upload-dropzone:active {
+      background: #e0f2fe;
+    }
+    .preview-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      padding-bottom: 4px;
+    }
+    .preview-thumb-container {
+      position: relative;
+      flex-shrink: 0;
+      width: 72px;
+      height: 72px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1.5px solid #0284c7;
+    }
+    .preview-thumb-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .btn-remove-thumb {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: rgba(239, 68, 68, 0.9);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .btn-analyze {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .btn-stage {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+    .btn-submit {
+      background: #16a34a;
+      color: #ffffff;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .badge-success { background: #dcfce7; color: #15803d; border: 1.5px solid #16a34a; }
+    .badge-danger { background: #fee2e2; color: #b91c1c; border: 1.5px solid #ef4444; }
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .macro-chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .macro-val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .macro-lbl {
+      font-size: 0.65rem;
+      color: #64748b;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .impact-box {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: #78350f;
+    }
+    .trade-choice-btn {
+      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.80rem;
+      color: #1e293b;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .trade-choice-btn:active {
+      background: #e2e8f0;
+    }
+    .glut4-box {
+      background: #f0fdf4;
+      border: 1.5px solid #22c55e;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: #14532d;
+    }
+    .staged-queue-card {
+      background: #0f172a;
+      border: 1.5px solid #38bdf8;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Top Header -->
+  <div id="pwaInstallBanner" style="display: none; background: #0284c7; color: #ffffff; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+      <div>
+        <div style="font-weight: 800; font-size: 0.85rem;">📱 INSTALL BFM CELL APP</div>
+        <div style="font-size: 0.72rem; opacity: 0.9;">Add to Home Screen / Desktop for offline field collection</div>
+      </div>
+      <button id="btnInstallApp" class="btn" style="background: #ffffff; color: #0284c7; font-weight: 800; font-size: 0.75rem; padding: 6px 12px; border-radius: 6px;" onclick="triggerPwaInstall()">INSTALL</button>
+    </div>
+    <div class="header">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="font-size: 1.5rem; background: #0284c7; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px solid #38bdf8;">
+        🩺
+      </div>
+      <div>
+        <h1 style="font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; color: #38bdf8;">BFM REMOTE &bull; CHARLIE</h1>
+        <div class="sub">PORTABLE MEAL, FEELINGS &amp; DIAL COMPANION &bull; <span id="lblMobileEsn">CELL 1 (ACTIVE)</span></div>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+      <select id="selCellFamilyUser" onchange="onCellFamilyUserChange(this.value)" style="font-size: 0.74rem; font-weight: 800; padding: 4px 8px; border-radius: 6px; border: 1.5px solid #38bdf8; background: #0f172a; color: #f8fafc;">
+        <option value="USR-9482-01">John (Primary)</option>
+      </select>
+      <span id="lblCellUserMode" style="font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 12px; background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid #38bdf8;">CLINICAL</span>
+      <div id="wifiStatusPill" class="wifi-pill" onclick="promptEditServerBase()" title="Tap to view or update BFM Server IP" style="cursor: pointer;">
+        <span>●</span> <span id="wifiStatusText">CHECKING LINK...</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="lblAutoSetupToast" style="display: none; background: #ecfdf5; color: #15803d; border: 1.5px solid #22c55e; border-radius: 6px; padding: 8px 12px; font-size: 0.78rem; font-weight: 800; margin-bottom: 10px; text-align: center;"></div>
+
+  <!-- 3-State Daily Medication Button (Blue = Not Taken -> Green = Morning Taken -> Purple = Morning & Evening Taken -> 00:01 Reset) -->
+  <button id="btnCellDailyMed" type="button" class="btn" onclick="cycleCellMedButton()" style="background: #2563eb; color: #ffffff; border: 2px solid #60a5fa; margin-bottom: 12px; min-height: 54px; font-size: 0.96rem; font-weight: 900;">
+    💊 MEDS: NOT TAKEN YET &bull; TAP FOR MORNING
+  </button>
+
+  <!-- Main Card: Upload & Meal Input -->
+  <div class="card">
+    <div class="card-title">
+      <span>📸 MULTI-PHOTO &amp; MEAL INTAKE</span>
+      <span style="font-size: 0.72rem; color: #64748b; font-weight: normal;">No Login Required</span>
+    </div>
+
+    <!-- Meal Type Selector -->
+    <label style="font-size: 0.75rem; font-weight: 800; color: #475569; display: block; margin-bottom: 4px; text-transform: uppercase;">
+      MEAL OCCASION / COMPONENT GROUPING:
+    </label>
+    <div class="meal-type-strip">
+      <button type="button" class="meal-type-btn" id="btnTypeBreakfast" onclick="setMealType('Breakfast', true)">🌅 BREAKFAST</button>
+      <button type="button" class="meal-type-btn" id="btnTypeLunch" onclick="setMealType('Lunch', true)">🥪 LUNCH</button>
+      <button type="button" class="meal-type-btn" id="btnTypeDinner" onclick="setMealType('Dinner', true)">🍽️ DINNER</button>
+      <button type="button" class="meal-type-btn active" id="btnTypeSnack" onclick="setMealType('Snack', true)">☕ SNACK/TEA</button>
+    </div>
+
+    <!-- Direct Camera Input (NO multiple attribute so Android launches Camera directly) & Separate Gallery Input -->
+    <input type="file" id="fileCamera" accept="image/*" capture="environment" style="display: none;" onchange="handleFileSelect(event)">
+    <input type="file" id="fileGallery" multiple accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+
+    <!-- Direct Camera Photo Trigger -->
+    <div class="upload-dropzone" onclick="document.getElementById('fileCamera').click()" style="margin-bottom: 8px;">
+      <div style="font-size: 2rem; margin-bottom: 4px;">📷</div>
+      <strong style="color: #0284c7; font-size: 0.96rem; display: block;">TAP TO OPEN CAMERA &amp; TAKE PHOTO</strong>
+      <span style="font-size: 0.75rem; color: #64748b;">Launches device camera directly for meal or nutrition label photo</span>
+    </div>
+    <button type="button" onclick="document.getElementById('fileGallery').click()" style="width: 100%; background: #f1f5f9; color: #0369a1; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; font-size: 0.80rem; font-weight: 700; margin-bottom: 10px; cursor: pointer;">
+      🖼️ Or Pick Existing Photo(s) from Gallery
+    </button>
+
+    <!-- Photo Thumbnail Preview Strip -->
+    <div id="previewStrip" class="preview-strip" style="display: none;"></div>
+
+    <!-- Voice Recording & Spoken Order Interface -->
+    <div style="background: #f8fafc; border: 1.5px solid #0284c7; border-radius: 6px; padding: 10px; margin-bottom: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #0284c7; text-transform: uppercase;">
+          🎙️ VOICE MEAL RECORDER / DICTATION:
+        </span>
+        <span id="lblVoiceStatus" style="font-size: 0.72rem; color: #64748b; font-family: monospace;">TAP TO RECORD</span>
+      </div>
+      <button type="button" id="btnRecordVoice" class="btn" style="background: #0284c7; color: #ffffff; padding: 10px; margin-bottom: 6px; font-size: 0.88rem;" onclick="toggleVoiceRecording()">
+        <span id="iconRecordVoice">🎙️</span> <span id="txtRecordVoice">START VOICE RECORDING (SPOKEN ORDER)</span>
+      </button>
+      <div id="voiceFeedbackBox" style="display: none; background: #e0f2fe; border: 1px dashed #0284c7; border-radius: 4px; padding: 6px 10px; font-size: 0.80rem; color: #0369a1;">
+        <span style="font-weight: bold;">Listening:</span> Speak your meal (e.g. <em>"Dick's drivein 2 cheeze burgers, tarter, fry and diet 24oz"</em>)...
+      </div>
+      <div id="audioMemoPlayerBox" style="display: none; margin-top: 6px;">
+        <audio id="audioMemoPlayer" controls style="width: 100%; height: 32px;"></audio>
+      </div>
+    </div>
+
+    <!-- Meal Description / Left Field Input -->
+    <label style="font-size: 0.75rem; font-weight: 800; color: #475569; display: block; margin-bottom: 4px; text-transform: uppercase;">
+      MEAL NAME / RESTAURANT &amp; ZIP / ITEMS:
+    </label>
+    <textarea id="txtMealInput" rows="3" placeholder="Describe restaurant, city/ZIP, dish, or drink before eating (or snap photo / speak)..."></textarea>
+
+    <!-- Action Buttons -->
+    <div style="display: flex; gap: 8px; flex-direction: column;">
+      <button id="btnAnalyze" class="btn btn-analyze" onclick="analyzeMeal()">
+        <span>✨ 1. PRE-CHECK &amp; ANALYZE (GEMINI)</span>
+      </button>
+
+      <button id="btnAskGeminiApp" type="button" class="btn" onclick="launchNativeGeminiApp()" style="background: #0f766e; color: #ffffff; padding: 9px 12px; font-size: 0.84rem; margin-bottom: 0;">
+        <span>📱 ASK GOOGLE GEMINI APP ($0 • NO API KEY)</span>
+      </button>
+
+      <div id="boxPasteGeminiEstimate" style="display: none; background: #f0fdfa; border: 1.5px solid #0d9488; border-radius: 6px; padding: 8px;">
+        <div style="font-size: 0.72rem; font-weight: 800; color: #115e59; margin-bottom: 4px;">PASTE GEMINI REPLY TO SAVE &amp; SCORE AGAINST 45G CEILING:</div>
+        <textarea id="txtPasteGeminiReply" rows="3" placeholder="Paste Gemini JSON or nutrition text here (e.g. 245 calories, 44g net carbs, 4g fiber, 10g protein, 1.5g fat)..."></textarea>
+        <button type="button" id="btnApplyGeminiReply" class="btn" onclick="applyPastedGeminiEstimate()" style="background: #0d9488; color: #ffffff; padding: 8px 12px; font-size: 0.82rem; margin-bottom: 0;">
+          <span>📋 APPLY GEMINI ESTIMATE TO MEAL</span>
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button id="btnStage" class="btn btn-stage" style="flex: 1; margin-bottom: 0;" onclick="stageMealForSync()">
+          <span>💾 STAGE FOR HOME PC</span>
+        </button>
+        <button id="btnSubmit" class="btn btn-submit" style="flex: 1; margin-bottom: 0;" onclick="submitMealDirect()">
+          <span>🚀 SUBMIT TO PC NOW</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analysis Results Card (Hidden Until Analyzed) -->
+  <div id="cardAnalysis" class="card" style="display: none; border-top: 6px solid #0284c7;">
+    <div class="card-title">
+      <span id="resTitle">Meal Analysis</span>
+      <span style="font-size: 0.70rem; color: #64748b;" id="resVendor">Clinical Nutritional Disclosure</span>
+    </div>
+
+    <!-- Goal Status Badge -->
+    <div id="resBadge" class="badge badge-success">✅ MEETS CLINICAL GOAL (0g NET CARBS / 45g CEILING)</div>
+
+    <!-- Macros Grid -->
+    <div class="macro-grid">
+      <div class="macro-chip">
+        <div class="macro-val" id="resNetCarbs">0 g</div>
+        <div class="macro-lbl">Net Carbs</div>
+      </div>
+      <div class="macro-chip">
+        <div class="macro-val" id="resCalories">0</div>
+        <div class="macro-lbl">Calories</div>
+      </div>
+      <div class="macro-chip">
+        <div class="macro-val" id="resGL">0</div>
+        <div class="macro-lbl">Glycemic Load</div>
+      </div>
+      <div class="macro-chip">
+        <div class="macro-val" id="resProtein">0 g</div>
+        <div class="macro-lbl">Protein</div>
+      </div>
+      <div class="macro-chip">
+        <div class="macro-val" id="resFat">0 g</div>
+        <div class="macro-lbl">Fat</div>
+      </div>
+      <div class="macro-chip">
+        <div class="macro-val" id="resFiber">0 g</div>
+        <div class="macro-lbl">Fiber</div>
+      </div>
+    </div>
+
+    <!-- Metabolic Impact & Associated Costs -->
+    <div class="impact-box" id="boxImpact">
+      <strong style="display: block; margin-bottom: 4px;">⚡ METABOLIC IMPACT &amp; ASSOCIATED COSTS:</strong>
+      <div id="resSpike" style="margin-bottom: 3px;">&bull; <strong>Projected Spike:</strong> +0 to +2 mg/dL excursion (Ideal Flatline).</div>
+      <div id="resCost">&bull; <strong>Metabolic Burden:</strong> 0g Net Carbs &bull; <strong>Vascular Strain:</strong> Zero glycemic or vascular strain.</div>
+      <p id="resNotes" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed #f59e0b; font-size: 0.80rem; line-height: 1.4; color: #451a03; display: none;"></p>
+    </div>
+
+    <!-- Pre-Choice Harm Reduction Alternatives -->
+    <div style="margin-bottom: 12px;">
+      <strong style="font-size: 0.78rem; color: #0f172a; display: block; margin-bottom: 6px; text-transform: uppercase;">
+        💡 PRE-CHOICE TRADE-OFFS &amp; CLINICAL NOTES:
+      </strong>
+      <div id="resTradeChoices">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- GLUT4 Walking Activity Prescription -->
+    <div class="glut4-box" id="boxGlut4">
+      <strong style="display: block; margin-bottom: 4px;">🚶‍♂️ ACTIVITY PRESCRIPTION TO REACH GOALS:</strong>
+      <div id="resGlut4">
+        No postprandial GLUT4 walk required. Glycemic trajectory will remain flat in target zone.
+      </div>
+    </div>
+  </div>
+
+  <!-- Staged Meals Queue Card (For Users Out All Day) -->
+  <div id="cardStagedQueue" class="staged-queue-card" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 8px;">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 1.1rem;">📦</span>
+        <strong style="color: #38bdf8; font-size: 0.92rem;">STAGED FOR HOME PC SYNC</strong>
+      </div>
+      <span id="lblStagedCount" style="background: #38bdf8; color: #0f172a; font-weight: 800; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px;">0 MEALS</span>
+    </div>
+
+    <div style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 8px;">
+      Meals captured while out are queued on your phone and automatically upload to LCARS when arriving home on PC Wi-Fi.
+    </div>
+
+    <div id="stagedList" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; max-height: 220px; overflow-y: auto;">
+      <!-- Populated with staged meals -->
+    </div>
+
+    <div id="lblStagedSyncStatus" style="display: none; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; border-radius: 6px; padding: 6px 8px; font-size: 0.74rem; font-weight: 700; margin-bottom: 8px;"></div>
+
+    <button id="btnSyncAllStaged" class="btn btn-submit" style="margin-bottom: 0;" onclick="syncAllStagedMeals()">
+      <span>⚡ SYNC ALL STAGED MEALS TO PC</span>
+    </button>
+  </div>
+
+  <div id="lblSubmitSuccess" style="display: none; background: #dcfce7; color: #15803d; border: 1px solid #16a34a; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 0.85rem; text-align: center; margin-top: 10px;">
+    ✅ Meal successfully committed to PC database! Telemetry &amp; timeline synchronized.
+  </div>
+
+  <!-- HDYF: "How Do You Feel?" Natural Language & Symptom Recorder -->
+  <div class="card" id="cardFeelingPortal" style="border-top: 6px solid #a855f7;">
+    <div class="card-title">
+      <span style="color: #a855f7;">🧠 "HOW DO YOU FEEL?" RECORDER</span>
+      <span style="font-size: 0.72rem; color: #64748b;">Correlated to 3D Biometrics</span>
+    </div>
+
+    <div style="font-size: 0.78rem; color: #475569; margin-bottom: 10px;">
+      Record how you feel (symptoms, headache, pain, fatigue, mood). Voice or type below to link feeling data to your biometric timeline:
+    </div>
+
+    <!-- Voice Feeling Dictation -->
+    <div style="background: #faf5ff; border: 1.5px solid #a855f7; border-radius: 6px; padding: 10px; margin-bottom: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #7e22ce;">🎙️ VOICE FEELING DICTATION:</span>
+        <span id="lblVoiceFeelingStatus" style="font-size: 0.72rem; color: #64748b; font-family: monospace;">TAP TO RECORD</span>
+      </div>
+      <button type="button" id="btnRecordFeelingVoice" class="btn" style="background: #a855f7; color: #ffffff; padding: 10px; margin-bottom: 6px; font-size: 0.88rem;" onclick="toggleVoiceFeelingRecording()">
+        <span id="iconRecordFeelingVoice">🎙️</span> <span id="txtRecordFeelingVoice">START VOICE RECORDING (HOW I FEEL)</span>
+      </button>
+      <div id="voiceFeelingFeedbackBox" style="display: none; background: #f3e8ff; border: 1px dashed #a855f7; border-radius: 4px; padding: 6px 10px; font-size: 0.80rem; color: #6b21a8;">
+        <span style="font-weight: bold;">Listening:</span> Speak how you feel (e.g. <em>"Throbbing frontal headache, feeling sluggish after lunch"</em>)...
+      </div>
+    </div>
+
+    <!-- Feeling Text Input -->
+    <label style="font-size: 0.75rem; font-weight: 800; color: #475569; display: block; margin-bottom: 4px;">
+      FEELING / SYMPTOM DESCRIPTION:
+    </label>
+    <textarea id="txtFeelingInput" rows="3" style="width: 100%; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px; font-size: 0.85rem; font-family: inherit; margin-bottom: 10px;" placeholder="Describe any pain, discomfort, mental alertness, mood, or physical sensations..."></textarea>
+
+    <!-- Feeling Topic Quick Badges -->
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+      <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.72rem; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 4px;" onclick="setFeelingTopic('Headache')">🤕 Headache</button>
+      <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.72rem; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 4px;" onclick="setFeelingTopic('Fatigue / Sluggish')">🥱 Fatigue</button>
+      <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.72rem; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 4px;" onclick="setFeelingTopic('Joint / Muscle Pain')">🦵 Joint/Muscle Pain</button>
+      <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.72rem; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 4px;" onclick="setFeelingTopic('Dizziness / Lightheaded')">💫 Dizziness</button>
+      <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.72rem; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 4px;" onclick="setFeelingTopic('Nausea / Indigestion')">🤢 Nausea</button>
+      <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.72rem; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 4px;" onclick="setFeelingTopic('High Energy / Alert')">⚡ Great / Alert</button>
+    </div>
+
+    <!-- Dual Sliders: Pain Index & Mood Scale -->
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; margin-bottom: 12px;">
+      <div style="margin-bottom: 8px;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; color: #475569; margin-bottom: 2px;">
+          <span>PAIN INDEX (0 = NONE, 10 = SEVERE):</span>
+          <span id="lblPainVal" style="color: #dc2626; font-size: 0.85rem; font-weight: bold;">0 / 10</span>
+        </div>
+        <input type="range" id="rngPainIndex" min="0" max="10" step="1" value="0" style="width: 100%; accent-color: #dc2626;" oninput="document.getElementById('lblPainVal').textContent = this.value + ' / 10'">
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 800; color: #475569; margin-bottom: 2px;">
+          <span>MOOD SCALE (0 = BAD, 10 = GOOD):</span>
+          <span id="lblMoodVal" style="color: #16a34a; font-size: 0.85rem; font-weight: bold;">5 / 10</span>
+        </div>
+        <input type="range" id="rngMoodScale" min="0" max="10" step="1" value="5" style="width: 100%; accent-color: #16a34a;" oninput="document.getElementById('lblMoodVal').textContent = this.value + ' / 10'">
+      </div>
+    </div>
+
+    <button id="btnSubmitFeeling" type="button" class="btn" style="background: #a855f7; color: #ffffff; padding: 12px; font-size: 0.92rem; font-weight: bold; width: 100%; margin-bottom: 0;" onclick="submitFeelingDirect()">
+      <span>🧠 SUBMIT FEELING TO TIMELINE</span>
+    </button>
+    <div id="lblStagedFeelingsBadge" style="display: none; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 8px 10px; border-radius: 6px; font-weight: bold; font-size: 0.78rem; text-align: center; margin-top: 8px;"></div>
+    <div id="lblFeelingSubmitSuccess" style="display: none; background: #f3e8ff; color: #7e22ce; border: 1px solid #a855f7; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 0.82rem; text-align: center; margin-top: 8px;">
+      ✅ Feeling entry saved! Timeline channels updated.
+    </div>
+  </div>
+
+  <!-- CHARLIE PATH 1B: JIELI WATCH DIAL UPLOADER (OEM BmpConvert + JL_Watch SDK) -->
+  <div class="card" id="cardCellDialBridge" style="border: 1.5px solid #0284c7;">
+    <div class="card-title">
+      <span>⌚ WATCH DIAL BRIDGE (PATH 1B • OEM SDK)</span>
+      <span id="lblCellOemBridgeState" style="font-size: 0.70rem; font-weight: 800; color: #0369a1;">CHECKING...</span>
+    </div>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+      <input type="text" id="inpCellWatchMac" value="8B:DE:40:83:F6:16" placeholder="Watch MAC (8B:DE:40:83:F6:16)" style="flex: 1; min-width: 150px; padding: 6px 8px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-family: monospace; font-size: 0.78rem;">
+      <button type="button" class="btn" style="background: #0284c7; color: #ffffff; padding: 6px 10px; font-size: 0.76rem; font-weight: bold; width: auto;" onclick="connectCellJieLiWatch()">🔗 CONNECT BLE</button>
+      <button type="button" class="btn" style="background: #0f172a; color: #38bdf8; padding: 6px 10px; font-size: 0.76rem; font-weight: bold; width: auto;" onclick="refreshCellDialQueue()">↻ QUEUE</button>
+    </div>
+    <div id="cellDialQueueList" style="font-size: 0.78rem; color: #334155; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px;">
+      [NO QUEUED WATCH DIALS]
+    </div>
+    <pre id="cellDialBridgeLog" style="margin-top: 8px; background: #0f172a; color: #38bdf8; font-family: monospace; font-size: 0.70rem; padding: 6px 8px; border-radius: 6px; max-height: 90px; overflow-y: auto; white-space: pre-wrap;">Ready for Path 1B dial flashing (BFMAndroid OEM SDK).</pre>
+  </div>
+
+  <script>
+    const _urlParams = new URLSearchParams(window.location.search);
+    const BFM_IS_NATIVE_ORIGIN = window.location.protocol === 'file:'
+      || (window.location.hostname === 'localhost' && window.location.port === '18999');
+    const BFM_IS_NATIVE_APP = /BFMRemoteAndroid|BFMCellAndroid/i.test(navigator.userAgent)
+      || BFM_IS_NATIVE_ORIGIN
+      || _urlParams.get('native') === '1'
+      || window.navigator.standalone === true
+      || window.matchMedia('(display-mode: standalone)').matches;
+    const _paramServer = _urlParams.get('server');
+    if (_paramServer && /^https?:\/\//i.test(_paramServer) && !localStorage.getItem('bfm_server_base_manual')) {
+      localStorage.setItem('bfm_server_base', _paramServer.replace(/\/+$/, ''));
+    }
+    function getBfmApiBase() {
+      if (BFM_IS_NATIVE_ORIGIN) {
+        return (localStorage.getItem('bfm_server_base') || _paramServer || 'http://192.168.12.207:8999').replace(/\/+$/, '');
+      }
+      return '';
+    }
+    const _origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      const base = getBfmApiBase();
+      if (base && typeof input === 'string' && input.startsWith('/')) {
+        return _origFetch(base + input, init);
+      }
+      return _origFetch(input, init);
+    };
+    if (BFM_IS_NATIVE_APP) {
+      const _b = document.getElementById('pwaInstallBanner');
+      if (_b) _b.style.display = 'none';
+    }
+
+    function promptEditServerBase() {
+      const cur = getBfmApiBase() || window.location.origin;
+      const entered = window.prompt("BFM Server URL on Home Wi-Fi:", cur);
+      if (!entered) return;
+      const clean = entered.trim().replace(/\/+$/, '');
+      if (!/^https?:\/\//i.test(clean)) {
+        alert("Server URL must start with http://");
+        return;
+      }
+      localStorage.setItem('bfm_server_base', clean);
+      localStorage.setItem('bfm_server_base_manual', '1');
+      checkHostConnection();
+    }
+
+    let _cellAutoRegistered = false;
+    async function ensureCellRegisteredWithServer() {
+      if (_cellAutoRegistered) return;
+      try {
+        const { esn, cellId } = initMobileDeviceIdentity();
+        const resp = await fetch('/api/shuttle/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cell_id: cellId,
+            phone_esn: esn,
+            phone_name: 'Android BFM Cell App',
+            auto_register: true
+          })
+        });
+        if (resp.ok) _cellAutoRegistered = true;
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] auto_register skipped:', e);
+      }
+    }
+
+    function getLocalDateKey(d) {
+      const dt = d || new Date();
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const day = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatClockHHMM(d) {
+      const dt = d || new Date();
+      return String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+    }
+
+    function loadDailyMedState() {
+      const now = new Date();
+      const today = getLocalDateKey(now);
+      let st = { dateKey: today, state: 0, morningAt: '', dinnerAt: '', synced: true };
+      try {
+        const raw = localStorage.getItem('bfm_cell_daily_med_state');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.dateKey === today) {
+            st = {
+              dateKey: today,
+              state: Number(parsed.state) || 0,
+              morningAt: parsed.morningAt || '',
+              dinnerAt: parsed.dinnerAt || '',
+              synced: parsed.synced !== false
+            };
+          } else if (parsed && parsed.dateKey && parsed.dateKey !== today) {
+            const past0001 = (now.getHours() > 0) || (now.getHours() === 0 && now.getMinutes() >= 1);
+            if (!past0001) {
+              st = {
+                dateKey: parsed.dateKey,
+                state: Number(parsed.state) || 0,
+                morningAt: parsed.morningAt || '',
+                dinnerAt: parsed.dinnerAt || '',
+                synced: parsed.synced !== false
+              };
+            } else {
+              localStorage.setItem('bfm_cell_daily_med_state', JSON.stringify(st));
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] loadDailyMedState parse error:', e);
+      }
+      return st;
+    }
+
+    function saveDailyMedState(st) {
+      try {
+        localStorage.setItem('bfm_cell_daily_med_state', JSON.stringify(st));
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] saveDailyMedState error:', e);
+      }
+    }
+
+    function renderDailyMedButton() {
+      const btn = document.getElementById('btnCellDailyMed');
+      if (!btn) return;
+      const st = loadDailyMedState();
+      if (st.state === 0) {
+        btn.style.background = '#2563eb';
+        btn.style.color = '#ffffff';
+        btn.style.border = '2px solid #60a5fa';
+        btn.textContent = '💊 MEDS: NOT TAKEN YET • TAP FOR MORNING';
+      } else if (st.state === 1) {
+        btn.style.background = '#16a34a';
+        btn.style.color = '#ffffff';
+        btn.style.border = '2px solid #4ade80';
+        const t = st.morningAt ? ` (${st.morningAt})` : '';
+        btn.textContent = `✅ MORNING MEDS TAKEN${t} • TAP FOR EVENING`;
+      } else {
+        btn.style.background = '#7c3aed';
+        btn.style.color = '#ffffff';
+        btn.style.border = '2px solid #c084fc';
+        const t = st.dinnerAt ? ` (${st.dinnerAt})` : '';
+        btn.textContent = `🟣 MORNING & EVENING MEDS TAKEN${t}`;
+      }
+    }
+
+    function checkDailyMedMidnightReset() {
+      const st = loadDailyMedState();
+      const now = new Date();
+      const today = getLocalDateKey(now);
+      const past0001 = (now.getHours() > 0) || (now.getHours() === 0 && now.getMinutes() >= 1);
+      if (past0001 && st.dateKey !== today) {
+        saveDailyMedState({ dateKey: today, state: 0, morningAt: '', dinnerAt: '', synced: true });
+      }
+      renderDailyMedButton();
+    }
+
+    async function syncDailyMedWithServer() {
+      let st = loadDailyMedState();
+      try {
+        if (st.synced === false) {
+          const resp = await fetch('/api/meds/daily_status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user_uid: getCellActiveUserUid(),
+              date_key: st.dateKey,
+              state: st.state,
+              morning_taken_at: st.morningAt,
+              dinner_taken_at: st.dinnerAt,
+              source: 'CELL_APP'
+            })
+          });
+          if (resp.ok) {
+            st.synced = true;
+            saveDailyMedState(st);
+          }
+        } else {
+          const resp = await fetch(`/api/meds/daily_status?date_key=${encodeURIComponent(st.dateKey)}&user_uid=${encodeURIComponent(getCellActiveUserUid())}`, { cache: 'no-store' });
+          if (resp.ok) {
+            const srv = await resp.json();
+            const srvState = Number(srv.state || 0);
+            if (srvState > st.state) {
+              st = {
+                dateKey: st.dateKey,
+                state: srvState,
+                morningAt: srv.morning_taken_at || st.morningAt,
+                dinnerAt: srv.dinner_taken_at || st.dinnerAt,
+                synced: true
+              };
+              saveDailyMedState(st);
+              renderDailyMedButton();
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] syncDailyMedWithServer offline/deferred:', e);
+      }
+    }
+
+    async function cycleCellMedButton() {
+      let st = loadDailyMedState();
+      const now = new Date();
+      const hhmm = formatClockHHMM(now);
+      if (st.state === 0) {
+        st.state = 1;
+        st.morningAt = hhmm;
+        st.synced = false;
+      } else if (st.state === 1) {
+        st.state = 2;
+        st.dinnerAt = hhmm;
+        st.synced = false;
+      } else {
+        alert(`Morning (${st.morningAt || '--'}) & Evening (${st.dinnerAt || '--'}) meds already marked taken today. Resets at 00:01.`);
+        return;
+      }
+      saveDailyMedState(st);
+      renderDailyMedButton();
+      if (isConnectedToHost) {
+        await syncDailyMedWithServer();
+      }
+    }
+
+    let uploadedPhotos = []; // Base64 array
+    let currentAnalysis = null;
+    let selectedMealType = 'Snack';
+    let isConnectedToHost = false;
+
+    // Voice Recording Engine (SpeechRecognition & MediaRecorder)
+    let isRecordingVoice = false;
+    let speechRecognizer = null;
+    let mediaRecorderInstance = null;
+    let audioChunks = [];
+    let recordedAudioBase64 = "";
+
+    function initSpeechEngine() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        speechRecognizer = new SpeechRecognition();
+        speechRecognizer.continuous = true;
+        speechRecognizer.interimResults = true;
+        speechRecognizer.lang = 'en-US';
+
+        speechRecognizer.onresult = function(event) {
+          let finalTranscript = '';
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+              finalTranscript += event.results[i][0].transcript;
+            }
+          }
+          if (finalTranscript) {
+            const input = document.getElementById('txtMealInput');
+            if (input) {
+              const prev = input.value.trim();
+              if (prev) {
+                input.value = prev + ' ' + finalTranscript.trim();
+              } else {
+                input.value = finalTranscript.trim();
+              }
+            }
+          }
+        };
+
+        speechRecognizer.onerror = function(event) {
+          console.warn('Speech recognition notice:', event.error);
+        };
+
+        speechRecognizer.onend = function() {
+          if (isRecordingVoice) {
+            stopVoiceRecording();
+          }
+        };
+      }
+    }
+
+    window.onAndroidSpeechResult = function(targetId, transcript) {
+      try {
+        const spoken = String(transcript || '').trim();
+        if (!spoken) return;
+        const input = document.getElementById(targetId || 'txtMealInput');
+        if (input) {
+          const prev = input.value.trim();
+          input.value = prev ? (prev + ' ' + spoken) : spoken;
+        }
+        const statusEl = targetId === 'txtFeelingInput'
+          ? document.getElementById('lblVoiceFeelingStatus')
+          : document.getElementById('lblVoiceStatus');
+        if (statusEl) {
+          statusEl.textContent = 'TRANSCRIPT READY';
+          statusEl.style.color = '#16a34a';
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] onAndroidSpeechResult failed:', e);
+      }
+    };
+
+    async function toggleVoiceRecording() {
+      if (window.BFMAndroid && typeof window.BFMAndroid.startSpeech === 'function') {
+        const status = document.getElementById('lblVoiceStatus');
+        if (status) { status.textContent = 'LISTENING (ANDROID MIC)...'; status.style.color = '#0284c7'; }
+        window.BFMAndroid.startSpeech('txtMealInput');
+        return;
+      }
+      if (isRecordingVoice) {
+        stopVoiceRecording();
+      } else {
+        await startVoiceRecording();
+      }
+    }
+
+    async function startVoiceRecording() {
+      isRecordingVoice = true;
+      audioChunks = [];
+      const btn = document.getElementById('btnRecordVoice');
+      const icon = document.getElementById('iconRecordVoice');
+      const txt = document.getElementById('txtRecordVoice');
+      const status = document.getElementById('lblVoiceStatus');
+      const feedback = document.getElementById('voiceFeedbackBox');
+
+      if (btn) btn.style.background = '#ef4444';
+      if (icon) icon.textContent = '⏹️';
+      if (txt) txt.textContent = 'STOP RECORDING & TRANSCRIBE';
+      if (status) { status.textContent = '● RECORDING...'; status.style.color = '#ef4444'; }
+      if (feedback) feedback.style.display = 'block';
+
+      if (!speechRecognizer) initSpeechEngine();
+      if (speechRecognizer) {
+        try { speechRecognizer.start(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+      }
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorderInstance = new MediaRecorder(stream);
+          mediaRecorderInstance.ondataavailable = e => {
+            if (e.data.size > 0) audioChunks.push(e.data);
+          };
+          mediaRecorderInstance.onstop = () => {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              recordedAudioBase64 = reader.result;
+              const player = document.getElementById('audioMemoPlayer');
+              const box = document.getElementById('audioMemoPlayerBox');
+              if (player && box) {
+                player.src = recordedAudioBase64;
+                box.style.display = 'block';
+              }
+            };
+            reader.readAsDataURL(audioBlob);
+            stream.getTracks().forEach(track => track.stop());
+          };
+          mediaRecorderInstance.start();
+        } catch (err) {
+          console.warn('Audio capture optional:', err);
+        }
+      }
+    }
+
+    function stopVoiceRecording() {
+      isRecordingVoice = false;
+      const btn = document.getElementById('btnRecordVoice');
+      const icon = document.getElementById('iconRecordVoice');
+      const txt = document.getElementById('txtRecordVoice');
+      const status = document.getElementById('lblVoiceStatus');
+      const feedback = document.getElementById('voiceFeedbackBox');
+
+      if (btn) btn.style.background = '#0284c7';
+      if (icon) icon.textContent = '🎙️';
+      if (txt) txt.textContent = 'START VOICE RECORDING (SPOKEN ORDER)';
+      if (status) { status.textContent = 'RECORDED'; status.style.color = '#16a34a'; }
+      if (feedback) feedback.style.display = 'none';
+
+      if (speechRecognizer) {
+        try { speechRecognizer.stop(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+      }
+      if (mediaRecorderInstance && mediaRecorderInstance.state !== 'inactive') {
+        try { mediaRecorderInstance.stop(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+      }
+    }
+
+    // Detect meal type based on local time of day
+    let lastManualMealTypeAt = 0;
+
+    function initMealTypeByTime() {
+      const hr = new Date().getHours();
+      if (hr >= 5 && hr < 11) setMealType('Breakfast');
+      else if (hr >= 11 && hr < 15) setMealType('Lunch');
+      else if (hr >= 17 && hr < 22) setMealType('Dinner');
+      else setMealType('Snack');
+    }
+
+    function setMealType(type, isManual = false) {
+      selectedMealType = type;
+      if (isManual) lastManualMealTypeAt = Date.now();
+      ['Breakfast', 'Lunch', 'Dinner', 'Snack'].forEach(t => {
+        const btn = document.getElementById('btnType' + t);
+        if (btn) {
+          if (t === type) btn.classList.add('active');
+          else btn.classList.remove('active');
+        }
+      });
+    }
+
+    function refreshMealTypeIfStale() {
+      if (Date.now() - lastManualMealTypeAt > 10 * 60 * 1000) {
+        initMealTypeByTime();
+      }
+    }
+
+    function _compressPhotoDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        try {
+          const img = new Image();
+          img.onload = function() {
+            try {
+              const maxDim = 1024;
+              let w = img.naturalWidth || img.width || maxDim;
+              let h = img.naturalHeight || img.height || maxDim;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.max(1, Math.round(w * ratio));
+                h = Math.max(1, Math.round(h * ratio));
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) { resolve(dataUrl); return; }
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.72));
+            } catch (ce) {
+              console.warn('[MIL-SPEC HANDLED FAULT] Photo canvas compress fallback:', ce);
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = function() { resolve(dataUrl); };
+          img.src = dataUrl;
+        } catch (e) {
+          console.warn('[MIL-SPEC HANDLED FAULT] _compressPhotoDataUrl failed:', e);
+          resolve(dataUrl);
+        }
+      });
+    }
+
+    function handleFileSelect(e) {
+      const files = e.target.files;
+      if (!files || files.length === 0) return;
+
+      Array.from(files).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = async function(evt) {
+          const compressed = await _compressPhotoDataUrl(evt.target.result);
+          uploadedPhotos.push(compressed);
+          renderPreviewStrip();
+        };
+        reader.readAsDataURL(file);
+      });
+      try { e.target.value = ''; } catch (re) { console.warn('[MIL-SPEC HANDLED FAULT] input reset skipped:', re); }
+    }
+
+    function renderPreviewStrip() {
+      const strip = document.getElementById('previewStrip');
+      if (uploadedPhotos.length === 0) {
+        strip.style.display = 'none';
+        strip.innerHTML = '';
+        return;
+      }
+      strip.style.display = 'flex';
+      strip.innerHTML = uploadedPhotos.map((p, idx) => `
+        <div class="preview-thumb-container">
+          <img src="${p}" alt="Photo ${idx+1}">
+          <button type="button" class="btn-remove-thumb" onclick="removePhoto(${idx})">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function removePhoto(idx) {
+      uploadedPhotos.splice(idx, 1);
+      renderPreviewStrip();
+    }
+
+    // Pure Zero-Data Reality Helper, Zero-PHI Sanitizer & Direct Gemini / Native Gemini App Engine
+    function sanitizeNutritionQueryNoPhi(text) {
+      return String(text || '')
+        .replace(/\bMRN[-:\s#]*[A-Z0-9-]+\b/gi, ' ')
+        .replace(/\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b/g, ' ')
+        .replace(/\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b/g, ' ')
+        .replace(/\b\d{3}-\d{2}-\d{4}\b/g, ' ')
+        .replace(/\bDOB\s*[:=]?\s*[\d/-]+\b/gi, ' ')
+        .replace(/\b(?:glucose|bg|bp|spo2|hrv|heart\s*rate|a1c|pain|mood)\s*[:=]?\s*\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?\s*(?:mg\/dl|mmhg|bpm|%|\/10)?\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/^[\s,;.]+|[\s,;.]+$/g, '')
+        .trim();
+    }
+
+    function getCellGeminiKey() {
+      try {
+        const stored = (localStorage.getItem('bfm_gemini_api_key') || '').trim();
+        if (stored) return stored;
+        if (window.BFMAndroid && typeof window.BFMAndroid.getBundledGeminiKey === 'function') {
+          const bundled = String(window.BFMAndroid.getBundledGeminiKey() || '').trim();
+          if (bundled) return bundled;
+        }
+        return '';
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] getCellGeminiKey failed:', e);
+        return '';
+      }
+    }
+
+    function showAutoSetupToast(msg) {
+      const toast = document.getElementById('lblAutoSetupToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 4000);
+    }
+
+    function renderGeminiKeyButton() {
+      const btn = document.getElementById('btnCellGeminiKey');
+      if (btn) btn.style.display = 'none';
+    }
+
+    async function syncGeminiKeyWithServer() {
+      try {
+        const localKey = getCellGeminiKey();
+        if (!localKey) {
+          const resp = await fetch('/api/config/gemini_key_sync', { cache: 'no-store' });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.configured && data.api_key) {
+              localStorage.setItem('bfm_gemini_api_key', data.api_key.trim());
+              renderGeminiKeyButton();
+              return true;
+            }
+          }
+        }
+        return Boolean(getCellGeminiKey());
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] syncGeminiKeyWithServer failed:', e);
+      }
+      return false;
+    }
+
+    function launchNativeGeminiApp() {
+      refreshMealTypeIfStale();
+      const input = document.getElementById('txtMealInput');
+      const rawText = input ? input.value.trim() : '';
+      const cleanFood = sanitizeNutritionQueryNoPhi(rawText);
+      if (!cleanFood && uploadedPhotos.length === 0) {
+        alert('Describe your meal or take a photo first.');
+        return;
+      }
+      const pasteBox = document.getElementById('boxPasteGeminiEstimate');
+      if (pasteBox) pasteBox.style.display = 'block';
+      const prompt = [
+        'Estimate nutrition facts for this meal (diabetic tracking):',
+        `Meal (${selectedMealType}): ${cleanFood || 'See attached plate/label photo.'}`,
+        'Reply ONLY with JSON:',
+        '{"meal_name":"title","vendor_matched":"vendor/USDA","calories":0,"total_carbs":0,"fiber":0,"net_carbs":0,"protein":0,"fat":0,"gemini_notes":"portion notes"}'
+      ].join('\n');
+      if (window.BFMAndroid && typeof window.BFMAndroid.askGeminiApp === 'function') {
+        const photo = uploadedPhotos.length > 0 ? uploadedPhotos[0] : '';
+        window.BFMAndroid.askGeminiApp(prompt, photo);
+        showAutoSetupToast('📱 Prompt copied & sent to Google Gemini App — copy reply & tap APPLY GEMINI ESTIMATE.');
+      } else {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(prompt).catch(e => console.warn('[MIL-SPEC HANDLED FAULT] clipboard copy failed:', e));
+        }
+        window.open('https://gemini.google.com/app', '_blank', 'noopener');
+        showAutoSetupToast('✨ Prompt copied! Ask Gemini and paste reply below.');
+      }
+    }
+
+    function applyPastedGeminiEstimate(overrideReply) {
+      const box = document.getElementById('txtPasteGeminiReply');
+      const rawReply = String(overrideReply !== undefined ? overrideReply : (box ? box.value : '')).trim();
+      if (!rawReply) {
+        alert('Paste the reply from Google Gemini first.');
+        return null;
+      }
+      const mealInput = document.getElementById('txtMealInput');
+      const fallbackName = mealInput ? mealInput.value.trim() : '';
+      let parsed = null;
+      const cleanStr = rawReply.replace(/^```[a-zA-Z]*\s*/, '').replace(/\s*```$/, '');
+      const jm = cleanStr.match(/\{[\s\S]*\}/);
+      if (jm) {
+        try {
+          parsed = JSON.parse(jm[0]);
+        } catch (je) {
+          console.warn('[MIL-SPEC HANDLED FAULT] JSON parse fallback on Gemini paste:', je);
+        }
+      }
+      if (!parsed) {
+        const pickNum = (rx) => {
+          const m = rawReply.match(rx);
+          return m ? parseFloat(m[1]) : 0;
+        };
+        const kc = pickNum(/(\d+(?:\.\d+)?)\s*(?:kcal|calories?|cal\b)/i);
+        const totC = pickNum(/(?:total\s*)?carbs?(?:ohydrates?)?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const netM = rawReply.match(/net\s*carbs?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const fib = pickNum(/(?:dietary\s*)?fiber\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const pro = pickNum(/protein\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const fat = pickNum(/(?:total\s*)?fat\s*[:=]?\s*(\d+(?:\.\d+)?)\s*g?/i);
+        const nc = netM ? parseFloat(netM[1]) : Math.max(0, totC - fib);
+        parsed = {
+          meal_name: fallbackName || 'Gemini App Estimate',
+          vendor_matched: 'Google Gemini App ($0 Zero-Key)',
+          calories: Math.round(kc || (4 * nc + 4 * pro + 9 * fat)),
+          total_carbs: Math.round((totC || (nc + fib)) * 10) / 10,
+          fiber: Math.round(fib * 10) / 10,
+          net_carbs: Math.round(nc * 10) / 10,
+          protein: Math.round(pro * 10) / 10,
+          fat: Math.round(fat * 10) / 10,
+          gemini_notes: rawReply.slice(0, 320)
+        };
+      } else {
+        const totC = Math.round((parseFloat(parsed.total_carbs ?? parsed.net_carbs ?? 0) || 0) * 10) / 10;
+        const fib = Math.round((parseFloat(parsed.fiber ?? 0) || 0) * 10) / 10;
+        const nc = Math.round((parseFloat(parsed.net_carbs ?? Math.max(0, totC - fib)) || 0) * 10) / 10;
+        parsed.meal_name = parsed.meal_name || fallbackName || 'Gemini App Estimate';
+        parsed.vendor_matched = parsed.vendor_matched || 'Google Gemini App ($0 Zero-Key)';
+        parsed.calories = Math.round(parseFloat(parsed.calories ?? 0) || 0);
+        parsed.total_carbs = totC;
+        parsed.fiber = fib;
+        parsed.net_carbs = nc;
+        parsed.protein = Math.round((parseFloat(parsed.protein ?? 0) || 0) * 10) / 10;
+        parsed.fat = Math.round((parseFloat(parsed.fat ?? 0) || 0) * 10) / 10;
+        parsed.gemini_notes = parsed.gemini_notes || 'Estimated by Google Gemini App';
+      }
+      if (parsed.calories <= 0 && parsed.net_carbs <= 0 && parsed.protein <= 0) {
+        alert('Could not extract calories or carbs from pasted reply.');
+        return null;
+      }
+      parsed.meets_goal = parsed.net_carbs <= 45;
+      parsed.glycemic_load = `${Math.round(parsed.net_carbs * 0.52)} (${parsed.net_carbs <= 15 ? 'Safe Low' : (parsed.net_carbs <= 45 ? 'Safe Low-Med' : 'SEVERE SPIKE HAZARD')})`;
+      renderAnalysis(parsed);
+      return parsed;
+    }
+
+    function makeZeroUnanalyzedRecord(text, reasonMsg) {
+      return {
+        meal_name: (text || '').trim() || 'Meal Entry (Awaiting Details)',
+        vendor_matched: 'Zero-Data Guard — More Detail Needed',
+        calories: 0,
+        net_carbs: 0,
+        total_carbs: 0,
+        fiber: 0,
+        protein: 0,
+        fat: 0,
+        glycemic_load: '0 (Zero Data)',
+        meets_goal: true,
+        projected_spike: '+0 mg/dL (Unanalyzed)',
+        gemini_notes: reasonMsg,
+        trade_alternatives: [],
+        glut4_recommendation: 'Update meal details or tap Stage for Home PC when offline.'
+      };
+    }
+
+    function _parseNumWithMultiplier(strVal, mult) {
+      const n = parseFloat(strVal);
+      if (isNaN(n) || n < 0) return null;
+      return Math.round(n * mult * 10) / 10;
+    }
+
+    function parseNutritionFactsOcrText(ocrText, typedText = '') {
+      const norm = String(ocrText || '').replace(/\r/g, '\n');
+      if (norm.trim().length < 8) return null;
+
+      let mult = 1.0;
+      const tLow = String(typedText || '').toLowerCase();
+      if (/\bhalf\b|\b1\/2\b/.test(tLow)) mult = 0.5;
+      else if (/\bdouble\b|\btwo\b|\b2\s*(?:servings?|slices?|pieces?|bars?|packs?)\b/.test(tLow)) mult = 2.0;
+      else {
+        const mServ = tLow.match(/(\d+(?:\.\d+)?)\s*(?:servings?|x)\b/);
+        if (mServ) {
+          const v = parseFloat(mServ[1]);
+          if (v > 0 && v <= 10) mult = v;
+        }
+      }
+
+      const mCal = norm.match(/calories[^0-9]{0,16}(\d{1,4})/i);
+      const mCarb = norm.match(/total\s+carb(?:ohydrate)?s?[^0-9]{0,16}(\d+(?:\.\d+)?)\s*g?/i)
+        || norm.match(/\bcarbohydrates?[^0-9]{0,16}(\d+(?:\.\d+)?)\s*g?/i);
+      const mFib = norm.match(/(?:dietary\s+)?fiber[^0-9]{0,16}(\d+(?:\.\d+)?)\s*g?/i);
+      const mSug = norm.match(/(?:total\s+)?sugars?[^0-9]{0,16}(\d+(?:\.\d+)?)\s*g?/i);
+      const mPro = norm.match(/protein[^0-9]{0,16}(\d+(?:\.\d+)?)\s*g?/i);
+      const mFat = norm.match(/total\s+fat[^0-9]{0,16}(\d+(?:\.\d+)?)\s*g?/i);
+      const mSrv = norm.match(/serving\s+size[:\s]*([^\n]{2,42})/i);
+
+      const cals = mCal ? Math.round(parseFloat(mCal[1]) * mult) : 0;
+      const totCarbs = mCarb ? (_parseNumWithMultiplier(mCarb[1], mult) ?? 0) : 0;
+      const fib = mFib ? (_parseNumWithMultiplier(mFib[1], mult) ?? 0) : 0;
+      const sugars = mSug ? (_parseNumWithMultiplier(mSug[1], mult) ?? 0) : 0;
+      const pro = mPro ? (_parseNumWithMultiplier(mPro[1], mult) ?? 0) : 0;
+      const fat = mFat ? (_parseNumWithMultiplier(mFat[1], mult) ?? 0) : 0;
+
+      if (cals <= 0 && totCarbs <= 0 && pro <= 0 && fat <= 0) return null;
+
+      const netCarbs = Math.max(0, Math.round((totCarbs - fib) * 10) / 10);
+      const glVal = Math.max(1, Math.round(netCarbs * 0.52));
+      const glCat = netCarbs <= 15 ? 'Safe Low' : (netCarbs <= 35 ? 'Safe Low-Med' : (netCarbs <= 45 ? 'Moderate' : 'SEVERE SPIKE HAZARD'));
+      const meets = netCarbs <= 45;
+      const spikeLow = Math.round(netCarbs * 0.75);
+      const spikeHigh = Math.max(spikeLow + 4, Math.round(netCarbs * 1.15));
+      const walkMin = netCarbs <= 15 ? 10 : Math.min(45, Math.max(15, Math.round(netCarbs * 0.6)));
+      const swaps = [];
+      if (netCarbs > 30) {
+        swaps.push('Reduce portion by 1/2 to cut net carbs in half');
+        swaps.push('Pair with unsweetened drink & add 16 fl oz water buffer');
+      }
+
+      const srvDesc = mSrv ? mSrv[1].trim() : '1 labeled serving';
+      const title = (typedText || '').trim() || `Nutrition Label (${srvDesc})`;
+      const sugarNote = mSug ? ` • Sugars: ${sugars}g` : '';
+      return {
+        meal_name: title,
+        vendor_matched: 'Nutrition Facts Label (On-Device OCR)',
+        calories: cals,
+        net_carbs: netCarbs,
+        total_carbs: totCarbs,
+        fiber: fib,
+        protein: pro,
+        fat: fat,
+        glycemic_load: `${glVal} (${glCat})`,
+        meets_goal: meets,
+        projected_spike: `+${spikeLow} to +${spikeHigh} mg/dL postprandial rise`,
+        gemini_notes: `Read directly from photo Nutrition Facts label (Serving: ${srvDesc}${mult !== 1 ? `, x${mult}` : ''}): ${cals} kcal • Total Carbs: ${totCarbs}g • Fiber: ${fib}g${sugarNote} • Net Carbs: ${netCarbs}g • Protein: ${pro}g • Total Fat: ${fat}g.`,
+        trade_alternatives: swaps,
+        glut4_recommendation: netCarbs <= 15
+          ? 'Mild 10-minute light walk after eating keeps glucose flat.'
+          : `Take a ${walkMin}-minute brisk walk 20 minutes after eating to activate GLUT4 glucose clearance.`
+      };
+    }
+
+    async function _loadTesseractOnce() {
+      if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
+        return window.Tesseract;
+      }
+      if (!window._tesseractLoadingPromise) {
+        window._tesseractLoadingPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.async = true;
+          const timer = setTimeout(() => reject(new Error('Tesseract CDN load timed out')), 15000);
+          s.onload = () => {
+            clearTimeout(timer);
+            if (window.Tesseract) resolve(window.Tesseract);
+            else reject(new Error('Tesseract global missing after script load'));
+          };
+          s.onerror = () => {
+            clearTimeout(timer);
+            reject(new Error('Failed loading Tesseract OCR script'));
+          };
+          document.head.appendChild(s);
+        });
+      }
+      try {
+        return await window._tesseractLoadingPromise;
+      } catch (e) {
+        window._tesseractLoadingPromise = null;
+        throw e;
+      }
+    }
+
+    async function _preprocessLabelPhotoCanvas(dataUrl) {
+      return await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1400;
+          const scale = img.width > maxW ? (maxW / img.width) : 1.0;
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            const contrast = 1.45;
+            for (let i = 0; i < d.length; i += 4) {
+              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const v = Math.min(255, Math.max(0, Math.round((lum - 128) * contrast + 128)));
+              d[i] = v; d[i + 1] = v; d[i + 2] = v;
+            }
+            ctx.putImageData(imgData, 0, 0);
+          } catch (e) {
+            console.warn('[MIL-SPEC HANDLED FAULT] Label contrast boost skipped:', e);
+          }
+          resolve(canvas);
+        };
+        img.onerror = () => reject(new Error('Invalid image data for label OCR'));
+        img.src = dataUrl;
+      });
+    }
+
+    async function extractNutritionLabelFromPhoto(photoDataUrl, typedText = '') {
+      if (!photoDataUrl) return null;
+      const tess = await _loadTesseractOnce();
+      const canvas = await _preprocessLabelPhotoCanvas(photoDataUrl);
+      const res = await tess.recognize(canvas, 'eng');
+      const ocrText = (res && res.data && res.data.text) ? res.data.text : '';
+      return parseNutritionFactsOcrText(ocrText, typedText);
+    }
+
+    function _normalizeCellFoodTypos(text) {
+      return String(text || '')
+        .replace(/^\s*\[(?:snack|breakfast|lunch|dinner|meal)[^\]]*\]\s*/i, '')
+        .replace(/^\s*(?:(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+)?(?:breakfast|lunch|dinner|supper|brunch|snack|meal)(?:\s+weekly)?\s*#?\s*\d+\s*(?:[:.\-])?\s*/i, '')
+        .replace(/^\s*(?:breakfast|lunch|dinner|supper|brunch|snack)\s*(?:[:\-]+\s*|\b(?=(?:cottage|chicken|beef|turkey|vegetable|tomato|garden|caesar|green|mixed|fresh|1\/2|\d)))/i, '')
+        .replace(/\bbagles?\b/gi, 'bagel')
+        .replace(/\bwhear\b|\bwhet\b|\bweat\b/gi, 'wheat')
+        .replace(/\bbuter\b|\bbuttr\b/gi, 'butter')
+        .replace(/\bcreem\b/gi, 'cream')
+        .replace(/\bsandwhich(?:es)?\b/gi, 'sandwich')
+        .replace(/\bcheeze\b/gi, 'cheese')
+        .replace(/\bmargerine\b/gi, 'margarine')
+        .replace(/\bslide\s+of\s+toast\b/gi, 'slice of toast')
+        .replace(/\bwhole\s+wheat\s+slice\s+of\s+toast\b/gi, 'whole wheat toast')
+        .replace(/\bmix\s+berries\b/gi, 'mixed berries')
+        .replace(/\bfrys\b/gi, 'fries')
+        .replace(/\bwatrer\b/gi, 'water')
+        .replace(/\bsurup\b/gi, 'syrup')
+        .replace(/\bcinnamoon\b|\bcinamon\b|\bcinnimon\b/gi, 'cinnamon');
+    }
+
+    function parseMealQueryAndVenue(rawText) {
+      const clean = _normalizeCellFoodTypos((rawText || '').trim());
+      if (!clean) return { venue: '', items: [] };
+      let venue = '';
+      let foodText = clean;
+      if (clean.includes(',')) {
+        const commaParts = clean.split(',').map(s => s.trim()).filter(Boolean);
+        if (commaParts.length >= 2) {
+          const head = commaParts[0];
+          const looksLikeVenue = /\b\d{5}\b|\b(?:wa|or|ca|id|ny|tx|fl)\b|bakery|restaurant|resturant|pizzeria|cafe|diner|drive-?in|bistro|grill|kitchen|deli|market|house|sultan/i.test(head);
+          if (looksLikeVenue) {
+            venue = head;
+            foodText = commaParts.slice(1).join(', ');
+          }
+        }
+      }
+      const pairedRe = /\b(ham|mac|macaroni|peanut\s+butter|pb|fish|rice|beans|bacon|chips|biscuits|franks|cream|mashed\s+potato(?:es)?)\s+(and|&|with)\s+(cheese|jelly|chips|beans|rice|eggs|salsa|gravy|dreamwip|cool\s*whip|whipped\s+cream)\b|\b(lettuce)\s+(and|&)\s+((?:baby\s+)?tomato(?:es)?(?:\s+salad)?)\b/gi;
+      const guarded = foodText.replace(pairedRe, (_, a, conj, b, la, lconj, lb) => a
+        ? `${a}__PAIR_CONJ_${conj.trim()}__${b}`
+        : `${la}__PAIR_CONJ_${lconj.trim()}__${lb}`);
+      const clauses = guarded.split(/,|;|\+|(?<!\d)\.(?!\d)/);
+      const items = [];
+      for (const clause of clauses) {
+        const seg = clause.trim();
+        if (!seg) continue;
+        const mShared = seg.match(/^(.+?)\s+(?:and|&)\s+(.+?)\s+(\d+(?:\.\d+)?)\s*(oz|ounces?)\s*$/i);
+        if (mShared && !seg.includes('__PAIR_CONJ_')) {
+          const aPart = mShared[1].trim(), bPart = mShared[2].trim();
+          const wVal = parseFloat(mShared[3]), wUnit = mShared[4];
+          if (!/\b\d+(?:\.\d+)?\s*(?:fl\s*oz|oz|ounces?|g|grams?|cups?|tbsp|tsp|lb)\b/i.test(aPart)) {
+            const halfW = Math.round((wVal / 2.0) * 100) / 100;
+            items.push(`${halfW} ${wUnit} ${aPart}`.trim());
+            items.push(`${halfW} ${wUnit} ${bPart}`.trim());
+            continue;
+          }
+        }
+        for (const s of seg.split(/\b(?:and|with|plus)\b/i)) {
+          const restored = s.replace(/__PAIR_CONJ_([^_]+)__/g, ' $1 ').trim();
+          if (restored) items.push(restored);
+        }
+      }
+      return { venue, items: items.slice(0, 12) };
+    }
+
+    function _cleanFoodComponentQuery(comp) {
+      const raw = _normalizeCellFoodTypos(String(comp || '').trim());
+      const low = raw.toLowerCase();
+      if (/^(?:[\d.\/]+\s*(?:fl\s*oz|oz|cups?|glasses?|bottles?)\s+)?(?:water|tap water|spring water|seltzer|sparkling water|club soda|(?:a\s*&\s*w\s+|a&w\s+|ocean\s+spray\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:[a-z]+\s+){0,2}(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper|punch|lemonade|drink)|zero\s+sugar\s+soda|coke\s+zero|unsweetened\s+(?:iced\s+)?tea|green\s+tea|black\s+coffee|plain\s+tea|coffee|(?:water|tea|coffee|(?:a\s*&\s*w\s+|a&w\s+)?(?:sugar\s*free|zero\s+sugar|diet)\s+(?:coke|cola|soda|pepsi|root\s*beer|sprite|dr\.?\s*pepper))\s+\d+(?:\.\d+)?\s*(?:fl\s*)?oz)$/i.test(low)) {
+        return { isZeroCalDrink: true, query: raw, portionScale: 1.0, ozVal: null, note: `${raw} (0 kcal, 0g net carbs)` };
+      }
+      let portionScale = 1.0;
+      if (/\bhalf\b|\b1\/2\b/.test(low)) portionScale = 0.5;
+      else if (/\bsmall\b/.test(low)) portionScale = 0.75;
+      else if (/\b(?:two|2)\b/.test(low) && !/\b(?:2%|2\s*oz)\b/.test(low)) portionScale = 2.0;
+      else if (/\b(?:three|3)\b/.test(low) && !/\b3\s*oz\b/.test(low)) portionScale = 3.0;
+      else if (/\b(?:four|4)\b/.test(low) && !/\b4\s*oz\b/.test(low)) portionScale = 4.0;
+      const mTbsp = low.match(/\b(\d+(?:\.\d+)?)\s*(?:tbsp|tablespoons?|pats?)\b/);
+      const mTsp = low.match(/\b(\d+(?:\.\d+)?)\s*(?:tsp|teaspoons?)\b/);
+      const mCup = low.match(/\b(1\/2|\d+(?:\.\d+)?)\s*cups?\b/);
+      const mMultiOz = low.match(/\b(\d+)\s*(?:x\s*)?(\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b/);
+      const mOz = low.match(/\b(1\/2|1\/4|\d+(?:\.\d+)?)\s*(?:oz|ounces?)\b/);
+      let ozVal = null;
+      if (mTbsp && parseFloat(mTbsp[1]) > 0) portionScale = Math.max(0.25, Math.min(6.0, parseFloat(mTbsp[1])));
+      else if (mTsp && parseFloat(mTsp[1]) > 0) portionScale = Math.max(0.15, Math.min(6.0, parseFloat(mTsp[1]) / 3.0));
+      else if (mCup) {
+        const cv = mCup[1] === '1/2' ? 0.5 : parseFloat(mCup[1]);
+        portionScale = Math.max(0.25, Math.min(6.0, cv));
+      } else if (mMultiOz) {
+        const ov = parseFloat(mMultiOz[1]) * parseFloat(mMultiOz[2]);
+        if (ov > 0 && ov <= 32) {
+          ozVal = ov;
+          portionScale = Math.max(0.25, Math.min(8.0, ov / 3.5));
+        }
+      } else if (mOz) {
+        const ov = mOz[1] === '1/2' ? 0.5 : (mOz[1] === '1/4' ? 0.25 : parseFloat(mOz[1]));
+        if (ov > 0 && ov <= 32) {
+          ozVal = ov;
+          portionScale = Math.max(0.25, Math.min(8.0, ov / 3.5));
+        }
+      }
+      let q = raw
+        .replace(/\bgrill\s+cheese\b/gi, 'grilled cheese')
+        .replace(/\b\d+\s*(?:x\s*)?\d+(?:\.\d+)?\s*(?:fl\s*oz|oz|ounces?)\b/gi, ' ')
+        .replace(/\b(?:1\/2|1\/4|3\/4|\d+(?:\.\d+)?)\s*(?:fl\s*oz|oz|ounces?|grams?|g|ml)\b/gi, ' ');
+      if (!/^\s*a\s*&/i.test(q)) {
+        q = q.replace(/^\s*(?:one|two|three|four|half|1\/2|1\/4|3\/4|(?:1|2|3|4)(?!\s*\/)|a|an)\b\s*/gi, ' ');
+      }
+      q = q
+        .replace(/\b(?:small|large|medium|regular|homemade)?\s*\b(?:slice|slices|piece|pieces|bowl|cup|cups|serving|servings|order|tbsp|tablespoons?|tsp|teaspoons?|pats?)\b\s*(?:of\b)?/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return { isZeroCalDrink: false, query: q || raw, portionScale, ozVal, note: '' };
+    }
+
+    function _isThermodynamicallyValidFood(kcal, carbs, pro, fat, grams) {
+      if (!kcal || kcal <= 0 || kcal > 1600) return false;
+      if (grams && grams > 0) {
+        if ((carbs + pro + fat) > grams * 1.15 + 0.5) return false;
+        if (kcal > grams * 9.3 + 5.0) return false;
+      }
+      const atwater = 4.0 * Math.max(0, carbs) + 4.0 * Math.max(0, pro) + 9.0 * Math.max(0, fat);
+      if (atwater > 20.0 && (kcal > atwater * 1.6 + 80.0 || kcal < atwater * 0.45 - 60.0)) return false;
+      return true;
+    }
+
+    function _productMatchesQuery(prodName, queryText) {
+      if (!queryText) return true;
+      const pLow = String(prodName || '').toLowerCase();
+      const stop = new Set(['the', 'and', 'with', 'for', 'one', 'two', 'whole', 'plain', 'fresh', 'organic', 'natural', 'original', 'style', 'low', 'free', 'unsalted', 'salted']);
+      let tokens = (queryText.toLowerCase().match(/[a-z]{3,}/g) || []).filter(t => !stop.has(t));
+      if (!tokens.length) tokens = queryText.toLowerCase().match(/[a-z]{3,}/g) || [];
+      return !tokens.length || tokens.some(tok => pLow.includes(tok));
+    }
+
+    function _lookupCellUsdaStaple(queryText, portionScale = 1.0, ozVal = null) {
+      const staples = [
+        [['whole wheat bagel', 'wheat bagel', 'bagel whole wheat'], 'Whole Wheat Bagel (USDA SR Legacy #172669)', '1 medium bagel (98g)', 98, 245, 48.0, 4.0, 10.0, 1.5, false],
+        [['plain bagel', 'bagel', 'everything bagel', 'sesame bagel'], 'Plain Bagel (USDA SR Legacy #172666)', '1 medium bagel (98g)', 98, 270, 53.0, 2.3, 10.5, 1.6, false],
+        [['butter', 'salted butter', 'unsalted butter'], 'Butter (USDA SR Legacy #173410)', '1 tbsp (14g)', 14, 102, 0.0, 0.0, 0.1, 11.5, false],
+        [['cream cheese'], 'Cream Cheese (USDA SR Legacy #173418)', '1 tbsp (15g)', 15, 51, 0.8, 0.0, 0.9, 5.0, false],
+        [['peanut butter'], 'Peanut Butter (USDA SR Legacy #172470)', '2 tbsp (32g)', 32, 190, 7.0, 2.0, 7.0, 16.0, false],
+        [['whole wheat bread', 'whole wheat toast', 'wheat bread', 'wheat toast'], 'Whole Wheat Bread (USDA SR Legacy #172688)', '1 slice (32g)', 32, 81, 13.8, 1.9, 4.0, 1.1, false],
+        [['olive oil'], 'Olive Oil (USDA SR Legacy #171413)', '1 tbsp (14g)', 14, 119, 0.0, 0.0, 0.0, 13.5, false],
+        [['fresh berries', 'mixed berries', 'berries'], 'Mixed Fresh Berries (USDA SR Legacy #171711)', '1 cup (148g)', 148, 70, 17.0, 5.0, 1.0, 0.5, false],
+        [['turkey sausage', 'turkey sausage link', 'turkey sausage links'], 'Turkey Sausage Link (USDA SR Legacy #174566)', '1 link (28g)', 28, 55, 0.5, 0.0, 5.5, 3.5, false],
+        [['banana'], 'Banana (USDA SR Legacy #173944)', '1 medium (118g)', 118, 105, 27.0, 3.1, 1.3, 0.4, false],
+        [['steel cut oats', 'steel cut oatmeal', 'oatmeal', 'oats'], 'Steel-Cut Oats, Cooked (USDA SR Legacy #173905)', '1 cup cooked (240g)', 240, 170, 29.0, 4.0, 6.0, 3.0, false],
+        [['flax seed', 'flaxseed', 'flax seeds', 'ground flax'], 'Flaxseed, Ground (USDA SR Legacy #169414)', '1 tbsp (10g)', 10, 55, 3.0, 2.8, 1.9, 4.3, false],
+        [['cinnamon', 'ground cinnamon'], 'Cinnamon, Ground (USDA SR Legacy #171320)', '1 tsp (2.6g)', 2.6, 6, 2.1, 1.4, 0.1, 0.0, false],
+        [['unsweetened oat milk', 'oat milk'], 'Unsweetened Oat Milk (USDA FDC)', '1 cup (240ml)', 240, 45, 7.0, 2.0, 1.0, 1.5, false],
+        [['beef barley soup', 'beef vegetable soup', 'barley soup'], 'Beef Barley Soup (USDA FDC)', '1 bowl (245g)', 245, 170, 20.0, 3.5, 11.0, 5.0, false],
+        [['grilled cheese sandwich', 'grilled cheese', 'grill cheese sandwich', 'grill cheese'], 'Grilled Cheese Sandwich (USDA FNDDS)', '1 sandwich (115g)', 115, 370, 29.0, 2.0, 15.0, 21.0, false],
+        [['apple'], 'Fresh Apple (USDA SR Legacy #171688)', '1 medium (182g)', 182, 95, 25.0, 4.4, 0.5, 0.3, false],
+        [['ground beef', 'lean ground beef', 'hamburger patty'], 'Ground Beef 85% Lean Cooked (USDA SR Legacy #174036)', '1 oz cooked (28.35g)', 28.35, 61, 0.0, 0.0, 7.3, 3.4, true],
+        [['spinach salad', 'garden salad', 'lettuce salad', 'lettuce and tomato salad', 'lettuce and baby tomato salad', 'lettuce & baby tomato salad', 'lettuce'], 'Spinach / Lettuce Garden Salad (USDA SR Legacy)', '1 oz (28.35g)', 28.35, 10, 1.2, 0.7, 0.8, 0.2, true],
+        [['mashed potato with gravy', 'mashed potatoes with gravy', 'mashed potato', 'mashed potatoes'], 'Mashed Potatoes with Gravy (USDA FNDDS)', '1 oz (28.35g)', 28.35, 33, 5.0, 0.4, 0.6, 1.2, true],
+        [['mixed nuts', 'nuts'], 'Mixed Roasted Nuts (USDA SR Legacy #170567)', '1 oz (28.35g)', 28.35, 170, 6.0, 2.0, 5.5, 15.0, true],
+        [['strawberry vanilla granola', 'granola'], 'Strawberry Vanilla Granola (USDA FDC)', '1/2 cup (55g)', 55, 220, 31.0, 5.0, 6.0, 8.0, false],
+        [['scrambled eggs', 'eggs scrambled', 'eggs', 'egg'], 'Scrambled Egg (USDA SR Legacy #171287)', '1 large egg (50g)', 50, 91, 1.0, 0.0, 6.1, 6.7, false],
+        [['orange', 'small orange'], 'Fresh Orange (USDA SR Legacy #169097)', '1 small orange (96g)', 96, 45, 11.3, 2.3, 0.9, 0.1, false],
+        [['margarine'], 'Margarine Spread (USDA SR Legacy #173415)', '1 tsp (5g)', 5, 34, 0.0, 0.0, 0.0, 3.8, false],
+        [['sugar free creamer', 'coffee creamer'], 'Sugar-Free Coffee Creamer (USDA FDC)', '1 tbsp (15ml)', 15, 15, 1.0, 0.0, 0.0, 1.0, false],
+        [['chicken', 'chicken breast', 'grilled chicken', 'baked chicken', 'roasted chicken', 'lean chicken', 'boneless skinless chicken breast'], 'Chicken Breast, Cooked (USDA SR Legacy #171477)', '1 oz cooked (28.35g)', 28.35, 47, 0.0, 0.0, 8.8, 1.0, true],
+        [['chicken patty', 'breaded chicken', 'breaded chicken patty'], 'Breaded Chicken Patty/Cutlet (USDA FDC)', '1 oz (28.35g)', 28.35, 60, 2.6, 0.2, 7.0, 2.4, true],
+        [['garlic bread', 'garlic toast'], 'Garlic Bread (USDA SR Legacy #174926)', '1 oz (28.35g)', 28.35, 99, 11.8, 0.7, 2.4, 4.7, true],
+        [['green beans', 'string beans', 'snap beans'], 'Green Beans, Cooked (USDA SR Legacy #169961)', '1 oz (28.35g)', 28.35, 10, 2.2, 0.9, 0.5, 0.1, true],
+        [['corn', 'sweet corn', 'yellow corn'], 'Sweet Corn, Cooked (USDA SR Legacy #169998)', '1 oz (28.35g)', 28.35, 27, 5.9, 0.7, 1.0, 0.4, true],
+        [['cornbread', 'corn bread'], 'Cornbread (USDA SR Legacy #175007)', '1 oz (28.35g)', 28.35, 75, 12.3, 0.7, 1.9, 2.0, true],
+        [['whole wheat bun', 'hamburger bun', 'wheat bun'], 'Whole Wheat Hamburger Bun (USDA FNDDS)', '1 bun (43g)', 43, 130, 24.0, 3.0, 5.0, 2.0, false],
+        [['mustard', 'yellow mustard'], 'Yellow Mustard (USDA SR Legacy #172235)', '1 tsp (5g)', 5, 5, 0.3, 0.2, 0.2, 0.2, false],
+        [['cottage cheese', 'low-fat cottage cheese'], 'Low-Fat Cottage Cheese (USDA SR Legacy #173417)', '1 oz (28.35g)', 28.35, 24, 0.9, 0.0, 3.4, 0.7, true]
+      ];
+      const ql = String(queryText || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      for (const [aliases, name, srv, g, kc, cb, fb, pr, ft, perOz] of staples) {
+        if (aliases.includes(ql)) {
+          let sc, gTot, srvLbl;
+          if (perOz) {
+            sc = Math.max(0.5, Math.min(32.0, parseFloat(ozVal !== null && ozVal !== undefined ? ozVal : 4.0)));
+            gTot = Math.round(g * sc);
+            srvLbl = `${sc} oz (${gTot}g)`;
+          } else if (ozVal !== null && ozVal !== undefined && g > 0) {
+            gTot = Math.round(parseFloat(ozVal) * 28.3495);
+            sc = Math.max(0.25, Math.min(16.0, (parseFloat(ozVal) * 28.3495) / g));
+            srvLbl = `${parseFloat(ozVal)} oz (${gTot}g)`;
+          } else {
+            sc = Math.max(0.25, Math.min(6.0, parseFloat(portionScale || 1.0)));
+            gTot = Math.round(g * sc);
+            srvLbl = sc !== 1.0 ? `${srv} x${sc} (${gTot}g)` : srv;
+          }
+          return {
+            name,
+            srvLbl,
+            kcal: Math.round(kc * sc),
+            carbs: Math.round(cb * sc * 10) / 10,
+            fib: Math.round(fb * sc * 10) / 10,
+            pro: Math.round(pr * sc * 10) / 10,
+            fat: Math.round(ft * sc * 10) / 10,
+            sourceTag: 'USDA SR Legacy Reference'
+          };
+        }
+      }
+      return null;
+    }
+
+    function _extractOffNutriments(p, fallbackName, queryText = '') {
+      const name = String((p && p.product_name) || fallbackName).trim();
+      if (queryText && !_productMatchesQuery(name, queryText)) return null;
+      const nu = p && p.nutriments ? p.nutriments : {};
+      const k100Chk = parseFloat(nu['energy-kcal_100g']);
+      if (!isNaN(k100Chk) && k100Chk > 920) return null;
+
+      const kSrv = parseFloat(nu['energy-kcal_serving']);
+      const k100 = parseFloat(nu['energy-kcal_100g']);
+      const cSrv = parseFloat(nu['carbohydrates_serving']);
+      const c100 = parseFloat(nu['carbohydrates_100g']);
+      const fSrv = parseFloat(nu['fiber_serving']);
+      const f100 = parseFloat(nu['fiber_100g']);
+      const pSrv = parseFloat(nu['proteins_serving']);
+      const p100 = parseFloat(nu['proteins_100g']);
+      const ftSrv = parseFloat(nu['fat_serving']);
+      const ft100 = parseFloat(nu['fat_100g']);
+
+      let sq = parseFloat(p && p.serving_quantity);
+      if (isNaN(sq) || sq <= 0) {
+        const mSq = String((p && p.serving_size) || '').match(/(\d+(?:\.\d+)?)\s*g\b/i);
+        if (mSq) sq = parseFloat(mSq[1]);
+      }
+      const validSq = (!isNaN(sq) && sq >= 5 && sq <= 450) ? sq : null;
+
+      let kcal = 0, carbs = 0, fib = 0, pro = 0, fat = 0, grams = 100, srvLbl = '1 serving';
+      if (!isNaN(kSrv) && kSrv > 0 && (!isNaN(cSrv) || !isNaN(pSrv) || !isNaN(ftSrv))) {
+        grams = validSq || 100;
+        kcal = Math.round(kSrv);
+        carbs = Math.round((isNaN(cSrv) ? 0 : cSrv) * 10) / 10;
+        fib = Math.round((isNaN(fSrv) ? 0 : fSrv) * 10) / 10;
+        pro = Math.round((isNaN(pSrv) ? 0 : pSrv) * 10) / 10;
+        fat = Math.round((isNaN(ftSrv) ? 0 : ftSrv) * 10) / 10;
+        srvLbl = p.serving_size ? String(p.serving_size) : (validSq ? `${Math.round(validSq)}g serving` : '1 labeled serving');
+      } else if (!isNaN(k100) && k100 > 0 && k100 <= 920) {
+        grams = validSq || 100;
+        const scale = grams / 100.0;
+        kcal = Math.round(k100 * scale);
+        carbs = Math.round((isNaN(c100) ? 0 : c100) * scale * 10) / 10;
+        fib = Math.round((isNaN(f100) ? 0 : f100) * scale * 10) / 10;
+        pro = Math.round((isNaN(p100) ? 0 : p100) * scale * 10) / 10;
+        fat = Math.round((isNaN(ft100) ? 0 : ft100) * scale * 10) / 10;
+        srvLbl = validSq
+          ? (p.serving_size ? String(p.serving_size) : `${Math.round(validSq)}g serving`)
+          : '100g reference';
+      } else {
+        return null;
+      }
+      if (!_isThermodynamicallyValidFood(kcal, carbs, pro, fat, grams)) return null;
+      return { name, srvLbl, grams, kcal, carbs, fib, pro, fat, sourceTag: 'Open Food Facts' };
+    }
+
+    async function searchOpenFoodFactsComponent(searchQuery) {
+      const endpoints = [
+        `https://search.openfoodfacts.org/search?q=${encodeURIComponent(searchQuery)}&page_size=12`,
+        `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(searchQuery)}&search_simple=1&action=process&json=1&page_size=8`
+      ];
+      for (const url of endpoints) {
+        try {
+          const ctrl = new AbortController();
+          const tId = setTimeout(() => ctrl.abort(), 7000);
+          const resp = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+          clearTimeout(tId);
+          if (!resp.ok) continue;
+          const data = await resp.json();
+          const products = Array.isArray(data.hits) ? data.hits : (Array.isArray(data.products) ? data.products : []);
+          for (const p of products) {
+            const parsed = _extractOffNutriments(p, searchQuery, searchQuery);
+            if (parsed) return parsed;
+          }
+          // Search-a-licious hits often omit inline nutriments — resolve top relevant barcodes via fast v2/product API
+          for (const p of products.slice(0, 4)) {
+            if (!p || !p.code) continue;
+            if (p.product_name && !_productMatchesQuery(p.product_name, searchQuery)) continue;
+            try {
+              const pUrl = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(p.code)}.json?fields=product_name,serving_size,serving_quantity,nutriments`;
+              const pResp = await fetch(pUrl, { cache: 'no-store' });
+              if (!pResp.ok) continue;
+              const pData = await pResp.json();
+              const parsed = _extractOffNutriments(pData && pData.product, p.product_name || searchQuery, searchQuery);
+              if (parsed) return parsed;
+            } catch (pe) {
+              console.warn('[MIL-SPEC HANDLED FAULT] OFF v2 product fetch failed:', p.code, pe);
+            }
+          }
+        } catch (e) {
+          console.warn('[MIL-SPEC HANDLED FAULT] Open Food Facts lookup failed:', url, e);
+        }
+      }
+      return null;
+    }
+
+    function pickUsdaNutrient(food, nameStartsWith, requireKcal) {
+      const list = Array.isArray(food.foodNutrients) ? food.foodNutrients : [];
+      for (const n of list) {
+        const nm = String(n.nutrientName || '');
+        const u = String(n.unitName || '').toUpperCase();
+        if (nm === nameStartsWith || nm.startsWith(nameStartsWith)) {
+          if (requireKcal && u !== 'KCAL') continue;
+          const v = parseFloat(n.value);
+          if (!Number.isNaN(v)) return v;
+        }
+      }
+      return 0;
+    }
+
+    function pickUsdaServingGrams(food) {
+      const measures = Array.isArray(food.foodMeasures) ? food.foodMeasures : [];
+      const preferredOrder = [/regular|medium|standard|sandwich|tbsp|tablespoon/i, /cup|bowl|serving|pat/i];
+      for (const rx of preferredOrder) {
+        for (const m of measures) {
+          const gw = parseFloat(m.gramWeight);
+          if (rx.test(String(m.disseminationText || '')) && gw >= 5 && gw <= 450) {
+            return { grams: gw, label: m.disseminationText || `${Math.round(gw)}g` };
+          }
+        }
+      }
+      for (const m of measures) {
+        const gw = parseFloat(m.gramWeight);
+        if (gw >= 5 && gw <= 450) {
+          return { grams: gw, label: m.disseminationText || `${Math.round(gw)}g` };
+        }
+      }
+      const ss = parseFloat(food.servingSize);
+      const su = String(food.servingSizeUnit || '').toLowerCase();
+      if ((su === 'g' || su === 'ml') && ss >= 5 && ss <= 450) {
+        return { grams: ss, label: `${Math.round(ss)}${su} serving` };
+      }
+      return { grams: 100, label: '100g standard serving' };
+    }
+
+    async function callPublicUsdaNutritionApi(text) {
+      const cleanText = sanitizeNutritionQueryNoPhi(text);
+      const { venue, items } = parseMealQueryAndVenue(cleanText);
+      if (!items.length) return null;
+      let totalKcal = 0, totalCarbs = 0, totalFiber = 0, totalPro = 0, totalFat = 0;
+      const matchedNotes = [];
+      const enginesUsed = new Set();
+      window._usdaCooldownUntil = window._usdaCooldownUntil || 0;
+
+      for (const comp of items) {
+        const cleaned = _cleanFoodComponentQuery(comp);
+        if (cleaned.isZeroCalDrink) {
+          matchedNotes.push(cleaned.note);
+          continue;
+        }
+        let foundItem = _lookupCellUsdaStaple(cleaned.query, cleaned.portionScale, cleaned.ozVal);
+        if (!foundItem && Date.now() > window._usdaCooldownUntil) {
+          try {
+            const url = `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=${encodeURIComponent(cleaned.query)}`;
+            const ctrl = new AbortController();
+            const tId = setTimeout(() => ctrl.abort(), 5000);
+            const resp = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+            clearTimeout(tId);
+            if (resp.status === 429 || resp.status >= 500) {
+              window._usdaCooldownUntil = Date.now() + 300000;
+              console.warn('[MIL-SPEC HANDLED FAULT] USDA rate limited (HTTP ' + resp.status + '); switching to Open Food Facts.');
+            } else if (resp.ok) {
+              const data = await resp.json();
+              const rawFoods = Array.isArray(data.foods) ? data.foods : [];
+              const matchedFoods = rawFoods.filter(f => _productMatchesQuery(f.description, cleaned.query));
+              const foods = matchedFoods.length ? matchedFoods : rawFoods.slice(0, 1);
+              if (foods.length > 0) {
+                const chosen = foods.find(f => f.dataType === 'Survey (FNDDS)' && Array.isArray(f.foodMeasures) && f.foodMeasures.length > 0)
+                  || foods.find(f => (f.dataType === 'Survey (FNDDS)' || f.dataType === 'SR Legacy'))
+                  || foods.find(f => parseFloat(f.servingSize) >= 30 && parseFloat(f.servingSize) <= 450)
+                  || foods[0];
+                const kcal100 = pickUsdaNutrient(chosen, 'Energy', true);
+                const carb100 = pickUsdaNutrient(chosen, 'Carbohydrate, by difference', false);
+                const fib100 = pickUsdaNutrient(chosen, 'Fiber, total dietary', false);
+                const pro100 = pickUsdaNutrient(chosen, 'Protein', false);
+                const fat100 = pickUsdaNutrient(chosen, 'Total lipid (fat)', false);
+                if ((kcal100 > 0 || carb100 > 0 || pro100 > 0 || fat100 > 0) && kcal100 <= 920) {
+                  let totG, srvLblStr;
+                  if (cleaned.ozVal !== null && cleaned.ozVal !== undefined) {
+                    totG = Math.round(cleaned.ozVal * 28.3495 * 10) / 10;
+                    srvLblStr = `${cleaned.ozVal} oz, ${Math.round(totG)}g`;
+                  } else {
+                    const srv = pickUsdaServingGrams(chosen);
+                    totG = srv.grams * cleaned.portionScale;
+                    srvLblStr = `${srv.label}, ${Math.round(totG)}g`;
+                  }
+                  const scale = totG / 100.0;
+                  const cK = Math.round(kcal100 * scale);
+                  const cC = Math.round(carb100 * scale * 10) / 10;
+                  const cF = Math.round(fib100 * scale * 10) / 10;
+                  const cP = Math.round(pro100 * scale * 10) / 10;
+                  const cFt = Math.round(fat100 * scale * 10) / 10;
+                  if (_isThermodynamicallyValidFood(cK, cC, cP, cFt, totG)) {
+                    foundItem = {
+                      name: chosen.description,
+                      srvLbl: srvLblStr,
+                      kcal: cK,
+                      carbs: cC,
+                      fib: cF,
+                      pro: cP,
+                      fat: cFt,
+                      sourceTag: 'USDA FoodData Central'
+                    };
+                  }
+                }
+              }
+            }
+          } catch (e) {
+            console.warn('[MIL-SPEC HANDLED FAULT] USDA component lookup failed:', cleaned.query, e);
+          }
+        }
+
+        if (!foundItem) {
+          const off = await searchOpenFoodFactsComponent(cleaned.query);
+          if (off) {
+            let sc = cleaned.portionScale;
+            let srvLblOff = off.srvLbl;
+            if (cleaned.ozVal !== null && cleaned.ozVal !== undefined && off.grams > 0) {
+              const totG = Math.round(cleaned.ozVal * 28.3495 * 10) / 10;
+              sc = totG / off.grams;
+              srvLblOff = `${cleaned.ozVal} oz (${Math.round(totG)}g)`;
+            }
+            foundItem = {
+              name: off.name,
+              srvLbl: srvLblOff,
+              kcal: Math.round(off.kcal * sc),
+              carbs: Math.round(off.carbs * sc * 10) / 10,
+              fib: Math.round(off.fib * sc * 10) / 10,
+              pro: Math.round(off.pro * sc * 10) / 10,
+              fat: Math.round(off.fat * sc * 10) / 10,
+              sourceTag: 'Open Food Facts'
+            };
+          }
+        }
+
+        if (foundItem) {
+          totalKcal += foundItem.kcal;
+          totalCarbs += foundItem.carbs;
+          totalFiber += foundItem.fib;
+          totalPro += foundItem.pro;
+          totalFat += foundItem.fat;
+          enginesUsed.add(foundItem.sourceTag);
+          const itemNet = Math.max(0, Math.round((foundItem.carbs - foundItem.fib) * 10) / 10);
+          matchedNotes.push(`${foundItem.name} (${foundItem.srvLbl} -> ${foundItem.kcal} kcal, ${itemNet}g net)`);
+        }
+      }
+
+      if (!matchedNotes.length) return null;
+      totalCarbs = Math.round(totalCarbs * 10) / 10;
+      totalFiber = Math.round(totalFiber * 10) / 10;
+      totalPro = Math.round(totalPro * 10) / 10;
+      totalFat = Math.round(totalFat * 10) / 10;
+      const netCarbs = Math.max(0, Math.round((totalCarbs - totalFiber) * 10) / 10);
+      const glVal = Math.max(1, Math.round(netCarbs * 0.52));
+      const glCat = netCarbs <= 15 ? 'Safe Low' : (netCarbs <= 35 ? 'Safe Low-Med' : (netCarbs <= 45 ? 'Moderate' : 'SEVERE SPIKE HAZARD'));
+      const meets = netCarbs <= 45;
+      const spikeLow = Math.round(netCarbs * 0.75);
+      const spikeHigh = Math.max(spikeLow + 4, Math.round(netCarbs * 1.15));
+      const walkMin = netCarbs <= 15 ? 10 : Math.min(45, Math.max(15, Math.round(netCarbs * 0.6)));
+      const swaps = [];
+      if (netCarbs > 30) {
+        swaps.push('Swap half bread/bun for open-face or lettuce wrap (-14g net carbs)');
+        swaps.push('Pair with unsweetened drink & add 16 fl oz water buffer');
+      }
+      const srcStr = enginesUsed.size ? Array.from(enginesUsed).join(' + ') : 'USDA FoodData Central';
+      const venueLine = venue
+        ? `${venue} does not publish official nutrition; grounded via ${srcStr}: `
+        : `Matched via ${srcStr}: `;
+      return {
+        meal_name: text.trim(),
+        vendor_matched: venue ? `${venue} (${srcStr} Live)` : `${srcStr} (Zero-Account Live)`,
+        calories: totalKcal,
+        net_carbs: netCarbs,
+        total_carbs: totalCarbs,
+        fiber: totalFiber,
+        protein: totalPro,
+        fat: totalFat,
+        glycemic_load: `${glVal} (${glCat})`,
+        meets_goal: meets,
+        projected_spike: `+${spikeLow} to +${spikeHigh} mg/dL postprandial rise`,
+        gemini_notes: venueLine + matchedNotes.join('; ') + '.',
+        trade_alternatives: swaps,
+        glut4_recommendation: netCarbs <= 15
+          ? 'Mild 10-minute light walk after eating keeps glucose flat.'
+          : `Take a ${walkMin}-minute brisk walk 20 minutes after eating to activate GLUT4 glucose clearance.`
+      };
+    }
+
+    async function callDirectGeminiApi(text, photos) {
+      const apiKey = getCellGeminiKey();
+      if (!apiKey) return null;
+      const safeQuery = sanitizeNutritionQueryNoPhi(text);
+      const prompt = [
+        'You are a clinical diabetic nutritionist analyzing a planned meal before the patient eats.',
+        `Query: ${safeQuery || 'Analyze the attached food/menu photo.'}`,
+        'Instructions:',
+        '1. Use Google Search to locate the exact restaurant/vendor by name & city/ZIP if specified.',
+        '2. Use published restaurant nutrition facts if available. If unpublished, provide a realistic grounded clinical midpoint estimate and state the typical calorie/carb range, known menu versions, and clarifying details in gemini_notes.',
+        '3. Return ONLY one valid JSON object with these exact keys:',
+        '{',
+        '  "meal_name": "short descriptive title",',
+        '  "vendor_matched": "Specific Restaurant Name (Street/City, State ZIP)",',
+        '  "calories": 0,',
+        '  "net_carbs": 0.0,',
+        '  "total_carbs": 0.0,',
+        '  "fiber": 0.0,',
+        '  "protein": 0.0,',
+        '  "fat": 0.0,',
+        '  "glycemic_load": "number (Safe Low-Med | Moderate | SEVERE SPIKE HAZARD)",',
+        '  "meets_goal": true,',
+        '  "projected_spike": "+X to +Y mg/dL postprandial rise",',
+        '  "gemini_notes": "Location confirmation, official vs typical range explanation, menu variations, and what clarifying details refine accuracy.",',
+        '  "trade_alternatives": ["swap 1", "swap 2"],',
+        '  "glut4_recommendation": "Specific post-meal GLUT4 walking prescription."',
+        '}'
+      ].join('\n');
+
+      const parts = [{ text: prompt }];
+      if (Array.isArray(photos)) {
+        for (const p of photos) {
+          if (typeof p === 'string' && p.includes('base64,')) {
+            const splitIdx = p.indexOf('base64,');
+            const hdr = p.slice(0, splitIdx);
+            const b64 = p.slice(splitIdx + 7);
+            const mime = hdr.includes('image/png') ? 'image/png' : 'image/jpeg';
+            parts.push({ inline_data: { mime_type: mime, data: b64 } });
+          }
+        }
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const gemCtrl = new AbortController();
+      const gemTid = setTimeout(() => gemCtrl.abort(), 22000);
+      let resp;
+      try {
+        resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.2 }
+          }),
+          signal: gemCtrl.signal
+        });
+      } finally {
+        clearTimeout(gemTid);
+      }
+      if (!resp.ok) {
+        const errTxt = await resp.text().catch(() => '');
+        throw new Error(`Gemini HTTP ${resp.status}: ${errTxt.slice(0, 160)}`);
+      }
+      const raw = await resp.json();
+      let textOut = '';
+      for (const cand of (raw.candidates || [])) {
+        for (const pt of (cand.content?.parts || [])) {
+          if (pt.text) textOut += pt.text;
+        }
+      }
+      textOut = textOut.trim().replace(/^```[a-zA-Z]*\s*/, '').replace(/\s*```$/, '');
+      const m = textOut.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error('Gemini returned non-JSON response');
+      const parsed = JSON.parse(m[0]);
+      const totC = Math.round((parseFloat(parsed.total_carbs ?? parsed.net_carbs ?? 0) || 0) * 10) / 10;
+      const fib = Math.round((parseFloat(parsed.fiber ?? 0) || 0) * 10) / 10;
+      const netC = Math.round((parseFloat(parsed.net_carbs ?? Math.max(0, totC - fib)) || 0) * 10) / 10;
+      const cals = Math.round(parseFloat(parsed.calories ?? 0) || 0);
+      parsed.calories = cals;
+      parsed.net_carbs = netC;
+      parsed.total_carbs = totC;
+      parsed.fiber = fib;
+      parsed.protein = Math.round((parseFloat(parsed.protein ?? 0) || 0) * 10) / 10;
+      parsed.fat = Math.round((parseFloat(parsed.fat ?? 0) || 0) * 10) / 10;
+      parsed.meets_goal = (parsed.meets_goal !== undefined) ? Boolean(parsed.meets_goal) : (netC <= 45);
+      const vm = String(parsed.vendor_matched || 'Google Gemini Nutrition');
+      parsed.vendor_matched = vm.includes('Live Google Gemini') ? vm : `${vm} (Live Google Gemini)`;
+      return parsed;
+    }
+
+    async function analyzeMeal() {
+      refreshMealTypeIfStale();
+      const input = document.getElementById('txtMealInput');
+      const text = input ? input.value.trim() : '';
+      if (!text && uploadedPhotos.length === 0) {
+        alert('Describe your meal or restaurant, record voice, or attach a plate photo first.');
+        return;
+      }
+
+      const btn = document.getElementById('btnAnalyze');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ ANALYZING LIVE NUTRITION...</span>';
+
+      try {
+        // 1. Live Google Gemini direct API if bundled/synced key is available (zero PHI transmitted)
+        if (!getCellGeminiKey() && isConnectedToHost) {
+          try { await syncGeminiKeyWithServer(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+        }
+        if (getCellGeminiKey()) {
+          try {
+            const liveResult = await callDirectGeminiApi(text, uploadedPhotos);
+            if (liveResult) {
+              renderAnalysis(liveResult);
+              return;
+            }
+          } catch (e) {
+            console.warn('[MIL-SPEC HANDLED FAULT] Gemini API failed; falling through to OCR/USDA:', e);
+          }
+        }
+
+        // 2. Zero-Account Photo Nutrition Facts Label OCR (works on cellular or Wi-Fi without Gemini key)
+        if (uploadedPhotos.length > 0) {
+          btn.innerHTML = '<span>⏳ READING NUTRITION LABEL PHOTO...</span>';
+          try {
+            const ocrResult = await extractNutritionLabelFromPhoto(uploadedPhotos[0], text);
+            if (ocrResult) {
+              renderAnalysis(ocrResult);
+              return;
+            }
+          } catch (e) {
+            console.warn('[MIL-SPEC HANDLED FAULT] Label OCR fallback failed:', e);
+          }
+        }
+
+        // 3. Home Wi-Fi: ask BFM PC Server (verified regional venues + server USDA/OFF lookup)
+        if (isConnectedToHost && text) {
+          btn.innerHTML = '<span>⏳ ANALYZING VIA BFM SERVER...</span>';
+          try {
+            const ctrl = new AbortController();
+            const tId = setTimeout(() => ctrl.abort(), 25000);
+            const resp = await fetch('/api/meal/analyze', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                meal_name: text || 'Mobile Plate Photo',
+                meal_type: selectedMealType,
+                description: text,
+                photo_data: uploadedPhotos.length > 0 ? uploadedPhotos[0] : '',
+                photo_count: uploadedPhotos.length,
+                source: 'MOBILE_CELL_APK',
+                analyze_only: true
+              }),
+              signal: ctrl.signal
+            });
+            clearTimeout(tId);
+            if (resp.ok) {
+              const data = await resp.json();
+              const a = data.analysis || data;
+              if (a && ((a.calories || 0) > 0 || (a.total_carbs || 0) > 0 || (a.protein || 0) > 0 || (a.fat || 0) > 0)) {
+                renderAnalysis(a);
+                return;
+              }
+            }
+          } catch (e) {
+            console.warn('[MIL-SPEC HANDLED FAULT] Home server analyze failed; trying cellular USDA/OFF:', e);
+          }
+        }
+
+        // 4. Direct Cellular / Field Mode (Zero Account): USDA FoodData Central + Open Food Facts fallback
+        if (text) {
+          btn.innerHTML = '<span>⏳ SEARCHING USDA / OPEN FOOD FACTS...</span>';
+          const usdaResult = await callPublicUsdaNutritionApi(text);
+          if (usdaResult) {
+            renderAnalysis(usdaResult);
+            return;
+          }
+        }
+
+        // 5. Pure Zero-Data Reality: zero invented guesses when unrecognized or offline
+        const photoHint = uploadedPhotos.length > 0
+          ? 'Could not read clear Nutrition Facts text from photo — enter the food name or calories/carbs above and tap ESTIMATE, or tap STAGE FOR HOME PC.'
+          : "I need more detailed information, please update and hit estimate. (If completely offline, tap '💾 STAGE FOR HOME PC' to save locally.)";
+        renderAnalysis(makeZeroUnanalyzedRecord(text || 'Mobile Plate Photo', photoHint));
+      } catch (err) {
+        console.warn('[MIL-SPEC HANDLED FAULT] Live nutrition analyzeMeal failed:', err);
+        renderAnalysis(makeZeroUnanalyzedRecord(
+          text,
+          "I need more detailed information, please update and hit estimate. (Check signal or tap '💾 STAGE FOR HOME PC' to save locally.)"
+        ));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
+    function renderAnalysis(a) {
+      currentAnalysis = a;
+      const card = document.getElementById('cardAnalysis');
+      card.style.display = 'block';
+
+      if (typeof checkAndRenderCellSnackMatrix === 'function') checkAndRenderCellSnackMatrix(a);
+      document.getElementById('resTitle').textContent = `[${selectedMealType.toUpperCase()}] ${a.meal_name || "Meal Analysis"}`;
+      document.getElementById('resVendor').textContent = a.vendor_matched || "Nutritional Disclosure";
+
+      const netCarbs = parseFloat(a.net_carbs) || 0;
+      const badge = document.getElementById('resBadge');
+      if (netCarbs <= 45) {
+        badge.className = "badge badge-success";
+        badge.textContent = `✅ MEETS CLINICAL GOAL (${netCarbs}g NET CARBS / 45g CEILING)`;
+      } else {
+        badge.className = "badge badge-danger";
+        badge.textContent = `⚠️ EXCEEDS CLINICAL GOAL BY +${Math.round(netCarbs - 45)}g (${netCarbs}g NET / 45g CEILING)`;
+      }
+
+      document.getElementById('resNetCarbs').textContent = netCarbs + ' g';
+      document.getElementById('resCalories').textContent = (a.calories || 0).toLocaleString();
+      document.getElementById('resGL').textContent = a.glycemic_load || "0";
+      document.getElementById('resProtein').textContent = (a.protein || 0) + ' g';
+      document.getElementById('resFat').textContent = (a.fat || 0) + ' g';
+      document.getElementById('resFiber').textContent = (a.fiber || 0) + ' g';
+
+      document.getElementById('resSpike').innerHTML = `&bull; <strong>Projected Spike:</strong> ${a.projected_spike || "+0 mg/dL"}`;
+      document.getElementById('resCost').innerHTML = `&bull; <strong>Metabolic Impact:</strong> ${netCarbs > 45 ? "High insulin surge & vascular strain (+"+Math.round(netCarbs-45)+"g over ceiling)" : "Safe, stable glycemic curve adhering to targets"}.`;
+      const notesEl = document.getElementById('resNotes');
+      if (notesEl) {
+        const noteStr = (a.gemini_notes || "").trim();
+        if (noteStr) {
+          notesEl.textContent = noteStr;
+          notesEl.style.display = 'block';
+        } else {
+          notesEl.textContent = '';
+          notesEl.style.display = 'none';
+        }
+      }
+
+      // Trades
+      const tradesDiv = document.getElementById('resTradeChoices');
+      if (a.trade_alternatives && a.trade_alternatives.length > 0) {
+        tradesDiv.innerHTML = a.trade_alternatives.map(t => `
+          <button type="button" class="trade-choice-btn" onclick="applySwap('${t.replace(/'/g, "\\'")}')">
+            💡 ${t}
+          </button>
+        `).join('');
+      } else {
+        tradesDiv.innerHTML = `<div style="font-size: 0.8rem; color: #16a34a;">✔ Food item adheres perfectly to metabolic targets. No trades necessary.</div>`;
+      }
+
+      if (a.glut4_recommendation) {
+        document.getElementById('resGlut4').innerHTML = a.glut4_recommendation;
+      }
+
+      card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function applySwap(swapDesc) {
+      const input = document.getElementById('txtMealInput');
+      input.value += ` [Trade: ${swapDesc}]`;
+      analyzeMeal();
+    }
+
+    // =========================================================================
+    // OFFLINE STAGED MEALS QUEUE (For Users Out All Day Away from PC)
+    // =========================================================================
+    function _localSqlTimestampJS(d = new Date()) {
+      const yr = d.getFullYear();
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const dy = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${yr}-${mo}-${dy} ${hh}:${mi}:${ss}`;
+    }
+
+    function _normalizeStagedTimestampJS(tsStr) {
+      if (!tsStr || typeof tsStr !== 'string') return _localSqlTimestampJS(new Date());
+      const clean = tsStr.trim();
+      if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(clean)) return clean.replace('T', ' ').slice(0, 19);
+      const m12 = clean.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if (m12) {
+        let hh = parseInt(m12[1], 10);
+        const mm = parseInt(m12[2], 10);
+        const ap = m12[3].toUpperCase();
+        if (ap === 'PM' && hh < 12) hh += 12;
+        if (ap === 'AM' && hh === 12) hh = 0;
+        const d = new Date();
+        d.setHours(hh, mm, 0, 0);
+        return _localSqlTimestampJS(d);
+      }
+      const m24 = clean.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (m24) {
+        const d = new Date();
+        d.setHours(parseInt(m24[1], 10), parseInt(m24[2], 10), parseInt(m24[3] || '0', 10), 0);
+        return _localSqlTimestampJS(d);
+      }
+      return _localSqlTimestampJS(new Date());
+    }
+
+    function getStagedQueue() {
+      try {
+        const q = localStorage.getItem('staged_meals_queue');
+        return q ? JSON.parse(q) : [];
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] Staged meal queue parse failed:', e);
+        return [];
+      }
+    }
+
+    function saveStagedQueue(queue) {
+      try {
+        localStorage.setItem('staged_meals_queue', JSON.stringify(queue));
+        renderStagedQueue();
+        return true;
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] saveStagedQueue full quota, retrying compact form:', e);
+        try {
+          const noAudio = queue.map(it => ({ ...it, audio_memo: '' }));
+          localStorage.setItem('staged_meals_queue', JSON.stringify(noAudio));
+          renderStagedQueue();
+          return true;
+        } catch (e2) {
+          console.warn('[MIL-SPEC HANDLED FAULT] saveStagedQueue compact audio retry failed, stripping photos:', e2);
+          try {
+            const compact = queue.map(it => ({ ...it, audio_memo: '', photos: [] }));
+            localStorage.setItem('staged_meals_queue', JSON.stringify(compact));
+            renderStagedQueue();
+            return true;
+          } catch (e3) {
+            console.warn('[MIL-SPEC HANDLED FAULT] saveStagedQueue failed permanently:', e3);
+            alert('Phone local storage is full. Please remove old queued items or connect to Home Wi-Fi to transfer.');
+            return false;
+          }
+        }
+      }
+    }
+
+    function stageMealForSync() {
+      const input = document.getElementById('txtMealInput');
+      const text = input ? input.value.trim() : "";
+      if (!text && uploadedPhotos.length === 0 && !currentAnalysis) {
+        alert("Enter a meal, take a photo, or record voice before staging.");
+        return;
+      }
+      if (!currentAnalysis) {
+        currentAnalysis = makeZeroUnanalyzedRecord(
+          text || "Mobile Plate Photo",
+          "Staged in Field Mode — awaiting live Gemini lookup / Home PC sync."
+        );
+      }
+
+      const nowDt = new Date();
+      const stagedItem = {
+        id: "meal_" + Date.now(),
+        meal_type: selectedMealType,
+        meal_name: text || currentAnalysis.meal_name,
+        timestamp: _localSqlTimestampJS(nowDt),
+        display_time: nowDt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        fluid_oz: (currentAnalysis && currentAnalysis.fluid_oz) ? currentAnalysis.fluid_oz : 8.0,
+        photo_count: uploadedPhotos.length,
+        photos: [...uploadedPhotos],
+        audio_memo: recordedAudioBase64,
+        analysis: currentAnalysis
+      };
+
+      const queue = getStagedQueue();
+      queue.push(stagedItem);
+      if (!saveStagedQueue(queue)) {
+        return;
+      }
+
+      // Reset form for next meal/snack only after verified localStorage persistence
+      uploadedPhotos = [];
+      recordedAudioBase64 = "";
+      const memoBox = document.getElementById('audioMemoPlayerBox');
+      if (memoBox) memoBox.style.display = 'none';
+      renderPreviewStrip();
+      document.getElementById('txtMealInput').value = "";
+      document.getElementById('cardAnalysis').style.display = 'none';
+      currentAnalysis = null;
+
+      // Auto-advance meal type based on time
+      initMobileDeviceIdentity();
+      initMealTypeByTime();
+
+      const succ = document.getElementById('lblSubmitSuccess');
+      succ.style.display = 'block';
+      succ.innerHTML = `📦 <strong>${stagedItem.meal_type} (${stagedItem.meal_name})</strong> staged in phone memory! Will auto-sync when you arrive home at your PC.`;
+      setTimeout(() => { succ.style.display = 'none'; }, 4000);
+    }
+
+    function renderStagedQueue() {
+      const queue = getStagedQueue();
+      const card = document.getElementById('cardStagedQueue');
+      const list = document.getElementById('stagedList');
+      const countLbl = document.getElementById('lblStagedCount');
+
+      if (queue.length === 0) {
+        card.style.display = 'none';
+        return;
+      }
+
+      card.style.display = 'block';
+      countLbl.textContent = `${queue.length} MEAL${queue.length > 1 ? 'S' : ''} QUEUED`;
+
+      list.innerHTML = queue.map((item, idx) => `
+        <div style="background: rgba(30, 41, 59, 0.8); border: 1px solid #475569; border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-weight: 800; font-size: 0.85rem; color: #38bdf8;">
+              ${item.meal_type.toUpperCase()}: ${item.meal_name}
+            </div>
+            <div style="font-size: 0.72rem; color: #94a3b8;">
+              ${item.display_time || item.timestamp} &bull; ${item.photo_count} photo(s) &bull; ${item.analysis.calories} kcal &bull; ${item.analysis.net_carbs}g net carbs
+            </div>
+          </div>
+          <button type="button" onclick="removeStagedMeal(${idx})" style="background: #ef4444; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 0.72rem; cursor: pointer;">
+            &times;
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeStagedMeal(idx) {
+      const queue = getStagedQueue();
+      queue.splice(idx, 1);
+      saveStagedQueue(queue);
+    }
+
+    // Device Interrogation & Registration Initialization
+    function initMobileDeviceIdentity() {
+      let esn = localStorage.getItem("bfm_phone_esn");
+      let cellId = localStorage.getItem("bfm_cell_id") || "Cell 1";
+      if (!esn) {
+        esn = "ESN-9482-A01";
+        localStorage.setItem("bfm_phone_esn", esn);
+        localStorage.setItem("bfm_cell_id", cellId);
+      }
+      const esnLbl = document.getElementById('lblMobileEsn');
+      if (esnLbl) esnLbl.textContent = `${cellId} • ${esn}`;
+      return { esn, cellId };
+    }
+
+    let _isSyncingStagedMeals = false;
+
+    async function syncAllStagedMeals() {
+      if (_isSyncingStagedMeals) return;
+      const queue = getStagedQueue();
+      if (queue.length === 0) return;
+      _isSyncingStagedMeals = true;
+
+      const btn = document.getElementById('btnSyncAllStaged');
+      const statusBox = document.getElementById('lblStagedSyncStatus');
+      if (statusBox) {
+        statusBox.style.display = 'none';
+        statusBox.textContent = '';
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = "<span>🚀 DOCKING WITH BFM SYSTEM...</span>";
+      }
+
+      const { esn, cellId } = initMobileDeviceIdentity();
+      let dockErrMsg = '';
+
+      try {
+        // Attempt atomic bulk docking to /api/shuttle/dock with bounded timeout
+        try {
+          const batchRecords = queue.map(item => ({
+            intake_timestamp: _normalizeStagedTimestampJS(item.timestamp),
+            meal_name: `[${item.meal_type}] ${item.meal_name}`,
+            fluid_oz: item.fluid_oz || (item.analysis && item.analysis.fluid_oz) || 8.0,
+            calories: item.analysis ? item.analysis.calories : item.calories,
+            net_carbs: item.analysis ? item.analysis.net_carbs : item.net_carbs,
+            total_carbs: item.analysis ? item.analysis.total_carbs : item.total_carbs,
+            fiber: item.analysis ? item.analysis.fiber : item.fiber,
+            protein: item.analysis ? item.analysis.protein : item.protein,
+            fat: item.analysis ? item.analysis.fat : item.fat,
+            glycemic_impact_score: item.analysis ? item.analysis.glycemic_load : item.glycemic_load,
+            vendor_matched: item.analysis ? item.analysis.vendor_matched : '',
+            gemini_notes: item.analysis ? item.analysis.gemini_notes : '',
+            photo_base64: item.photos && item.photos.length > 0 ? item.photos[0] : "",
+            audio_transcript: item.audio_memo || ""
+          }));
+
+          const dockPayload = {
+            cell_id: cellId,
+            phone_esn: esn,
+            user_uid: getCellActiveUserUid(),
+            batch_records: batchRecords
+          };
+
+          const dockCtrl = new AbortController();
+          const dockTid = setTimeout(() => dockCtrl.abort(), 15000);
+          let resp;
+          try {
+            resp = await fetch('/api/shuttle/dock', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(dockPayload),
+              signal: dockCtrl.signal
+            });
+          } finally {
+            clearTimeout(dockTid);
+          }
+
+          if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status}`);
+          }
+          const dres = await resp.json();
+          if (!dres || dres.status !== 'DOCK_SUCCESS') {
+            throw new Error((dres && dres.error) || 'Dock endpoint did not confirm DOCK_SUCCESS');
+          }
+          saveStagedQueue([]);
+          const succ = document.getElementById('lblSubmitSuccess');
+          if (succ) {
+            succ.style.display = 'block';
+            succ.innerHTML = `🎉 <strong>HOMECOMING DOCK SUCCESS:</strong> ${dres.docked_records} field meal(s) synchronized with BFM System!`;
+          }
+          renderStagedQueue();
+          return;
+        } catch (dockErr) {
+          dockErrMsg = (dockErr && dockErr.message) ? dockErr.message : String(dockErr);
+          console.warn("[MIL-SPEC HANDLED FAULT] Direct dock endpoint failed, attempting 1-by-1 fallback:", dockErr);
+        }
+
+        // Fallback: 1-by-1 upload if dock API fails, retaining any unsynced items cleanly
+        let uploadedCount = 0;
+        const remaining = [];
+        for (const item of queue) {
+          try {
+            const a = item.analysis || {};
+            const payload = {
+              user_uid: getCellActiveUserUid(),
+              meal_name: `[${item.meal_type}] ${item.meal_name}`,
+              description: item.meal_name,
+              timestamp: _normalizeStagedTimestampJS(item.timestamp),
+              fluid_oz: item.fluid_oz || (a && a.fluid_oz) || 8.0,
+              source: "SHUTTLE_FALLBACK_SYNC",
+              photo_data: item.photos && item.photos.length > 0 ? item.photos[0] : "",
+              photo_count: item.photo_count || 0,
+              audio_memo: item.audio_memo || "",
+              commit: true,
+              calories: a.calories !== undefined ? a.calories : item.calories,
+              net_carbs: a.net_carbs !== undefined ? a.net_carbs : item.net_carbs,
+              total_carbs: a.total_carbs !== undefined ? a.total_carbs : item.total_carbs,
+              fiber: a.fiber !== undefined ? a.fiber : item.fiber,
+              protein: a.protein !== undefined ? a.protein : item.protein,
+              fat: a.fat !== undefined ? a.fat : item.fat,
+              glycemic_load: a.glycemic_load !== undefined ? a.glycemic_load : item.glycemic_load,
+              meets_goal: a.meets_goal !== undefined ? a.meets_goal : item.meets_goal
+            };
+
+            const itemCtrl = new AbortController();
+            const itemTid = setTimeout(() => itemCtrl.abort(), 12000);
+            let resp;
+            try {
+              resp = await fetch('/api/meal/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: itemCtrl.signal
+              });
+            } finally {
+              clearTimeout(itemTid);
+            }
+            if (resp.ok) {
+              uploadedCount++;
+            } else {
+              dockErrMsg = `HTTP ${resp.status}`;
+              remaining.push(item);
+            }
+          } catch (e) {
+            dockErrMsg = (e && e.message) ? e.message : String(e);
+            console.warn("[MIL-SPEC HANDLED FAULT] Failed uploading staged item:", e);
+            remaining.push(item);
+          }
+        }
+
+        saveStagedQueue(remaining);
+        if (uploadedCount > 0 && remaining.length === 0) {
+          const succ = document.getElementById('lblSubmitSuccess');
+          if (succ) {
+            succ.style.display = 'block';
+            succ.innerHTML = `🎉 <strong>ALL ${uploadedCount} MEALS SYNCHRONIZED TO BFM!</strong> Telemetry &amp; diet journal updated.`;
+          }
+        } else if (remaining.length > 0 && statusBox) {
+          const targetHost = (typeof getBfmApiBase === 'function' && getBfmApiBase()) || window.location.origin;
+          statusBox.style.display = 'block';
+          statusBox.textContent = `⚠️ Sync deferred (${remaining.length} remaining): ${dockErrMsg || 'Host unreachable'} -> ${targetHost}`;
+        }
+        renderStagedQueue();
+      } finally {
+        _isSyncingStagedMeals = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = "<span>⚡ SYNC ALL STAGED MEALS TO PC</span>";
+        }
+      }
+    }
+
+    async function submitMealDirect() {
+      refreshMealTypeIfStale();
+      const input = document.getElementById('txtMealInput');
+      const text = input ? input.value.trim() : "";
+      if (!text && uploadedPhotos.length === 0 && !currentAnalysis) {
+        alert("Enter a meal, take a photo, or record voice before submitting.");
+        return;
+      }
+      if (!currentAnalysis) {
+        currentAnalysis = makeZeroUnanalyzedRecord(
+          text || "Mobile Plate Photo",
+          "Submitted without pre-check — run live Gemini on Home Server or cellular."
+        );
+      }
+
+      if (!isConnectedToHost) {
+        stageMealForSync();
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.innerHTML = "<span>⏳ COMMITTING TO PC...</span>";
+
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4000);
+      try {
+        const a = currentAnalysis || {};
+        const payload = {
+          user_uid: getCellActiveUserUid(),
+          meal_name: `[${selectedMealType}] ${text || a.meal_name || 'Custom Meal'}`,
+          description: text || a.meal_name || '',
+          source: "MOBILE_WI-FI_GATEWAY",
+          photo_data: uploadedPhotos.length > 0 ? uploadedPhotos[0] : "",
+          photo_count: uploadedPhotos.length,
+          audio_memo: recordedAudioBase64 || "",
+          commit: true,
+          calories: (a.calories !== undefined) ? a.calories : undefined,
+          net_carbs: (a.net_carbs !== undefined) ? a.net_carbs : undefined,
+          total_carbs: (a.total_carbs !== undefined) ? a.total_carbs : undefined,
+          fiber: (a.fiber !== undefined) ? a.fiber : undefined,
+          protein: (a.protein !== undefined) ? a.protein : undefined,
+          fat: (a.fat !== undefined) ? a.fat : undefined,
+          glycemic_load: a.glycemic_load,
+          meets_goal: a.meets_goal,
+          vendor_matched: a.vendor_matched,
+          gemini_notes: a.gemini_notes,
+          tips: a.tips,
+          trade_alternatives: a.trade_alternatives,
+          glut4_recommendation: a.glut4_recommendation
+        };
+
+        const resp = await fetch('/api/meal/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+        clearTimeout(tid);
+
+        if (resp.ok) {
+          document.getElementById('lblSubmitSuccess').style.display = 'block';
+          document.getElementById('lblSubmitSuccess').innerHTML = `✅ <strong>${selectedMealType} (${payload.meal_name})</strong> committed to PC database!`;
+          btn.innerHTML = "<span>✅ COMMITTED TO PC</span>";
+          uploadedPhotos = [];
+          recordedAudioBase64 = "";
+          const memoBox2 = document.getElementById('audioMemoPlayerBox');
+          if (memoBox2) memoBox2.style.display = 'none';
+          renderPreviewStrip();
+          document.getElementById('txtMealInput').value = "";
+          document.getElementById('cardAnalysis').style.display = 'none';
+          currentAnalysis = null;
+          setTimeout(() => { btn.innerHTML = "<span>🚀 SUBMIT TO PC NOW</span>"; btn.disabled = false; }, 2500);
+        } else {
+          throw new Error("HTTP " + resp.status);
+        }
+      } catch (e) {
+        clearTimeout(tid);
+        console.warn('[MIL-SPEC HANDLED FAULT] Direct meal submit failed, staging offline:', e);
+        // If PC not connected, gracefully stage it
+        stageMealForSync();
+        btn.innerHTML = "<span>🚀 SUBMIT TO PC NOW</span>";
+        btn.disabled = false;
+      }
+    }
+
+    // Automatic Host Connection & Auto-Sync Detector
+    async function checkHostConnection() {
+      const pill = document.getElementById('wifiStatusPill');
+      const text = document.getElementById('wifiStatusText');
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      try {
+        const resp = await fetch('/api/telemetry/latest', { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (resp.ok) {
+          isConnectedToHost = true;
+          pill.className = "wifi-pill";
+          text.textContent = "CONNECTED TO BFM SERVER";
+
+          // Immediately upload locally queued field meals, feelings, and med adherence before secondary registration calls
+          const queue = getStagedQueue();
+          if (queue.length > 0) {
+            console.log(`Auto-uploading ${queue.length} staged meals now that PC is reachable...`);
+            syncAllStagedMeals().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] auto syncAllStagedMeals failed:', err));
+          }
+          const feelingQueue = getStagedFeelings();
+          if (feelingQueue.length > 0) {
+            syncStagedFeelingsWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] auto syncStagedFeelings failed:', err));
+          }
+          syncDailyMedWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] auto syncDailyMed failed:', err));
+
+          ensureCellRegisteredWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] ensureCellRegisteredWithServer failed:', err));
+          syncGeminiKeyWithServer().then(() => renderGeminiKeyButton()).catch(err => console.warn('[MIL-SPEC HANDLED FAULT] syncGeminiKeyWithServer failed:', err));
+          if (!localStorage.getItem('bfm_auto_setup_announced')) {
+            localStorage.setItem('bfm_auto_setup_announced', '1');
+            showAutoSetupToast('✅ BFM Remote Ready — Connected to Home Server & Live Nutrition Active. Ready to enter meal!');
+          }
+        } else {
+          throw new Error("HTTP " + resp.status);
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] Host server heartbeat unreachable (Field Mode):', e);
+        clearTimeout(timer);
+        isConnectedToHost = false;
+        pill.className = "wifi-pill offline";
+        text.textContent = "FIELD MODE (SAVING LOCALLY)";
+      }
+    }
+
+    // =========================================================================
+    // HDYF: "HOW DO YOU FEEL?" NATURAL LANGUAGE HANDLERS
+    // =========================================================================
+    let activeFeelingTopic = "General";
+    let isRecordingFeelingVoice = false;
+    let feelingSpeechRecognizer = null;
+
+    function setFeelingTopic(topic) {
+      activeFeelingTopic = topic;
+      const input = document.getElementById('txtFeelingInput');
+      if (input) {
+        const cur = input.value.trim();
+        input.value = cur ? `${cur} [${topic}]` : `Feeling: ${topic}. `;
+        input.focus();
+      }
+    }
+
+    function toggleVoiceFeelingRecording() {
+      if (window.BFMAndroid && typeof window.BFMAndroid.startSpeech === 'function') {
+        const status = document.getElementById('lblVoiceFeelingStatus');
+        if (status) status.textContent = 'LISTENING (ANDROID MIC)...';
+        window.BFMAndroid.startSpeech('txtFeelingInput');
+        return;
+      }
+      const btn = document.getElementById('btnRecordFeelingVoice');
+      const icon = document.getElementById('iconRecordFeelingVoice');
+      const txt = document.getElementById('txtRecordFeelingVoice');
+      const box = document.getElementById('voiceFeelingFeedbackBox');
+      const status = document.getElementById('lblVoiceFeelingStatus');
+
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert("Speech recognition not supported on this browser. Please type how you feel into the box.");
+        return;
+      }
+
+      if (isRecordingFeelingVoice) {
+        if (feelingSpeechRecognizer) feelingSpeechRecognizer.stop();
+        isRecordingFeelingVoice = false;
+        if (btn) btn.style.background = "#a855f7";
+        if (icon) icon.textContent = "🎙️";
+        if (txt) txt.textContent = "START VOICE RECORDING (HOW I FEEL)";
+        if (box) box.style.display = "none";
+        if (status) status.textContent = "RECORDING FINISHED";
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      feelingSpeechRecognizer = new SpeechRec();
+      feelingSpeechRecognizer.continuous = true;
+      feelingSpeechRecognizer.interimResults = true;
+      feelingSpeechRecognizer.lang = 'en-US';
+
+      feelingSpeechRecognizer.onstart = () => {
+        isRecordingFeelingVoice = true;
+        if (btn) btn.style.background = "#dc2626";
+        if (icon) icon.textContent = "⏹️";
+        if (txt) txt.textContent = "STOP VOICE RECORDING";
+        if (box) box.style.display = "block";
+        if (status) status.textContent = "LISTENING LIVE...";
+      };
+
+      feelingSpeechRecognizer.onresult = (evt) => {
+        let transcript = "";
+        for (let i = evt.resultIndex; i < evt.results.length; ++i) {
+          transcript += evt.results[i][0].transcript;
+        }
+        const input = document.getElementById('txtFeelingInput');
+        if (input && transcript) {
+          input.value = transcript;
+        }
+      };
+
+      feelingSpeechRecognizer.onerror = (e) => {
+        console.warn("Speech error:", e);
+        if (status) status.textContent = "MIC ERROR";
+      };
+
+      feelingSpeechRecognizer.onend = () => {
+        isRecordingFeelingVoice = false;
+        if (btn) btn.style.background = "#a855f7";
+        if (icon) icon.textContent = "🎙️";
+        if (txt) txt.textContent = "START VOICE RECORDING (HOW I FEEL)";
+        if (box) box.style.display = "none";
+        if (status) status.textContent = "TRANSCRIPT READY";
+      };
+
+      feelingSpeechRecognizer.start();
+    }
+
+    
+    // =========================================================================
+    // OFFLINE FEELING QUEUE BATCHING
+    // =========================================================================
+
+    function getStagedFeelings() {
+      try {
+        return JSON.parse(localStorage.getItem('bfm_staged_feelings') || '[]');
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] Staged feelings parse failed:', e);
+        return [];
+      }
+    }
+
+    function renderStagedFeelingsBadge() {
+      const el = document.getElementById('lblStagedFeelingsBadge');
+      if (!el) return;
+      const q = getStagedFeelings();
+      if (q.length > 0) {
+        el.style.display = 'block';
+        el.textContent = `📦 ${q.length} FEELING ENTRY${q.length > 1 ? 'S' : ''} QUEUED — AUTO-TRANSFERS ON HOME WI-FI`;
+      } else {
+        el.style.display = 'none';
+      }
+    }
+
+    function saveStagedFeelings(queue) {
+      try {
+        localStorage.setItem('bfm_staged_feelings', JSON.stringify(queue));
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] saveStagedFeelings failed:', e);
+      }
+      renderStagedFeelingsBadge();
+    }
+
+    async function syncStagedFeelingsWithServer() {
+      const queue = getStagedFeelings();
+      if (!queue || queue.length === 0) return;
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          const resp = await fetch('/api/feeling/entry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item)
+          });
+          if (!resp.ok) remaining.push(item);
+        } catch (e) {
+          console.warn('[MIL-SPEC HANDLED FAULT] Feeling sync deferred:', e);
+          remaining.push(item);
+        }
+      }
+      saveStagedFeelings(remaining);
+      if (remaining.length === 0 && queue.length > 0) {
+        console.log(`[✔] Synced ${queue.length} offline feelings with BFM.`);
+      }
+    }
+    
+    async function submitFeelingDirect() {
+      const input = document.getElementById('txtFeelingInput');
+      const text = input ? input.value.trim() : "";
+      if (!text) {
+        alert("Please describe how you feel or speak into the microphone.");
+        return;
+      }
+
+      const pain = parseFloat(document.getElementById('rngPainIndex').value) || 0;
+      const mood = parseFloat(document.getElementById('rngMoodScale').value) || 5;
+      const payload = {
+        user_uid: getCellActiveUserUid(),
+        raw_text: text,
+        topic: activeFeelingTopic,
+        pain_score: pain,
+        mood_score: mood,
+        source: "CELL_DATA_COLLECTOR",
+        timestamp: _localSqlTimestampJS(new Date())
+      };
+
+      const stageFeelingOffline = () => {
+        const queue = getStagedFeelings();
+        queue.push(payload);
+        saveStagedFeelings(queue);
+        if (input) input.value = "";
+        const succ = document.getElementById('lblFeelingSubmitSuccess');
+        if (succ) {
+          succ.style.display = 'block';
+          succ.textContent = `📦 Feeling saved to phone storage (${queue.length} queued) — auto-transfers to BFM on Home Wi-Fi.`;
+          setTimeout(() => { succ.style.display = 'none'; }, 4000);
+        }
+      };
+
+      if (!isConnectedToHost) {
+        stageFeelingOffline();
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitFeeling');
+      btn.disabled = true;
+      btn.innerHTML = "<span>⏳ COMMITTING FEELING DATA...</span>";
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4000);
+
+      try {
+        const resp = await fetch('/api/feeling/entry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+        clearTimeout(tid);
+
+        if (resp.ok) {
+          const succ = document.getElementById('lblFeelingSubmitSuccess');
+          if (succ) {
+            succ.style.display = 'block';
+            succ.textContent = "✅ Feeling entry saved! Timeline channels updated.";
+            setTimeout(() => { succ.style.display = 'none'; }, 4000);
+          }
+          if (input) input.value = "";
+        } else {
+          stageFeelingOffline();
+        }
+      } catch (e) {
+        clearTimeout(tid);
+        console.warn('[MIL-SPEC HANDLED FAULT] Feeling direct submit failed, staging offline:', e);
+        stageFeelingOffline();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "<span>🧠 SUBMIT FEELING TO TIMELINE</span>";
+      }
+    }
+
+    // Startup
+    initMobileDeviceIdentity();
+    initMealTypeByTime();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        refreshMealTypeIfStale();
+        checkHostConnection();
+      }
+    });
+    window.addEventListener('focus', () => {
+      refreshMealTypeIfStale();
+      checkHostConnection();
+    });
+    window.addEventListener('online', () => {
+      checkHostConnection();
+    });
+    renderStagedQueue();
+    renderStagedFeelingsBadge();
+    renderDailyMedButton();
+    renderGeminiKeyButton();
+    checkHostConnection();
+    setInterval(checkHostConnection, 5000);
+    setInterval(checkDailyMedMidnightReset, 30000);
+
+    // =========================================================================
+    // PWA SERVICE WORKER & CELL APP LIST INSTALLATION ENGINE
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:' && !BFM_IS_NATIVE_APP) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(reg => {
+          console.log('[PWA] BFM Cell Service Worker registered:', reg.scope);
+        }).catch(err => {
+          console.warn('[PWA] SW registration failed:', err);
+        });
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      if (BFM_IS_NATIVE_APP) {
+        const b = document.getElementById('pwaInstallBanner');
+        if (b) b.style.display = 'none';
+        return;
+      }
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (!isMobile) return;
+      deferredInstallPrompt = e;
+      const banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.style.display = 'flex';
+    });
+
+    async function triggerPwaInstall() {
+      if (BFM_IS_NATIVE_APP) {
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.style.display = 'none';
+        return;
+      }
+      if (/Android/i.test(navigator.userAgent)) {
+        window.location.href = '/download/BFM-Cell.apk';
+        return;
+      }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          console.log('[PWA] User accepted install to app list');
+          const banner = document.getElementById('pwaInstallBanner');
+          if (banner) banner.style.display = 'none';
+        }
+        deferredInstallPrompt = null;
+      } else {
+        alert("To install BFM Cell on iPhone Safari: Tap Share (⎋) -> 'Add to Home Screen'. On Android, open /install/cell to download BFM-Cell.apk.");
+      }
+    }
+    window.triggerPwaInstall = triggerPwaInstall;
+
+    function getCellActiveUserUid() {
+      return localStorage.getItem('bfm_cell_user_uid') || 'USR-9482-01';
+    }
+
+    function applyCellProfileMode(prof) {
+      const btnMed = document.getElementById('btnCellDailyMed');
+      const modeLbl = document.getElementById('lblCellUserMode');
+      const pMode = (prof && prof.profile_mode) || 'CLINICAL_DIABETIC';
+      const hMode = (prof && prof.hardware_mode) || 'TRIAD';
+      if (modeLbl) {
+        modeLbl.textContent = `${pMode === 'FITNESS_NON_DIABETIC' ? 'FITNESS' : 'CLINICAL'} • ${hMode}`;
+      }
+      if (btnMed) {
+        btnMed.style.display = (pMode === 'FITNESS_NON_DIABETIC') ? 'none' : 'block';
+      }
+      const dialCard = document.getElementById('cardCellDialBridge');
+      if (dialCard) {
+        dialCard.style.display = (hMode === 'PHONE_ONLY') ? 'none' : 'block';
+      }
+    }
+
+    function onCellFamilyUserChange(uid) {
+      localStorage.setItem('bfm_cell_user_uid', uid || 'USR-9482-01');
+      const prof = (window._cellProfiles || []).find(p => p.user_uid === uid);
+      applyCellProfileMode(prof);
+    }
+
+    async function loadCellFamilyProfiles() {
+      try {
+        const resp = await fetch('/api/family/profiles', { cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        window._cellProfiles = Array.isArray(data.profiles) ? data.profiles : [];
+        const sel = document.getElementById('selCellFamilyUser');
+        if (sel && window._cellProfiles.length > 0) {
+          sel.innerHTML = window._cellProfiles.map(p =>
+            `<option value="${p.user_uid}">${p.user_callsign || p.user_uid}</option>`
+          ).join('');
+          const cur = getCellActiveUserUid();
+          if (window._cellProfiles.some(p => p.user_uid === cur)) {
+            sel.value = cur;
+          } else {
+            localStorage.setItem('bfm_cell_user_uid', window._cellProfiles[0].user_uid);
+            sel.value = window._cellProfiles[0].user_uid;
+          }
+          onCellFamilyUserChange(sel.value);
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] loadCellFamilyProfiles:', e);
+      }
+    }
+
+    function _appendCellDialLog(msg) {
+      const el = document.getElementById('cellDialBridgeLog');
+      if (el) {
+        el.textContent += `\n${msg}`;
+        el.scrollTop = el.scrollHeight;
+      }
+    }
+
+    function connectCellJieLiWatch() {
+      const mac = (document.getElementById('inpCellWatchMac')?.value || '8B:DE:40:83:F6:16').trim();
+      if (window.BFMAndroid && typeof window.BFMAndroid.jlConnect === 'function') {
+        const res = window.BFMAndroid.jlConnect(mac);
+        _appendCellDialLog(`[BLE CONNECT] ${res}`);
+      } else {
+        _appendCellDialLog(`[BROWSER PREVIEW] Install BFM-Cell-Charlie.apk on Android for Path 1B native JL_Watch BLE (${mac}).`);
+      }
+    }
+
+    async function refreshCellDialQueue() {
+      const box = document.getElementById('cellDialQueueList');
+      const badge = document.getElementById('lblCellOemBridgeState');
+      const hasBridge = Boolean(window.BFMAndroid && typeof window.BFMAndroid.jlConnect === 'function');
+      if (badge) {
+        badge.textContent = hasBridge ? 'OEM SDK READY' : 'BROWSER VIEW (INSTALL APK)';
+        badge.style.color = hasBridge ? '#15803d' : '#b45309';
+      }
+      if (!box) return;
+      try {
+        const resp = await fetch('/api/dials/cell_queue', { cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const tasks = Array.isArray(data.tasks) ? data.tasks : [];
+        if (tasks.length === 0) {
+          box.textContent = '[NO QUEUED WATCH DIALS]';
+          return;
+        }
+        window._cellDialTasks = tasks;
+        box.innerHTML = tasks.map((t, i) => `
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid #e2e8f0;">
+            <div><strong>#${t.id}</strong> ${t.dial_kind}: ${t.dial_id} (${t.watch_mac || 'auto'})</div>
+            <button type="button" class="btn" style="background: #16a34a; color: #fff; padding: 4px 8px; font-size: 0.72rem; width: auto;" onclick="executeCellDialTask(${i})">⚡ FLASH</button>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] refreshCellDialQueue:', e);
+      }
+    }
+
+    async function executeCellDialTask(idx) {
+      const t = (window._cellDialTasks || [])[idx];
+      if (!t) return;
+      const base = getBfmApiBase() || window.location.origin;
+      let resultObj = { task_id: t.id, dial_kind: t.dial_kind, dial_id: t.dial_id, status: 'FAILED', detail: 'BFMAndroid bridge unavailable in browser' };
+      try {
+        if (window.BFMAndroid && typeof window.BFMAndroid.jlUploadCloudDial === 'function') {
+          let sdkRes = '';
+          if (t.dial_kind === 'cloud') {
+            const url = `${base}/api/dials/file/cloud/${encodeURIComponent(t.dial_id)}.watch`;
+            sdkRes = window.BFMAndroid.jlUploadCloudDial(url, t.dial_id);
+          } else {
+            const bigUrl = `${base}/api/dials/file/custom/${encodeURIComponent(t.dial_id)}_240x284.png`;
+            const thumbUrl = `${base}/api/dials/file/thumb/${encodeURIComponent(t.dial_id)}_172x200.png`;
+            sdkRes = window.BFMAndroid.jlUploadPhotoDial(bigUrl, thumbUrl, t.dial_id);
+          }
+          _appendCellDialLog(`[OEM FLASH #${t.id}] ${sdkRes}`);
+          resultObj = { task_id: t.id, dial_kind: t.dial_kind, dial_id: t.dial_id, status: 'SENT_TO_OEM_SDK', detail: String(sdkRes) };
+        } else {
+          _appendCellDialLog(`[BROWSER] Cannot flash directly without Android APK bridge.`);
+        }
+        await fetch('/api/dials/upload_report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(resultObj)
+        });
+        await refreshCellDialQueue();
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] executeCellDialTask:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCellFamilyProfiles();
+      refreshCellDialQueue();
+      const banner = document.getElementById('pwaInstallBanner');
+      if (!banner) return;
+      if (BFM_IS_NATIVE_APP) {
+        banner.style.display = 'none';
+        return;
+      }
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        banner.style.display = 'flex';
+      }
+    });
+  </script>
+</body>
+</html>

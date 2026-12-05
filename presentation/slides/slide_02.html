@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slide 02: The 360-Degree Closed-Loop Whole Picture: Cause, Effect &amp; Shared Care</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .slide-container {
+      width: 100%;
+      height: 100vh;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+    }
+    .slide-header {
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    .module-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      border: 1px solid #0284c7;
+      color: #0369a1;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-family: monospace;
+      margin-bottom: 3px;
+    }
+    .slide-title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+    .slide-desc {
+      font-size: 0.79rem;
+      color: #475569;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .slide-num-badge {
+      font-family: monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0284c7;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 3px 9px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .left-screenshot-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      min-height: 0;
+      overflow: hidden;
+    }
+    .left-screenshot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .left-screenshot-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .content-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      flex: 1;
+      overflow-y: auto;
+    }
+    .bullet-item {
+      border-left: 4px solid transparent;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 0.77rem;
+      line-height: 1.36;
+      color: #1e293b;
+      transition: background 0.25s ease, border-left-color 0.25s ease;
+    }
+    .visual-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      overflow-y: auto;
+      flex-shrink: 0;
+      max-height: 48%;
+    }
+    .card-header-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+      font-family: monospace;
+      font-size: 0.70rem;
+      font-weight: 800;
+      color: #0284c7;
+    }
+    .slide-footer {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 4px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-family: monospace;
+      font-size: 0.67rem;
+      color: #64748b;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="slide-header">
+      <div>
+        <div class="module-badge">Intro: Closing the Loop</div>
+        <div class="slide-title">The 360-Degree Closed-Loop Whole Picture: Cause, Effect &amp; Shared Care</div>
+        <div class="slide-desc">Seeing every angle simultaneously—pre-meal estimates, medication, movement, 12-stream biometrics, HDYF feelings &amp; five-specialist guidance connected in one 360-degree loop.</div>
+      </div>
+      <div class="slide-num-badge">SLIDE 02 / 90</div>
+    </div>
+
+    <div class="grid-2col">
+      <!-- Left Column: Live Console Screenshot or Custom Visual -->
+      <div class="left-screenshot-card">
+        <div class="left-screenshot-header">
+          <span style="font-family: monospace; font-size: 0.69rem; color: #0284c7; font-weight: 800;">01-FULL SCAN • 6-SENSOR WORKFLOW &amp; AUDIT REPORT</span>
+          <span style="background: #15803d; color: #ffffff; font-size: 0.59rem; font-weight: 800; padding: 2px 6px; border-radius: 3px; font-family: monospace;">SHARED CARE VIEW</span>
+        </div>
+        <div class="left-screenshot-viewport">
+          
+<div style="width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px;background:#f8fafc;overflow-y:auto;">
+  <div style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px 10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:4px;margin-bottom:4px;">
+      <span style="font-family:monospace;font-size:0.73rem;font-weight:800;color:#0284c7;">360&#176; CLOSED-LOOP WHOLE PICTURE: EVERY CHOICE TO EVERY METABOLIC OUTCOME</span>
+      <span style="background:#15803d;color:#fff;font-family:monospace;font-size:0.57rem;font-weight:800;padding:2px 7px;border-radius:3px;">CONTINUOUS 360&#176; CYCLE</span>
+    </div>
+
+    <svg viewBox="0 0 640 382" style="width:100%;height:auto;max-height:382px;display:block;">
+      <defs>
+        <marker id="loopArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+        </marker>
+      </defs>
+
+      <!-- Outer circular closed-loop ring guide -->
+      <circle cx="320" cy="191" r="146" fill="none" stroke="#dbeafe" stroke-width="10"/>
+      <circle cx="320" cy="191" r="146" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="6,5"/>
+
+      <!-- Radial spoke connectors linking all 6 domains into the shared truth hub -->
+      <line x1="320" y1="60" x2="320" y2="127" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <line x1="456" y1="112" x2="375" y2="158" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <line x1="456" y1="270" x2="375" y2="224" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <line x1="320" y1="322" x2="320" y2="255" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <line x1="184" y1="270" x2="265" y2="224" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <line x1="184" y1="112" x2="265" y2="158" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3,3"/>
+
+      <!-- Clockwise curved arrows closing the 360-degree loop -->
+      <path d="M 409 34 Q 492 34 526 65" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#loopArr)"/>
+      <path d="M 552 122 L 552 256" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#loopArr)"/>
+      <path d="M 526 315 Q 492 348 411 348" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#loopArr)"/>
+      <path d="M 231 348 Q 148 348 114 316" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#loopArr)"/>
+      <path d="M 88 259 L 88 125" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#loopArr)"/>
+      <path d="M 114 66 Q 148 34 229 34" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#loopArr)"/>
+
+      <!-- Center Hub: Shared 360-Degree Truth -->
+      <circle cx="320" cy="191" r="64" fill="#eff6ff" stroke="#0284c7" stroke-width="2.5"/>
+      <circle cx="320" cy="191" r="57" fill="#ffffff" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="320" y="172" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#0284c7">360&#176; CLOSED LOOP</text>
+      <text x="320" y="189" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0f172a">WHOLE PICTURE</text>
+      <text x="320" y="205" text-anchor="middle" font-family="monospace" font-size="9" font-weight="bold" fill="#15803d">USER + 5 SPECIALISTS</text>
+      <text x="320" y="220" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#475569">LOCAL PC VAULT</text>
+
+      <!-- Node 1 (12 o'clock): Pre-Meal Estimate & Intake -->
+      <rect x="231" y="8" width="178" height="52" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="320" y="27" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#92400e">1. ESTIMATE &amp; INTAKE</text>
+      <text x="320" y="42" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#1e293b">Pre-Meal AI Carbs &amp; Fluids</text>
+      <text x="320" y="54" text-anchor="middle" font-family="monospace" font-size="8" fill="#b45309">TABS 02–03 + PHONE</text>
+
+      <!-- Node 2 (2 o'clock): Prescribed Medication -->
+      <rect x="456" y="68" width="174" height="52" rx="7" fill="#eff6ff" stroke="#0284c7" stroke-width="2"/>
+      <text x="543" y="87" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#0369a1">2. MEDICATION TIMING</text>
+      <text x="543" y="102" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#1e293b">Rx Adherence &amp; Dose Markers</text>
+      <text x="543" y="114" text-anchor="middle" font-family="monospace" font-size="8" fill="#0284c7">TAB 09 REGISTRY</text>
+
+      <!-- Node 3 (4 o'clock): Activity & GLUT4 Clearance -->
+      <rect x="456" y="261" width="174" height="52" rx="7" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/>
+      <text x="543" y="280" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#166534">3. ACTIVITY &amp; GLUT4</text>
+      <text x="543" y="295" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#1e293b">Post-Meal Walks &amp; Steps</text>
+      <text x="543" y="307" text-anchor="middle" font-family="monospace" font-size="8" fill="#15803d">2,000-STEP FLOOR</text>
+
+      <!-- Node 4 (6 o'clock): 24/7 Watch Biometrics -->
+      <rect x="231" y="322" width="178" height="52" rx="7" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+      <text x="320" y="341" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#3730a3">4. WATCH BIOMETRICS</text>
+      <text x="320" y="356" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#1e293b">12 Channels Every 5 Mins</text>
+      <text x="320" y="368" text-anchor="middle" font-family="monospace" font-size="8" fill="#4f46e5">2D + 3D FLY-THROUGH</text>
+
+      <!-- Node 5 (8 o'clock): HDYF Wellness & Context -->
+      <rect x="10" y="261" width="174" height="52" rx="7" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+      <text x="97" y="280" text-anchor="middle" font-family="monospace" font-size="10" font-weight="bold" fill="#0e7490">5. HDYF CONTEXT</text>
+      <text x="97" y="295" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#1e293b">Pain, Mood, Sleep &amp; Voice</text>
+      <text x="97" y="307" text-anchor="middle" font-family="monospace" font-size="8" fill="#0891b2">MOBILE COMPANION</text>
+
+      <!-- Node 6 (10 o'clock): 5-Specialist Clinical Loop -->
+      <rect x="10" y="68" width="174" height="52" rx="7" fill="#fdf2f8" stroke="#be185d" stroke-width="2"/>
+      <text x="97" y="87" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="bold" fill="#9d174d">6. 5-SPECIALIST TEAM</text>
+      <text x="97" y="102" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#1e293b">PCP &#8226; Endo &#8226; Pharm &#8226; Diet &#8226; Neuro</text>
+      <text x="97" y="114" text-anchor="middle" font-family="monospace" font-size="8" fill="#be185d">FHIR R4 + PDF PACK</text>
+    </svg>
+  </div>
+
+  <div style="background:#f0fdf4;border:1.5px solid #16a34a;border-radius:6px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-family:monospace;font-size:0.62rem;font-weight:800;color:#166534;">
+    <span>UNBROKEN FEEDBACK: HABITS &#8594; PHYSIOLOGY &#8594; CLINICAL ACTION &#8594; BETTER TOMORROW</span>
+    <span style="background:#15803d;color:#fff;padding:1px 6px;border-radius:3px;">ZERO BLIND GAPS</span>
+  </div>
+</div>
+
+        </div>
+      </div>
+
+      <!-- Right Column: Narrative Points + Doctor Calculus & Clinical Fitness -->
+      <div class="right-column">
+        <div class="content-card">
+          <div class="card-header-strip">
+            <span>ONE UNBROKEN 360-DEGREE METABOLIC FEEDBACK CYCLE</span>
+            <span style="color: #64748b;">PATIENT &amp; CLINICIAN WALKTHROUGH</span>
+          </div>
+          <div class="bullet-item bullet-item-0" data-idx="0">
+            <strong style="color: #0284c7;">Connects All Six Daily Domains Continuously:</strong> Unites Pre-Meal AI Carb Estimates (12 o&#x27;clock), Medication Timing (2), GLUT4 Post-Meal Walks (4), 24/7 Watch Vitals (6), HDYF Context (8), and Team Review (10).
+          </div>
+          <div class="bullet-item bullet-item-1" data-idx="1">
+            <strong style="color: #0284c7;">Turns Static Guesses Into Closed-Loop Control:</strong> Every team review adjusts food targets, exercise triggers, and medication timing directly from the previous cycle&#x27;s measured outcome.
+          </div>
+          <div class="bullet-item bullet-item-2" data-idx="2">
+            <strong style="color: #0284c7;">Whole-Picture Clarity for Everyone Involved:</strong> Patients understand tomorrow&#x27;s safer choices immediately while all five specialists act on identical cause-and-effect proof.
+          </div>
+          <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; border-radius: 4px; font-size: 0.75rem; color: #14532d; margin-top: auto; flex-shrink: 0;">
+            <strong style="color: #15803d;">Key Takeaway:</strong> A 360-degree whole-picture view ensures no choice—meal, walk, dose, or sleep—is ever isolated from its metabolic effect.
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="card-header-strip">
+            <span>360-DEGREE CLOSED LOOP CONTROL</span>
+            <span style="background: #15803d; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">FULL CYCLE CLARITY</span>
+          </div>
+          <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;"><span style="font-family:monospace;font-size:0.70rem;font-weight:800;color:#15803d;">360-DEGREE CLOSED LOOP CONTROL</span><span style="background:#15803d;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;">FULL CYCLE CLARITY</span></div><div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">6 Linked Domains</span><span style="font-family:monospace;color:#475569;">Intake, Meds, Walks, Vitals, HDYF &amp; 5 Doctors</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#15803d;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">360° LOOP</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Cycle Update</span><span style="font-family:monospace;color:#475569;">Observed response refines next meal &amp; walk</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#15803d;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">ADAPTIVE</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Zero Silos</span><span style="font-family:monospace;color:#475569;">All data held locally in one PC clinical vault</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#15803d;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">WHOLE VIEW</span></div></div><div style="margin-top:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:5px;padding:6px 9px;"><div style="font-family:monospace;font-size:0.65rem;font-weight:800;color:#15803d;margin-bottom:2px;">PHYSICIAN CALCULUS &amp; MEASUREMENT FITNESS • CLOSED-LOOP FEEDBACK OPERATOR</div><div style="font-family:monospace;font-size:0.74rem;font-weight:700;color:#0f172a;line-height:1.35;">u(t+1) = u(t) - K * (G_measured(t) - G_target)   across all 6 loop domains</div></div></div><div style="margin-top:6px;background:#eff6ff;border-left:3.5px solid #15803d;padding:6px 9px;border-radius:4px;font-size:0.72rem;color:#1e3a8a;line-height:1.35;"><strong>Clinical Significance:</strong> True closed-loop diabetes care measures input, action, and continuous physiological output around the entire 360-degree circle so control tightens every week.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div>BFM BIOMETRIC FUNCTION MONITOR • POWERED BY GOOGLE GEMINI AI</div>
+      <div>AUSTRALIAN VOICE NARRATION • TAB 01–14 SYNCHRONIZED</div>
+    </div>
+  </div>
+  <script>
+    (function() {
+      let curL = 0, tgtL = 0, curR = 0, tgtR = 0;
+      const vp = document.querySelector('.left-screenshot-viewport');
+      const vc = document.querySelector('.visual-card');
+      const bullets = document.querySelectorAll('.bullet-item');
+      window.addEventListener('message', (ev) => {
+        const d = ev.data;
+        if (!d || d.type !== 'bfmSync') return;
+        bullets.forEach((b, idx) => {
+          if (idx === d.activeIdx) {
+            b.style.background = '#e0f2fe';
+            b.style.borderLeft = '4px solid #0284c7';
+            b.style.color = '#0369a1';
+          } else {
+            b.style.background = 'transparent';
+            b.style.borderLeft = '4px solid transparent';
+            b.style.color = '#1e293b';
+          }
+        });
+        if (d.isSteady) {
+          tgtL = 0; tgtR = 0;
+        } else {
+          if (vp && vp.scrollHeight > vp.clientHeight) {
+            tgtL = (d.targetPct || 0) * (vp.scrollHeight - vp.clientHeight);
+          }
+          if (vc && vc.scrollHeight > vc.clientHeight) {
+            tgtR = (d.rightPct || 0) * (vc.scrollHeight - vc.clientHeight);
+          }
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (['Space', 'ArrowRight', 'ArrowLeft'].includes(e.code) && window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'bfmKey', code: e.code }, '*');
+        }
+      });
+      function tick() {
+        if (vp && vp.scrollHeight > vp.clientHeight) {
+          curL += (tgtL - curL) * 0.12;
+          if (Math.abs(vp.scrollTop - curL) > 0.4) vp.scrollTop = curL;
+        }
+        if (vc && vc.scrollHeight > vc.clientHeight) {
+          curR += (tgtR - curR) * 0.12;
+          if (Math.abs(vc.scrollTop - curR) > 0.4) vc.scrollTop = curR;
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
