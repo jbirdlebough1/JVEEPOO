@@ -29637,7 +29637,7 @@ You logged: Entire Box (3.5 Servings / 99g)
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dial_kind: kind, dial_id: dialId, transport: transport, watch_mac: targetMac })
-        }, 30000);
+        }, 120000);
         const res = await resp.json();
         if (logEl) logEl.textContent += `\n[RESULT] ${JSON.stringify(res)}`;
       } catch (e) {

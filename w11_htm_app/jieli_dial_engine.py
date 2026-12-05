@@ -435,7 +435,183 @@ def get_full_library():
 
 
 # ---------------------------------------------------------------------------
-# Path 1A: Veepoo 0x50 Layout Builder + PC Bleak JieLi RCSP Protocol Tester
+# Pure-Python JieLi Crypto (CRC16 + SAFER+ E1 RcspAuth) & br28_bmp_to_res
+# ---------------------------------------------------------------------------
+_JL_CRC16_TABLE = (
+    0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50A5, 0x60C6, 0x70E7,
+    0x8108, 0x9129, 0xA14A, 0xB16B, 0xC18C, 0xD1AD, 0xE1CE, 0xF1EF,
+)
+
+
+def jl_crc16(data: bytes, init: int = 0) -> int:
+    """Compute exact 16-bit CRC matching JieLi libjl_crc.so (_Z5CRC16PKvjt)."""
+    crc = init & 0xFFFF
+    for b in data:
+        da = (crc >> 12) & 0x0F
+        crc = ((crc << 4) & 0xFFFF) ^ _JL_CRC16_TABLE[da ^ (b >> 4)]
+        da = (crc >> 12) & 0x0F
+        crc = ((crc << 4) & 0xFFFF) ^ _JL_CRC16_TABLE[da ^ (b & 0x0F)]
+    return crc
+
+
+_SAFER_E = [0] * 256
+_SAFER_L = [0] * 256
+_sv = 1
+for _si in range(256):
+    _SAFER_E[_si] = _sv & 0xFF
+    _SAFER_L[_sv & 0xFF] = _si
+    _sv = (_sv * 45) % 257
+_SAFER_E[128] = 0
+_SAFER_L[0] = 128
+
+_SAFER_B = [[_SAFER_E[_SAFER_E[(17 * r + c) % 256]] for c in range(1, 17)] for r in range(2, 18)]
+_SAFER_PERM = (8, 11, 12, 15, 2, 1, 6, 5, 10, 9, 14, 13, 0, 7, 4, 3)
+_SAFER_ADD_IDX = {1, 2, 5, 6, 9, 10, 13, 14}
+_JL_AUTH_KEY = bytes.fromhex("06775f87918dd423005df1d8cf0c142b")
+_JL_AUTH_ADDR = bytes.fromhex("112233332211")
+_JL_KT_ADD = bytes.fromhex("e900df00b300950000e500c100a70083")
+_JL_KT_XOR = bytes.fromhex("00e500c100a70083e900df00b3009500")
+_JL_KT_MASK = bytes.fromhex("ff00ff00ff00ff0000ff00ff00ff00ff")
+
+
+def _safer_rol8(b: int, n: int) -> int:
+    return ((b << n) | (b >> (8 - n))) & 0xFF
+
+
+def _safer_key_schedule(k16: bytes):
+    k = list(k16)
+    p = 0
+    for b in k:
+        p ^= b
+    k.append(p)
+    sks = [k[:16]]
+    for r in range(1, 17):
+        k = [_safer_rol8(b, 3) for b in k]
+        sks.append([(k[(r + j) % 17] + _SAFER_B[r - 1][j]) & 0xFF for j in range(16)])
+    return sks
+
+
+def _safer_pht4(x):
+    a = list(x)
+    for layer in range(4):
+        b = [0] * 16
+        for i in range(0, 16, 2):
+            b[i] = (2 * a[i] + a[i + 1]) & 0xFF
+            b[i + 1] = (a[i] + a[i + 1]) & 0xFF
+        a = [b[p] for p in _SAFER_PERM] if layer < 3 else b
+    return a
+
+
+def _safer_ar(key16: bytes, inp16: bytes, modified: bool = False) -> bytes:
+    sks = _safer_key_schedule(key16)
+    x = list(inp16)
+    orig = list(inp16)
+    for r in range(8):
+        if modified and r == 2:
+            x = [(x[i] + orig[i]) & 0xFF if i in _SAFER_ADD_IDX else (x[i] ^ orig[i]) for i in range(16)]
+        k1, k2 = sks[2 * r], sks[2 * r + 1]
+        for i in range(16):
+            if i in _SAFER_ADD_IDX:
+                x[i] = _SAFER_L[(x[i] + k1[i]) & 0xFF] ^ k2[i]
+            else:
+                x[i] = (_SAFER_E[x[i] ^ k1[i]] + k2[i]) & 0xFF
+        x = _safer_pht4(x)
+    kl = sks[16]
+    return bytes([(x[i] + kl[i]) & 0xFF if i in _SAFER_ADD_IDX else (x[i] ^ kl[i]) for i in range(16)])
+
+
+def jl_rcsp_encrypt_auth(rand17: bytes) -> bytes:
+    """Encrypt 17-byte JieLi RcspAuth challenge (0x00 + rand16 -> 0x01 + enc16) matching libjl_auth.so."""
+    if len(rand17) != 17 or rand17[0] != 0x00:
+        raise ValueError("Expected 17-byte challenge starting with 0x00")
+    rand16 = rand17[1:]
+    h1 = _safer_ar(_JL_AUTH_KEY, rand16, modified=False)
+    inp2 = bytes([((h1[i] ^ rand16[i]) + _JL_AUTH_ADDR[i % 6]) & 0xFF for i in range(16)])
+    kt = bytes([((_JL_AUTH_KEY[i] + _JL_KT_ADD[i]) & 0xFF) if _JL_KT_MASK[i] else (_JL_AUTH_KEY[i] ^ _JL_KT_XOR[i]) for i in range(16)])
+    return b"\x01" + _safer_ar(kt, inp2, modified=True)
+
+
+def br28_rle_encode_row(rgb565_row: bytes) -> bytes:
+    """Encode a row of 2-byte big-endian RGB565 pixels using JieLi Rle_Encode (min_run=3, max=127)."""
+    n_px = len(rgb565_row) // 2
+    out = bytearray()
+    i = 0
+    while i < n_px:
+        # Check for a repeat run of >= 3 identical 2-byte pixels
+        px0 = rgb565_row[i * 2:(i + 1) * 2]
+        run = 1
+        while i + run < n_px and run < 127 and rgb565_row[(i + run) * 2:(i + run + 1) * 2] == px0:
+            run += 1
+        if run >= 3:
+            out.append(0x80 | run)
+            out.extend(px0)
+            i += run
+            continue
+        # Otherwise collect literal run until next >=3-pixel repeat or 127 pixels
+        lit_start = i
+        lit_count = 0
+        while i < n_px and lit_count < 127:
+            px_cur = rgb565_row[i * 2:(i + 1) * 2]
+            if (i + 2 < n_px
+                    and rgb565_row[(i + 1) * 2:(i + 2) * 2] == px_cur
+                    and rgb565_row[(i + 2) * 2:(i + 3) * 2] == px_cur):
+                break
+            lit_count += 1
+            i += 1
+        if lit_count == 0:
+            # Edge case if loop exited immediately (shouldn't happen since run < 3)
+            out.append(1)
+            out.extend(px0)
+            i += 1
+        else:
+            out.append(lit_count)
+            out.extend(rgb565_row[lit_start * 2:(lit_start + lit_count) * 2])
+    return bytes(out)
+
+
+_RU30_HEAD_60 = bytes.fromhex(
+    "52553330"
+    "0003010001000000"
+    "00000000"
+    "0000000018000000"
+    "3000000001005400"
+    "000000003c000000"
+    "0100500000000000"
+    "0001000050000000"
+    "00040000"
+)
+
+
+def encode_br28_bmp_to_res(rgba: bytes, width: int, height: int) -> bytes:
+    """Encode RGBA buffer into JieLi 701N/BR28 RU30 compressed bitmap matching libjl_bmp_convert.so."""
+    if len(rgba) < width * height * 4:
+        raise ValueError(f"RGBA buffer too short for {width}x{height}")
+    row_table = bytearray(height * 4)
+    encoded_rows = bytearray()
+    table_size = height * 4
+    for y in range(height):
+        row_rgb565 = bytearray(width * 2)
+        base_in = y * width * 4
+        for x in range(width):
+            p = base_in + x * 4
+            r, g, b = rgba[p], rgba[p + 1], rgba[p + 2]
+            row_rgb565[x * 2] = (r & 0xF8) | (g >> 5)
+            row_rgb565[x * 2 + 1] = ((g << 3) & 0xE0) | (b >> 3)
+        enc = br28_rle_encode_row(bytes(row_rgb565))
+        rel_off = (table_size + len(encoded_rows)) & 0x1FFFFF
+        entry = ((len(enc) & 0x7FF) << 21) | rel_off
+        struct.pack_into("<I", row_table, y * 4, entry)
+        encoded_rows.extend(enc)
+    payload = bytes(row_table) + bytes(encoded_rows)
+    data_crc = jl_crc16(payload)
+    meta18 = struct.pack("<HIHHII", data_crc, 0x24010000, width, height, len(payload), 0x450)
+    head_crc = jl_crc16(meta18)
+    header = _RU30_HEAD_60 + struct.pack("<H", head_crc) + meta18 + bytes(0x400)
+    return header + payload
+
+
+# ---------------------------------------------------------------------------
+# Path 1A: Veepoo 0x50 Layout Builder + PC Bleak JieLi RCSP Direct Uploader
 # ---------------------------------------------------------------------------
 def build_veepoo_custom_ui_cmd(time_pos=1, up_widget=5, down_widget=3, color_rgb888=0x38BDF8, is_default=False):
     """Build Veepoo vp_dc.java 0x50 0x03 0x02 20-byte custom widget layout command."""
@@ -456,6 +632,20 @@ def pack_rcsp_packet(opcode, param_data=b"", sn=1, is_cmd=True, has_resp=True):
     flags = (0x80 if is_cmd else 0x00) | (0x40 if has_resp else 0x00)
     body = bytes([sn & 0xFF]) + (param_data or b"")
     header = struct.pack(">3sBBH", b"\xFE\xDC\xBA", flags, opcode & 0xFF, len(body))
+    return header + body + b"\xEF"
+
+
+def pack_rcsp_response(opcode, status, sn, param_data=b""):
+    """Pack JieLi RCSP response frame (flags=0x00, body=[status, sn] + param_data)."""
+    body = bytes([status & 0xFF, sn & 0xFF]) + (param_data or b"")
+    header = struct.pack(">3sBBH", b"\xFE\xDC\xBA", 0x00, opcode & 0xFF, len(body))
+    return header + body + b"\xEF"
+
+
+def pack_rcsp_data_cmd(sn, xm_opcode, payload):
+    """Pack JieLi RCSP DataCmd frame (flags=0x80, opcode=0x01, body=[sn, xm_opcode] + payload)."""
+    body = bytes([sn & 0xFF, xm_opcode & 0xFF]) + (payload or b"")
+    header = struct.pack(">3sBBH", b"\xFE\xDC\xBA", 0x80, 0x01, len(body))
     return header + body + b"\xEF"
 
 
@@ -488,32 +678,178 @@ def parse_rcsp_frames(buf):
 
 
 class JieLiBleDialUploader:
-    """Path 1A: Direct PC-to-5010 Bleak JieLi RCSP (AE00) + Veepoo F008 Dial Uploader & Empirical Tester."""
+    """Direct BFM Server Bleak JieLi RCSP (AE00) + Veepoo F008 Dial Uploader (Zero Cell BLE)."""
 
     def __init__(self, target_mac=None, target_name="vee"):
-        self.target_mac = (target_mac or "").upper()
+        self.target_mac = (target_mac or "").upper().strip()
         self.target_name = (target_name or "vee").lower()
         self.trace = []
         self.ae_rx_chunks = []
         self.vp_rx_packets = []
+        self._sn = 0
+        self._rcsp_authed = False
+        self._stream_buf = bytearray()
+        self._auth_q = asyncio.Queue()
+        self._frame_q = asyncio.Queue()
 
     def _log(self, msg):
         ts = time.strftime("%H:%M:%S")
         line = f"[{ts}] {msg}"
         self.trace.append(line)
-        print(f"[JieLi-1A] {line}")
+        print(f"[JieLi-Server] {line}")
+
+    def _next_sn(self):
+        self._sn = (self._sn + 1) & 0xFF
+        if self._sn == 0:
+            self._sn = 1
+        return self._sn
+
+    def _encode_fat_name(self, name: str) -> bytes:
+        """Encode file name per LargeFileTransferGetNameCmd (ASCII 8.3 short or \\U + UTF-16LE)."""
+        clean = "".join(c for c in name if ord(c) >= 0x20 and c not in '/:<>"\\')
+        stem, dot, ext = clean.partition(".")
+        if len(stem) < 9 and len((dot + ext) if dot else "") < 5:
+            return clean.encode("ascii", errors="replace") + b"\x00\x00"
+        return b"\\U" + clean.encode("utf-16le") + b"\x00\x00"
+
+    async def _rcsp_cmd(self, client, opcode: int, payload: bytes = b"", timeout: float = 4.0):
+        sn = self._next_sn()
+        pkt = pack_rcsp_packet(opcode, payload, sn=sn, is_cmd=True, has_resp=True)
+        await client.write_gatt_char(JL_TX_UUID, pkt, response=False)
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            rem = max(0.05, deadline - time.time())
+            try:
+                flags, op, pl = await asyncio.wait_for(self._frame_q.get(), timeout=rem)
+            except asyncio.TimeoutError:
+                break
+            if (flags & 0x80) == 0 and op == (opcode & 0xFF) and len(pl) >= 2 and pl[1] == sn:
+                return pl[0], pl[2:]
+        raise TimeoutError(f"RCSP opcode 0x{opcode:02X} sn={sn} timed out")
+
+    async def _perform_rcsp_auth(self, client) -> bool:
+        reset_cmd = bytes.fromhex("FEDCBAC00600020001EF")
+        self._log(f"TX AE01 RcspAuth Reset: {reset_cmd.hex(' ')}")
+        await client.write_gatt_char(JL_TX_UUID, reset_cmd, response=False)
+        await asyncio.sleep(0.45)
+
+        my_rand = b"\x00" + os.urandom(16)
+        expected = jl_rcsp_encrypt_auth(my_rand)
+        self._log(f"TX AE01 RcspAuth Challenge: {my_rand.hex(' ')}")
+        await client.write_gatt_char(JL_TX_UUID, my_rand, response=False)
+
+        deadline = time.time() + 6.0
+        while time.time() < deadline:
+            try:
+                pkt = await asyncio.wait_for(self._auth_q.get(), timeout=max(0.1, deadline - time.time()))
+            except asyncio.TimeoutError:
+                break
+            self._log(f"RX AE02 Auth: {pkt.hex(' ')}")
+            if len(pkt) == 17 and pkt[0] == 0x01:
+                if pkt != expected:
+                    raise RuntimeError("RcspAuth device response mismatch (watch rejected key)")
+                await client.write_gatt_char(JL_TX_UUID, b"\x02pass", response=False)
+            elif len(pkt) == 17 and pkt[0] == 0x00:
+                reply = jl_rcsp_encrypt_auth(pkt)
+                await client.write_gatt_char(JL_TX_UUID, reply, response=False)
+            elif pkt == b"\x02pass":
+                self._rcsp_authed = True
+                self._log("RCSP AUTH PASSED 100%")
+                return True
+        return False
+
+    async def _rcsp_transfer_file(self, client, remote_name: str, file_bytes: bytes):
+        """Transfer a file to JieLi RcspWatch flash using 0x1A/0x21/0x27/0x1B/0x20/0x1D/0x01/0x1C."""
+        remote_path = "/" + remote_name.lstrip("/")
+        size = len(file_bytes)
+        file_crc = jl_crc16(file_bytes)
+        mtu_raw = getattr(client, "mtu_size", 247) or 247
+        self._log(f"Starting RCSP transfer {remote_path} ({size} B, crc=0x{file_crc:04X}, gatt_mtu={mtu_raw})...")
+
+        # 1. InsertNewFileStart (0x1A op=2 flag=1)
+        st, pl = await self._rcsp_cmd(client, 0x1A, struct.pack(">BBI", 2, 1, size) + remote_path.encode("ascii"))
+        if st != 0 or (len(pl) > 0 and pl[0] != 0):
+            raise RuntimeError(f"InsertNewFileStart({remote_path}) failed: status={st} data={pl.hex(' ')}")
+
+        # 2. NotifyPrepareEnv (0x21 env=0)
+        st, _ = await self._rcsp_cmd(client, 0x21, b"\x00")
+        if st != 0:
+            raise RuntimeError(f"NotifyPrepareEnv failed: status={st}")
+
+        # 3. DeviceExtendParam (0x27 op=0 dev=3 hasCrc16=1)
+        st, pl = await self._rcsp_cmd(client, 0x27, struct.pack(">BIB", 0, 3, 1))
+        use_chunk_crc = (st == 0 and len(pl) >= 2 and pl[1] == 1)
+
+        # 4. StartLargeFileTransfer (0x1B size + crc16 + temp hash name)
+        tmp_name = f"{zlib.crc32(remote_name.encode('ascii')) & 0xFFFFFFFF:08x}.tmp\x00".encode("ascii")
+        st, pl = await self._rcsp_cmd(client, 0x1B, struct.pack(">IH", size, file_crc) + tmp_name)
+        if st != 0 or len(pl) < 2:
+            raise RuntimeError(f"StartLargeFileTransfer failed: status={st} data={pl.hex(' ')}")
+        dev_mtu = struct.unpack(">H", pl[:2])[0]
+        if dev_mtu <= 0:
+            raise RuntimeError(f"Invalid device transferMtu={dev_mtu}")
+        eff_mtu = max(16, min(dev_mtu, (mtu_raw - 16) if mtu_raw > 32 else 200))
+        self._log(f"0x1B ready: dev_mtu={dev_mtu}, eff_mtu={eff_mtu}, chunk_crc={use_chunk_crc}")
+
+        # 5. Drive pull loop (0x20 GetName, 0x1D LargeFileTransferOp -> 0x01 DataCmd, 0x1C Stop)
+        last_pct = -1
+        deadline = time.time() + 90.0
+        while time.time() < deadline:
+            flags, op, pl = await asyncio.wait_for(self._frame_q.get(), timeout=12.0)
+            if (flags & 0x80) == 0:
+                continue
+            req_sn = pl[0] if len(pl) > 0 else 0
+            if op == 0x20:  # LargeFileTransferGetNameCmd
+                name_bytes = self._encode_fat_name(remote_name)
+                await client.write_gatt_char(JL_TX_UUID, pack_rcsp_response(0x20, 0, req_sn, name_bytes), response=False)
+                self._log(f"Sent GetName({remote_name}) -> {name_bytes.hex(' ')}")
+            elif op == 0x1D:  # LargeFileTransferOpCmd
+                if len(pl) < 8:
+                    raise RuntimeError(f"Malformed 0x1D payload: {pl.hex(' ')}")
+                _, buf_sz, offset = struct.unpack(">BHI", pl[1:8])
+                window = file_bytes[offset:offset + buf_sz]
+                seq = 0
+                pos = 0
+                while pos < len(window):
+                    sub = window[pos:pos + eff_mtu]
+                    if use_chunk_crc:
+                        dbody = bytes([seq & 0xFF]) + struct.pack(">H", jl_crc16(sub)) + sub
+                    else:
+                        dbody = bytes([seq & 0xFF]) + sub
+                    await client.write_gatt_char(JL_TX_UUID, pack_rcsp_data_cmd(self._next_sn(), 0x1D, dbody), response=False)
+                    await asyncio.sleep(0.008)
+                    seq += 1
+                    pos += len(sub)
+                pct = min(100, int(((offset + len(window)) * 100) / max(1, size)))
+                if pct >= last_pct + 25 or pct == 100:
+                    last_pct = pct
+                    self._log(f"  {remote_path}: {pct}% ({offset + len(window)}/{size} B)")
+            elif op == 0x1C:  # StopLargeFileTransferCmd
+                reason = pl[1] if len(pl) > 1 else 0
+                await client.write_gatt_char(JL_TX_UUID, pack_rcsp_response(0x1C, 0, req_sn), response=False)
+                if reason != 0:
+                    raise RuntimeError(f"Watch aborted StopLargeFileTransfer reason={reason}")
+                self._log(f"Transfer completed {remote_path} ({size} B)")
+                break
+            elif op == 0x1E:  # CancelLargeFileTransferCmd
+                await client.write_gatt_char(JL_TX_UUID, pack_rcsp_response(0x1E, 0, req_sn), response=False)
+                raise RuntimeError("Watch cancelled large file transfer (0x1E)")
+        else:
+            raise TimeoutError(f"Timed out transferring {remote_path}")
+
+        # 6. InsertNewFileEnd (0x1A op=2 flag=0)
+        st, _ = await self._rcsp_cmd(client, 0x1A, b"\x02\x00")
+        if st != 0:
+            raise RuntimeError(f"InsertNewFileEnd failed: status={st}")
 
     async def probe_and_test_upload(self, mode="probe", dial_name=None, big_png_path=None, thumb_png_path=None, widget_cfg=None):
-        """Run Path 1A BLE test on real watch:
-        mode='probe': Auth F008 + read 0x50 + test JieLi RCSP (0xD6 / 0x02 / 0x1A) on AE01/AE02.
-        mode='upload_custom': Apply Veepoo 0x50 0x03 0x02 layout + probe RCSP FatFS write readiness.
-        mode='upload_cloud': Download Shape-50 .watch + probe RCSP FatFS write readiness.
-        """
+        """Direct BFM Server BLE upload to Veepoo/JieLi watch over 0000AE00 RCSP + F008."""
         if not BLEAK_OK:
             return {"ok": False, "transport": "pc_rcsp", "error": "Bleak not installed", "trace": self.trace}
 
-        self._log(f"Scanning BLE for target mac={self.target_mac or 'ANY'} name={self.target_name}...")
-        devices = await BleakScanner.discover(timeout=5.0, return_adv=True)
+        self._log(f"Scanning BLE (6s) for target mac={self.target_mac or 'ANY'} mode={mode}...")
+        devices = await BleakScanner.discover(timeout=6.0, return_adv=True)
+        found_watches = []
         chosen = None
         for dev, adv in devices.values():
             dname = (dev.name or "").lower()
@@ -521,112 +857,203 @@ class JieLiBleDialUploader:
             uuids = [u.lower() for u in (adv.service_uuids or [])]
             mfg = adv.manufacturer_data or {}
             is_vp = (
-                (self.target_mac and dmac == self.target_mac)
-                or (self.target_name in dname)
-                or any(k in dname for k in ("vee", "fitaos", "h8", "vx01", "vx001"))
+                any(k in dname for k in ("vee", "fitaos", "h8", "vx01", "vx001"))
                 or any("f0080001" in u or "fee7" in u or "ae00" in u for u in uuids)
                 or (63736 in mfg)
+                or (self.target_mac and dmac == self.target_mac)
             )
             if is_vp:
-                chosen = dev
-                break
+                found_watches.append(f"{dev.name or 'Unknown'} ({dmac})")
+                if self.target_mac:
+                    if dmac == self.target_mac:
+                        chosen = dev
+                        break
+                elif chosen is None:
+                    chosen = dev
 
         if not chosen:
-            return {
-                "ok": False,
-                "transport": "pc_rcsp",
-                "stage": "SCAN",
-                "error": "No Veepoo/JieLi watch found in BLE scan (ensure watch is powered on and disconnected from phone/Beta).",
-                "trace": self.trace,
-            }
+            msg = (
+                f"Target watch {self.target_mac} not found in BLE scan (found: {found_watches or 'none'}). "
+                f"Ensure target watch is disconnected from Beta (:8899)/phone and powered on, or choose an advertising watch in the dropdown."
+                if self.target_mac else
+                "No Veepoo/JieLi watch found in BLE scan (ensure watch is powered on and disconnected from Beta/phone)."
+            )
+            self._log(f"SCAN MISS: {msg}")
+            return {"ok": False, "transport": "pc_rcsp", "stage": "SCAN", "found_watches": found_watches, "error": msg, "trace": self.trace}
 
-        self._log(f"Found watch: {chosen.name} ({chosen.address})")
+        self._log(f"Connecting to target watch: {chosen.name} ({chosen.address})")
         try:
-            async with BleakClient(chosen.address, timeout=14.0) as client:
-                svc_map = {}
-                for svc in client.services:
-                    svc_map[svc.uuid.lower()] = [c.uuid.lower() for c in svc.characteristics]
+            async with BleakClient(chosen.address, timeout=16.0) as client:
+                svc_map = {s.uuid.lower(): [c.uuid.lower() for c in s.characteristics] for s in client.services}
                 has_ae00 = JL_SVC_UUID in svc_map
                 has_f008 = VEEPOO_SVC_UUID in svc_map
-                self._log(f"Services discovered ({len(svc_map)}): has_AE00={has_ae00}, has_F008={has_f008}")
+                self._log(f"Services ({len(svc_map)}): has_AE00={has_ae00}, has_F008={has_f008}, MTU={getattr(client, 'mtu_size', '?')}")
+                if not has_ae00:
+                    return {"ok": False, "transport": "pc_rcsp", "stage": "SERVICES", "error": "Watch lacks JieLi 0000AE00 RCSP service", "trace": self.trace}
 
                 def on_vp_rx(_sender, data):
                     self.vp_rx_packets.append(bytes(data))
-                    self._log(f"RX F0080002: {bytes(data).hex(' ')}")
 
                 def on_ae_rx(_sender, data):
-                    self.ae_rx_chunks.append(bytes(data))
-                    self._log(f"RX AE02: {bytes(data).hex(' ')}")
+                    chunk = bytes(data)
+                    self.ae_rx_chunks.append(chunk)
+                    if not self._rcsp_authed:
+                        self._auth_q.put_nowait(chunk)
+                        return
+                    self._stream_buf.extend(chunk)
+                    while len(self._stream_buf) >= 8:
+                        idx = self._stream_buf.find(b"\xFE\xDC\xBA")
+                        if idx == -1:
+                            if len(self._stream_buf) > 2:
+                                del self._stream_buf[:-2]
+                            break
+                        if idx > 0:
+                            del self._stream_buf[:idx]
+                        if len(self._stream_buf) < 8:
+                            break
+                        flags = self._stream_buf[3]
+                        op = self._stream_buf[4]
+                        plen = struct.unpack(">H", self._stream_buf[5:7])[0]
+                        total_len = 8 + plen
+                        if len(self._stream_buf) < total_len:
+                            break
+                        if self._stream_buf[total_len - 1] == 0xEF:
+                            pl = bytes(self._stream_buf[7:total_len - 1])
+                            self._frame_q.put_nowait((flags, op, pl))
+                            del self._stream_buf[:total_len]
+                        else:
+                            del self._stream_buf[:3]
 
                 if has_f008:
                     await client.start_notify(VEEPOO_RX_UUID, on_vp_rx)
-                if has_ae00:
-                    await client.start_notify(JL_RX_UUID, on_ae_rx)
+                await client.start_notify(JL_RX_UUID, on_ae_rx)
 
-                # Step 1: Veepoo 0xA1 Auth + 0x50 0x02 0x01 / 0x02 partition query
-                if has_f008:
-                    now = time.localtime()
-                    a1_cmd = bytearray(20)
-                    a1_cmd[0] = 0xA1
-                    a1_cmd[4], a1_cmd[5] = (now.tm_year >> 8) & 0xFF, now.tm_year & 0xFF
-                    a1_cmd[6], a1_cmd[7] = now.tm_mon, now.tm_mday
-                    a1_cmd[8], a1_cmd[9], a1_cmd[10] = now.tm_hour, now.tm_min, now.tm_sec
-                    a1_cmd[12] = 0x01
-                    a1_cmd[13] = 0xE0
-                    await client.write_gatt_char(VEEPOO_TX_UUID, bytes(a1_cmd), response=False)
-                    await asyncio.sleep(0.4)
-                    for ui_kind in (0x01, 0x02):
-                        q50 = bytes([0x50, 0x02, ui_kind] + [0] * 17)
-                        await client.write_gatt_char(VEEPOO_TX_UUID, q50, response=False)
-                        await asyncio.sleep(0.35)
+                # Step 1: Perform full pure-Python JieLi RcspAuth
+                if not await self._perform_rcsp_auth(client):
+                    return {"ok": False, "transport": "pc_rcsp", "stage": "RCSP_AUTH", "error": "JieLi RcspAuth handshake timed out", "trace": self.trace}
 
-                # Step 2: JieLi RCSP probes on AE01/AE02
-                rcsp_auth_required = False
-                if has_ae00:
-                    # CMD_GET_TARGET_FEATURE_MAP (0x02) & CMD_GET_EXTERNAL_FLASH_MSG (0xD6)
-                    for label, pkt in [
-                        ("RCSP_CMD_TARGET_FEATURE (0x02)", pack_rcsp_packet(0x02, b"\xff\xff\xff\xff", sn=1)),
-                        ("RCSP_CMD_EXT_FLASH_MSG (0xD6)", pack_rcsp_packet(0xD6, b"", sn=2)),
-                        ("RCSP_CMD_CUR_WATCH (0x1A op=3 flag=0)", pack_rcsp_packet(0x1A, b"\x03\x00", sn=3)),
-                    ]:
-                        self._log(f"TX AE01 {label}: {pkt.hex(' ')}")
-                        await client.write_gatt_char(JL_TX_UUID, pkt, response=False)
-                        await asyncio.sleep(0.6)
-
-                    if not self.ae_rx_chunks:
-                        rcsp_auth_required = True
-                        self._log("DIAGNOSIS: 0000AE02 returned 0 bytes to unauthenticated RCSP frames — 5010 enforces JieLi libjl_auth.so RcspAuth challenge/response before RCSP/FatFS commands!")
-
-                # Step 3: If custom layout requested, test Veepoo 0x50 0x03 0x02 widget layout
-                if mode == "upload_custom" and has_f008 and widget_cfg:
-                    layout_pkt = build_veepoo_custom_ui_cmd(
-                        time_pos=widget_cfg.get("time_pos", 1),
-                        up_widget=widget_cfg.get("up_widget", 5),
-                        down_widget=widget_cfg.get("down_widget", 3),
-                        color_rgb888=widget_cfg.get("color_rgb888", 0x38BDF8),
-                    )
-                    self._log(f"TX F0080003 Veepoo Custom UI Layout (0x50 0x03 0x02): {layout_pkt.hex(' ')}")
-                    await client.write_gatt_char(VEEPOO_TX_UUID, layout_pkt, response=False)
-                    await asyncio.sleep(0.5)
-
-                parsed_frames = parse_rcsp_frames(b"".join(self.ae_rx_chunks))
-                return {
-                    "ok": len(self.ae_rx_chunks) > 0,
-                    "transport": "pc_rcsp",
-                    "device": f"{chosen.name} ({chosen.address})",
-                    "has_ae00": has_ae00,
-                    "has_f008": has_f008,
-                    "vp_rx_count": len(self.vp_rx_packets),
-                    "ae_rx_count": len(self.ae_rx_chunks),
-                    "parsed_rcsp_frames": parsed_frames,
-                    "rcsp_auth_required": rcsp_auth_required,
-                    "recommendation": (
-                        "5010 enforces proprietary JieLi libjl_auth.so + libjl_fatfs.so auth/FatFS on AE00. PC-side BFM Server RCSP authentication implementation required for direct flashing."
-                        if rcsp_auth_required else
-                        "AE02 RCSP channel responded! Ready for PC FatFS streaming."
-                    ),
-                    "trace": self.trace,
+                # Step 2: Query External Flash Geometry (0xD6) & Scan Dial Slots (0x1A)
+                st_d6, d6 = await self._rcsp_cmd(client, 0xD6)
+                if st_d6 != 0 or len(d6) < 18:
+                    return {"ok": False, "transport": "pc_rcsp", "stage": "EXT_FLASH_MSG", "error": f"0xD6 failed st={st_d6}", "trace": self.trace}
+                flash_sz, fat_sz, fs_sys, sys_st, watch_ver, blk_sz, clus, mv_len = struct.unpack(">IIBBHHHH", d6[:18])
+                match_vers = d6[18:18 + mv_len].decode("utf-8", errors="replace")
+                rest = d6[18 + mv_len:]
+                recv_mtu, scr_w, scr_h = struct.unpack(">HHH", rest[:6]) if len(rest) >= 6 else (256, BIG_W, BIG_H)
+                if scr_w <= 0 or scr_h <= 0:
+                    scr_w, scr_h = BIG_W, BIG_H
+                flash_info = {
+                    "flashSize": flash_sz, "system": fs_sys, "sysStatus": sys_st,
+                    "blockSize": blk_sz, "cluster": clus, "matchVersions": match_vers,
+                    "receiveMtu": recv_mtu, "screen": f"{scr_w}x{scr_h}",
                 }
+                self._log(f"0xD6 Geometry: {json.dumps(flash_info)}")
+                if fs_sys != 1:
+                    return {
+                        "ok": False, "transport": "pc_rcsp", "stage": "FATFS_RAW_REQUIRED",
+                        "flash_msg": flash_info,
+                        "error": f"Watch reports system={fs_sys} (raw FatFsWrite required rather than RcspWatch system=1)",
+                        "trace": self.trace,
+                    }
+
+                _, cur_pl = await self._rcsp_cmd(client, 0x1A, b"\x03\x00")
+                cur_watch = cur_pl[1:].decode("utf-8", errors="replace").strip("\x00 ") if len(cur_pl) > 1 else ""
+                pic_dial_path = None
+                service_dial_path = None
+                slot_paths = [f"/WATCH{i:03d}" for i in range(8)]
+                if cur_watch and cur_watch not in slot_paths:
+                    slot_paths.append(cur_watch)
+                occupied_slots = set()
+                for sp in slot_paths:
+                    try:
+                        st_v, vpl = await self._rcsp_cmd(client, 0x1A, b"\x03\x03" + sp.encode("ascii"), timeout=1.5)
+                        if st_v == 0 and len(vpl) >= 2 and vpl[0] == 0:
+                            uuid_txt = vpl[1:].decode("utf-8", errors="replace").strip("\x00 ")
+                            occupied_slots.add(sp)
+                            self._log(f"  Slot {sp}: {uuid_txt}")
+                            if "11111111-1111-1111-1111-111111111111" in uuid_txt:
+                                pic_dial_path = sp
+                            elif "22222222-2222-2222-2222-222222222222" in uuid_txt:
+                                service_dial_path = sp
+                    except TimeoutError:
+                        continue
+
+                if mode == "probe":
+                    return {
+                        "ok": True, "stage": "PROBE", "transport": "pc_rcsp",
+                        "device": f"{chosen.name} ({chosen.address})",
+                        "flash_msg": flash_info, "cur_watch": cur_watch,
+                        "pic_dial_path": pic_dial_path, "service_dial_path": service_dial_path,
+                        "trace": self.trace,
+                    }
+
+                if mode == "upload_custom":
+                    manifest = _load_manifest()
+                    entry = next((m for m in manifest if m.get("id") == dial_name), None)
+                    src_big = big_png_path or (os.path.join(CUSTOM_DIR, entry["big_file"]) if entry else os.path.join(CUSTOM_DIR, f"{dial_name}_bgp_w001.png"))
+                    if not os.path.exists(src_big):
+                        return {"ok": False, "transport": "pc_rcsp", "stage": "FILE", "error": f"Custom dial image not found: {src_big}", "trace": self.trace}
+                    sw, sh, srgba = decode_png_rgba(open(src_big, "rb").read())
+                    big_rgba = resize_rgba(sw, sh, srgba, scr_w, scr_h)
+                    tw, th = (THUMB_W, THUMB_H) if (scr_w, scr_h) == (BIG_W, BIG_H) else (max(64, int(scr_w * 0.70) & ~1), max(64, int(scr_h * 0.70) & ~1))
+                    small_rgba = resize_rgba(scr_w, scr_h, big_rgba, tw, th)
+
+                    res_small = encode_br28_bmp_to_res(small_rgba, tw, th)
+                    res_big = encode_br28_bmp_to_res(big_rgba, scr_w, scr_h)
+                    self._log(f"Encoded br28_bmp_to_res: BGP_W000({tw}x{th})={len(res_small)} B, BGP_W001({scr_w}x{scr_h})={len(res_big)} B")
+
+                    if pic_dial_path:
+                        await self._rcsp_cmd(client, 0x1A, b"\x03\x01" + pic_dial_path.encode("ascii"))
+                        self._log(f"Switched active face to photo slot {pic_dial_path}")
+
+                    await self._rcsp_transfer_file(client, "BGP_W000", res_small)
+                    st_e0, _ = await self._rcsp_cmd(client, 0x1A, b"\x03\x04/BGP_W000")
+                    self._log(f"Enable /BGP_W000 status={st_e0}")
+
+                    await self._rcsp_transfer_file(client, "BGP_W001", res_big)
+                    await asyncio.sleep(0.15)
+                    st_e1, _ = await self._rcsp_cmd(client, 0x1A, b"\x03\x04/BGP_W001")
+                    self._log(f"Enable /BGP_W001 status={st_e1}")
+
+                    if has_f008 and widget_cfg:
+                        layout_pkt = build_veepoo_custom_ui_cmd(
+                            time_pos=widget_cfg.get("time_pos", 1),
+                            up_widget=widget_cfg.get("up_widget", 5),
+                            down_widget=widget_cfg.get("down_widget", 3),
+                            color_rgb888=widget_cfg.get("color_rgb888", 0x38BDF8),
+                        )
+                        await client.write_gatt_char(VEEPOO_TX_UUID, layout_pkt, response=False)
+
+                    return {
+                        "ok": True, "stage": "FLASHED", "transport": "pc_rcsp",
+                        "device": f"{chosen.name} ({chosen.address})",
+                        "dial_id": dial_name, "pic_dial_path": pic_dial_path,
+                        "screen": f"{scr_w}x{scr_h}", "bgp_w000_bytes": len(res_small), "bgp_w001_bytes": len(res_big),
+                        "trace": self.trace,
+                    }
+
+                if mode == "upload_cloud":
+                    watch_path = os.path.join(CLOUD_DIR, f"{dial_name}.watch")
+                    if not os.path.exists(watch_path):
+                        watch_path = ensure_cloud_dial_downloaded(dial_name)
+                    watch_bytes = open(watch_path, "rb").read()
+                    if service_dial_path:
+                        remote_name = os.path.basename(service_dial_path).upper()
+                    else:
+                        free_idx = next((i for i in range(6, 100) if f"/WATCH{i:03d}" not in occupied_slots), 9)
+                        remote_name = f"WATCH{free_idx:03d}"
+                    await self._rcsp_transfer_file(client, remote_name, watch_bytes)
+                    await asyncio.sleep(0.2)
+                    st_act, _ = await self._rcsp_cmd(client, 0x1A, b"\x03\x01/" + remote_name.encode("ascii"))
+                    self._log(f"Activated /{remote_name} status={st_act}")
+                    return {
+                        "ok": True, "stage": "FLASHED", "transport": "pc_rcsp",
+                        "device": f"{chosen.name} ({chosen.address})",
+                        "dial_id": dial_name, "remote_path": f"/{remote_name}", "bytes": len(watch_bytes),
+                        "trace": self.trace,
+                    }
+
+                return {"ok": False, "transport": "pc_rcsp", "error": f"Unknown mode={mode}", "trace": self.trace}
         except Exception as e:
-            self._log(f"BLE Error: {e}")
+            self._log(f"BLE Upload Error: {e}")
             return {"ok": False, "transport": "pc_rcsp", "error": str(e), "trace": self.trace}

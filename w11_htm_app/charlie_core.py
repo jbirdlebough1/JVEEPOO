@@ -740,7 +740,7 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
             conn.execute("""
                 INSERT INTO dial_upload_tasks (transport, dial_kind, dial_id, watch_mac, status, result_json, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, ("pc_rcsp", dial_kind, dial_id, watch_mac, "OK" if res.get("ok") else "AUTH_GATED", json.dumps(res), now_iso, now_iso))
+            """, ("pc_rcsp", dial_kind, dial_id, watch_mac, "FLASHED" if res.get("ok") else "FAILED", json.dumps(res), now_iso, now_iso))
             conn.commit()
             conn.close()
         handler.send_json_response(res)

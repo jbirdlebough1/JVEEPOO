@@ -119,11 +119,21 @@ def check_3_workstream1_dials_and_apk():
     # Clean up test custom dial
     http_json(f"{BASE_URL}/api/dials/custom/delete", method="POST", body={"id": did})
 
-    # BFM Server RCSP frame pack/parse verification
+    # BFM Server RCSP frame, CRC16, RcspAuth SAFER+ E1 & br28_bmp_to_res verification
     frame = jde.pack_rcsp_packet(0x03, b"\xff\xff\xff\xff\x01", sn=1)
     assert frame.startswith(b"\xfe\xdc\xba") and frame.endswith(b"\xef")
     parsed_frames = jde.parse_rcsp_frames(frame)
     assert len(parsed_frames) == 1 and parsed_frames[0]["opcode"] == "0x03"
+
+    assert jde.jl_crc16(b"123456789") == 0x31C3, f"jl_crc16 mismatch: 0x{jde.jl_crc16(b'123456789'):04X}"
+    auth_out = jde.jl_rcsp_encrypt_auth(b"\x00" + bytes.fromhex("6b2e33e5c2d2c6e5df0f9520b69411ae"))
+    assert auth_out == b"\x01" + bytes.fromhex("f336ae1443ca1e3e91fca83c42e704fd"), f"RcspAuth E1 mismatch: {auth_out.hex()}"
+    res_blob = jde.encode_br28_bmp_to_res(bytes([255, 0, 0, 255] * 16), 4, 4)
+    assert res_blob.startswith(b"RU30") and len(res_blob) > 0x450
+    import struct as _st
+    h_crc, d_crc = _st.unpack_from("<HH", res_blob, 0x3C)
+    assert d_crc == jde.jl_crc16(res_blob[0x450:]), "br28_bmp_to_res data_crc mismatch"
+    assert h_crc == jde.jl_crc16(res_blob[0x3E:0x50]), "br28_bmp_to_res head_crc mismatch"
 
     # Verify zero Watch BLE / Path 1B remnants in cell.html & index.html
     cell_txt = (CHARLIE_DIR / "w11_htm_app" / "cell.html").read_text(encoding="utf-8")
