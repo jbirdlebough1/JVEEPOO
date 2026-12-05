@@ -797,8 +797,28 @@ def run_gate():
         log_fail(f"parseLocalDateAndHour('Z') failed local conversion: {_ts_out}")
     log_pass("Check 28 PASSED: Zero UTC localStorage writers, SQLite single-source-of-truth & local timestamp parsing verified.")
 
+    # Check 29: Remote Cell Staging, SW /api/ Bypass, PNA CORS & Homecoming Auto-Docking (beta.00.01.0093)
+    print("\n--- [CHECK 29/29] Remote Cell Staging, SW /api/ Bypass, PNA CORS & Auto-Docking ---")
+    _sw_root_t = open(os.path.join(BASE_DIR, "sw.js"), encoding="utf-8", errors="ignore").read()
+    _sw_app_t = open(os.path.join(BASE_DIR, "w11_htm_app", "sw.js"), encoding="utf-8", errors="ignore").read()
+    if _sw_root_t != _sw_app_t or "bfm-cell-v2.1" not in _sw_app_t or "if (reqUrl.includes('/api/')) return;" not in _sw_app_t:
+        log_fail("Service worker sw.js missing bfm-cell-v2.1 or /api/ bypass!")
+    if "Access-Control-Allow-Private-Network" not in server_code:
+        log_fail("server.py missing Access-Control-Allow-Private-Network CORS header!")
+    _dock_m = re.search(r'elif self\.path == "/api/shuttle/dock":[\s\S]*?(?=elif self\.path == "/api/legal/accept":)', server_code)
+    if not _dock_m or "DIET_MEAL" not in _dock_m.group(0) or "analyze_meal_with_gemini_backend" not in _dock_m.group(0):
+        log_fail("server.py /api/shuttle/dock missing unanalyzed meal evaluation or DIET_MEAL vital_records insert!")
+    _sync_m = re.search(r"async function syncAllStagedMeals\(\)[\s\S]{0,6500}", _cell_html_txt)
+    if not _sync_m or "AbortController" not in _sync_m.group(0) or "DOCK_SUCCESS" not in _sync_m.group(0):
+        log_fail("cell.html syncAllStagedMeals missing AbortController timeout or DOCK_SUCCESS check!")
+    if "if (!saveStagedQueue(queue))" not in _cell_html_txt or "window.addEventListener('online'" not in _cell_html_txt:
+        log_fail("cell.html missing quota-safe saveStagedQueue return check or online reconnect listener!")
+    if "onResume()" not in _main_java_txt or "checkHostConnection" not in _main_java_txt:
+        log_fail("MainActivity.java missing onResume() checkHostConnection() trigger!")
+    log_pass("Check 29 PASSED: SW /api/ bypass, PNA CORS, grounded /api/shuttle/dock, quota-safe cell staging & APK onResume verified.")
+
     print("\n=================================================================")
-    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (28/28)    ")
+    print("      STATUS: 100% SIX SIGMA PRE-BUILD AUDIT VERIFIED (29/29)    ")
     print("=================================================================")
 
 if __name__ == "__main__":

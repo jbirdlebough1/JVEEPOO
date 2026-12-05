@@ -484,6 +484,8 @@
       <!-- Populated with staged meals -->
     </div>
 
+    <div id="lblStagedSyncStatus" style="display: none; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; border-radius: 6px; padding: 6px 8px; font-size: 0.74rem; font-weight: 700; margin-bottom: 8px;"></div>
+
     <button id="btnSyncAllStaged" class="btn btn-submit" style="margin-bottom: 0;" onclick="syncAllStagedMeals()">
       <span>⚡ SYNC ALL STAGED MEALS TO PC</span>
     </button>
@@ -2173,11 +2175,29 @@
     function saveStagedQueue(queue) {
       try {
         localStorage.setItem('staged_meals_queue', JSON.stringify(queue));
+        renderStagedQueue();
+        return true;
       } catch (e) {
-        console.warn('[MIL-SPEC HANDLED FAULT] saveStagedQueue failed:', e);
-        alert('Phone local storage is full. Please remove old queued items or connect to Home Wi-Fi to transfer.');
+        console.warn('[MIL-SPEC HANDLED FAULT] saveStagedQueue full quota, retrying compact form:', e);
+        try {
+          const noAudio = queue.map(it => ({ ...it, audio_memo: '' }));
+          localStorage.setItem('staged_meals_queue', JSON.stringify(noAudio));
+          renderStagedQueue();
+          return true;
+        } catch (e2) {
+          console.warn('[MIL-SPEC HANDLED FAULT] saveStagedQueue compact audio retry failed, stripping photos:', e2);
+          try {
+            const compact = queue.map(it => ({ ...it, audio_memo: '', photos: [] }));
+            localStorage.setItem('staged_meals_queue', JSON.stringify(compact));
+            renderStagedQueue();
+            return true;
+          } catch (e3) {
+            console.warn('[MIL-SPEC HANDLED FAULT] saveStagedQueue failed permanently:', e3);
+            alert('Phone local storage is full. Please remove old queued items or connect to Home Wi-Fi to transfer.');
+            return false;
+          }
+        }
       }
-      renderStagedQueue();
     }
 
     function stageMealForSync() {
@@ -2201,6 +2221,7 @@
         meal_name: text || currentAnalysis.meal_name,
         timestamp: _localSqlTimestampJS(nowDt),
         display_time: nowDt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        fluid_oz: (currentAnalysis && currentAnalysis.fluid_oz) ? currentAnalysis.fluid_oz : 8.0,
         photo_count: uploadedPhotos.length,
         photos: [...uploadedPhotos],
         audio_memo: recordedAudioBase64,
@@ -2209,9 +2230,11 @@
 
       const queue = getStagedQueue();
       queue.push(stagedItem);
-      saveStagedQueue(queue);
+      if (!saveStagedQueue(queue)) {
+        return;
+      }
 
-      // Reset form for next meal/snack
+      // Reset form for next meal/snack only after verified localStorage persistence
       uploadedPhotos = [];
       recordedAudioBase64 = "";
       const memoBox = document.getElementById('audioMemoPlayerBox');
@@ -2223,7 +2246,7 @@
 
       // Auto-advance meal type based on time
       initMobileDeviceIdentity();
-    initMealTypeByTime();
+      initMealTypeByTime();
 
       const succ = document.getElementById('lblSubmitSuccess');
       succ.style.display = 'block';
@@ -2291,72 +2314,90 @@
       _isSyncingStagedMeals = true;
 
       const btn = document.getElementById('btnSyncAllStaged');
+      const statusBox = document.getElementById('lblStagedSyncStatus');
+      if (statusBox) {
+        statusBox.style.display = 'none';
+        statusBox.textContent = '';
+      }
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = "<span>🚀 DOCKING WITH BFM SYSTEM...</span>";
       }
 
       const { esn, cellId } = initMobileDeviceIdentity();
+      let dockErrMsg = '';
 
-      // Attempt atomic bulk docking to /api/shuttle/dock
       try {
-        const batchRecords = queue.map(item => ({
-          intake_timestamp: _normalizeStagedTimestampJS(item.timestamp),
-          meal_name: `[${item.meal_type}] ${item.meal_name}`,
-          calories: item.analysis ? item.analysis.calories : item.calories,
-          net_carbs: item.analysis ? item.analysis.net_carbs : item.net_carbs,
-          total_carbs: item.analysis ? item.analysis.total_carbs : item.total_carbs,
-          fiber: item.analysis ? item.analysis.fiber : item.fiber,
-          protein: item.analysis ? item.analysis.protein : item.protein,
-          fat: item.analysis ? item.analysis.fat : item.fat,
-          glycemic_impact_score: item.analysis ? item.analysis.glycemic_load : item.glycemic_load,
-          vendor_matched: item.analysis ? item.analysis.vendor_matched : '',
-          gemini_notes: item.analysis ? item.analysis.gemini_notes : '',
-          photo_base64: item.photos && item.photos.length > 0 ? item.photos[0] : "",
-          audio_transcript: item.audio_memo || ""
-        }));
+        // Attempt atomic bulk docking to /api/shuttle/dock with bounded timeout
+        try {
+          const batchRecords = queue.map(item => ({
+            intake_timestamp: _normalizeStagedTimestampJS(item.timestamp),
+            meal_name: `[${item.meal_type}] ${item.meal_name}`,
+            fluid_oz: item.fluid_oz || (item.analysis && item.analysis.fluid_oz) || 8.0,
+            calories: item.analysis ? item.analysis.calories : item.calories,
+            net_carbs: item.analysis ? item.analysis.net_carbs : item.net_carbs,
+            total_carbs: item.analysis ? item.analysis.total_carbs : item.total_carbs,
+            fiber: item.analysis ? item.analysis.fiber : item.fiber,
+            protein: item.analysis ? item.analysis.protein : item.protein,
+            fat: item.analysis ? item.analysis.fat : item.fat,
+            glycemic_impact_score: item.analysis ? item.analysis.glycemic_load : item.glycemic_load,
+            vendor_matched: item.analysis ? item.analysis.vendor_matched : '',
+            gemini_notes: item.analysis ? item.analysis.gemini_notes : '',
+            photo_base64: item.photos && item.photos.length > 0 ? item.photos[0] : "",
+            audio_transcript: item.audio_memo || ""
+          }));
 
-        const dockPayload = {
-          cell_id: cellId,
-          phone_esn: esn,
-          batch_records: batchRecords
-        };
+          const dockPayload = {
+            cell_id: cellId,
+            phone_esn: esn,
+            batch_records: batchRecords
+          };
 
-        const resp = await fetch('/api/shuttle/dock', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(dockPayload)
-        });
+          const dockCtrl = new AbortController();
+          const dockTid = setTimeout(() => dockCtrl.abort(), 15000);
+          let resp;
+          try {
+            resp = await fetch('/api/shuttle/dock', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(dockPayload),
+              signal: dockCtrl.signal
+            });
+          } finally {
+            clearTimeout(dockTid);
+          }
 
-        if (resp.ok) {
+          if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status}`);
+          }
           const dres = await resp.json();
-          saveStagedQueue([]); // Clear queue
+          if (!dres || dres.status !== 'DOCK_SUCCESS') {
+            throw new Error((dres && dres.error) || 'Dock endpoint did not confirm DOCK_SUCCESS');
+          }
+          saveStagedQueue([]);
           const succ = document.getElementById('lblSubmitSuccess');
           if (succ) {
             succ.style.display = 'block';
-            succ.innerHTML = `🎉 <strong>HOMECOMING DOCK SUCCESS:</strong> ${dres.docked_records} field meals synchronized with BFM System!`;
-          }
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = "<span>⚡ SYNC ALL STAGED MEALS TO PC</span>";
+            succ.innerHTML = `🎉 <strong>HOMECOMING DOCK SUCCESS:</strong> ${dres.docked_records} field meal(s) synchronized with BFM System!`;
           }
           renderStagedQueue();
-          _isSyncingStagedMeals = false;
           return;
+        } catch (dockErr) {
+          dockErrMsg = (dockErr && dockErr.message) ? dockErr.message : String(dockErr);
+          console.warn("[MIL-SPEC HANDLED FAULT] Direct dock endpoint failed, attempting 1-by-1 fallback:", dockErr);
         }
-      } catch (dockErr) {
-        console.warn("Direct dock endpoint returned error, attempting fallback route...", dockErr);
-      }
 
-      // Fallback: 1-by-1 upload if dock API fails
-      let uploadedCount = 0;
-      try {
+        // Fallback: 1-by-1 upload if dock API fails, retaining any unsynced items cleanly
+        let uploadedCount = 0;
+        const remaining = [];
         for (const item of queue) {
           try {
             const a = item.analysis || {};
             const payload = {
               meal_name: `[${item.meal_type}] ${item.meal_name}`,
               description: item.meal_name,
+              timestamp: _normalizeStagedTimestampJS(item.timestamp),
+              fluid_oz: item.fluid_oz || (a && a.fluid_oz) || 8.0,
               source: "SHUTTLE_FALLBACK_SYNC",
               photo_data: item.photos && item.photos.length > 0 ? item.photos[0] : "",
               photo_count: item.photo_count || 0,
@@ -2372,33 +2413,51 @@
               meets_goal: a.meets_goal !== undefined ? a.meets_goal : item.meets_goal
             };
 
-            const resp = await fetch('/api/meal/upload', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-            if (resp.ok) uploadedCount++;
+            const itemCtrl = new AbortController();
+            const itemTid = setTimeout(() => itemCtrl.abort(), 12000);
+            let resp;
+            try {
+              resp = await fetch('/api/meal/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: itemCtrl.signal
+              });
+            } finally {
+              clearTimeout(itemTid);
+            }
+            if (resp.ok) {
+              uploadedCount++;
+            } else {
+              dockErrMsg = `HTTP ${resp.status}`;
+              remaining.push(item);
+            }
           } catch (e) {
-            console.warn("Failed uploading item", item, e);
+            dockErrMsg = (e && e.message) ? e.message : String(e);
+            console.warn("[MIL-SPEC HANDLED FAULT] Failed uploading staged item:", e);
+            remaining.push(item);
           }
         }
 
-        if (uploadedCount > 0) {
-          saveStagedQueue([]);
+        saveStagedQueue(remaining);
+        if (uploadedCount > 0 && remaining.length === 0) {
           const succ = document.getElementById('lblSubmitSuccess');
           if (succ) {
             succ.style.display = 'block';
             succ.innerHTML = `🎉 <strong>ALL ${uploadedCount} MEALS SYNCHRONIZED TO BFM!</strong> Telemetry &amp; diet journal updated.`;
           }
-        }
-
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = "<span>⚡ SYNC ALL STAGED MEALS TO PC</span>";
+        } else if (remaining.length > 0 && statusBox) {
+          const targetHost = (typeof getBfmApiBase === 'function' && getBfmApiBase()) || window.location.origin;
+          statusBox.style.display = 'block';
+          statusBox.textContent = `⚠️ Sync deferred (${remaining.length} remaining): ${dockErrMsg || 'Host unreachable'} -> ${targetHost}`;
         }
         renderStagedQueue();
       } finally {
         _isSyncingStagedMeals = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = "<span>⚡ SYNC ALL STAGED MEALS TO PC</span>";
+        }
       }
     }
 
@@ -2501,25 +2560,24 @@
           pill.className = "wifi-pill";
           text.textContent = "CONNECTED TO BFM SERVER";
 
-          await ensureCellRegisteredWithServer();
-          await syncGeminiKeyWithServer();
-          renderGeminiKeyButton();
+          // Immediately upload locally queued field meals, feelings, and med adherence before secondary registration calls
+          const queue = getStagedQueue();
+          if (queue.length > 0) {
+            console.log(`Auto-uploading ${queue.length} staged meals now that PC is reachable...`);
+            syncAllStagedMeals().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] auto syncAllStagedMeals failed:', err));
+          }
+          const feelingQueue = getStagedFeelings();
+          if (feelingQueue.length > 0) {
+            syncStagedFeelingsWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] auto syncStagedFeelings failed:', err));
+          }
+          syncDailyMedWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] auto syncDailyMed failed:', err));
+
+          ensureCellRegisteredWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] ensureCellRegisteredWithServer failed:', err));
+          syncGeminiKeyWithServer().then(() => renderGeminiKeyButton()).catch(err => console.warn('[MIL-SPEC HANDLED FAULT] syncGeminiKeyWithServer failed:', err));
           if (!localStorage.getItem('bfm_auto_setup_announced')) {
             localStorage.setItem('bfm_auto_setup_announced', '1');
             showAutoSetupToast('✅ BFM Remote Ready — Connected to Home Server & Live Nutrition Active. Ready to enter meal!');
           }
-
-          // Auto-upload any locally queued field meals, feelings, and med adherence
-          const queue = getStagedQueue();
-          if (queue.length > 0) {
-            console.log(`Auto-uploading ${queue.length} staged meals now that PC is reachable...`);
-            syncAllStagedMeals();
-          }
-          const feelingQueue = getStagedFeelings();
-          if (feelingQueue.length > 0) {
-            syncStagedFeelingsWithServer();
-          }
-          syncDailyMedWithServer();
         } else {
           throw new Error("HTTP " + resp.status);
         }
@@ -2756,9 +2814,18 @@
     initMobileDeviceIdentity();
     initMealTypeByTime();
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) refreshMealTypeIfStale();
+      if (!document.hidden) {
+        refreshMealTypeIfStale();
+        checkHostConnection();
+      }
     });
-    window.addEventListener('focus', refreshMealTypeIfStale);
+    window.addEventListener('focus', () => {
+      refreshMealTypeIfStale();
+      checkHostConnection();
+    });
+    window.addEventListener('online', () => {
+      checkHostConnection();
+    });
     renderStagedQueue();
     renderStagedFeelingsBadge();
     renderDailyMedButton();

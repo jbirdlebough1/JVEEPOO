@@ -1792,7 +1792,7 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0092</div>
+          <div class="lcars-stardate" id="stardateClock">BUILD beta.00.01.0093</div>
         </div>
         
       </div>
@@ -9283,7 +9283,7 @@
       const year = now.getFullYear();
       const startOfYear = new Date(year, 0, 1);
       const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0092";
+      document.getElementById("stardateClock").textContent = "BUILD beta.00.01.0093";
     }
     setInterval(updateClock, 1000);
     updateClock();

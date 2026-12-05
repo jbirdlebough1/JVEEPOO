@@ -671,7 +671,7 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.90"
+APK_VERSION = "0.1.93"
 
 
 def _is_private_lan_ip(ip_str):
@@ -1192,7 +1192,7 @@ def _search_openfoodfacts_component(query_text):
     ]
     for url in endpoints:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.91"})
+            req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.93"})
             with urllib.request.urlopen(req, timeout=7) as r:
                 data = json.loads(r.read().decode("utf-8", errors="ignore"))
             products = data.get("hits") or data.get("products") or []
@@ -1209,7 +1209,7 @@ def _search_openfoodfacts_component(query_text):
                     continue
                 try:
                     pu = f"https://world.openfoodfacts.org/api/v2/product/{urllib.parse.quote(str(code))}.json?fields=product_name,serving_size,serving_quantity,nutriments"
-                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.91"})
+                    preq = urllib.request.Request(pu, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.93"})
                     with urllib.request.urlopen(preq, timeout=6) as pr:
                         pd = json.loads(pr.read().decode("utf-8", errors="ignore"))
                     res = _extract_off_nutriments_py(pd.get("product"), pname_hint or query_text, query_text=query_text)
@@ -1260,7 +1260,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         if not found_row and time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
             try:
                 url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=6&query=" + urllib.parse.quote(comp)
-                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.91"})
+                req = urllib.request.Request(url, headers={"User-Agent": "BFM-BiometricFunctionMonitor/0.1.93"})
                 with urllib.request.urlopen(req, timeout=6) as r:
                     data = json.loads(r.read().decode("utf-8", errors="ignore"))
                 raw_foods = data.get("foods") or []
@@ -7824,6 +7824,53 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 batch_records = payload.get("batch_records", [])
                 now_iso = datetime.datetime.utcnow().isoformat() + "Z"
 
+                def _dock_float(val, default=0.0):
+                    if val is None or val == "":
+                        return default
+                    try:
+                        return float(val)
+                    except Exception as e:
+                        print(f"[MIL-SPEC HANDLED FAULT] Shuttle dock float parse fallback ({val!r}): {e}")
+                        return default
+
+                # Pre-analyze unanalyzed staged field meals BEFORE acquiring db_lock
+                pre_analyzed = {}
+                for idx_i, raw_item in enumerate(batch_records):
+                    try:
+                        if not isinstance(raw_item, dict):
+                            continue
+                        if raw_item.get("metric") == "FEELING" or "pain_score" in raw_item or "mood_score" in raw_item or "raw_text" in raw_item:
+                            continue
+                        m_name_pre = str(raw_item.get("meal_name") or "Mobile Intake")
+                        if "simulated cell foodoor" in m_name_pre.lower():
+                            continue
+                        c_pre = int(round(_dock_float(raw_item.get("calories"), 0.0)))
+                        nc_pre = _dock_float(raw_item.get("net_carbs"), 0.0)
+                        notes_pre = str(raw_item.get("gemini_notes") or raw_item.get("audio_transcript") or "")
+                        vm_pre = str(raw_item.get("vendor_matched") or "")
+                        is_unstaged_zero = (
+                            c_pre == 0 and nc_pre == 0.0 and (
+                                "awaiting live gemini" in notes_pre.lower()
+                                or "staged in field mode" in notes_pre.lower()
+                                or "submitted without pre-check" in notes_pre.lower()
+                                or not vm_pre
+                            )
+                        )
+                        low_nm = m_name_pre.lower()
+                        is_zero_drink = any(d in low_nm for d in ("water", "diet", "sugar free", "zero sugar", "tea", "coffee", "infusion")) and not any(
+                            s in low_nm for s in ("chicken", "beef", "oat", "bagel", "bread", "sandwich", "pizza", "eggs", "banana", "berries")
+                        )
+                        if is_unstaged_zero and not is_zero_drink:
+                            analyzed = analyze_meal_with_gemini_backend(
+                                m_name_pre,
+                                "",
+                                str(raw_item.get("photo_base64") or raw_item.get("photo_data") or ""),
+                            )
+                            if isinstance(analyzed, dict) and (int(round(_dock_float(analyzed.get("calories"), 0.0))) > 0 or _dock_float(analyzed.get("net_carbs"), 0.0) > 0.0):
+                                pre_analyzed[idx_i] = analyzed
+                    except Exception as pre_err:
+                        print(f"[MIL-SPEC HANDLED FAULT] Shuttle dock pre-analysis skipped (idx={idx_i}): {pre_err}")
+
                 docked_count = 0
                 with db_lock:
                     conn = sqlite3.connect(DB_PATH)
@@ -7832,75 +7879,103 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                     urow = cur.fetchone()
                     cell_uid = urow[0] if urow else "USR-9482-01"
 
-                    for item in batch_records:
-                        if item.get("metric") == "FEELING" or "pain_score" in item or "mood_score" in item or "raw_text" in item:
-                            f_time = item.get("timestamp") or now_iso
-                            f_raw = item.get("raw_text") or item.get("description") or "Field feeling recorded"
-                            f_top = item.get("topic") or "General"
-                            f_pain = float(item.get("pain_score", 0))
-                            f_mood = float(item.get("mood_score", 5))
-                            f_notes = item.get("notes") or "Docked from Mobile Field Queue"
+                    for idx_i, item in enumerate(batch_records):
+                        try:
+                            if not isinstance(item, dict):
+                                continue
+                            if item.get("metric") == "FEELING" or "pain_score" in item or "mood_score" in item or "raw_text" in item:
+                                f_time = item.get("timestamp") or now_iso
+                                f_raw = item.get("raw_text") or item.get("description") or "Field feeling recorded"
+                                f_top = item.get("topic") or "General"
+                                f_pain = _dock_float(item.get("pain_score"), 0.0)
+                                f_mood = _dock_float(item.get("mood_score"), 5.0)
+                                f_notes = item.get("notes") or "Docked from Mobile Field Queue"
+                                cur.execute("""
+                                    INSERT INTO feeling_entries (timestamp, source, raw_text, topic, pain_score, mood_score, notes)
+                                    VALUES (?, 'MOBILE_PHONE_CELL', ?, ?, ?, ?, ?)
+                                """, (f_time, f_raw, f_top, f_pain, f_mood, f_notes))
+                                docked_count += 1
+                                continue
+
+                            raw_m_time = item.get("intake_timestamp") or item.get("timestamp") or datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                            m_time_s = str(raw_m_time).strip()
+                            m_time = m_time_s
+                            m12 = re.match(r"^(\d{1,2}):(\d{2})\s*(AM|PM)$", m_time_s, re.I)
+                            m24 = re.match(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$", m_time_s)
+                            if m12:
+                                hh = int(m12.group(1))
+                                mm = int(m12.group(2))
+                                ap = m12.group(3).upper()
+                                if ap == "PM" and hh < 12:
+                                    hh += 12
+                                elif ap == "AM" and hh == 12:
+                                    hh = 0
+                                m_time = f"{datetime.date.today().isoformat()} {hh:02d}:{mm:02d}:00"
+                            elif m24:
+                                hh = int(m24.group(1))
+                                mm = int(m24.group(2))
+                                ss = int(m24.group(3) or 0)
+                                m_time = f"{datetime.date.today().isoformat()} {hh:02d}:{mm:02d}:{ss:02d}"
+                            elif m_time_s.endswith("Z") and "T" in m_time_s:
+                                try:
+                                    dt_utc = datetime.datetime.fromisoformat(m_time_s.replace("Z", "+00:00"))
+                                    m_time = dt_utc.astimezone().strftime("%Y-%m-%d %H:%M:%S")
+                                except Exception as e:
+                                    print(f"[MIL-SPEC HANDLED FAULT] Shuttle dock UTC timestamp parse fallback ({m_time_s}): {e}")
+                                    m_time = m_time_s.replace("T", " ").rstrip("Z")[:19]
+                            elif "T" in m_time_s and re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", m_time_s):
+                                m_time = m_time_s.replace("T", " ")[:19]
+
+                            m_name = str(item.get("meal_name") or "Mobile Intake")
+                            if "simulated cell foodoor" in m_name.lower():
+                                print("[MIL-SPEC ZERO-DATA GUARD] Rejected synthetic Simulated Cell Foodoor payload in /api/shuttle/dock.")
+                                continue
+                            cur.execute("SELECT id FROM meal_entries WHERE timestamp = ? AND meal_name = ? LIMIT 1", (m_time, m_name))
+                            if cur.fetchone():
+                                continue
+
+                            an = pre_analyzed.get(idx_i)
+                            if an:
+                                cals = int(round(_dock_float(an.get("calories"), 0.0)))
+                                nc = _dock_float(an.get("net_carbs"), 0.0)
+                                tc = _dock_float(an.get("total_carbs"), nc)
+                                fib = _dock_float(an.get("fiber"), 0.0)
+                                prot = _dock_float(an.get("protein"), 0.0)
+                                fat = _dock_float(an.get("fat"), 0.0)
+                                gl = an.get("glycemic_load") or "MODERATE"
+                                v_matched = str(an.get("vendor_matched") or "PHONE_SYNC (Grounded on Dock)")
+                                g_notes = str(an.get("gemini_notes") or item.get("gemini_notes") or "")
+                                m_goal = 1 if an.get("meets_goal", nc <= 45.0) else 0
+                                item_for_json = {**item, **an, "meal_name": m_name}
+                            else:
+                                cals = int(round(_dock_float(item.get("calories"), 0.0)))
+                                nc = _dock_float(item.get("net_carbs"), 0.0)
+                                tc = _dock_float(item.get("total_carbs"), nc)
+                                fib = _dock_float(item.get("fiber"), 0.0)
+                                prot = _dock_float(item.get("protein"), 0.0)
+                                fat = _dock_float(item.get("fat"), 0.0)
+                                gl = item.get("glycemic_impact_score") or item.get("glycemic_load") or "MODERATE"
+                                v_matched = str(item.get("vendor_matched") or "PHONE_SYNC")
+                                g_notes = str(item.get("gemini_notes") or item.get("audio_transcript") or "")
+                                m_goal = 1 if nc <= 45.0 else 0
+                                item_for_json = item
+
+                            fluid_oz_v = _dock_float(item.get("fluid_oz") if item.get("fluid_oz") is not None else item.get("fluidOz"), 8.0)
+                            raw_json_str = json.dumps(item_for_json)
+
                             cur.execute("""
-                                INSERT INTO feeling_entries (timestamp, source, raw_text, topic, pain_score, mood_score, notes)
-                                VALUES (?, 'MOBILE_PHONE_CELL', ?, ?, ?, ?, ?)
-                            """, (f_time, f_raw, f_top, f_pain, f_mood, f_notes))
+                                INSERT INTO meal_entries
+                                (timestamp, meal_name, source, calories, net_carbs, total_carbs, fiber, protein, fat, glycemic_load, vendor_matched, gemini_notes, meets_goal, raw_json, fluid_oz, user_uid)
+                                VALUES (?, ?, 'PHONE_SYNC', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """, (m_time, m_name, cals, nc, tc, fib, prot, fat, gl, v_matched, g_notes, m_goal, raw_json_str, fluid_oz_v, cell_uid))
+                            cur.execute("""
+                                INSERT INTO vital_records (timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex)
+                                VALUES (?, 'DIET_MEAL', ?, ?, 'g_net_carbs', 100, 'COMMITTED', 'PHONE_SYNC', ?)
+                            """, (m_time, nc, cals, m_name[:32]))
                             docked_count += 1
-                            continue
-
-                        raw_m_time = item.get("intake_timestamp") or item.get("timestamp") or datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                        m_time_s = str(raw_m_time).strip()
-                        m_time = m_time_s
-                        m12 = re.match(r"^(\d{1,2}):(\d{2})\s*(AM|PM)$", m_time_s, re.I)
-                        m24 = re.match(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$", m_time_s)
-                        if m12:
-                            hh = int(m12.group(1))
-                            mm = int(m12.group(2))
-                            ap = m12.group(3).upper()
-                            if ap == "PM" and hh < 12:
-                                hh += 12
-                            elif ap == "AM" and hh == 12:
-                                hh = 0
-                            m_time = f"{datetime.date.today().isoformat()} {hh:02d}:{mm:02d}:00"
-                        elif m24:
-                            hh = int(m24.group(1))
-                            mm = int(m24.group(2))
-                            ss = int(m24.group(3) or 0)
-                            m_time = f"{datetime.date.today().isoformat()} {hh:02d}:{mm:02d}:{ss:02d}"
-                        elif m_time_s.endswith("Z") and "T" in m_time_s:
-                            try:
-                                dt_utc = datetime.datetime.fromisoformat(m_time_s.replace("Z", "+00:00"))
-                                m_time = dt_utc.astimezone().strftime("%Y-%m-%d %H:%M:%S")
-                            except Exception as e:
-                                print(f"[MIL-SPEC HANDLED FAULT] Shuttle dock UTC timestamp parse fallback ({m_time_s}): {e}")
-                                m_time = m_time_s.replace("T", " ").rstrip("Z")[:19]
-                        elif "T" in m_time_s and re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", m_time_s):
-                            m_time = m_time_s.replace("T", " ")[:19]
-
-                        m_name = item.get("meal_name", "Mobile Intake")
-                        if "simulated cell foodoor" in str(m_name).lower():
-                            print("[MIL-SPEC ZERO-DATA GUARD] Rejected synthetic Simulated Cell Foodoor payload in /api/shuttle/dock.")
-                            continue
-                        cur.execute("SELECT id FROM meal_entries WHERE timestamp = ? AND meal_name = ? LIMIT 1", (m_time, m_name))
-                        if cur.fetchone():
-                            continue
-                        cals = item.get("calories", 0)
-                        nc = item.get("net_carbs", 0)
-                        tc = item.get("total_carbs", nc)
-                        fib = item.get("fiber", 0)
-                        prot = item.get("protein", 0)
-                        fat = item.get("fat", 0)
-                        gl = item.get("glycemic_impact_score") or item.get("glycemic_load") or "MODERATE"
-                        raw_json_str = json.dumps(item)
-
-                        v_matched = str(item.get("vendor_matched") or "PHONE_SYNC")
-                        g_notes = str(item.get("gemini_notes") or item.get("audio_transcript") or "")
-                        m_goal = 1 if (nc is None or float(nc) <= 45.0) else 0
-                        cur.execute("""
-                            INSERT INTO meal_entries 
-                            (timestamp, meal_name, source, calories, net_carbs, total_carbs, fiber, protein, fat, glycemic_load, vendor_matched, gemini_notes, meets_goal, raw_json, user_uid)
-                            VALUES (?, ?, 'PHONE_SYNC', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """, (m_time, m_name, cals, nc, tc, fib, prot, fat, gl, v_matched, g_notes, m_goal, raw_json_str, cell_uid))
-                        docked_count += 1
+                            print(f"[✔] Shuttle Docked Meal ({cell_id}): '{m_name}' ({nc}g net carbs, {cals} kcal, {m_time})")
+                        except Exception as item_err:
+                            print(f"[MIL-SPEC HANDLED FAULT] Shuttle dock item skipped (idx={idx_i}): {item_err}")
 
                     cur.execute("UPDATE registered_cells SET last_docked_at = ? WHERE cell_id = ? OR phone_esn = ?", (now_iso, cell_id, phone_esn))
                     conn.commit()
@@ -7997,6 +8072,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
         self.end_headers()
 
     def send_json_response(self, data, status_code=200):
@@ -8005,6 +8081,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")

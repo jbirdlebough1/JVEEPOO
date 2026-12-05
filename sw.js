@@ -1,5 +1,5 @@
 // BFM Cell Service Worker (PWA Offline & App List Installation)
-const CACHE_NAME = 'bfm-cell-v2';
+const CACHE_NAME = 'bfm-cell-v2.1';
 const STATIC_ASSETS = [
   '/cell.html',
   '/manifest.json',
@@ -31,7 +31,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const reqUrl = e.request.url || '';
-  const isNetworkFirst = reqUrl.includes('/api/') || reqUrl.includes('/cell') || e.request.mode === 'navigate';
+  if (reqUrl.includes('/api/')) return;
+  const isNetworkFirst = reqUrl.includes('/cell') || e.request.mode === 'navigate';
   if (isNetworkFirst) {
     e.respondWith(
       fetch(e.request, { cache: 'no-store' }).then((networkRes) => {

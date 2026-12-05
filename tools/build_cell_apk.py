@@ -137,8 +137,8 @@ def write_android_sources(lan_ip):
     manifest_xml = """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.bfm.cell"
-    android:versionCode="90"
-    android:versionName="0.1.90">
+    android:versionCode="93"
+    android:versionName="0.1.93">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -578,6 +578,15 @@ public class MainActivity extends Activity {{
         }});
 
         webView.loadUrl("http://localhost:18899/cell.html?server=http://{lan_ip}:8899&native=1");
+    }}
+
+    @Override
+    protected void onResume() {{
+        super.onResume();
+        if (webView != null) {{
+            webView.post(() -> webView.evaluateJavascript(
+                "if (typeof checkHostConnection === 'function') checkHostConnection();", null));
+        }}
     }}
 
     @Override
