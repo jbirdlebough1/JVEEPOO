@@ -348,8 +348,8 @@
     "resolution": "Resolved in charlie.00.01.0018\u20130019: added explicit Slot 5 vs. Slot 6 selector, WebBLE/Bleak /WATCH129 upload routing, and dual-layer hand suppression for BFM1.",
     "comments": "Verified on physical VEE 5010 (8B:DE:40:83:F6:16).",
     "created_at": "2026-12-05 22:28:51",
-    "updated_at": "2026-12-06 09:54:38",
-    "resolved_at": "2026-12-06 09:54:38"
+    "updated_at": "2026-12-06 10:20:10",
+    "resolved_at": "2026-12-06 10:20:10"
   },
   {
     "project_name": "JVEEPOO_CHARLIE",
@@ -364,8 +364,8 @@
     "resolution": "Resolved in charlie.00.01.0018: aligned 7-entry outer CRCs + .res PackBits RU30 blocks and suppressed stock hands via CSS bounds (12000,12000) and off-screen pivots (1000,1000).",
     "comments": "User verified physical watch face perfect on VEE 5010.",
     "created_at": "2026-12-05 22:28:51",
-    "updated_at": "2026-12-06 09:54:38",
-    "resolved_at": "2026-12-06 09:54:38"
+    "updated_at": "2026-12-06 10:20:10",
+    "resolved_at": "2026-12-06 10:20:10"
   },
   {
     "project_name": "JVEEPOO_CHARLIE",
@@ -380,8 +380,8 @@
     "resolution": "Resolved in charlie.00.01.0020: restored zero-data defaults before telemetry sync, fixed _latestTelemetry.BATTERY fallback, and applied #0f172a/#b45309 contrast on BFM3 inverted white dial.",
     "comments": "Verified via Playwright and seeded Official BFM1/BFM2/BFM3 Collection.",
     "created_at": "2026-12-05 22:28:51",
-    "updated_at": "2026-12-06 09:54:38",
-    "resolved_at": "2026-12-06 09:54:38"
+    "updated_at": "2026-12-06 10:20:10",
+    "resolved_at": "2026-12-06 10:20:10"
   },
   {
     "project_name": "JVEEPOO_CHARLIE",
@@ -412,8 +412,8 @@
     "resolution": "Resolved in charlie.00.01.0023: separated VEE_5010 (telemetry.db) and H8/other watches (watch_dbs/telemetry_<id>.db), enforced single-watch BLE matching and Connect-time chart cache flush, suppressed WATCH_OFF_WRIST whenever worn vitals exist, and cleaned 804 contradictory H8 overlap rows.",
     "comments": "Verified via /api/watches/select isolation check, /api/subreports/today, Playwright visual check (only genuine 10:40-12:00 gap shown), and strict_gate_charlie.py 7/7 PASS.",
     "created_at": "2026-12-05 22:41:07",
-    "updated_at": "2026-12-06 09:54:38",
-    "resolved_at": "2026-12-06 09:54:38"
+    "updated_at": "2026-12-06 10:20:10",
+    "resolved_at": "2026-12-06 10:20:10"
   },
   {
     "project_name": "JVEEPOO_CHARLIE",
@@ -462,5 +462,21 @@
     "created_at": "2026-12-06 09:54:36",
     "updated_at": "2026-12-06 09:54:36",
     "resolved_at": "2026-12-06 09:54:36"
+  },
+  {
+    "project_name": "JVEEPOO_CHARLIE",
+    "bug_number": 30,
+    "bug_code": "CHR-030",
+    "build_number": "charlie.00.01.0026",
+    "title": "[charlie.00.01.0026] docs(hw): add Model 5010 JL701N hardware architecture & pinout manual (charlie.00.01.0026)",
+    "status": "RESOLVED",
+    "component": "Documentation & Presentation",
+    "affected_files": "tag charlie.00.01.0026, Tagger: CLE Operator <cle@localhost>, Charlie Model 5010 Hardware Architecture & Pinout Manual, docs/VEEPOO_5010_HARDWARE_ARCHITECTURE_AND_PINOUT_MANUAL.html, docs/VEEPOO_5010_HARDWARE_ARCHITECTURE_AND_PINOUT_MANUAL.",
+    "bug_loc": 0,
+    "resolution": "Git commit 6ff6534 (2026-12-06 10:20:09): docs(hw): add Model 5010 JL701N hardware architecture & pinout manual (charlie.00.01.0026)",
+    "comments": "Synced from git tag charlie.00.01.0026",
+    "created_at": "2026-12-06 10:20:09",
+    "updated_at": "2026-12-06 10:20:09",
+    "resolved_at": "2026-12-06 10:20:09"
   }
 ]
