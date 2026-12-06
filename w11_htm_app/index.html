@@ -7919,6 +7919,12 @@
                 <button class="lcars-pill pill-blue" style="width: auto !important; font-size: 0.78rem; padding: 5px 10px; height: auto; cursor: pointer;" onclick="applyWatchFace(4, 'SLOT 4: HEALTH MATRIX')">
                   <span>SLOT 4</span>
                 </button>
+                <button class="lcars-pill pill-ice" style="width: auto !important; font-size: 0.78rem; padding: 5px 10px; height: auto; cursor: pointer;" onclick="applyWatchFace(5, 'SLOT 5: PHOTO DIAL (/WATCH000)', 2)" title="Activate Slot 5 Photo Dial (/WATCH000 • BGP_W001)">
+                  <span>🖼️ SLOT 5 (PHOTO)</span>
+                </button>
+                <button class="lcars-pill pill-banana" style="width: auto !important; font-size: 0.78rem; padding: 5px 10px; height: auto; cursor: pointer;" onclick="applyWatchFace(6, 'SLOT 6: CUSTOM WATCH (/WATCH129)', 1)" title="Activate Slot 6 Custom .watch Dial (/WATCH129)">
+                  <span>⌚ SLOT 6 (.WATCH)</span>
+                </button>
                 <button class="lcars-pill pill-orange" style="width: auto !important; font-size: 0.78rem; padding: 5px 12px; height: auto; cursor: pointer;" onclick="overwriteDynamicWatchSlot(1)" title="Activate Dynamic Custom Slot on Watch">
                   <span>⚡ OVERWRITE CUSTOM SLOT</span>
                 </button>
@@ -7966,12 +7972,23 @@
                   <canvas id="canvasDialComposer" width="240" height="284" style="width: 180px; height: 213px; border-radius: 22px; border: 2px solid #0284c7; background: #091428;"></canvas>
                   <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; text-align: left; font-size: 0.75rem;">
                     <input type="text" id="inpCustomDialTitle" class="setup-input" placeholder="Dial name (e.g. LCARS Glucose)" value="BFM Live Glucose Dial" style="padding: 4px 6px;">
+                    <div style="display: grid; grid-template-columns: 92px 1fr; gap: 4px; font-size: 0.68rem;">
+                      <label style="display: flex; flex-direction: column; font-weight: 700; color: #334155;">CODE
+                        <input type="text" id="inpCustomDialCode" class="setup-input" placeholder="Auto BFM#" style="padding: 3px 5px; font-size: 0.72rem; text-transform: uppercase;">
+                      </label>
+                      <label style="display: flex; flex-direction: column; font-weight: 700; color: #334155;">DEFAULT FLASH TARGET
+                        <select id="selDialSlotTarget" class="setup-select" style="padding: 3px 4px; font-size: 0.7rem;" onchange="const ck=document.getElementById('chkDialLiveSeconds'); if(ck){ ck.checked=(this.value==='slot6'); } renderCharlieDialCanvas();">
+                          <option value="slot6" selected>Slot 6 (.watch /WATCH129 • HH:MM:SS)</option>
+                          <option value="slot5">Slot 5 (Photo /WATCH000 • 0x50)</option>
+                        </select>
+                      </label>
+                    </div>
                     <input type="file" id="inpCustomDialPhoto" accept="image/*" onchange="onCustomDialPhotoSelected(this)" style="font-size: 0.72rem;">
                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                       <input type="checkbox" id="chkDialLiveGlucose" checked onchange="renderCharlieDialCanvas()"> Embed Live BFM Vitals (HR, BP, Glu, Steps)
                     </label>
                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-                      <input type="checkbox" id="chkDialLiveSeconds" checked onchange="renderCharlieDialCanvas()"> Live HH:MM:SS (.watch mode)
+                      <input type="checkbox" id="chkDialLiveSeconds" checked onchange="const sel=document.getElementById('selDialSlotTarget'); if(sel){ sel.value=this.checked?'slot6':'slot5'; } renderCharlieDialCanvas();"> Slot 6 Live HH:MM:SS (.watch mode)
                     </label>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 0.68rem;">
                       <label style="display: flex; flex-direction: column; font-weight: 700; color: #334155;">TIME POS
@@ -8164,13 +8181,13 @@
             </div>
           </div>
 
-          <!-- FEATURED: CUSTOM HYBRID MEDICAL CHRONOMETER PROTOTYPE -->
+          <!-- FEATURED: CUSTOM HYBRID MEDICAL CHRONOMETER PROTOTYPE (BFM2 DARK / BFM3 INVERTED) -->
           <div class="card-box" id="boxHybridChronoStudio" style="border: 2px solid #cbd5e1; background: #ffffff; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
             <div class="box-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #f8fafc; border-bottom: 3px solid #ca8a04;">
               <div>
-                <span class="box-title" style="color: var(--lcars-banana); font-size: 1.15rem;">★ UNIFIED PERIMETER GLUCOSE RING CHRONOMETER</span>
+                <span class="box-title" style="color: var(--lcars-banana); font-size: 1.15rem;">★ UNIFIED PERIMETER GLUCOSE RING CHRONOMETER (BFM2 / BFM3)</span>
                 <div style="font-size: 0.85rem; color: var(--lcars-text); margin-top: 2px;">
-                  330° Continuous Outer Glucose Ring (60–200 mg/dL • Green 70–160 • Yellow 160–180 • Red &gt;180) + Ped &amp; HR Pods + Skeleton Dual Time
+                  240×284 Shape-50 • 330° Continuous Outer Glucose Ring (60–200 mg/dL) + Live Analog Hands + Digital HH:MM + HR &amp; Step Pods
                 </div>
               </div>
               <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -8180,10 +8197,13 @@
                 <button id="btnChronoUnit" class="lcars-pill pill-blue" style="font-size: 0.8rem; padding: 6px 14px; height: auto; cursor: pointer;" onclick="toggleChronoUnit()">
                   <span>UNIT: MG/DL</span>
                 </button>
-                <!-- NIGHT VISION THEME SELECTOR -->
+                <!-- VISION THEME SELECTOR (BFM2 DARK / BFM3 INVERTED / NIGHT VISION) -->
                 <div style="display: flex; gap: 4px; background: rgba(0,0,0,0.4); padding: 3px 6px; border-radius: 20px; border: 1px solid #1e3a5f; align-items: center;">
                   <button id="btnThemeDay" class="lcars-pill pill-blue" style="font-size: 0.72rem; padding: 4px 10px; height: auto; cursor: pointer; border: 2px solid #00d2ff;" onclick="setDialVisionTheme('day')">
-                    <span>☀️ DAY BLUE</span>
+                    <span>☀️ DAY BLUE (BFM2)</span>
+                  </button>
+                  <button id="btnThemeInverted" class="lcars-pill pill-ice" style="font-size: 0.72rem; padding: 4px 10px; height: auto; cursor: pointer; background: #f8fafc; color: #0f172a;" onclick="setDialVisionTheme('inverted')" title="BFM3 Inverted Daylight High-Contrast White Theme">
+                    <span>⚪ INVERTED (BFM3)</span>
                   </button>
                   <button id="btnThemeRedNight" class="lcars-pill pill-red" style="font-size: 0.72rem; padding: 4px 10px; height: auto; cursor: pointer;" onclick="setDialVisionTheme('red_night')" title="Tactical Red Night Vision: Preserves retinal rod dark adaptation">
                     <span>🔴 RED NIGHT</span>
@@ -8199,8 +8219,14 @@
                 <button class="lcars-pill pill-green" style="font-size: 0.8rem; padding: 6px 14px; height: auto; cursor: pointer;" onclick="toggleChronoMode()">
                   <span id="lblChronoMode">MODE: REAL SENSORS</span>
                 </button>
-                <button class="lcars-btn btn-banana" style="font-weight: bold; padding: 6px 16px;" onclick="applyHybridChronoToWatch()">
-                  ⚡ APPLY TO WATCH
+                <button class="lcars-btn btn-lilac" style="font-weight: bold; padding: 6px 12px;" onclick="saveHybridChronoToCollection()">
+                  💾 SAVE BFM2/BFM3
+                </button>
+                <button class="lcars-btn btn-banana" style="font-weight: bold; padding: 6px 14px;" onclick="applyHybridChronoToWatch('custom_watch')" title="Compile WATCH129 with live analog hands + HH:MM + HR + STEPS and flash to Slot 6">
+                  ⌚ FLASH SLOT 6 (.WATCH)
+                </button>
+                <button class="lcars-btn btn-blue" style="font-weight: bold; padding: 6px 12px;" onclick="applyHybridChronoToWatch('custom')" title="Export BGP_W000/BGP_W001 photo dial and flash to Slot 5 (/WATCH000)">
+                  🖼️ FLASH SLOT 5 (PHOTO)
                 </button>
               </div>
             </div>
@@ -8220,121 +8246,87 @@
                 <div id="lblApplyStatus" style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px; font-family: monospace;">Awaiting hardware controller confirmation...</div>
               </div>
 
-              <!-- THE 240x280 PHYSICAL SIMULATOR FRAME -->
-                <div style="position: relative; width: 280px; height: 326px; background: #000; border: 8px solid #1a2332; border-radius: 36px; box-shadow: 0 0 25px rgba(0,0,0,0.8), 0 0 10px rgba(85, 255, 119, 0.2); overflow: hidden; display: flex; align-items: center; justify-content: center;">
-                  
-                  <!-- SVG Dial Canvas (Exact 240x280 aspect ratio) -->
-                  <svg id="svgHybridDial" width="240" height="280" viewBox="0 0 240 280" style="background: #07152b; font-family: 'Share Tech Mono', Consolas, sans-serif; transition: background 0.3s ease;">
-                    
-                    <!-- HIGH-CONTRAST OUTER BEZEL PLATE -->
-                    <circle id="dialBezelPlate" cx="120" cy="140" r="118" fill="#091b36" stroke="#1d4ed8" stroke-width="2" />
-                    
-                    <!-- HIGH-VISIBILITY OUTER & INNER RING BORDERS -->
-                    <circle id="dialRingOuter" cx="120" cy="140" r="114" fill="none" stroke="#00d2ff" stroke-width="2" style="filter: drop-shadow(0 0 3px #00a8ff);" />
-                    <circle id="dialRingInner" cx="120" cy="140" r="96" fill="none" stroke="#00d2ff" stroke-width="2" style="filter: drop-shadow(0 0 3px #00a8ff);" />
-
-                    <!-- SCULPTED NAVY BLUE BACKGROUND GROOVE (Deep Channel for Visible Path) -->
+              <!-- THE 240x284 PHYSICAL SIMULATOR FRAME (SHAPE-50 EXACT ASPECT) -->
+                <div style="position: relative; width: 280px; height: 331px; background: #000; border: 8px solid #1a2332; border-radius: 36px; box-shadow: 0 0 25px rgba(0,0,0,0.8), 0 0 10px rgba(85, 255, 119, 0.2); overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                  <!-- SVG Dial Canvas (Exact 240x284 Shape-50 geometry, pivot 120,142) -->
+                  <svg id="svgHybridDial" width="240" height="284" viewBox="0 0 240 284" style="background: #07152b; font-family: 'Share Tech Mono', Consolas, monospace; transition: background 0.3s ease;">
+                    <circle id="dialBezelPlate" cx="120" cy="142" r="118" fill="#091b36" stroke="#1d4ed8" stroke-width="2" />
+                    <circle id="dialRingOuter" cx="120" cy="142" r="114" fill="none" stroke="#00d2ff" stroke-width="2" style="filter: drop-shadow(0 0 3px #00a8ff);" />
+                    <circle id="dialRingInner" cx="120" cy="142" r="96" fill="none" stroke="#00d2ff" stroke-width="2" style="filter: drop-shadow(0 0 3px #00a8ff);" />
                     <path id="trackGroove" d="" fill="none" stroke="#0d2346" stroke-width="17" stroke-linecap="round" />
-
-                    <!-- CONTINUOUS 330° OUTER GLUCOSE TRACK (Clockwise from Bottom 6 o'clock, through Left, Top, Right, to Bottom) -->
-                    <!-- Zone 0: Hypo alert tick (60 to 70 mg/dL) -->
                     <path id="trackZoneHypo" d="" fill="none" stroke="rgba(239,68,68,0.85)" stroke-width="14" stroke-linecap="round" />
-                    <!-- Zone 1: Target Green (70 to 160 mg/dL) -->
                     <path id="trackZoneGreen" d="" fill="none" stroke="rgba(34,197,94,0.75)" stroke-width="14" />
-                    <!-- Zone 2: Elevated Yellow (160 to 180 mg/dL) -->
                     <path id="trackZoneYellow" d="" fill="none" stroke="rgba(234,179,8,0.85)" stroke-width="14" />
-                    <!-- Zone 3: Spike Red (>180 to 200 mg/dL) -->
                     <path id="trackZoneRed" d="" fill="none" stroke="rgba(239,68,68,0.85)" stroke-width="14" stroke-linecap="round" />
-
-                    <!-- THE ACTIVE DYNAMIC GLUCOSE FILL RING (Sweeps to current value) -->
                     <path id="arcValGlucose" d="" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round" style="filter: drop-shadow(0 0 6px #22c55e);" />
+                    <circle id="dotValGlucoseGlow" cx="120" cy="142" r="14" fill="rgba(0, 229, 255, 0.55)" style="filter: drop-shadow(0 0 10px #00e5ff);" />
+                    <circle id="dotValGlucose" cx="120" cy="142" r="8" fill="#00e5ff" stroke="#ffffff" stroke-width="2.5" />
+                    <circle id="dotValGlucoseCore" cx="120" cy="142" r="3" fill="#ffffff" />
 
-                    <!-- HIGH-VISIBILITY ELECTRIC BLUE INDICATOR PUCK (Rides at current value for instant reading) -->
-                    <circle id="dotValGlucoseGlow" cx="120" cy="140" r="14" fill="rgba(0, 229, 255, 0.55)" style="filter: drop-shadow(0 0 10px #00e5ff);" />
-                    <circle id="dotValGlucose" cx="120" cy="140" r="8" fill="#00e5ff" stroke="#ffffff" stroke-width="2.5" />
-                    <circle id="dotValGlucoseCore" cx="120" cy="140" r="3" fill="#ffffff" />
-
-                    <!-- PURE GYR TRACK: NUMBERS REMOVED FOR CLEAN SENIOR VIEWING (Value read in large pod at 9 o'clock) -->
-
-                    <!-- TOP SUB-DIAL: 12-HOUR DIGITAL CLOCK & DATE (12 o'clock) -->
-                    <rect x="65" y="47" width="110" height="39" rx="8" fill="#091c38" stroke="#38bdf8" stroke-width="2" />
-                    <text id="chronoDigitalTime" x="120" y="69" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900" letter-spacing="1">12:45 PM</text>
-                    <text id="chronoDigitalDate" x="120" y="80" text-anchor="middle" fill="#facc15" font-size="9" font-weight="bold" letter-spacing="0.5">WED NOV 18</text>
+                    <!-- TOP SUB-DIAL: 12-HOUR DIGITAL CLOCK & DATE (12 o'clock; h/m aligned to WATCH129 (91,52) + (125,52)) -->
+                    <rect id="chronoTopBox" x="68" y="48" width="104" height="39" rx="8" fill="#091c38" stroke="#38bdf8" stroke-width="2" />
+                    <text id="chronoDigitalTime" x="120" y="68" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="900" letter-spacing="1">--:--</text>
+                    <text id="chronoDigitalDate" x="120" y="81" text-anchor="middle" fill="#facc15" font-size="9" font-weight="bold" letter-spacing="0.5">---</text>
 
                     <!-- CENTER-LEFT: PRIMARY GLUCOSE METRIC HUB (9 o'clock) -->
-                    <circle cx="60" cy="140" r="32" fill="#091c38" stroke="#00e5ff" stroke-width="2.5" />
-                    <text x="60" y="123" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="bold">GLUCOSE</text>
-                    <text id="chronoPodGlucose" x="60" y="146" text-anchor="middle" fill="#4ade80" font-size="25" font-weight="900">124</text>
-                    <text id="chronoPodGlucoseUnit" x="60" y="160" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="bold">mg/dL</text>
+                    <circle id="chronoPodGlucoseCircle" cx="60" cy="142" r="32" fill="#091c38" stroke="#00e5ff" stroke-width="2.5" />
+                    <text id="chronoLblGlucose" x="60" y="125" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="bold">GLUCOSE</text>
+                    <text id="chronoPodGlucose" x="60" y="148" text-anchor="middle" fill="#4ade80" font-size="25" font-weight="900">0</text>
+                    <text id="chronoPodGlucoseUnit" x="60" y="162" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="bold">mg/dL</text>
 
-                    <!-- CENTER-RIGHT: PULSE / HEART RATE (3 o'clock) -->
-                    <circle cx="180" cy="140" r="32" fill="#091c38" stroke="#fb923c" stroke-width="2.5" />
-                    <text x="180" y="123" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="bold">PULSE</text>
-                    <text id="chronoPodHr" x="180" y="146" text-anchor="middle" fill="#fb923c" font-size="22" font-weight="900">72</text>
-                    <text x="180" y="160" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="bold">BPM</text>
+                    <!-- CENTER-RIGHT: PULSE / HEART RATE (3 o'clock; WATCH129 heart %03d at (162, 134, 36, 18)) -->
+                    <circle id="chronoPodHrCircle" cx="180" cy="142" r="32" fill="#091c38" stroke="#fb923c" stroke-width="2.5" />
+                    <rect id="chronoHrBackdrop" x="155" y="131" width="50" height="22" rx="4" fill="#091c38" />
+                    <text id="chronoLblPulse" x="180" y="125" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="bold">PULSE</text>
+                    <text id="chronoPodHr" x="180" y="148" text-anchor="middle" fill="#fb923c" font-size="21" font-weight="900">0</text>
+                    <text id="chronoPodHrUnit" x="180" y="164" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="bold">BPM</text>
 
-                    <!-- BOTTOM: PEDOMETER STEPS READOUT (6 o'clock) -->
-                    <rect x="68" y="196" width="104" height="36" rx="8" fill="#091c38" stroke="#38bdf8" stroke-width="2" />
-                    <text x="120" y="208" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="bold">DAILY STEPS</text>
-                    <text id="chronoPodSteps" x="120" y="225" text-anchor="middle" fill="#38bdf8" font-size="17" font-weight="900">8,420</text>
+                    <!-- BOTTOM: PEDOMETER STEPS READOUT (6 o'clock; WATCH129 step %05d at (90, 212, 60, 18)) -->
+                    <rect id="chronoPodStepsBox" x="68" y="196" width="104" height="39" rx="8" fill="#091c38" stroke="#38bdf8" stroke-width="2" />
+                    <rect id="chronoStepsBackdrop" x="80" y="210" width="80" height="21" rx="4" fill="#091c38" />
+                    <text id="chronoLblSteps" x="120" y="208" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="bold">DAILY STEPS</text>
+                    <text id="chronoPodSteps" x="120" y="227" text-anchor="middle" fill="#38bdf8" font-size="17" font-weight="900">0</text>
 
                     <!-- LOWER LEFT: BATTERY INDICATOR POD -->
-                    <g id="chronoBattGroup" transform="translate(18, 246)">
-                      <!-- Outer capsule backdrop -->
-                      <rect x="0" y="0" width="56" height="20" rx="5" fill="#091c38" stroke="#38bdf8" stroke-width="1.5" />
-                      <!-- Battery Shell -->
+                    <g id="chronoBattGroup" transform="translate(18, 250)">
+                      <rect id="chronoBattBox" x="0" y="0" width="56" height="20" rx="5" fill="#091c38" stroke="#38bdf8" stroke-width="1.5" />
                       <rect x="6" y="4.5" width="20" height="11" rx="2" fill="none" stroke="#4ade80" stroke-width="1.4" />
-                      <!-- Battery Positive Terminal -->
                       <path d="M 26 7.5 L 28 7.5 L 28 12.5 L 26 12.5 Z" fill="#4ade80" />
-                      <!-- Active Dynamic Fill Bar -->
-                      <rect id="chronoBatteryFill" x="8" y="6.5" width="14" height="7" rx="1" fill="#4ade80" />
-                      <!-- Battery Percentage Text -->
-                      <text id="chronoBattery" x="31" y="13" fill="#4ade80" font-size="9" font-weight="900" font-family="'Share Tech Mono', Consolas, sans-serif">85%</text>
+                      <rect id="chronoBatteryFill" x="8" y="6.5" width="2" height="7" rx="1" fill="#4ade80" />
+                      <text id="chronoBattery" x="31" y="13" fill="#4ade80" font-size="9" font-weight="900" font-family="'Share Tech Mono', Consolas, sans-serif">0%</text>
                     </g>
 
                     <!-- LOWER RIGHT: BLUETOOTH STRENGTH ICON POD -->
-                    <g id="chronoBtGroup" transform="translate(166, 246)">
-                      <!-- Outer capsule backdrop -->
-                      <rect x="0" y="0" width="56" height="20" rx="5" fill="#091c38" stroke="#38bdf8" stroke-width="1.5" />
-                      <!-- Vector Bluetooth Rune Glyph -->
+                    <g id="chronoBtGroup" transform="translate(166, 250)">
+                      <rect id="chronoBtBox" x="0" y="0" width="56" height="20" rx="5" fill="#091c38" stroke="#38bdf8" stroke-width="1.5" />
                       <g stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none">
                         <line x1="12" y1="3" x2="12" y2="17" />
                         <polyline points="7,7 16,13 12,17 12,3 16,7 7,13" />
                       </g>
-                      <!-- 4-Stage Signal Strength Bars -->
                       <g fill="#38bdf8">
-                        <rect id="btBar1" x="22" y="13" width="2.5" height="4" rx="0.5" fill="#38bdf8" />
-                        <rect id="btBar2" x="26" y="10" width="2.5" height="7" rx="0.5" fill="#38bdf8" />
-                        <rect id="btBar3" x="30" y="7" width="2.5" height="10" rx="0.5" fill="#38bdf8" />
-                        <rect id="btBar4" x="34" y="4" width="2.5" height="13" rx="0.5" fill="#38bdf8" />
+                        <rect id="btBar1" x="22" y="13" width="2.5" height="4" rx="0.5" fill="#334155" />
+                        <rect id="btBar2" x="26" y="10" width="2.5" height="7" rx="0.5" fill="#334155" />
+                        <rect id="btBar3" x="30" y="7" width="2.5" height="10" rx="0.5" fill="#334155" />
+                        <rect id="btBar4" x="34" y="4" width="2.5" height="13" rx="0.5" fill="#334155" />
                       </g>
-                      <!-- Link Status Text -->
-                      <text id="chronoBtStatus" x="46" y="13" text-anchor="middle" fill="#38bdf8" font-size="7.5" font-weight="900" font-family="'Share Tech Mono', Consolas, sans-serif">OK</text>
+                      <text id="chronoBtStatus" x="46" y="13" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="900" font-family="'Share Tech Mono', Consolas, sans-serif">SCAN</text>
                     </g>
 
-                    <!-- HIGH-VISIBILITY ANALOG WATCH HANDS (Pivoting at center 120, 140) -->
-                    <!-- HIGH-VISIBILITY BOLD YELLOW HOUR HAND (Solid Yellow Blade with White Spine & Black Border) -->
-                    <g id="handHour" transform="rotate(0, 120, 140)">
-                      <polygon points="115,140 117,86 120,78 123,86 125,140" fill="#ffe600" stroke="#000000" stroke-width="1.5" />
-                      <line x1="120" y1="136" x2="120" y2="84" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                    <!-- HIGH-VISIBILITY ANALOG WATCH HANDS (Pivoting at center 120, 142) -->
+                    <g id="handHour" transform="rotate(0, 120, 142)">
+                      <polygon points="115,142 117,88 120,80 123,88 125,142" fill="#ffe600" stroke="#000000" stroke-width="1.5" />
+                      <line x1="120" y1="138" x2="120" y2="86" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
                     </g>
-
-                    <!-- HIGH-CONTRAST SOLID WHITE MINUTE HAND (Length 86, Width 6) -->
-                    <g id="handMinute" transform="rotate(0, 120, 140)">
-                      <polygon points="117,140 118.5,60 120,52 121.5,60 123,140" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
-                      <line x1="120" y1="136" x2="120" y2="58" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+                    <g id="handMinute" transform="rotate(0, 120, 142)">
+                      <polygon points="117,142 118.5,62 120,54 121.5,62 123,142" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+                      <line x1="120" y1="138" x2="120" y2="60" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
                     </g>
-
-                    <!-- SWEEPING SECOND HAND (Vivid Clinical Orange needle) -->
-                    <g id="handSecond" transform="rotate(0, 120, 140)">
-                      <line x1="120" y1="160" x2="120" y2="44" stroke="#ff9900" stroke-width="2" />
-                      <circle cx="120" cy="140" r="5.5" fill="#ff9900" stroke="#ffffff" stroke-width="1" />
-                      <circle cx="120" cy="52" r="3.5" fill="#ff9900" />
+                    <g id="handSecond" transform="rotate(0, 120, 142)">
+                      <line x1="120" y1="162" x2="120" y2="46" stroke="#ff9900" stroke-width="2" />
+                      <circle cx="120" cy="142" r="5.5" fill="#ff9900" stroke="#ffffff" stroke-width="1" />
+                      <circle cx="120" cy="54" r="3.5" fill="#ff9900" />
                     </g>
-
-                    <!-- Center Cap Pin -->
-                    <circle cx="120" cy="140" r="4" fill="#ffe600" stroke="#000000" stroke-width="1.5" />
-
+                    <circle id="chronoCenterPin" cx="120" cy="142" r="4" fill="#ffe600" stroke="#000000" stroke-width="1.5" />
                   </svg>
 
                 </div>
@@ -8346,10 +8338,9 @@
                   <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--lcars-border); border-radius: 8px; padding: 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                       <strong style="color: var(--lcars-green); font-size: 0.95rem;">GLUCOSE TEST SLIDER (CONTINUOUS OUTER RING)</strong>
-                      <span id="lblTestGlucose" style="font-weight: bold; color: var(--lcars-green); font-size: 1.1rem;">124 mg/dL</span>
+                      <span id="lblTestGlucose" style="font-weight: bold; color: var(--lcars-green); font-size: 1.1rem;">0 mg/dL</span>
                     </div>
-                    <input type="range" id="sliderChronoGlucose" min="60" max="200" value="124" style="width: 100%; accent-color: var(--lcars-green);" oninput="updateChronoSim()">
-                    
+                    <input type="range" id="sliderChronoGlucose" min="60" max="200" value="60" style="width: 100%; accent-color: var(--lcars-green);" oninput="updateChronoSim()">
                     <div style="display: flex; justify-content: space-between; font-size: 0.72rem; margin-top: 6px; font-weight: bold;">
                       <span style="color: #cc3333;">&lt;70 (Hypo)</span>
                       <span style="color: #55ff77;">70–160 (Target Green)</span>
@@ -8362,14 +8353,14 @@
                   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--lcars-border); border-radius: 8px; padding: 10px;">
                       <div style="font-size: 0.75rem; color: var(--lcars-blue); font-weight: bold;">PEDOMETER COUNT</div>
-                      <div id="lblTestSteps" style="font-size: 1.1rem; font-weight: bold; color: var(--lcars-text); margin: 2px 0;">8,420</div>
-                      <input type="range" id="sliderChronoSteps" min="0" max="15000" step="200" value="8420" style="width: 100%; accent-color: var(--lcars-blue);" oninput="updateChronoSim()">
+                      <div id="lblTestSteps" style="font-size: 1.1rem; font-weight: bold; color: var(--lcars-text); margin: 2px 0;">0</div>
+                      <input type="range" id="sliderChronoSteps" min="0" max="15000" step="200" value="0" style="width: 100%; accent-color: var(--lcars-blue);" oninput="updateChronoSim()">
                     </div>
 
                     <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--lcars-border); border-radius: 8px; padding: 10px;">
                       <div style="font-size: 0.75rem; color: var(--lcars-orange); font-weight: bold;">HEART RATE</div>
-                      <div id="lblTestHr" style="font-size: 1.1rem; font-weight: bold; color: var(--lcars-text); margin: 2px 0;">72 BPM</div>
-                      <input type="range" id="sliderChronoHr" min="50" max="160" value="72" style="width: 100%; accent-color: var(--lcars-orange);" oninput="updateChronoSim()">
+                      <div id="lblTestHr" style="font-size: 1.1rem; font-weight: bold; color: var(--lcars-text); margin: 2px 0;">0 BPM</div>
+                      <input type="range" id="sliderChronoHr" min="0" max="160" value="0" style="width: 100%; accent-color: var(--lcars-orange);" oninput="updateChronoSim()">
                     </div>
                   </div>
 
@@ -27215,34 +27206,32 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
     }
 
     function initUnifiedGlucoseRing() {
-      // 0. Base High-Contrast Channel Groove (full 330 deg span)
+      // 0. Base High-Contrast Channel Groove (full 330 deg span, Shape-50 center 120,142)
       const arcGroove = document.getElementById('trackGroove');
-      if (arcGroove) arcGroove.setAttribute('d', describeArc(120, 140, 105, 195, 525));
+      if (arcGroove) arcGroove.setAttribute('d', describeArc(120, 142, 105, 195, 525));
 
       // Zone 0: Hypo tick (60 to 70 mg/dL) -> 195 to 218.5 deg
       const arcHypo = document.getElementById('trackZoneHypo');
-      if (arcHypo) arcHypo.setAttribute('d', describeArc(120, 140, 105, 195, glucoseToAngle(70)));
+      if (arcHypo) arcHypo.setAttribute('d', describeArc(120, 142, 105, 195, glucoseToAngle(70)));
 
       // Zone 1: Green Target (70 to 160 mg/dL) -> 218.5 to 430.7 deg
       const arcGreen = document.getElementById('trackZoneGreen');
-      if (arcGreen) arcGreen.setAttribute('d', describeArc(120, 140, 105, glucoseToAngle(70), glucoseToAngle(160)));
+      if (arcGreen) arcGreen.setAttribute('d', describeArc(120, 142, 105, glucoseToAngle(70), glucoseToAngle(160)));
 
       // Zone 2: Yellow Boundary (160 to 180 mg/dL) -> 430.7 to 477.8 deg
       const arcYellow = document.getElementById('trackZoneYellow');
-      if (arcYellow) arcYellow.setAttribute('d', describeArc(120, 140, 105, glucoseToAngle(160), glucoseToAngle(180)));
+      if (arcYellow) arcYellow.setAttribute('d', describeArc(120, 142, 105, glucoseToAngle(160), glucoseToAngle(180)));
 
       // Zone 3: Red Spike (>180 to 200 mg/dL) -> 477.8 to 525 deg
       const arcRed = document.getElementById('trackZoneRed');
-      if (arcRed) arcRed.setAttribute('d', describeArc(120, 140, 105, glucoseToAngle(180), 525));
+      if (arcRed) arcRed.setAttribute('d', describeArc(120, 142, 105, glucoseToAngle(180), 525));
     }
 
     function updateChronoDial(glucose, steps, hr) {
       const targetAngle = glucoseToAngle(glucose);
       const arcValG = document.getElementById('arcValGlucose');
       if (arcValG) {
-        arcValG.setAttribute('d', describeArc(120, 140, 105, 195, Math.max(196, targetAngle)));
-        // Color follows current clinical threshold:
-        // Green 70-160 | Yellow 160-180 | Red >180 (or <70 Hypo)
+        arcValG.setAttribute('d', describeArc(120, 142, 105, 195, Math.max(196, targetAngle)));
         if (glucose < 70) {
           arcValG.setAttribute('stroke', '#ef4444');
           arcValG.style.filter = "drop-shadow(0 0 6px #ef4444)";
@@ -27258,8 +27247,7 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
         }
       }
 
-      // VIBRANT BLUE INDICATOR PUCK (Rides dynamically at exact current reading)
-      const pos = polarToCartesian(120, 140, 105, targetAngle);
+      const pos = polarToCartesian(120, 142, 105, targetAngle);
       const dot = document.getElementById('dotValGlucose');
       const dotGlow = document.getElementById('dotValGlucoseGlow');
       const dotCore = document.getElementById('dotValGlucoseCore');
@@ -27289,10 +27277,11 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
           if (elPodUnit) elPodUnit.textContent = "mg/dL";
         }
 
-        if (glucose < 70) elPodG.setAttribute('fill', '#ef4444');
-        else if (glucose <= 160) elPodG.setAttribute('fill', '#44ff77');
-        else if (glucose <= 180) elPodG.setAttribute('fill', '#facc15');
-        else elPodG.setAttribute('fill', '#ef4444');
+        const isInvTheme = (window._activeChronoMode === 'inverted');
+        if (glucose < 70) elPodG.setAttribute('fill', isInvTheme ? '#dc2626' : '#ef4444');
+        else if (glucose <= 160) elPodG.setAttribute('fill', isInvTheme ? '#15803d' : '#44ff77');
+        else if (glucose <= 180) elPodG.setAttribute('fill', isInvTheme ? '#b45309' : '#facc15');
+        else elPodG.setAttribute('fill', isInvTheme ? '#dc2626' : '#ef4444');
       }
 
       // Steps readout (numerical pod only)
@@ -27303,24 +27292,29 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
       const elPodH = document.getElementById('chronoPodHr');
       if (elPodH) elPodH.textContent = Math.round(hr);
 
-      // Lower-Left Battery Readout & Dynamic Fill
+      // Lower-Left Battery Readout & Dynamic Fill (DOM valBattery -> _latestTelemetry.BATTERY -> _latestBle.battery_pct)
       const elBat = document.getElementById('chronoBattery');
       const elBatFill = document.getElementById('chronoBatteryFill');
       const liveBat = document.getElementById('valBattery')?.textContent || "0%";
-      const batParsed = parseInt(liveBat.replace(/[^0-9]/g, ''), 10);
-      const batPct = Number.isFinite(batParsed) ? batParsed : 0;
+      const domBatParsed = parseInt(liveBat.replace(/[^0-9]/g, ''), 10);
+      const ltBat = window._latestTelemetry?.BATTERY?.value1;
+      const lbBat = window._latestBle?.battery_pct;
+      const batPct = (Number.isFinite(domBatParsed) && domBatParsed > 0)
+        ? domBatParsed
+        : (ltBat > 0 ? Math.round(ltBat) : (lbBat > 0 ? Math.round(lbBat) : 0));
+      const batIsInv = (window._activeChronoMode === 'inverted');
       if (elBat) {
         elBat.textContent = `${batPct}%`;
-        if (batPct <= 20) elBat.setAttribute('fill', '#ef4444');
-        else if (batPct <= 40) elBat.setAttribute('fill', '#facc15');
-        else elBat.setAttribute('fill', '#44ff77');
+        if (batPct <= 20) elBat.setAttribute('fill', batIsInv ? '#dc2626' : '#ef4444');
+        else if (batPct <= 40) elBat.setAttribute('fill', batIsInv ? '#b45309' : '#facc15');
+        else elBat.setAttribute('fill', batIsInv ? '#15803d' : '#44ff77');
       }
       if (elBatFill) {
         const fillW = Math.max(2, Math.min(14, (batPct / 100) * 14));
         elBatFill.setAttribute('width', fillW.toFixed(1));
-        if (batPct <= 20) elBatFill.setAttribute('fill', '#ef4444');
-        else if (batPct <= 40) elBatFill.setAttribute('fill', '#facc15');
-        else elBatFill.setAttribute('fill', '#44ff77');
+        if (batPct <= 20) elBatFill.setAttribute('fill', batIsInv ? '#dc2626' : '#ef4444');
+        else if (batPct <= 40) elBatFill.setAttribute('fill', batIsInv ? '#b45309' : '#facc15');
+        else elBatFill.setAttribute('fill', batIsInv ? '#15803d' : '#44ff77');
       }
 
       // Lower-Right Bluetooth Strength Readout & Bars
@@ -27390,13 +27384,13 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
       const hourAngle = ((hours % 12) * 30) + (minutes * 0.5);
 
       const hHand = document.getElementById('handHour');
-      if (hHand) hHand.setAttribute('transform', `rotate(${hourAngle}, 120, 140)`);
+      if (hHand) hHand.setAttribute('transform', `rotate(${hourAngle}, 120, 142)`);
 
       const mHand = document.getElementById('handMinute');
-      if (mHand) mHand.setAttribute('transform', `rotate(${minAngle}, 120, 140)`);
+      if (mHand) mHand.setAttribute('transform', `rotate(${minAngle}, 120, 142)`);
 
       const sHand = document.getElementById('handSecond');
-      if (sHand) sHand.setAttribute('transform', `rotate(${secAngle}, 120, 140)`);
+      if (sHand) sHand.setAttribute('transform', `rotate(${secAngle}, 120, 142)`);
 
       // 12 o'clock Digital Clock & Date (STRICT 12-HOUR FORMAT WITH AM/PM)
       const elDig = document.getElementById('chronoDigitalTime');
@@ -27454,14 +27448,17 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
         const lbl = document.getElementById('lblThemeAuto');
         if (lbl) lbl.textContent = `🌙 AUTO (${activeMode === 'red_night' ? 'RED NIGHT' : 'DAY BLUE'})`;
       }
+      window._activeChronoMode = activeMode;
 
       // Highlight active button
-      ['btnThemeDay', 'btnThemeRedNight', 'btnThemeBlueNight', 'btnThemeAutoNight'].forEach(btnId => {
+      ['btnThemeDay', 'btnThemeInverted', 'btnThemeRedNight', 'btnThemeBlueNight', 'btnThemeAutoNight'].forEach(btnId => {
         const btn = document.getElementById(btnId);
         if (btn) btn.style.border = "1px solid transparent";
       });
       if (theme === 'day') {
         const b = document.getElementById('btnThemeDay'); if (b) b.style.border = "2px solid #00d2ff";
+      } else if (theme === 'inverted') {
+        const b = document.getElementById('btnThemeInverted'); if (b) b.style.border = "2px solid #0284c7";
       } else if (theme === 'red_night') {
         const b = document.getElementById('btnThemeRedNight'); if (b) b.style.border = "2px solid #ef4444";
       } else if (theme === 'blue_night') {
@@ -27479,12 +27476,54 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
       const hHandLine = document.querySelector('#handHour line');
       const mHandPoly = document.querySelector('#handMinute polygon');
       const mHandLine = document.querySelector('#handMinute line');
-      const centerPin = document.querySelector('#svgHybridDial circle[r="4"]');
+      const centerPin = document.getElementById('chronoCenterPin');
+      const topBox = document.getElementById('chronoTopBox');
+      const gCirc = document.getElementById('chronoPodGlucoseCircle');
+      const hCirc = document.getElementById('chronoPodHrCircle');
+      const sBox = document.getElementById('chronoPodStepsBox');
+      const hrBk = document.getElementById('chronoHrBackdrop');
+      const stBk = document.getElementById('chronoStepsBackdrop');
+      const batBox = document.getElementById('chronoBattBox');
+      const btBox = document.getElementById('chronoBtBox');
+      const lblGlu = document.getElementById('chronoLblGlucose');
+      const lblPulse = document.getElementById('chronoLblPulse');
+      const lblSteps = document.getElementById('chronoLblSteps');
+      const unitGlu = document.getElementById('chronoPodGlucoseUnit');
+      const unitHr = document.getElementById('chronoPodHrUnit');
 
       if (!svgDial) return;
 
-      if (activeMode === 'red_night') {
-        // TACTICAL BRIDGE RED NIGHT VISION (Preserves Rhodopsin & Night Vision)
+      const setPodColors = (isInv) => {
+        if (topBox) { topBox.setAttribute('fill', '#091c38'); topBox.setAttribute('stroke', isInv ? '#0369a1' : '#38bdf8'); }
+        if (gCirc) { gCirc.setAttribute('fill', isInv ? '#ffffff' : '#091c38'); gCirc.setAttribute('stroke', isInv ? '#0369a1' : '#00e5ff'); }
+        if (hCirc) { hCirc.setAttribute('fill', isInv ? '#ffffff' : '#091c38'); hCirc.setAttribute('stroke', isInv ? '#c2410c' : '#fb923c'); }
+        if (sBox) { sBox.setAttribute('fill', isInv ? '#ffffff' : '#091c38'); sBox.setAttribute('stroke', isInv ? '#0369a1' : '#38bdf8'); }
+        if (hrBk) hrBk.setAttribute('fill', '#0f172a');
+        if (stBk) stBk.setAttribute('fill', '#0f172a');
+        if (batBox) { batBox.setAttribute('fill', isInv ? '#ffffff' : '#091c38'); batBox.setAttribute('stroke', isInv ? '#0369a1' : '#38bdf8'); }
+        if (btBox) { btBox.setAttribute('fill', isInv ? '#ffffff' : '#091c38'); btBox.setAttribute('stroke', isInv ? '#0369a1' : '#38bdf8'); }
+        if (lblGlu) lblGlu.setAttribute('fill', isInv ? '#0f172a' : '#93c5fd');
+        if (lblPulse) lblPulse.setAttribute('fill', isInv ? '#0f172a' : '#93c5fd');
+        if (lblSteps) lblSteps.setAttribute('fill', isInv ? '#0f172a' : '#93c5fd');
+        if (unitGlu) unitGlu.setAttribute('fill', isInv ? '#334155' : '#cbd5e1');
+        if (unitHr) unitHr.setAttribute('fill', isInv ? '#334155' : '#cbd5e1');
+      };
+
+      if (activeMode === 'inverted') {
+        // BFM3 INVERTED HIGH-CONTRAST CLINICAL DAYLIGHT WHITE THEME (with dark #0f172a digit badges for white firmware glyphs)
+        svgDial.style.background = "#f8fafc";
+        if (bezel) { bezel.setAttribute('fill', '#e2e8f0'); bezel.setAttribute('stroke', '#0369a1'); }
+        if (rOuter) { rOuter.setAttribute('stroke', '#0369a1'); rOuter.style.filter = "none"; }
+        if (rInner) { rInner.setAttribute('stroke', '#0369a1'); rInner.style.filter = "none"; }
+        if (groove) groove.setAttribute('stroke', '#cbd5e1');
+        if (hHandPoly) { hHandPoly.setAttribute('fill', '#0f172a'); hHandPoly.setAttribute('stroke', '#0369a1'); }
+        if (hHandLine) { hHandLine.setAttribute('stroke', '#facc15'); }
+        if (mHandPoly) { mHandPoly.setAttribute('fill', '#1e293b'); mHandPoly.setAttribute('stroke', '#0284c7'); }
+        if (mHandLine) { mHandLine.setAttribute('stroke', '#38bdf8'); }
+        if (centerPin) { centerPin.setAttribute('fill', '#0284c7'); }
+        setPodColors(true);
+        if (!isAutoTrigger) logLCARS("[*] Dial switched to BFM3 Inverted Clinical Daylight White Theme.", "rx");
+      } else if (activeMode === 'red_night') {
         svgDial.style.background = "#140003";
         if (bezel) { bezel.setAttribute('fill', '#1f0105'); bezel.setAttribute('stroke', '#7f1d1d'); }
         if (rOuter) { rOuter.setAttribute('stroke', '#ef4444'); rOuter.style.filter = "drop-shadow(0 0 4px #dc2626)"; }
@@ -27495,9 +27534,9 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
         if (mHandPoly) { mHandPoly.setAttribute('fill', '#fca5a5'); mHandPoly.setAttribute('stroke', '#000'); }
         if (mHandLine) { mHandLine.setAttribute('stroke', '#ef4444'); }
         if (centerPin) { centerPin.setAttribute('fill', '#ff3344'); }
+        setPodColors(false);
         if (!isAutoTrigger) logLCARS("[*] Dial switched to Tactical Red Night Vision (Rod-photoreceptor preservation).", "rx");
       } else if (activeMode === 'blue_night') {
-        // DEEP SUBMARINE BLUE NIGHT VISION
         svgDial.style.background = "#030a16";
         if (bezel) { bezel.setAttribute('fill', '#051329'); bezel.setAttribute('stroke', '#0369a1'); }
         if (rOuter) { rOuter.setAttribute('stroke', '#38bdf8'); rOuter.style.filter = "drop-shadow(0 0 4px #0284c7)"; }
@@ -27508,9 +27547,10 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
         if (mHandPoly) { mHandPoly.setAttribute('fill', '#93c5fd'); mHandPoly.setAttribute('stroke', '#000'); }
         if (mHandLine) { mHandLine.setAttribute('stroke', '#38bdf8'); }
         if (centerPin) { centerPin.setAttribute('fill', '#ffe600'); }
+        setPodColors(false);
         if (!isAutoTrigger) logLCARS("[*] Dial switched to Submarine Deep Blue Night Vision.", "rx");
       } else {
-        // DAYLIGHT SPEC (BLUE BACKGROUND + HIGH CONTRAST)
+        // BFM2 DAYLIGHT SPEC (DARK CLINICAL BLUE BACKGROUND + HIGH CONTRAST)
         svgDial.style.background = "#07152b";
         if (bezel) { bezel.setAttribute('fill', '#091b36'); bezel.setAttribute('stroke', '#1d4ed8'); }
         if (rOuter) { rOuter.setAttribute('stroke', '#00d2ff'); rOuter.style.filter = "drop-shadow(0 0 3px #00a8ff)"; }
@@ -27521,7 +27561,8 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
         if (mHandPoly) { mHandPoly.setAttribute('fill', '#ffffff'); mHandPoly.setAttribute('stroke', '#000'); }
         if (mHandLine) { mHandLine.setAttribute('stroke', '#38bdf8'); }
         if (centerPin) { centerPin.setAttribute('fill', '#ffe600'); }
-        if (!isAutoTrigger) logLCARS("[*] Dial switched to Daylight High-Contrast Blue Specification.", "rx");
+        setPodColors(false);
+        if (!isAutoTrigger) logLCARS("[*] Dial switched to BFM2 Daylight Clinical Blue Specification.", "rx");
       }
     }
 
@@ -27566,73 +27607,124 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
       updateChronoDial(g, s, h);
     }
 
-    async function applyHybridChronoToWatch() {
-      soundButtonPress();
-      // Halt sensors first
+    async function exportHybridChronoToPng(forSlot6Watch = true) {
+      const svgEl = document.getElementById('svgHybridDial');
+      if (!svgEl) throw new Error('svgHybridDial element not found');
+      const clone = svgEl.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', '240');
+      clone.setAttribute('height', '284');
+      clone.setAttribute('viewBox', '0 0 240 284');
+      if (forSlot6Watch) {
+        // Hide dynamic firmware elements so WATCH129 hardware draws live hands, h, m, heart, and step without overlap
+        ['handHour', 'handMinute', 'handSecond', 'chronoCenterPin', 'chronoDigitalTime', 'chronoPodHr', 'chronoPodSteps'].forEach((id) => {
+          const el = clone.getElementById ? clone.getElementById(id) : clone.querySelector('#' + id);
+          if (el) el.setAttribute('visibility', 'hidden');
+        });
+      }
+      const svgStr = new XMLSerializer().serializeToString(clone);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       try {
-        const pD0 = new Uint8Array(20); pD0[0] = 0xD0; pD0[1] = 0x00; await sendCommandBytes(pD0);
-        const pBg = new Uint8Array(20); pBg[0] = 0x89; pBg[1] = 0x01; pBg[2] = 0x02; await sendCommandBytes(pBg);
-        const pHrv = new Uint8Array(20); pHrv[0] = 0x89; pHrv[1] = 0x07; pHrv[2] = 0x02; await sendCommandBytes(pHrv);
-        const pSpo2 = new Uint8Array(20); pSpo2[0] = 0x80; pSpo2[1] = 0x02; pSpo2[2] = 0x02; await sendCommandBytes(pSpo2);
-      } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
-      await new Promise(r => setTimeout(r, 200));
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = (err) => reject(err);
+          im.src = url;
+        });
+        const cBig = document.createElement('canvas');
+        cBig.width = 240;
+        cBig.height = 284;
+        const ctx = cBig.getContext('2d');
+        ctx.fillStyle = (svgEl.style.background || '#07152b');
+        ctx.fillRect(0, 0, 240, 284);
+        ctx.drawImage(img, 0, 0, 240, 284);
+        if (forSlot6Watch) {
+          // Crisp ':' colon centered at x=118..122 between rtc h (x=91..115) and rtc m (x=125..149)
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(118, 56, 4, 4);
+          ctx.fillRect(118, 63, 4, 4);
+        }
+        const bigB64 = cBig.toDataURL('image/png');
+        const cThumb = document.createElement('canvas');
+        cThumb.width = 172;
+        cThumb.height = 200;
+        cThumb.getContext('2d').drawImage(cBig, 0, 0, 172, 200);
+        const thumbB64 = cThumb.toDataURL('image/png');
+        return { bigB64, thumbB64 };
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
 
+    async function saveHybridChronoToCollection(forSlot6Watch = true) {
+      const isInv = (currentDialTheme === 'inverted');
+      const code = isInv ? 'BFM3' : 'BFM2';
+      const title = isInv ? 'BFM3 Unified Chronometer (Inverted)' : 'BFM2 Unified Chronometer (Dark)';
+      const gl = (window._latestTelemetry && window._latestTelemetry.GLUCOSE && window._latestTelemetry.GLUCOSE.value1)
+        ? Math.round(window._latestTelemetry.GLUCOSE.value1) : 0;
+      const { bigB64, thumbB64 } = await exportHybridChronoToPng(forSlot6Watch);
+      const libCustom = (window._charlieDialLib && Array.isArray(window._charlieDialLib.custom_dials)) ? window._charlieDialLib.custom_dials : [];
+      const existing = libCustom.find(d => String(d.collection_code || '').toUpperCase() === code || String(d.id || '').startsWith(code + '_'));
+      const resp = await _bfmFetchTimed(`${_charlieApiBase()}/api/dials/custom/save`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title,
+          collection_code: code,
+          layout_mode: 'bfm2_chrono',
+          theme: currentDialTheme || 'day',
+          slot_target: forSlot6Watch ? 'slot6' : 'slot5',
+          upsert_id: existing ? existing.id : code,
+          big_png_base64: bigB64,
+          thumb_png_base64: thumbB64,
+          glucose_mgdl: gl,
+          user_uid: window.activeUserUid || 'USR-9482-01'
+        })
+      }, 15000);
+      const res = await resp.json();
+      if (!res || !res.ok || !res.dial) throw new Error((res && res.error) || 'Failed to save chronometer face');
+      const logEl = document.getElementById('dialUploaderReportLog');
+      if (logEl) logEl.textContent += `\n[COLLECTION] Saved ${code} (${res.dial.id}) [${res.dial.layout_mode}, theme=${res.dial.theme}]`;
+      await loadCharlieDialLibrary();
+      return res.dial;
+    }
+
+    async function applyHybridChronoToWatch(targetKind = 'custom_watch') {
+      soundButtonPress();
       const pCont = document.getElementById('applyProgressContainer');
       const pBar = document.getElementById('applyProgressBar');
       const pPct = document.getElementById('lblApplyPct');
       const pStep = document.getElementById('lblApplyStep');
       const pStat = document.getElementById('lblApplyStatus');
 
+      const isSlot6 = (targetKind === 'custom_watch');
       if (pCont) pCont.style.display = 'block';
       if (pBar) pBar.style.width = '20%';
       if (pPct) pPct.textContent = '20%';
-      if (pStep) pStep.textContent = 'AWAKENING WATCH GATT DISPLAY PIPELINE...';
-      if (pStat) pStat.textContent = 'Checking Bluetooth link to FITAOS...';
+      if (pStep) pStep.textContent = isSlot6 ? 'EXPORTING 240×284 CHRONO CANVAS FOR SLOT 6 (/WATCH129)...' : 'EXPORTING 240×284 PHOTO CANVAS FOR SLOT 5 (/WATCH000)...';
+      if (pStat) pStat.textContent = `Theme=${currentDialTheme || 'day'} | Preparing payload...`;
 
-      const ok = await ensureConnected();
-      if (!ok) {
-        if (pStep) pStep.textContent = 'BLUETOOTH LINK FAILED';
-        if (pStat) pStat.textContent = 'Ensure watch screen is turned on and in range.';
-        soundError();
-        return;
+      try {
+        const saved = await saveHybridChronoToCollection(isSlot6);
+        if (pBar) pBar.style.width = '50%';
+        if (pPct) pPct.textContent = '50%';
+        if (pStep) pStep.textContent = isSlot6 ? `FLASHING ${saved.collection_code} TO SLOT 6 (/WATCH129)...` : `FLASHING ${saved.collection_code} TO SLOT 5 (/WATCH000)...`;
+        if (pStat) pStat.textContent = 'Dispatching over active RCSP / Bleak pipeline...';
+
+        await uploadCharlieDial(targetKind, saved.id, 'pc_rcsp');
+        if (pBar) pBar.style.width = '100%';
+        if (pPct) pPct.textContent = '100%';
+        if (pStep) pStep.textContent = `✔ ${saved.collection_code} FLASHED TO ${isSlot6 ? 'SLOT 6 (/WATCH129)' : 'SLOT 5 (/WATCH000)'}`;
+        if (pStat) pStat.textContent = `Saved ID: ${saved.id}`;
+        if (typeof soundSuccess === 'function') soundSuccess();
+        setTimeout(() => { if (pCont) pCont.style.display = 'none'; }, 2600);
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] applyHybridChronoToWatch:', e);
+        if (pStep) pStep.textContent = 'CHRONOMETER FLASH FAULT';
+        if (pStat) pStat.textContent = e.message || String(e);
+        if (typeof soundError === 'function') soundError();
       }
-
-      if (pBar) pBar.style.width = '50%';
-      if (pPct) pPct.textContent = '50%';
-      if (pStep) pStep.textContent = 'TRANSMITTING BIO-METABOLIC DIAL COMMAND (0xC7 0x01 0x00 0x00)...';
-      if (pStat) pStat.textContent = 'Restoring clean factory ROM Style 0...';
-
-      // Opcode 0xC7, sub-cmd 0x01 = Set Screen Style, styleIndex 0x00, uiFromType 0x00 (Clean Default ROM Face)
-      const pkt = [0xC7, 0x01, 0x00, 0x00];
-      await sendCommandBytes(pkt);
-
-      document.getElementById('lblCurrentActiveFace').textContent = "STYLE 0: BIO-METABOLIC BFM CONSOLE";
-      document.getElementById('lblActiveFaceSource').textContent = "FIRMWARE ROM DEFAULT (0x00)";
-      logLCARS("[+] Clean Factory Style 0 command sent to watch!", "rx");
-
-      if (pBar) pBar.style.width = '80%';
-      if (pPct) pPct.textContent = '80%';
-      if (pStep) pStep.textContent = 'ENFORCING 12-HOUR AM/PM FORMAT & AUDITING HARDWARE ACK...';
-      if (pStat) pStat.textContent = 'Sending 0xB8 Page 0 and querying 0xC7 status...';
-
-      // Guaranteed completion timer: never get stuck at 80%
-      const completeTimer = setTimeout(() => {
-        if (pBar && pCont && pCont.style.display !== 'none') {
-          pBar.style.width = '100%';
-          if (pPct) pPct.textContent = '100%';
-          if (pStep) pStep.textContent = '✔ STYLE 0 APPLIED & HARDWARE DISPATCHED!';
-          if (pStat) pStat.textContent = 'Clean factory ROM Style 0 + 12-Hour format engaged.';
-          if (typeof soundSuccess === "function") soundSuccess();
-          setTimeout(() => { if (pCont) pCont.style.display = 'none'; }, 2200);
-        }
-      }, 1200);
-
-      setTimeout(async () => {
-        const queryPkt = new Uint8Array(20);
-        queryPkt[0] = 0xC7;
-        queryPkt[1] = 0x02;
-        await sendCommandBytes(queryPkt);
-      }, 400);
     }
 
     // Initialize unified ring on page load
@@ -29680,6 +29772,8 @@ You logged: Entire Box (3.5 Servings / 99g)
       thumbC.getContext('2d').drawImage(bigC, 0, 0, 172, 200);
       const thumbB64 = thumbC.toDataURL('image/png');
       const title = (document.getElementById('inpCustomDialTitle')?.value || 'BFM Custom Dial').trim();
+      const codeRaw = (document.getElementById('inpCustomDialCode')?.value || '').trim().toUpperCase();
+      const slotTarget = (document.getElementById('selDialSlotTarget')?.value || (document.getElementById('chkDialLiveSeconds')?.checked ? 'slot6' : 'slot5')).trim();
       const gl = (window._latestTelemetry && window._latestTelemetry.GLUCOSE && window._latestTelemetry.GLUCOSE.value1) ? Math.round(window._latestTelemetry.GLUCOSE.value1) : 0;
       const selTime = parseInt(document.getElementById('selDialTimePos')?.value ?? '1', 10);
       const selUp = parseInt(document.getElementById('selDialUpWidget')?.value ?? '0', 10);
@@ -29696,13 +29790,21 @@ You logged: Entire Box (3.5 Servings / 99g)
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            title: title, big_png_base64: bigB64, thumb_png_base64: thumbB64,
-            glucose_mgdl: gl, widget_cfg: widgetCfg, user_uid: window.activeUserUid || 'USR-9482-01'
+            title: title,
+            collection_code: codeRaw || undefined,
+            layout_mode: 'bfm1_digital',
+            theme: 'clinical_dark',
+            slot_target: slotTarget,
+            big_png_base64: bigB64,
+            thumb_png_base64: thumbB64,
+            glucose_mgdl: gl,
+            widget_cfg: widgetCfg,
+            user_uid: window.activeUserUid || 'USR-9482-01'
           })
         });
         const res = await resp.json();
         const logEl = document.getElementById('dialUploaderReportLog');
-        if (logEl) logEl.textContent += `\n[SAVED] Custom dial ${res.dial?.id} (240x284 + 172x200 thumbnail + RGB565) saved to Charlie Vault.`;
+        if (logEl) logEl.textContent += `\n[SAVED] ${res.dial?.collection_code || 'CUSTOM'} (${res.dial?.id}, target=${slotTarget.toUpperCase()}) saved to Charlie Vault.`;
         await loadCharlieDialLibrary();
       } catch (e) {
         console.warn('[MIL-SPEC HANDLED FAULT] saveCustomDialToLibrary:', e);
@@ -29766,12 +29868,19 @@ You logged: Entire Box (3.5 Servings / 99g)
         cGrid.innerHTML = custom.length === 0 ? '<div style="grid-column: 1 / -1; color: #64748b; font-size: 0.78rem; padding: 6px;">No custom photo dials saved yet — compose one on the left and click Save.</div>' : custom.map(d => {
           const thumbName = d.thumb_file || d.thumb_png || d.big_file || d.big_png || '';
           const dialTitle = d.title || d.name || d.id;
+          const codeBadge = String(d.collection_code || 'CUSTOM').toUpperCase();
+          const layoutBadge = (d.layout_mode === 'bfm2_chrono') ? 'ANALOG CHRONO' : 'DIGITAL HH:MM:SS';
           return `
-          <div style="border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 6px; background: #f8fafc; font-size: 0.72rem;">
+          <div style="border: 1.5px solid #0284c7; border-radius: 6px; padding: 6px; background: #f8fafc; font-size: 0.72rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 4px;">
+              <span style="background: #0f172a; color: #38bdf8; font-weight: 900; padding: 1px 6px; border-radius: 4px; font-size: 0.65rem;">${_escapeHtml(codeBadge)}</span>
+              <span style="color: #475569; font-weight: 700; font-size: 0.62rem;">${_escapeHtml(layoutBadge)}</span>
+            </div>
             <img src="${_charlieApiBase()}/api/dials/file/thumb/${encodeURIComponent(thumbName)}" alt="${_escapeHtml(dialTitle)}" style="width: 86px; height: 100px; border-radius: 10px; display: block; margin: 0 auto 4px auto; object-fit: cover; border: 1px solid #0284c7;">
             <div style="font-weight: 800; color: #0f172a; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${_escapeHtml(dialTitle)}</div>
             <div style="display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap;">
-              <button class="lcars-btn btn-blue" style="flex: 1; font-size: 0.65rem; padding: 3px;" onclick="uploadCharlieDial('custom','${_escapeHtml(d.id)}','pc_rcsp')">⬆ UPLOAD TO WATCH</button>
+              <button class="lcars-btn btn-banana" style="flex: 1; font-size: 0.63rem; padding: 3px 4px; font-weight: 800;" onclick="uploadCharlieDial('custom_watch','${_escapeHtml(d.id)}','pc_rcsp')" title="Compile /WATCH129 and flash Slot 6">⌚ SLOT 6 (.WATCH)</button>
+              <button class="lcars-btn btn-blue" style="flex: 1; font-size: 0.63rem; padding: 3px 4px; font-weight: 800;" onclick="uploadCharlieDial('custom','${_escapeHtml(d.id)}','pc_rcsp')" title="Flash BGP_W000+BGP_W001 photo face to Slot 5 (/WATCH000)">🖼️ SLOT 5 (PHOTO)</button>
               <button class="lcars-btn btn-orange" style="font-size: 0.65rem; padding: 3px 6px;" onclick="deleteCharlieCustomDial('${_escapeHtml(d.id)}')">✕</button>
             </div>
           </div>
@@ -30938,10 +31047,11 @@ You logged: Entire Box (3.5 Servings / 99g)
         return;
       }
       const targetMac = (document.getElementById('selDialTargetWatchMac')?.value || '8B:DE:40:83:F6:16').trim();
-      const effectiveKind = (kind === 'custom' && document.getElementById('chkDialLiveSeconds')?.checked) ? 'custom_watch' : kind;
+      const effectiveKind = kind;
+      const slotDesc = (effectiveKind === 'custom') ? 'SLOT 5 PHOTO (/WATCH000)' : ((effectiveKind === 'custom_watch') ? 'SLOT 6 CUSTOM .WATCH (/WATCH129)' : 'SLOT 6 CLOUD .WATCH');
       const useWebBle = (typeof gattServer !== 'undefined' && gattServer && gattServer.connected);
       if (useWebBle) {
-        appendLog(`[WEBBLE_RCSP] Flashing ${effectiveKind} dial ${dialId} over active WebBLE (${bluetoothDevice?.name || targetMac})...`);
+        appendLog(`[WEBBLE_RCSP] Flashing ${slotDesc} dial ${dialId} over active WebBLE (${bluetoothDevice?.name || targetMac})...`);
         if (!window._jlTxChar || !window._jlRxChar) {
           try { await setupGattChannels(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] setupGattChannels:', e); }
         }
@@ -30949,12 +31059,12 @@ You logged: Entire Box (3.5 Servings / 99g)
         appendLog(`[RESULT] ${JSON.stringify(res)}`);
         return;
       }
-      appendLog(`[${transport.toUpperCase()}] Dispatching ${kind} dial ${dialId} -> ${targetMac}...`);
+      appendLog(`[${transport.toUpperCase()}] Dispatching ${slotDesc} dial ${dialId} -> ${targetMac}...`);
       try {
         const resp = await _bfmFetchTimed(`${_charlieApiBase()}/api/dials/upload`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ dial_kind: kind, dial_id: dialId, transport: transport, watch_mac: targetMac })
+          body: JSON.stringify({ dial_kind: effectiveKind, dial_id: dialId, transport: transport, watch_mac: targetMac })
         }, 120000);
         const res = await resp.json();
         appendLog(`[RESULT] ${JSON.stringify(res)}`);

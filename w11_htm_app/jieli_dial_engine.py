@@ -357,8 +357,10 @@ def ensure_cloud_dial_downloaded(name):
 def _load_manifest():
     if os.path.exists(MANIFEST_PATH):
         try:
-            return json.load(open(MANIFEST_PATH, "r", encoding="utf-8"))
-        except Exception:
+            with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as e:
+            print(f"[MIL-SPEC HANDLED FAULT] _load_manifest: {e}")
             return []
     return []
 
@@ -368,8 +370,32 @@ def _save_manifest(items):
         json.dump(items, f, indent=2)
 
 
-def save_custom_dial(title, big_png_b64, thumb_png_b64=None, widget_cfg=None, glucose_mgdl=None, user_uid="USR-9482-01"):
-    """Save a custom 240x284 watch face + 172x200 thumbnail into unlimited server library."""
+def _next_bfm_collection_code(items):
+    used = set()
+    for it in items:
+        code = str(it.get("collection_code") or "").strip().upper()
+        if code.startswith("BFM") and code[3:].isdigit():
+            used.add(int(code[3:]))
+    idx = 1
+    while idx in used:
+        idx += 1
+    return f"BFM{idx}"
+
+
+def save_custom_dial(
+    title,
+    big_png_b64,
+    thumb_png_b64=None,
+    widget_cfg=None,
+    glucose_mgdl=None,
+    user_uid="USR-9482-01",
+    collection_code=None,
+    layout_mode="bfm1_digital",
+    theme="clinical_dark",
+    slot_target="slot6",
+    upsert_id=None,
+):
+    """Save or update a custom 240x284 watch face + 172x200 thumbnail into unlimited server library."""
     if "," in big_png_b64:
         big_png_b64 = big_png_b64.split(",", 1)[1]
     raw_big = base64.b64decode(big_png_b64)
@@ -386,11 +412,43 @@ def save_custom_dial(title, big_png_b64, thumb_png_b64=None, widget_cfg=None, gl
         thumb_rgba = compose_thumbnail_172x200(big_rgba)
     thumb_png = encode_png_rgba(THUMB_W, THUMB_H, thumb_rgba)
 
-    slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in (title or "dial")).strip("_") or "dial"
-    dial_id = f"{slug}_{int(time.time())}"
+    items = _load_manifest()
+    clean_code = str(collection_code or "").strip().upper() or None
+    existing_idx = None
+    if upsert_id:
+        for i, it in enumerate(items):
+            if it.get("id") == upsert_id or (clean_code and str(it.get("collection_code") or "").upper() == clean_code):
+                existing_idx = i
+                break
+
+    if existing_idx is not None:
+        dial_id = items[existing_idx]["id"]
+    elif clean_code:
+        slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in (title or clean_code)).strip("_") or clean_code
+        dial_id = f"{clean_code}_{slug}"
+    else:
+        slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in (title or "dial")).strip("_") or "dial"
+        dial_id = f"{slug}_{int(time.time())}"
+
+    if not clean_code:
+        clean_code = (
+            str(items[existing_idx].get("collection_code") or "").strip().upper()
+            if existing_idx is not None
+            else ""
+        ) or _next_bfm_collection_code(items)
+
     big_fn = f"{dial_id}_bgp_w001.png"
     thumb_fn = f"{dial_id}_bgp_w000.png"
     rgb_fn = f"{dial_id}_bgp_w001.rgb565"
+
+    if existing_idx is not None:
+        old_it = items[existing_idx]
+        for d, k, new_fn in ((CUSTOM_DIR, "big_file", big_fn), (THUMB_DIR, "thumb_file", thumb_fn), (JL_OUT_DIR, "rgb565_file", rgb_fn)):
+            old_fn = old_it.get(k)
+            if old_fn and old_fn != new_fn:
+                old_p = os.path.join(d, old_fn)
+                if os.path.exists(old_p):
+                    os.remove(old_p)
 
     with open(os.path.join(CUSTOM_DIR, big_fn), "wb") as f:
         f.write(big_png)
@@ -399,9 +457,18 @@ def save_custom_dial(title, big_png_b64, thumb_png_b64=None, widget_cfg=None, gl
     with open(os.path.join(JL_OUT_DIR, rgb_fn), "wb") as f:
         f.write(encode_rgb565_le(big_rgba))
 
+    eff_layout = (layout_mode or "bfm1_digital").strip()
+    if eff_layout not in ("bfm1_digital", "bfm2_chrono"):
+        eff_layout = "bfm1_digital"
+    eff_slot = "slot5" if str(slot_target or "slot6").strip().lower() == "slot5" else "slot6"
+
     entry = {
         "id": dial_id,
+        "collection_code": clean_code,
         "title": title or dial_id,
+        "layout_mode": eff_layout,
+        "theme": (theme or "clinical_dark").strip(),
+        "slot_target": eff_slot,
         "user_uid": user_uid,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "big_file": big_fn,
@@ -415,8 +482,10 @@ def save_custom_dial(title, big_png_b64, thumb_png_b64=None, widget_cfg=None, gl
         "resolution": "240x284",
         "thumb_resolution": "172x200",
     }
-    items = _load_manifest()
-    items.insert(0, entry)
+    if existing_idx is not None:
+        items[existing_idx] = entry
+    else:
+        items.insert(0, entry)
     _save_manifest(items)
     return entry
 
@@ -651,8 +720,14 @@ def _pack_res_container_entry(offset: int, data: bytes, flags: int, name: str) -
     return struct.pack("<H", head_crc) + bytes(tail)
 
 
-def build_bfm_hhmmss_watch_binary(big_rgba: bytes, thumb_rgba: bytes, width: int = 240, height: int = 284) -> bytes:
-    """Build native Shape-50 W002 WATCH129 .watch container with white live HH:MM:SS over custom BFM background."""
+def build_bfm_watch_binary(
+    big_rgba: bytes,
+    thumb_rgba: bytes,
+    width: int = 240,
+    height: int = 284,
+    layout_mode: str = "bfm1_digital",
+) -> bytes:
+    """Build native Shape-50 W002 WATCH129 .watch container for bfm1_digital (HH:MM:SS) or bfm2_chrono (analog+pods)."""
     tpl_watch_path = os.path.join(DIALS_ROOT, "vee_rom_dump", "WATCH337.watch")
     idx_watch_path = os.path.join(CLOUD_DIR, "240X284JL129.watch")
     if not os.path.exists(tpl_watch_path):
@@ -668,36 +743,61 @@ def build_bfm_hhmmss_watch_binary(big_rgba: bytes, thumb_rgba: bytes, width: int
     res = bytearray(tpl_entries["watch337.res"])
     str_b = tpl_entries["watch337.str"]
 
-    # 1. Patch watch337.sty: convert second rtc widget ('D' @0x03DC) to 's' with 28x37 white digits (id 3..12),
-    # position HH:MM at px=(18,30,132,37) and SS at px=(166,30,58,37), and hide unused stock overlay widgets.
-    if sty[0x03DC:0x03DE] != b"D\x00":
-        raise ValueError(f"Unexpected WATCH337.sty second rtc fmt bytes at 0x03DC: {sty[0x03DC:0x03DE].hex()}")
-    sty[0x03DC] = ord("s")
-    old_digits = bytes.fromhex("180019001a001b001c001d001e001f0020002100")
-    new_digits = bytes.fromhex("03000400050006000700080009000a000b000c00")
-    g_off = sty.find(old_digits, 0x03D0, 0x0430)
-    if g_off < 0:
-        raise ValueError("Could not locate seconds digit glyph table in WATCH337.sty")
-    sty[g_off:g_off + len(old_digits)] = new_digits
-
     def _set_css(off: int, x: int, y: int, w: int, h: int):
         c0 = struct.unpack_from("<i", sty, off)[0]
         struct.pack_into("<iiiii", sty, off, c0, x, y, w, h)
 
-    _set_css(0x0684, 750, 1056, 5500, 1303)   # rtc h:m -> px(18, 30, 132, 37)
-    _set_css(0x04A8, 6917, 1056, 2417, 1303)  # rtc s   -> px(166, 30, 58, 37)
-    for hide_off in (0x064C, 0x060C, 0x05E0, 0x05B4, 0x0588, 0x055C, 0x0524, 0x04D4, 0x0458):
-        _, _, hw, hh = struct.unpack_from("<iiii", sty, hide_off + 4)
-        _set_css(hide_off, 12000, 12000, hw, hh)
-    for hand_css_off in (0x0700, 0x06D8, 0x06B0):
-        _set_css(hand_css_off, 12000, 12000, 0, 0)
-    for hand_piv_off in (0x00BC, 0x00D8, 0x00F4):
-        if sty[hand_piv_off:hand_piv_off + 4] != b"\x78\x00\x8e\x00":
-            raise ValueError(
-                f"Unexpected WATCH337.sty hand pivot bytes at 0x{hand_piv_off:04x}: "
-                f"{sty[hand_piv_off:hand_piv_off + 4].hex()}"
-            )
-        struct.pack_into("<HH", sty, hand_piv_off, 1000, 1000)
+    if sty[0x03DC:0x03DE] != b"D\x00":
+        raise ValueError(f"Unexpected WATCH337.sty second rtc fmt bytes at 0x03DC: {sty[0x03DC:0x03DE].hex()}")
+
+    old_digits_day = bytes.fromhex("180019001a001b001c001d001e001f0020002100")
+    digits_white_28x37 = bytes.fromhex("03000400050006000700080009000a000b000c00")
+    digits_white_12x18 = bytes.fromhex("0e000f0010001100120013001400150016001700")
+
+    if layout_mode == "bfm2_chrono":
+        # Keep analog hands ACTIVE at native (120, 142); display 12x18 white 'h' and 'm' in 12 o'clock box,
+        # live heart (%03d) in 3 o'clock pulse pod, and live step (%05d) in 6 o'clock steps pod.
+        if sty[0x0118:0x011C] != b"h:m\x00":
+            raise ValueError(f"Unexpected WATCH337.sty first rtc fmt bytes at 0x0118: {sty[0x0118:0x011C].hex()}")
+        sty[0x0118:0x011C] = b"h\x00\x00\x00"
+        if sty[0x0130:0x0144] != digits_white_28x37:
+            raise ValueError("Could not locate first rtc digit glyph table in WATCH337.sty")
+        sty[0x0130:0x0144] = digits_white_12x18
+        sty[0x03DC] = ord("m")
+        g_off = sty.find(old_digits_day, 0x03D0, 0x0430)
+        if g_off < 0:
+            raise ValueError("Could not locate second rtc digit glyph table in WATCH337.sty")
+        sty[g_off:g_off + len(old_digits_day)] = digits_white_12x18
+
+        _set_css(0x0684, 3792, 1831, 1000, 634)   # rtc h     -> px(91,  52, 24, 18)
+        _set_css(0x04A8, 5208, 1831, 1000, 634)   # rtc m     -> px(125, 52, 24, 18)
+        _set_css(0x05E0, 6750, 4718, 1500, 634)   # heart %03d -> px(162, 134, 36, 18)
+        _set_css(0x05B4, 3750, 7465, 2500, 634)   # step %05d  -> px(90, 212, 60, 18)
+        for hide_off in (0x064C, 0x060C, 0x0588, 0x055C, 0x0524, 0x04D4, 0x0458):
+            _, _, hw, hh = struct.unpack_from("<iiii", sty, hide_off + 4)
+            _set_css(hide_off, 12000, 12000, hw, hh)
+    else:
+        # bfm1_digital: large 28x37 HH:MM:SS + hide all analog hands and stock overlay widgets
+        sty[0x03DC] = ord("s")
+        g_off = sty.find(old_digits_day, 0x03D0, 0x0430)
+        if g_off < 0:
+            raise ValueError("Could not locate seconds digit glyph table in WATCH337.sty")
+        sty[g_off:g_off + len(old_digits_day)] = digits_white_28x37
+
+        _set_css(0x0684, 750, 1056, 5500, 1303)   # rtc h:m -> px(18, 30, 132, 37)
+        _set_css(0x04A8, 6917, 1056, 2417, 1303)  # rtc s   -> px(166, 30, 58, 37)
+        for hide_off in (0x064C, 0x060C, 0x05E0, 0x05B4, 0x0588, 0x055C, 0x0524, 0x04D4, 0x0458):
+            _, _, hw, hh = struct.unpack_from("<iiii", sty, hide_off + 4)
+            _set_css(hide_off, 12000, 12000, hw, hh)
+        for hand_css_off in (0x0700, 0x06D8, 0x06B0):
+            _set_css(hand_css_off, 12000, 12000, 0, 0)
+        for hand_piv_off in (0x00BC, 0x00D8, 0x00F4):
+            if sty[hand_piv_off:hand_piv_off + 4] != b"\x78\x00\x8e\x00":
+                raise ValueError(
+                    f"Unexpected WATCH337.sty hand pivot bytes at 0x{hand_piv_off:04x}: "
+                    f"{sty[hand_piv_off:hand_piv_off + 4].hex()}"
+                )
+            struct.pack_into("<HH", sty, hand_piv_off, 1000, 1000)
 
     # 2. Replace img[0] (240x284 background) in watch337.res and update all 85 image offsets + CRCs
     bg_res = encode_br28_bmp_to_res(big_rgba, width, height)
@@ -746,6 +846,11 @@ def build_bfm_hhmmss_watch_binary(big_rgba: bytes, thumb_rgba: bytes, width: int
     tail0[14:17] = b"res"
     dir_entries[0] = struct.pack("<H", jl_crc16(bytes(tail0))) + bytes(tail0)
     return dir_entries[0] + res_body_for_crc
+
+
+def build_bfm_hhmmss_watch_binary(big_rgba: bytes, thumb_rgba: bytes, width: int = 240, height: int = 284) -> bytes:
+    """Backward-compatible alias for build_bfm_watch_binary(..., layout_mode='bfm1_digital')."""
+    return build_bfm_watch_binary(big_rgba, thumb_rgba, width=width, height=height, layout_mode="bfm1_digital")
 
 
 # ---------------------------------------------------------------------------
@@ -1205,18 +1310,33 @@ class JieLiBleDialUploader:
                         "trace": self.trace,
                     }
 
-                if mode == "upload_cloud":
-                    watch_path = os.path.join(CLOUD_DIR, f"{dial_name}.watch")
-                    if not os.path.exists(watch_path):
-                        dl_info = ensure_cloud_dial_downloaded(dial_name)
-                        watch_path = dl_info["watch_path"] if isinstance(dl_info, dict) else dl_info
-                    watch_bytes = open(watch_path, "rb").read()
-                    if service_dial_path:
-                        fallback_name = os.path.basename(service_dial_path).upper()
+                if mode in ("upload_cloud", "upload_custom_watch"):
+                    if mode == "upload_custom_watch":
+                        manifest = _load_manifest()
+                        entry = next((m for m in manifest if m.get("id") == dial_name), None)
+                        src_big = big_png_path or (os.path.join(CUSTOM_DIR, entry["big_file"]) if entry else os.path.join(CUSTOM_DIR, f"{dial_name}_bgp_w001.png"))
+                        if not os.path.exists(src_big):
+                            return {"ok": False, "transport": "pc_rcsp", "stage": "FILE", "error": f"Custom dial image not found: {src_big}", "trace": self.trace}
+                        sw, sh, srgba = decode_png_rgba(open(src_big, "rb").read())
+                        big_rgba = resize_rgba(sw, sh, srgba, scr_w, scr_h)
+                        tw, th = (THUMB_W, THUMB_H) if (scr_w, scr_h) == (BIG_W, BIG_H) else (max(64, int(scr_w * 0.70) & ~1), max(64, int(scr_h * 0.70) & ~1))
+                        small_rgba = resize_rgba(scr_w, scr_h, big_rgba, tw, th)
+                        eff_layout = (entry.get("layout_mode") if entry else None) or "bfm1_digital"
+                        watch_bytes = build_bfm_watch_binary(big_rgba, small_rgba, scr_w, scr_h, layout_mode=eff_layout)
+                        remote_name = "WATCH129"
+                        self._log(f"Compiled Slot 6 /WATCH129 ({eff_layout}, {len(watch_bytes)} B)")
                     else:
-                        free_idx = next((i for i in range(6, 100) if f"/WATCH{i:03d}" not in occupied_slots), 9)
-                        fallback_name = f"WATCH{free_idx:03d}"
-                    remote_name = extract_watch_container_stem(watch_bytes, fallback=fallback_name)
+                        watch_path = os.path.join(CLOUD_DIR, f"{dial_name}.watch")
+                        if not os.path.exists(watch_path):
+                            dl_info = ensure_cloud_dial_downloaded(dial_name)
+                            watch_path = dl_info["watch_path"] if isinstance(dl_info, dict) else dl_info
+                        watch_bytes = open(watch_path, "rb").read()
+                        if service_dial_path:
+                            fallback_name = os.path.basename(service_dial_path).upper()
+                        else:
+                            free_idx = next((i for i in range(6, 100) if f"/WATCH{i:03d}" not in occupied_slots), 9)
+                            fallback_name = f"WATCH{free_idx:03d}"
+                        remote_name = extract_watch_container_stem(watch_bytes, fallback=fallback_name)
                     await self._rcsp_transfer_file(client, remote_name, watch_bytes)
                     await asyncio.sleep(0.2)
                     st_act, act_pl = await self._rcsp_cmd(client, 0x1A, b"\x03\x01/" + remote_name.encode("ascii"))

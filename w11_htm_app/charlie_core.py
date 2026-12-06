@@ -707,12 +707,17 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
     if clean_path == "/api/dials/custom/save":
         try:
             entry = jde.save_custom_dial(
-                title=payload.get("title", "Custom Dial"),
+                title=payload.get("title") or payload.get("name") or "Custom Dial",
                 big_png_b64=payload.get("big_png_base64", ""),
                 thumb_png_b64=payload.get("thumb_png_base64"),
                 widget_cfg=payload.get("widget_cfg"),
                 glucose_mgdl=payload.get("glucose_mgdl"),
                 user_uid=payload.get("user_uid", "USR-9482-01"),
+                collection_code=payload.get("collection_code"),
+                layout_mode=payload.get("layout_mode", "bfm1_digital"),
+                theme=payload.get("theme", "clinical_dark"),
+                slot_target=payload.get("slot_target", "slot6"),
+                upsert_id=payload.get("upsert_id"),
             )
             handler.send_json_response({"ok": True, "dial": entry})
         except Exception as e:
@@ -743,8 +748,9 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                 handler.send_json_response({"ok": False, "error": f"Cloud dial download error: {e}"}, 400)
                 return True
         uploader = jde.JieLiBleDialUploader(target_mac=watch_mac)
+        upload_mode = "upload_cloud" if dial_kind == "cloud" else ("upload_custom_watch" if dial_kind == "custom_watch" else "upload_custom")
         res = asyncio.run(uploader.probe_and_test_upload(
-            mode="upload_cloud" if dial_kind == "cloud" else "upload_custom",
+            mode=upload_mode,
             dial_name=dial_id,
             widget_cfg=widget_cfg,
         ))
@@ -784,6 +790,7 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
             if dial_kind in ("custom", "custom_watch"):
                 manifest = jde._load_manifest()
                 entry = next((d for d in manifest if d.get("id") == dial_id), None)
+                eff_layout = (payload.get("layout_mode") or (entry.get("layout_mode") if entry else None) or "bfm1_digital")
                 widget_cfg = (entry.get("widget_cfg") if entry else None) or {
                     "time_pos": 1,
                     "up_widget": 0,
@@ -800,7 +807,7 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                 tw, th = (jde.THUMB_W, jde.THUMB_H) if (screen_w, screen_h) == (jde.BIG_W, jde.BIG_H) else (max(64, int(screen_w * 0.70) & ~1), max(64, int(screen_h * 0.70) & ~1))
                 rgba_thumb = jde.resize_rgba(screen_w, screen_h, rgba_big, tw, th)
                 if dial_kind == "custom_watch":
-                    watch_bytes = jde.build_bfm_hhmmss_watch_binary(rgba_big, rgba_thumb, screen_w, screen_h)
+                    watch_bytes = jde.build_bfm_watch_binary(rgba_big, rgba_thumb, screen_w, screen_h, layout_mode=eff_layout)
                     files.append({
                         "name": "WATCH129",
                         "b64": base64.b64encode(watch_bytes).decode("ascii"),
@@ -810,6 +817,7 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                     activate_name = "/WATCH129"
                     activate_flag = 1
                 else:
+                    eff_layout = "slot5_photo"
                     big_res = jde.encode_br28_bmp_to_res(rgba_big, screen_w, screen_h)
                     thumb_res = jde.encode_br28_bmp_to_res(rgba_thumb, tw, th)
                     files.append({
@@ -829,6 +837,7 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                     activate_name = "/BGP_W001"
                     activate_flag = 4
             else:
+                eff_layout = "cloud_watch"
                 watch_path = os.path.join(jde.CLOUD_DIR, f"{dial_id}.watch")
                 if not os.path.exists(watch_path):
                     dl_info = jde.ensure_cloud_dial_downloaded(dial_id)
@@ -850,6 +859,8 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                 "ok": True,
                 "dial_kind": dial_kind,
                 "dial_id": dial_id,
+                "slot_target": "slot5" if dial_kind == "custom" else "slot6",
+                "layout_mode": eff_layout,
                 "screen_w": screen_w,
                 "screen_h": screen_h,
                 "files": files,
