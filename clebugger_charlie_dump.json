@@ -348,8 +348,8 @@
     "resolution": "Resolved in charlie.00.01.0018\u20130019: added explicit Slot 5 vs. Slot 6 selector, WebBLE/Bleak /WATCH129 upload routing, and dual-layer hand suppression for BFM1.",
     "comments": "Verified on physical VEE 5010 (8B:DE:40:83:F6:16).",
     "created_at": "2026-12-05 22:28:51",
-    "updated_at": "2026-12-05 22:28:51",
-    "resolved_at": "2026-12-05 22:28:51"
+    "updated_at": "2026-12-05 22:28:59",
+    "resolved_at": "2026-12-05 22:28:59"
   },
   {
     "project_name": "JVEEPOO_CHARLIE",
@@ -364,8 +364,8 @@
     "resolution": "Resolved in charlie.00.01.0018: aligned 7-entry outer CRCs + .res PackBits RU30 blocks and suppressed stock hands via CSS bounds (12000,12000) and off-screen pivots (1000,1000).",
     "comments": "User verified physical watch face perfect on VEE 5010.",
     "created_at": "2026-12-05 22:28:51",
-    "updated_at": "2026-12-05 22:28:51",
-    "resolved_at": "2026-12-05 22:28:51"
+    "updated_at": "2026-12-05 22:28:59",
+    "resolved_at": "2026-12-05 22:28:59"
   },
   {
     "project_name": "JVEEPOO_CHARLIE",
@@ -380,7 +380,23 @@
     "resolution": "Resolved in charlie.00.01.0020: restored zero-data defaults before telemetry sync, fixed _latestTelemetry.BATTERY fallback, and applied #0f172a/#b45309 contrast on BFM3 inverted white dial.",
     "comments": "Verified via Playwright and seeded Official BFM1/BFM2/BFM3 Collection.",
     "created_at": "2026-12-05 22:28:51",
-    "updated_at": "2026-12-05 22:28:51",
-    "resolved_at": "2026-12-05 22:28:51"
+    "updated_at": "2026-12-05 22:28:59",
+    "resolved_at": "2026-12-05 22:28:59"
+  },
+  {
+    "project_name": "JVEEPOO_CHARLIE",
+    "bug_number": 25,
+    "bug_code": "CHR-025",
+    "build_number": "charlie.00.01.0022",
+    "title": "[charlie.00.01.0022] feat(clebugger): add JVEEPOO_CHARLIE CLEBUGGER tracker, Check 7 gate, and README refs (charlie.00.01.0022)",
+    "status": "RESOLVED",
+    "component": "CLEBUGGER & Verification Gates",
+    "affected_files": "tag charlie.00.01.0022, Tagger: CLE Operator <cle@localhost>, Charlie R&D Release charlie.00.01.0022, README.md, beta_immutability_manifest.json, clebugger_charlie_dump.json, docs/cle_bugs_audit.json, session_logs/transcript.jsonl",
+    "bug_loc": 0,
+    "resolution": "Git commit 8e7927d (2026-12-05 22:28:57): feat(clebugger): add JVEEPOO_CHARLIE CLEBUGGER tracker, Check 7 gate, and README refs (charlie.00.01.0022)",
+    "comments": "Synced from git tag charlie.00.01.0022",
+    "created_at": "2026-12-05 22:28:57",
+    "updated_at": "2026-12-05 22:28:57",
+    "resolved_at": "2026-12-05 22:28:57"
   }
 ]
