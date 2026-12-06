@@ -349,6 +349,16 @@ def check_6_hygiene_and_codereview():
     print("[PASS] Check 6: CodeReview, RE Report, Zero Box-Art, Python py_compile & JS AST Gate")
 
 
+def check_7_charlie_clebugger_sync():
+    sync_script = CHARLIE_DIR / "tools" / "sync_clebugger_charlie.py"
+    assert sync_script.exists(), f"Missing Charlie CLEBUGGER sync script: {sync_script}"
+    py_compile.compile(str(sync_script), doraise=True)
+    py_bin = r"D:\veepoo\tools\python\python.exe"
+    res = subprocess.run([py_bin, str(sync_script), "--check"], capture_output=True, text=True)
+    assert res.returncode == 0, f"Charlie CLEBUGGER Check 7 failed:\n{res.stdout}\n{res.stderr}"
+    print(f"[PASS] Check 7: {res.stdout.strip().splitlines()[-1]}")
+
+
 if __name__ == "__main__":
     if (CHARLIE_DIR / "research" / "jl_inspect").exists():
         shutil.rmtree(CHARLIE_DIR / "research" / "jl_inspect")
@@ -358,4 +368,5 @@ if __name__ == "__main__":
     check_4_workstream2_watches_and_family()
     check_5_workstream3_walk_mode()
     check_6_hygiene_and_codereview()
-    print("=== CHARLIE STRICT GATE: 6/6 CHECKS PASSED (100%) ===")
+    check_7_charlie_clebugger_sync()
+    print("=== CHARLIE STRICT GATE: 7/7 CHECKS PASSED (100%) ===")

@@ -1,10 +1,17 @@
-# BFM Biometric Function Monitor — Charlie R&D Track (`charlie.00.01.0021`)
+# BFM Biometric Function Monitor — Charlie Current Release (`charlie.00.01.0022`)
 
-The **BFM Biometric Function Monitor** (`JVEEPOO` — **Charlie R&D**, branch `charlie`, port `:8999`) is an isolated hardware-research, custom watchface-engineering, and universal wearable telemetry workstation conceived and architected by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), with **Google** as Corporate & Technology Sponsor powering intelligent solutions via **Google Gemini AI**.
+The **BFM Biometric Function Monitor** (`JVEEPOO` — **Charlie Current Release**, branch `charlie`, port `:8999`) is an isolated hardware-research, custom watchface-engineering, and universal wearable telemetry workstation conceived and architected by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), with **Google** as Corporate & Technology Sponsor powering intelligent solutions via **Google Gemini AI**.
+
+[![Build: charlie.00.01.0022](https://img.shields.io/badge/Build-charlie.00.01.0022-0284c7.svg)](docs/cle_bugs_audit.json)
+[![CLEBUGGER: JVEEPOO_CHARLIE 0 Open](https://img.shields.io/badge/CLEBUGGER-JVEEPOO__CHARLIE%200%20Open-brightgreen.svg)](docs/cle_bugs_audit.json)
+[![Docs: docs/ 13 PDFs](https://img.shields.io/badge/Charlie%20Docs-docs%2F%20(13%20PDFs)-0369a1.svg)](docs/)
+[![Presentation: 94 Slides](https://img.shields.io/badge/Charlie%20Deck-presentation%2F%20(94%20Slides)-15803d.svg)](presentation/preview.html)
 
 > [!IMPORTANT]
-> **Strict Beta Isolation Guarantee (`108/108` SHA-256 Verified)**  
-> **Charlie (`charlie` branch • port `:8999`)** advances watchface R&D, multi-user family isolation, `H8 (5115)` interoperability, and 60/hr `0xD4` Walk Mode **without touching a single byte of Production Beta (`main` / `beta-1.0` • port `:8899`)**. Automated gate `strict_gate_charlie.py` verifies `108/108` Beta SHA-256 parity on every build.
+> **Dedicated Charlie Folders & Strict Beta Isolation (`108/108` SHA-256 Verified)**  
+> - **Documentation Folder**: [`docs/`](docs/) (112-page Watchface Development Manual PDF, 12 unified Gold-Standard PDFs, & Charlie CLEBUGGER audit [`docs/cle_bugs_audit.json`](docs/cle_bugs_audit.json))
+> - **Presentation Folder**: [`presentation/`](presentation/) (`preview.html` 94-slide deck, `slides/`, `TRANSCRIPT.md`, & `en-AU-NatashaNeural` audio)
+> - **Isolation**: Charlie (`charlie` branch • port `:8999`) leaves Production Beta (`main` / `beta-1.0` • port `:8899`) **108/108** immutable, verified by [`strict_gate_charlie.py`](strict_gate_charlie.py) (`7/7 PASS`).
 
 ---
 
@@ -94,6 +101,12 @@ Open **`http://127.0.0.1:8999/`** in Chrome/Edge (or run `strict_gate_charlie.py
 ```powershell
 & 'D:\veepoo\tools\python\python.exe' D:\veepoo\Charlie\strict_gate_charlie.py
 ```
+
+### Charlie CLEBUGGER Tracking (`JVEEPOO_CHARLIE`) & Quality Gates
+All Charlie release tags (`charlie.00.01.0001` through `charlie.00.01.0022`) and defect resolutions are tracked under project **`JVEEPOO_CHARLIE`** (`CHR-*`) in `D:\CLEBUGGER\bugs.db` and exported directly into git:
+
+- **Synchronizer & Gate**: [`tools/sync_clebugger_charlie.py`](tools/sync_clebugger_charlie.py) (`--check` enforced by `Check 7` inside [`strict_gate_charlie.py`](strict_gate_charlie.py), `7/7 PASS`)
+- **Audit Snapshots**: [`docs/cle_bugs_audit.json`](docs/cle_bugs_audit.json) and [`clebugger_charlie_dump.json`](clebugger_charlie_dump.json) (`0` open defects)
 
 ### Session Trajectory Logs (`.jsonl`)
 Complete unedited AI conversation trajectories for reproducible scientific auditing live under [`session_logs/transcript.jsonl`](session_logs/transcript.jsonl) and [`session_logs/transcript_full.jsonl`](session_logs/transcript_full.jsonl).
