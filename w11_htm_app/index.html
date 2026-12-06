@@ -11334,6 +11334,12 @@ function switchTab(tabId) {
       txCharacteristic = null;
       uiCtrlCharacteristic = null;
       uiDataCharacteristic = null;
+      if (window._isDialUploadRunning) {
+        window._jlTxChar = null;
+        window._jlRxChar = null;
+        console.warn('[MIL-SPEC HANDLED FAULT] onDisconnected paused auto-reconnect during RCSP op');
+        return;
+      }
       if (typeof syncWatchFaceWritableUI === 'function') syncWatchFaceWritableUI();
       logLCARS('Watch link severed (screen asleep or out of range). Reconnecting in background...', 'sys');
       updateConnectionStateUI();
@@ -29987,28 +29993,55 @@ You logged: Entire Box (3.5 Servings / 99g)
       };
       const resetAndReauth = async () => {
         if (!gattServer || !gattServer.connected || !window._jlTxChar || !window._jlRxChar) {
-          if (logFn) logFn('Reconnecting WebBLE GATT & binding 0000AE01/AE02...');
-          if (!gattServer || !gattServer.connected) {
-            const ok = await ensureConnected();
-            if (!ok) throw new Error('WebBLE reconnect failed');
-          }
-          await setupGattChannels();
-          if (!window._jlTxChar || !window._jlRxChar) {
-            throw new Error('Reconnected watch lacks 0000AE01/AE02');
-          }
+          return await cycleGattAndReauth();
         }
         st.active = true; st.authed = false;
         st.authQ = []; st.authWaiters = []; st.streamBuf = [];
         st.frameQ = []; st.frameWaiters = []; st.dataQ = []; st.dataWaiters = [];
         await sleep(300);
         await authenticate();
+        await rcspCmd(0xd6).catch((e) => console.warn('[MIL-SPEC HANDLED FAULT] resetAndReauth 0xD6:', e));
+        return true;
+      };
+      const cycleGattAndReauth = async () => {
+        if (logFn) logFn('Cycling WebBLE GATT link & re-authenticating RCSP (0xD6 init)...');
+        try {
+          if (bluetoothDevice && bluetoothDevice.gatt && bluetoothDevice.gatt.connected) {
+            bluetoothDevice.gatt.disconnect();
+          }
+        } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] gatt.disconnect:', e); }
+        window._jlTxChar = null;
+        window._jlRxChar = null;
+        await sleep(450);
+        let connectedOk = false;
+        for (let att = 1; att <= 3; att++) {
+          try {
+            if (!bluetoothDevice || !bluetoothDevice.gatt) throw new Error('bluetoothDevice missing');
+            gattServer = await bluetoothDevice.gatt.connect();
+            if (gattServer && gattServer.connected) { connectedOk = true; break; }
+          } catch (e) {
+            console.warn(`[MIL-SPEC HANDLED FAULT] GATT connect attempt ${att}/3:`, e);
+            await sleep(600);
+          }
+        }
+        if (!connectedOk) throw new Error('WebBLE GATT reconnect failed after 3 attempts');
+        await setupGattChannels();
+        if (!window._jlTxChar || !window._jlRxChar) {
+          throw new Error('Reconnected watch lacks 0000AE01/AE02');
+        }
+        st.active = true; st.authed = false;
+        st.authQ = []; st.authWaiters = []; st.streamBuf = [];
+        st.frameQ = []; st.frameWaiters = []; st.dataQ = []; st.dataWaiters = [];
+        await sleep(300);
+        await authenticate();
+        await rcspCmd(0xd6);
         return true;
       };
       const close = () => {
         st.active = false;
         window._isDialUploadRunning = false;
       };
-      return { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, resetAndReauth, close };
+      return { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, resetAndReauth, cycleGattAndReauth, close };
     }
 
     async function uploadCharlieDialViaWebBle(kind, dialId, logFn) {
@@ -30323,7 +30356,7 @@ You logged: Entire Box (3.5 Servings / 99g)
         return null;
       }
 
-      const { apiBase, st, sleep, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, resetAndReauth, close } = sess;
+      const { apiBase, st, sleep, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, resetAndReauth, cycleGattAndReauth, close } = sess;
       try {
         await authenticate();
         const d6Res = await rcspCmd(0xd6);
@@ -30411,6 +30444,7 @@ You logged: Entire Box (3.5 Servings / 99g)
 
         let lastSaveRes = null;
         let needResetBeforeNext = false;
+        let preferGattCycle = false;
         for (let fileIdx = 0; fileIdx < targets.length; fileIdx++) {
           const t = targets[fileIdx];
           if (completedMap.has(t.name.toUpperCase())) {
@@ -30419,8 +30453,13 @@ You logged: Entire Box (3.5 Servings / 99g)
             continue;
           }
           if (needResetBeforeNext) {
-            appendLog(`[ROM_DUMP]   Resetting RCSP session (RcspAuth) before ${t.name}...`);
-            await resetAndReauth();
+            if (preferGattCycle) {
+              appendLog(`[ROM_DUMP]   Cycling GATT + RcspAuth + 0xD6 before ${t.name}...`);
+              await cycleGattAndReauth();
+            } else {
+              appendLog(`[ROM_DUMP]   Resetting RCSP session (RcspAuth + 0xD6) before ${t.name}...`);
+              await resetAndReauth().catch(async () => await cycleGattAndReauth());
+            }
             needResetBeforeNext = false;
           }
 
@@ -30449,9 +30488,14 @@ You logged: Entire Box (3.5 Servings / 99g)
             appendLog(`[ROM_DUMP] [${fileIdx + 1}/${targets.length}] Reading ${t.name} from offset=${rxEnd} (reported=${t.size} B, crc16=0x${t.crc16.toString(16).toUpperCase().padStart(4, '0')})...`);
             let sr = await rcspCmd(0x24, rCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
             if (sr.status !== 0) {
-              appendLog(`[ROM_DUMP]   ${t.name} 0x24 op=2 status=${sr.status} (${sr.err || ''}); running RcspAuth reset & retrying...`);
-              await resetAndReauth();
-              sr = await rcspCmd(0x24, rCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
+              appendLog(`[ROM_DUMP]   ${t.name} 0x24 op=2 failed (${sr.err || 'st=' + sr.status}); running Tier-2 GATT cycle + re-auth...`);
+              try {
+                await cycleGattAndReauth();
+                sr = await rcspCmd(0x24, rCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
+                if (sr.status === 0) preferGattCycle = true;
+              } catch (cyErr) {
+                sr = { status: -1, data: new Uint8Array(0), err: cyErr.message || String(cyErr) };
+              }
             }
             if (sr.status !== 0 && t.cluster > 0) {
               // Fallback: 0x24 op=1 StartWithClusterParam [op=1, devHandler=3(4B BE), offset(4B BE), cluster(4B BE)]
@@ -30464,6 +30508,7 @@ You logged: Entire Box (3.5 Servings / 99g)
               cCmd[11] = (t.cluster >>> 8) & 0xff; cCmd[12] = t.cluster & 0xff;
               appendLog(`[ROM_DUMP]   ${t.name} op=2 failed (${sr.err || ''}); trying 0x24 op=1 cluster=${t.cluster}...`);
               sr = await rcspCmd(0x24, cCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
+              if (sr.status === 0) preferGattCycle = true;
             }
             if (sr.status !== 0) {
               appendLog(`[ROM_DUMP WARN]   ${t.name} 0x24 start failed st=${sr.status} err=${sr.err || ''}`);

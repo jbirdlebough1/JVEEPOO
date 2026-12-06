@@ -11,55 +11,27 @@
 [ROM_DUMP]   META WATCH189: reported_size=150816 B crc16=0xE619 ver=W002,00000000-0000-0000-0000-000000000000
 [ROM_DUMP]   META WATCH187: reported_size=155232 B crc16=0x6324 ver=W002,00000000-0000-0000-0000-000000000000
 [ROM_DUMP]   META WATCH000: reported_size=180752 B crc16=0xDC75 ver=W002,11111111-1111-1111-1111-111111111111
-[ROM_DUMP]   META FONT: reported_size=2089984 B crc16=0x6E4D 
+[ROM_DUMP]   META FONT: reported_size=0 B crc16=0x0000 
 [ROM_DUMP] [1/9] [SKIP ALREADY COMPLETE] WATCH012 (114368 B)
-[ROM_DUMP] [2/9] Reading WATCH189 from offset=0 (reported=150816 B, crc16=0xE619)...
-[ROM_DUMP]   WATCH189 p0 pktOff=0 baseOff=0 hdr=0424000000009b00848492b920000000
-[ROM_DUMP]   WATCH189: 9% (13824/150816 B, 14.2 KB/s)
-[ROM_DUMP]   WATCH189: 19% (28672/150816 B, 14.6 KB/s)
-[ROM_DUMP]   WATCH189: 29% (43776/150816 B, 14.8 KB/s)
-[ROM_DUMP]   WATCH189: 39% (58880/150816 B, 15.3 KB/s)
-[ROM_DUMP]   WATCH189: 49% (73984/150816 B, 15.6 KB/s)
-[ROM_DUMP]   WATCH189: 59% (89088/150816 B, 15.3 KB/s)
-[ROM_DUMP]   WATCH189: 67% (102400/150816 B, 15.1 KB/s)
-[ROM_DUMP]   WATCH189: 77% (116224/150816 B, 15.2 KB/s)
-[ROM_DUMP]   WATCH189: 87% (131328/150816 B, 15.1 KB/s)
-[ROM_DUMP]   WATCH189: 97% (146432/150816 B, 15.1 KB/s)
-[ROM_DUMP]   WATCH189: 100% (150816/150816 B, 15.0 KB/s)
-[ROM_DUMP]   WATCH189 DONE: 150816/150816 B | crc=0xE619 expected=0xE619 match=true
+[ROM_DUMP] [2/9] [SKIP ALREADY COMPLETE] WATCH189 (150816 B)
 [ROM_DUMP] [3/9] Reading WATCH187 from offset=0 (reported=155232 B, crc16=0x6324)...
-[ROM_DUMP]   WATCH187 op=2 status=-1 (RCSP 0x24 timed out (5000ms)); retrying 0x24 op=1 cluster=1240...
-[ROM_DUMP WARN]   WATCH187 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
-[ROM_DUMP]   WATCH187 DONE: 0/155232 B | crc=0x0000 expected=0x6324 match=false
-[ROM_DUMP]   Skip saving 0-byte failed read for WATCH187
+[ROM_DUMP]   WATCH187 p0 pktOff=0 baseOff=0 hdr=042400000000377b5dbf100420000000
+[ROM_DUMP]   WATCH187: 9% (14080/155232 B, 4.7 KB/s)
+[ROM_DUMP]   WATCH187: 19% (29696/155232 B, 6.2 KB/s)
+[ROM_DUMP]   WATCH187: 29% (45056/155232 B, 6.8 KB/s)
+[ROM_DUMP]   WATCH187: 39% (60672/155232 B, 6.9 KB/s)
+[ROM_DUMP]   WATCH187: 49% (76288/155232 B, 7.3 KB/s)
+[ROM_DUMP]   WATCH187: 59% (91648/155232 B, 7.5 KB/s)
+[ROM_DUMP]   WATCH187: 65% (102400/155232 B, 7.6 KB/s)
+[ROM_DUMP]   WATCH187: 75% (116480/155232 B, 7.5 KB/s)
+[ROM_DUMP]   WATCH187: 85% (132096/155232 B, 7.6 KB/s)
+[ROM_DUMP]   WATCH187: 95% (147712/155232 B, 7.5 KB/s)
+[ROM_DUMP]   WATCH187: 100% (155232/155232 B, 7.5 KB/s)
+[ROM_DUMP]   WATCH187 DONE: 155232/155232 B | crc=0x6324 expected=0x6324 match=true
+[ROM_DUMP]   Resetting RCSP session (RcspAuth) before WATCH000...
+[ROM_DUMP] TX AE01 RcspAuth Challenge...
+[ROM_DUMP] RCSP AUTH PASSED 100% OVER ACTIVE WEBBLE
 [ROM_DUMP] [4/9] Reading WATCH000 from offset=0 (reported=180752 B, crc16=0xDC75)...
-[ROM_DUMP]   WATCH000 op=2 status=-1 (RCSP 0x24 timed out (5000ms)); retrying 0x24 op=1 cluster=1278...
-[ROM_DUMP WARN]   WATCH000 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
-[ROM_DUMP]   WATCH000 DONE: 0/180752 B | crc=0x0000 expected=0xDC75 match=false
-[ROM_DUMP]   Skip saving 0-byte failed read for WATCH000
-[ROM_DUMP] [5/9] Reading WATCH308 from offset=0 (reported=221632 B, crc16=0x035C)...
-[ROM_DUMP]   WATCH308 op=2 status=-1 (RCSP 0x24 timed out (5000ms)); retrying 0x24 op=1 cluster=1055...
-[ROM_DUMP WARN]   WATCH308 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
-[ROM_DUMP]   WATCH308 DONE: 0/221632 B | crc=0x0000 expected=0x035C match=false
-[ROM_DUMP]   Skip saving 0-byte failed read for WATCH308
-[ROM_DUMP] [6/9] Reading WATCH337 from offset=0 (reported=265264 B, crc16=0x1145)...
-[ROM_DUMP]   WATCH337 op=2 status=-1 (RCSP 0x24 timed out (5000ms)); retrying 0x24 op=1 cluster=1138...
-[ROM_DUMP WARN]   WATCH337 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
-[ROM_DUMP]   WATCH337 DONE: 0/265264 B | crc=0x0000 expected=0x1145 match=false
-[ROM_DUMP]   Skip saving 0-byte failed read for WATCH337
-[ROM_DUMP] [7/9] Reading SIDEBAR from offset=0 (reported=250288 B, crc16=0xAFC3)...
-[ROM_DUMP]   SIDEBAR op=2 status=-1 (RCSP 0x24 timed out (5000ms)); retrying 0x24 op=1 cluster=993...
-[ROM_DUMP WARN]   SIDEBAR 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
-[ROM_DUMP]   SIDEBAR DONE: 0/250288 B | crc=0x0000 expected=0xAFC3 match=false
-[ROM_DUMP]   Skip saving 0-byte failed read for SIDEBAR
-[ROM_DUMP] [8/9] Reading FONT from offset=0 (reported=2089984 B, crc16=0x6E4D)...
-[ROM_DUMP]   FONT op=2 status=-1 (RCSP 0x24 timed out (5000ms)); retrying 0x24 op=1 cluster=1323...
-[ROM_DUMP WARN]   FONT 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
-[ROM_DUMP]   FONT DONE: 0/2089984 B | crc=0x0000 expected=0x6E4D match=false
-[ROM_DUMP]   Skip saving 0-byte failed read for FONT
-[ROM_DUMP] [9/9] Reading KONE from offset=0 (reported=0 B, crc16=0x0000)...
-[ROM_DUMP]   KONE op=2 status=-1 (RCSP 0x24 timed out (5000ms)); retrying 0x24 op=1 cluster=2...
-[ROM_DUMP WARN]   KONE 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
-[ROM_DUMP]   KONE DONE: 0/0 B | crc=0x0000 expected=0x0000 match=false
-[ROM_DUMP]   Skip saving 0-byte failed read for KONE
-[ROM_DUMP ALL DONE] Saved count=2 -> D:\veepoo\Charlie\dials_library\vee_rom_dump\
+[ROM_DUMP]   WATCH000 0x24 op=2 status=-1 (RCSP 0x24 timed out (5000ms)); running RcspAuth reset & retrying...
+[ROM_DUMP] TX AE01 RcspAuth Challenge...
+[ROM_DUMP ERROR] RcspAuth timed out (6500ms)
