@@ -29983,18 +29983,24 @@ You logged: Entire Box (3.5 Servings / 99g)
         if (gattServer && gattServer.connected && window._jlTxChar && window._jlRxChar && st.authed) {
           return true;
         }
-        if (logFn) logFn('Reconnecting WebBLE GATT & re-authenticating RCSP...');
-        if (!gattServer || !gattServer.connected) {
-          const ok = await ensureConnected();
-          if (!ok) throw new Error('WebBLE reconnect failed');
-        }
-        await setupGattChannels();
-        if (!window._jlTxChar || !window._jlRxChar) {
-          throw new Error('Reconnected watch lacks 0000AE01/AE02');
+        return await resetAndReauth();
+      };
+      const resetAndReauth = async () => {
+        if (!gattServer || !gattServer.connected || !window._jlTxChar || !window._jlRxChar) {
+          if (logFn) logFn('Reconnecting WebBLE GATT & binding 0000AE01/AE02...');
+          if (!gattServer || !gattServer.connected) {
+            const ok = await ensureConnected();
+            if (!ok) throw new Error('WebBLE reconnect failed');
+          }
+          await setupGattChannels();
+          if (!window._jlTxChar || !window._jlRxChar) {
+            throw new Error('Reconnected watch lacks 0000AE01/AE02');
+          }
         }
         st.active = true; st.authed = false;
         st.authQ = []; st.authWaiters = []; st.streamBuf = [];
         st.frameQ = []; st.frameWaiters = []; st.dataQ = []; st.dataWaiters = [];
+        await sleep(300);
         await authenticate();
         return true;
       };
@@ -30002,7 +30008,7 @@ You logged: Entire Box (3.5 Servings / 99g)
         st.active = false;
         window._isDialUploadRunning = false;
       };
-      return { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, close };
+      return { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, resetAndReauth, close };
     }
 
     async function uploadCharlieDialViaWebBle(kind, dialId, logFn) {
@@ -30317,7 +30323,7 @@ You logged: Entire Box (3.5 Servings / 99g)
         return null;
       }
 
-      const { apiBase, st, sleep, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, close } = sess;
+      const { apiBase, st, sleep, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, resetAndReauth, close } = sess;
       try {
         await authenticate();
         const d6Res = await rcspCmd(0xd6);
@@ -30404,12 +30410,18 @@ You logged: Entire Box (3.5 Servings / 99g)
         const targets = [...dirEntries].sort((a, b) => weightOf(a.name) - weightOf(b.name) || (a.size - b.size));
 
         let lastSaveRes = null;
+        let needResetBeforeNext = false;
         for (let fileIdx = 0; fileIdx < targets.length; fileIdx++) {
           const t = targets[fileIdx];
           if (completedMap.has(t.name.toUpperCase())) {
             appendLog(`[ROM_DUMP] [${fileIdx + 1}/${targets.length}] [SKIP ALREADY COMPLETE] ${t.name} (${t.size} B)`);
             await flushDiskLog(false);
             continue;
+          }
+          if (needResetBeforeNext) {
+            appendLog(`[ROM_DUMP]   Resetting RCSP session (RcspAuth) before ${t.name}...`);
+            await resetAndReauth();
+            needResetBeforeNext = false;
           }
 
           const nb = _jlAsciiBytes(t.name);
@@ -30436,6 +30448,11 @@ You logged: Entire Box (3.5 Servings / 99g)
 
             appendLog(`[ROM_DUMP] [${fileIdx + 1}/${targets.length}] Reading ${t.name} from offset=${rxEnd} (reported=${t.size} B, crc16=0x${t.crc16.toString(16).toUpperCase().padStart(4, '0')})...`);
             let sr = await rcspCmd(0x24, rCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
+            if (sr.status !== 0) {
+              appendLog(`[ROM_DUMP]   ${t.name} 0x24 op=2 status=${sr.status} (${sr.err || ''}); running RcspAuth reset & retrying...`);
+              await resetAndReauth();
+              sr = await rcspCmd(0x24, rCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
+            }
             if (sr.status !== 0 && t.cluster > 0) {
               // Fallback: 0x24 op=1 StartWithClusterParam [op=1, devHandler=3(4B BE), offset(4B BE), cluster(4B BE)]
               const cCmd = new Uint8Array(13);
@@ -30445,11 +30462,12 @@ You logged: Entire Box (3.5 Servings / 99g)
               cCmd[7] = (rxEnd >>> 8) & 0xff; cCmd[8] = rxEnd & 0xff;
               cCmd[9] = (t.cluster >>> 24) & 0xff; cCmd[10] = (t.cluster >>> 16) & 0xff;
               cCmd[11] = (t.cluster >>> 8) & 0xff; cCmd[12] = t.cluster & 0xff;
-              appendLog(`[ROM_DUMP]   ${t.name} op=2 status=${sr.status} (${sr.err || ''}); retrying 0x24 op=1 cluster=${t.cluster}...`);
+              appendLog(`[ROM_DUMP]   ${t.name} op=2 failed (${sr.err || ''}); trying 0x24 op=1 cluster=${t.cluster}...`);
               sr = await rcspCmd(0x24, cCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
             }
             if (sr.status !== 0) {
               appendLog(`[ROM_DUMP WARN]   ${t.name} 0x24 start failed st=${sr.status} err=${sr.err || ''}`);
+              needResetBeforeNext = true;
               break;
             }
             const sdv = new DataView(sr.data.buffer, sr.data.byteOffset, sr.data.byteLength);
@@ -30471,7 +30489,10 @@ You logged: Entire Box (3.5 Servings / 99g)
                 if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
                   const subOp = f.pl.length > 1 ? f.pl[1] : 0x80;
                   await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0, new Uint8Array([subOp])));
-                  if (subOp === 0x80 || subOp === 0x81) stopAcked = true;
+                  if (subOp === 0x80 || subOp === 0x81) {
+                    stopAcked = true;
+                    appendLog(`[ROM_DUMP]   ${t.name} [STOP ACKED in-loop subOp=0x${subOp.toString(16)}]`);
+                  }
                 }
               }
               const dp = await popQueue(st.dataQ, st.dataWaiters, 10000, `0x24 Idle(${t.name})`).catch(() => null);
@@ -30508,11 +30529,12 @@ You logged: Entire Box (3.5 Servings / 99g)
             await sleep(400);
           }
 
-          // Wait up to 3000ms for device's 0x24 op=0x80 Stop frame & ACK with [0x80] per GetFileTask.java
-          const stopWaitDeadline = Date.now() + 3000;
+          // Wait up to 1200ms for device's 0x24 op=0x80 Stop frame & log any trailing frames/streamBuf
+          const stopWaitDeadline = Date.now() + 1200;
           while (Date.now() < stopWaitDeadline && !stopAcked) {
             while (st.frameQ.length > 0) {
               const f = st.frameQ.shift();
+              appendLog(`[ROM_DUMP]   ${t.name} RX frame flags=0x${f.flags.toString(16)} op=0x${f.op.toString(16)} pl=${_jlToHex(f.pl)}`);
               if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
                 const subOp = f.pl.length > 1 ? f.pl[1] : 0x80;
                 await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0, new Uint8Array([subOp])));
@@ -30524,10 +30546,12 @@ You logged: Entire Box (3.5 Servings / 99g)
             }
             if (!stopAcked) await sleep(100);
           }
+          if (st.streamBuf.length > 0) {
+            appendLog(`[ROM_DUMP]   ${t.name} trailing streamBuf (${st.streamBuf.length} B): ${_jlToHex(new Uint8Array(st.streamBuf.slice(0, 32)))}`);
+          }
           if (rxEnd > 0 && rxEnd < expectedTotal && !stopAcked) {
             await rcspCmd(0x24, new Uint8Array([0x81, 0x00]), 2000).catch(() => null);
           }
-          await sleep(1200); // Inter-file FatFs cooldown before opening next flash file
 
           const finalBytes = outBuf ? outBuf.subarray(0, rxEnd) : new Uint8Array(0);
           const calcCrc = jlCrc16(finalBytes);
@@ -30535,6 +30559,7 @@ You logged: Entire Box (3.5 Servings / 99g)
           appendLog(`[ROM_DUMP]   ${t.name} DONE: ${rxEnd}/${expectedTotal} B | crc=0x${calcCrc.toString(16).toUpperCase().padStart(4, '0')} expected=0x${t.crc16.toString(16).toUpperCase().padStart(4, '0')} match=${crcOk}`);
 
           if (rxEnd > 0) {
+            needResetBeforeNext = true;
             const saveResp = await _bfmFetchTimed(`${apiBase}/api/dials/save_rom_dump`, {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
