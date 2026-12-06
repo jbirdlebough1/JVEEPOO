@@ -780,9 +780,16 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
         screen_h = max(64, int(payload.get("screen_h") or jde.BIG_H))
         try:
             files = []
+            widget_cfg = None
             if dial_kind == "custom":
                 manifest = jde._load_manifest()
                 entry = next((d for d in manifest if d.get("id") == dial_id), None)
+                widget_cfg = (entry.get("widget_cfg") if entry else None) or {
+                    "time_pos": 1,
+                    "up_widget": 5,
+                    "down_widget": 3,
+                    "color_rgb888": 0x38BDF8,
+                }
                 big_path = os.path.join(jde.CUSTOM_DIR, entry["big_file"]) if (entry and entry.get("big_file")) else os.path.join(jde.CUSTOM_DIR, f"{dial_id}_bgp_w001.png")
                 if not os.path.exists(big_path):
                     raise FileNotFoundError(f"Custom dial PNG not found: {dial_id}")
@@ -813,7 +820,8 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
             else:
                 watch_path = os.path.join(jde.CLOUD_DIR, f"{dial_id}.watch")
                 if not os.path.exists(watch_path):
-                    watch_path = jde.ensure_cloud_dial_downloaded(dial_id)
+                    dl_info = jde.ensure_cloud_dial_downloaded(dial_id)
+                    watch_path = dl_info.get("watch_path") if isinstance(dl_info, dict) else dl_info
                 if not watch_path or not os.path.exists(watch_path):
                     raise FileNotFoundError(f"Cloud dial not found: {dial_id}")
                 with open(watch_path, "rb") as f:
@@ -833,6 +841,7 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                 "screen_w": screen_w,
                 "screen_h": screen_h,
                 "files": files,
+                "widget_cfg": widget_cfg,
                 "activate_name": activate_name,
                 "activate_flag": activate_flag,
             })

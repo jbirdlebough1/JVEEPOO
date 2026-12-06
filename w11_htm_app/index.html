@@ -30185,12 +30185,13 @@ You logged: Entire Box (3.5 Servings / 99g)
           }
         }
 
-        // 6. InsertNewFileEnd (0x1A op=2 flag=0)
-        const r6 = await rcspCmd(0x1a, new Uint8Array([0x02, 0x00]));
-        if (r6.status !== 0) throw new Error(`InsertNewFileEnd failed st=${r6.status}`);
+        // WatchProgressHandler.java L110-114: RcspWatch (system=1) completes on 0x1C without InsertNewFileEnd (0x1A op=2,0).
+        await sleep(150);
       };
 
       let finalRes;
+      let prep = null;
+      let systemDialCount = 0;
       try {
         await authenticate();
 
@@ -30233,18 +30234,20 @@ You logged: Entire Box (3.5 Servings / 99g)
             if (vr.status === 0 && vr.data.length >= 2 && vr.data[0] === 0) {
               const uuidTxt = Array.from(vr.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/[\x00 ]+/g, '');
               occupied.add(sp);
-              if (uuidTxt.includes('11111111-1111-1111-1111-111111111111')) picDialPath = sp;
+              if (uuidTxt.includes('00000000-0000-0000-0000-000000000000')) systemDialCount += 1;
+              else if (uuidTxt.includes('11111111-1111-1111-1111-111111111111')) picDialPath = sp;
               else if (uuidTxt.includes('22222222-2222-2222-2222-222222222222')) serviceDialPath = sp;
             }
           } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
         }
+        if (systemDialCount === 0) systemDialCount = 5;
 
         // Step 3: Fetch encoded RU30 / .watch payload bytes from Charlie server
         const prepResp = await _bfmFetchTimed(`${apiBase}/api/dials/prepare_payload`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ dial_kind: kind, dial_id: dialId, screen_w: scrW, screen_h: scrH })
         }, 30000);
-        const prep = await prepResp.json();
+        prep = await prepResp.json();
         if (!prep.ok) throw new Error(prep.error || 'prepare_payload failed');
 
         // Step 4: Flash payload(s) & activate
@@ -30252,8 +30255,8 @@ You logged: Entire Box (3.5 Servings / 99g)
           if (picDialPath) {
             const pb = _jlAsciiBytes(picDialPath);
             const sw = new Uint8Array(2 + pb.length); sw[0] = 0x03; sw[1] = 0x01; sw.set(pb, 2);
-            await rcspCmd(0x1a, sw);
-            log(`Switched active face to photo slot ${picDialPath}`);
+            const swR = await rcspCmd(0x1a, sw);
+            log(`Switch ${picDialPath} st=${swR.status} res=${_jlToHex(swR.data)}`);
           }
           for (const f of prep.files) {
             const rawStr = atob(f.b64);
@@ -30261,11 +30264,33 @@ You logged: Entire Box (3.5 Servings / 99g)
             for (let i = 0; i < rawStr.length; i++) fBytes[i] = rawStr.charCodeAt(i) & 0xff;
             await transferFile(f.name, fBytes);
             await sleep(150);
-            const eb = _jlAsciiBytes(f.enable_cmd || ('/' + f.name));
+            const enablePath = f.enable_cmd || ('/' + f.name);
+            const eb = _jlAsciiBytes(enablePath);
             const ew = new Uint8Array(2 + eb.length); ew[0] = 0x03; ew[1] = 0x04; ew.set(eb, 2);
             const enR = await rcspCmd(0x1a, ew);
-            log(`Enable ${f.enable_cmd || f.name} status=${enR.status}`);
+            log(`Enable ${enablePath} st=${enR.status} res=${_jlToHex(enR.data)}`);
+            await sleep(200);
           }
+          if (picDialPath) {
+            const pb = _jlAsciiBytes(picDialPath);
+            const sw2 = new Uint8Array(2 + pb.length); sw2[0] = 0x03; sw2[1] = 0x01; sw2.set(pb, 2);
+            const swR2 = await rcspCmd(0x1a, sw2);
+            log(`Post-enable switch ${picDialPath} st=${swR2.status} res=${_jlToHex(swR2.data)}`);
+            const postCurR = await rcspCmd(0x1a, new Uint8Array([0x03, 0x00]));
+            const postCurWatch = postCurR.data.length > 1
+              ? Array.from(postCurR.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/[\x00 ]+/g, '')
+              : _jlToHex(postCurR.data);
+            const bgInfoPl = new Uint8Array(2 + pb.length); bgInfoPl[0] = 0x03; bgInfoPl[1] = 0x05; bgInfoPl.set(pb, 2);
+            const bgInfoR = await rcspCmd(0x1a, bgInfoPl);
+            const postCustomBg = bgInfoR.data.length > 1
+              ? Array.from(bgInfoR.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/[\x00 ]+/g, '')
+              : _jlToHex(bgInfoR.data);
+            log(`Post-flash verify: curWatch=${postCurWatch}, customBg(${picDialPath})=${postCustomBg}`);
+          }
+          try {
+            const postFiles = await browseFlashFiles();
+            log(`Post-flash files (${postFiles.length}): ${postFiles.map(x => x.name).join(', ')}`);
+          } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] post browseFlashFiles:', e); }
         } else {
           let remoteName = serviceDialPath ? serviceDialPath.split('/').pop().toUpperCase() : null;
           if (!remoteName) {
@@ -30284,14 +30309,23 @@ You logged: Entire Box (3.5 Servings / 99g)
           const ab = _jlAsciiBytes('/' + remoteName);
           const aw = new Uint8Array(2 + ab.length); aw[0] = 0x03; aw[1] = 0x01; aw.set(ab, 2);
           const actR = await rcspCmd(0x1a, aw);
-          log(`Activated /${remoteName} status=${actR.status}`);
+          log(`Activated /${remoteName} st=${actR.status} res=${_jlToHex(actR.data)}`);
+          const postCurR = await rcspCmd(0x1a, new Uint8Array([0x03, 0x00]));
+          const postCurWatch = postCurR.data.length > 1
+            ? Array.from(postCurR.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/[\x00 ]+/g, '')
+            : _jlToHex(postCurR.data);
+          log(`Post-flash verify: curWatch=${postCurWatch}`);
+          try {
+            const postFiles = await browseFlashFiles();
+            log(`Post-flash files (${postFiles.length}): ${postFiles.map(x => x.name).join(', ')}`);
+          } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] post browseFlashFiles:', e); }
         }
 
         finalRes = {
           ok: true, stage: 'FLASHED', transport: 'webble_rcsp',
           device: (bluetoothDevice && bluetoothDevice.name) ? bluetoothDevice.name : targetMac,
           dial_kind: kind, dial_id: dialId, screen: `${scrW}x${scrH}`,
-          pic_dial_path: picDialPath, trace
+          pic_dial_path: picDialPath, system_dial_count: systemDialCount, trace
         };
       } catch (err) {
         console.warn('[MIL-SPEC HANDLED FAULT] uploadCharlieDialViaWebBle:', err);
@@ -30301,6 +30335,47 @@ You logged: Entire Box (3.5 Servings / 99g)
         };
       } finally {
         close();
+      }
+
+      if (finalRes && finalRes.ok && txCharacteristic && gattServer && gattServer.connected) {
+        try {
+          await sleep(250);
+          if (kind === 'custom') {
+            const wcfg = (prep && prep.widget_cfg) ? prep.widget_cfg : {};
+            const timePos = Number.isFinite(wcfg.time_pos) ? wcfg.time_pos : 1;
+            const upW = Number.isFinite(wcfg.up_widget) ? wcfg.up_widget : 5;
+            const downW = Number.isFinite(wcfg.down_widget) ? wcfg.down_widget : 3;
+            const rgb = Number.isFinite(wcfg.color_rgb888) ? wcfg.color_rgb888 : 0x38bdf8;
+            const vpUiPkt = [
+              0x50, 0x03, 0x02,
+              timePos & 0x1f,
+              ((upW & 0x0f) << 4) | (downW & 0x0f),
+              rgb & 0xff,
+              (rgb >> 8) & 0xff,
+              (rgb >> 16) & 0xff
+            ];
+            await sendCommandBytes(vpUiPkt);
+            log(`F008 TX 0x50 setCustomWacthUi: ${vpUiPkt.map(b => b.toString(16).padStart(2, '0')).join(' ')}`);
+            await sleep(200);
+            const customSlotIdx = (systemDialCount || 5) & 0xff;
+            await sendCommandBytes([0xc7, 0x01, customSlotIdx, 0x02]);
+            log(`F008 TX 0xC7 settingScreenStyle(slot=${customSlotIdx}, type=CUSTOM(0x02))`);
+            await sleep(250);
+            await sendCommandBytes([0xc7, 0x02, 0x00, 0x00]);
+            await sendCommandBytes([0x50, 0x02, 0x02, 0x00]);
+            log('F008 TX 0xC7 0x02 + 0x50 0x02 0x02 verify queries sent');
+          } else {
+            const srvSlotIdx = ((systemDialCount || 5) + 1) & 0xff;
+            await sendCommandBytes([0xc7, 0x01, srvSlotIdx, 0x01]);
+            log(`F008 TX 0xC7 settingScreenStyle(slot=${srvSlotIdx}, type=SERVER(0x01))`);
+            await sleep(250);
+            await sendCommandBytes([0xc7, 0x02, 0x00, 0x00]);
+            log('F008 TX 0xC7 0x02 readScreenStyle verify query sent');
+          }
+        } catch (e) {
+          console.warn('[MIL-SPEC HANDLED FAULT] F008 dial activate:', e);
+          log(`F008 dial activate fault: ${e.message || e}`);
+        }
       }
 
       try {

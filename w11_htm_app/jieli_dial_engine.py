@@ -621,9 +621,9 @@ def build_veepoo_custom_ui_cmd(time_pos=1, up_widget=5, down_widget=3, color_rgb
     cmd[2] = 0x02
     cmd[3] = ((1 if is_default else 0) << 5) | (int(time_pos) & 0x1F)
     cmd[4] = ((int(up_widget) & 0x0F) << 4) | (int(down_widget) & 0x0F)
-    cmd[5] = (int(color_rgb888) >> 16) & 0xFF
+    cmd[5] = int(color_rgb888) & 0xFF
     cmd[6] = (int(color_rgb888) >> 8) & 0xFF
-    cmd[7] = int(color_rgb888) & 0xFF
+    cmd[7] = (int(color_rgb888) >> 16) & 0xFF
     return bytes(cmd)
 
 
@@ -846,10 +846,8 @@ class JieLiBleDialUploader:
         else:
             raise TimeoutError(f"Timed out transferring {remote_path}")
 
-        # 6. InsertNewFileEnd (0x1A op=2 flag=0)
-        st, _ = await self._rcsp_cmd(client, 0x1A, b"\x02\x00")
-        if st != 0:
-            raise RuntimeError(f"InsertNewFileEnd failed: status={st}")
+        # WatchProgressHandler.java L110-114: RcspWatch (system=1) completes on 0x1C without InsertNewFileEnd (0x1A op=2,0).
+        await asyncio.sleep(0.15)
 
     async def probe_and_test_upload(self, mode="probe", dial_name=None, big_png_path=None, thumb_png_path=None, widget_cfg=None):
         """Direct BFM Server BLE upload to Veepoo/JieLi watch over 0000AE00 RCSP + F008."""
@@ -969,6 +967,7 @@ class JieLiBleDialUploader:
                 cur_watch = cur_pl[1:].decode("utf-8", errors="replace").strip("\x00 ") if len(cur_pl) > 1 else ""
                 pic_dial_path = None
                 service_dial_path = None
+                system_dial_count = 0
                 slot_paths = [f"/WATCH{i:03d}" for i in range(8)]
                 if cur_watch and cur_watch not in slot_paths:
                     slot_paths.append(cur_watch)
@@ -980,12 +979,16 @@ class JieLiBleDialUploader:
                             uuid_txt = vpl[1:].decode("utf-8", errors="replace").strip("\x00 ")
                             occupied_slots.add(sp)
                             self._log(f"  Slot {sp}: {uuid_txt}")
-                            if "11111111-1111-1111-1111-111111111111" in uuid_txt:
+                            if "00000000-0000-0000-0000-000000000000" in uuid_txt:
+                                system_dial_count += 1
+                            elif "11111111-1111-1111-1111-111111111111" in uuid_txt:
                                 pic_dial_path = sp
                             elif "22222222-2222-2222-2222-222222222222" in uuid_txt:
                                 service_dial_path = sp
                     except TimeoutError:
                         continue
+                if system_dial_count == 0:
+                    system_dial_count = 5
 
                 if mode == "probe":
                     return {
@@ -993,6 +996,7 @@ class JieLiBleDialUploader:
                         "device": f"{chosen.name} ({chosen.address})",
                         "flash_msg": flash_info, "cur_watch": cur_watch,
                         "pic_dial_path": pic_dial_path, "service_dial_path": service_dial_path,
+                        "system_dial_count": system_dial_count,
                         "trace": self.trace,
                     }
 
@@ -1012,26 +1016,48 @@ class JieLiBleDialUploader:
                     self._log(f"Encoded br28_bmp_to_res: BGP_W000({tw}x{th})={len(res_small)} B, BGP_W001({scr_w}x{scr_h})={len(res_big)} B")
 
                     if pic_dial_path:
-                        await self._rcsp_cmd(client, 0x1A, b"\x03\x01" + pic_dial_path.encode("ascii"))
-                        self._log(f"Switched active face to photo slot {pic_dial_path}")
+                        st_sw, sw_pl = await self._rcsp_cmd(client, 0x1A, b"\x03\x01" + pic_dial_path.encode("ascii"))
+                        self._log(f"Switch active face to photo slot {pic_dial_path}: st={st_sw} data={sw_pl.hex(' ')}")
 
                     await self._rcsp_transfer_file(client, "BGP_W000", res_small)
-                    st_e0, _ = await self._rcsp_cmd(client, 0x1A, b"\x03\x04/BGP_W000")
-                    self._log(f"Enable /BGP_W000 status={st_e0}")
+                    st_e0, pl_e0 = await self._rcsp_cmd(client, 0x1A, b"\x03\x04/BGP_W000")
+                    self._log(f"Enable /BGP_W000 st={st_e0} data={pl_e0.hex(' ')}")
+                    await asyncio.sleep(0.2)
 
                     await self._rcsp_transfer_file(client, "BGP_W001", res_big)
                     await asyncio.sleep(0.15)
-                    st_e1, _ = await self._rcsp_cmd(client, 0x1A, b"\x03\x04/BGP_W001")
-                    self._log(f"Enable /BGP_W001 status={st_e1}")
+                    st_e1, pl_e1 = await self._rcsp_cmd(client, 0x1A, b"\x03\x04/BGP_W001")
+                    self._log(f"Enable /BGP_W001 st={st_e1} data={pl_e1.hex(' ')}")
 
-                    if has_f008 and widget_cfg:
+                    if pic_dial_path:
+                        await asyncio.sleep(0.2)
+                        st_sw2, sw_pl2 = await self._rcsp_cmd(client, 0x1A, b"\x03\x01" + pic_dial_path.encode("ascii"))
+                        self._log(f"Post-enable switch {pic_dial_path}: st={st_sw2} data={sw_pl2.hex(' ')}")
+                        _, post_cur_pl = await self._rcsp_cmd(client, 0x1A, b"\x03\x00")
+                        post_cur = post_cur_pl[1:].decode("utf-8", errors="replace").strip("\x00 ") if len(post_cur_pl) > 1 else ""
+                        _, bg_pl = await self._rcsp_cmd(client, 0x1A, b"\x03\x05" + pic_dial_path.encode("ascii"))
+                        bg_info = bg_pl[1:].decode("utf-8", errors="replace").strip("\x00 ") if len(bg_pl) > 1 else bg_pl.hex(" ")
+                        self._log(f"Verify post-flash: cur_watch={post_cur!r}, custom_bg={bg_info!r}")
+
+                    if has_f008:
+                        eff_cfg = widget_cfg or (entry.get("widget_cfg") if entry else None) or {"time_pos": 1, "up_widget": 5, "down_widget": 3, "color_rgb888": 0x38BDF8}
                         layout_pkt = build_veepoo_custom_ui_cmd(
-                            time_pos=widget_cfg.get("time_pos", 1),
-                            up_widget=widget_cfg.get("up_widget", 5),
-                            down_widget=widget_cfg.get("down_widget", 3),
-                            color_rgb888=widget_cfg.get("color_rgb888", 0x38BDF8),
+                            time_pos=eff_cfg.get("time_pos", 1),
+                            up_widget=eff_cfg.get("up_widget", 5),
+                            down_widget=eff_cfg.get("down_widget", 3),
+                            color_rgb888=eff_cfg.get("color_rgb888", 0x38BDF8),
+                            is_default=False,
                         )
                         await client.write_gatt_char(VEEPOO_TX_UUID, layout_pkt, response=False)
+                        self._log(f"F008 TX 0x50 setCustomWacthUi: {layout_pkt.hex(' ')}")
+                        await asyncio.sleep(0.15)
+                        c7_set = bytes([0xC7, 0x01, system_dial_count & 0xFF, 0x02]) + bytes(16)
+                        await client.write_gatt_char(VEEPOO_TX_UUID, c7_set, response=False)
+                        self._log(f"F008 TX 0xC7 settingScreenStyle(CUSTOM slot={system_dial_count}): {c7_set.hex(' ')}")
+                        await asyncio.sleep(0.25)
+                        c7_read = bytes([0xC7, 0x02]) + bytes(18)
+                        await client.write_gatt_char(VEEPOO_TX_UUID, c7_read, response=False)
+                        self._log("F008 TX 0xC7 0x02 readScreenStyle")
 
                     return {
                         "ok": True, "stage": "FLASHED", "transport": "pc_rcsp",
@@ -1044,7 +1070,8 @@ class JieLiBleDialUploader:
                 if mode == "upload_cloud":
                     watch_path = os.path.join(CLOUD_DIR, f"{dial_name}.watch")
                     if not os.path.exists(watch_path):
-                        watch_path = ensure_cloud_dial_downloaded(dial_name)
+                        dl_info = ensure_cloud_dial_downloaded(dial_name)
+                        watch_path = dl_info["watch_path"] if isinstance(dl_info, dict) else dl_info
                     watch_bytes = open(watch_path, "rb").read()
                     if service_dial_path:
                         remote_name = os.path.basename(service_dial_path).upper()
@@ -1053,8 +1080,20 @@ class JieLiBleDialUploader:
                         remote_name = f"WATCH{free_idx:03d}"
                     await self._rcsp_transfer_file(client, remote_name, watch_bytes)
                     await asyncio.sleep(0.2)
-                    st_act, _ = await self._rcsp_cmd(client, 0x1A, b"\x03\x01/" + remote_name.encode("ascii"))
-                    self._log(f"Activated /{remote_name} status={st_act}")
+                    st_act, act_pl = await self._rcsp_cmd(client, 0x1A, b"\x03\x01/" + remote_name.encode("ascii"))
+                    self._log(f"Activated /{remote_name}: st={st_act} data={act_pl.hex(' ')}")
+                    _, post_cur_pl = await self._rcsp_cmd(client, 0x1A, b"\x03\x00")
+                    post_cur = post_cur_pl[1:].decode("utf-8", errors="replace").strip("\x00 ") if len(post_cur_pl) > 1 else ""
+                    self._log(f"Verify post-flash cur_watch={post_cur!r}")
+                    if has_f008:
+                        srv_slot = (system_dial_count + 1) & 0xFF
+                        c7_set = bytes([0xC7, 0x01, srv_slot, 0x01]) + bytes(16)
+                        await client.write_gatt_char(VEEPOO_TX_UUID, c7_set, response=False)
+                        self._log(f"F008 TX 0xC7 settingScreenStyle(SERVER slot={srv_slot}): {c7_set.hex(' ')}")
+                        await asyncio.sleep(0.25)
+                        c7_read = bytes([0xC7, 0x02]) + bytes(18)
+                        await client.write_gatt_char(VEEPOO_TX_UUID, c7_read, response=False)
+                        self._log("F008 TX 0xC7 0x02 readScreenStyle")
                     return {
                         "ok": True, "stage": "FLASHED", "transport": "pc_rcsp",
                         "device": f"{chosen.name} ({chosen.address})",
