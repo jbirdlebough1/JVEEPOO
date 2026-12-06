@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Model 5010 Standalone 15-Minute Glucose (mg/dL) Reverse-Engineering Report — BFM Biometric Function Monitor (Charlie)</title>
+  <style>
+
+    @page {
+      size: Letter;
+      margin: 0.68in 0.6in 0.72in 0.6in;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9.6pt;
+      line-height: 1.44;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+    }
+    h1.doc-title, h1 {
+      font-size: 21pt;
+      color: #0f172a;
+      border-bottom: 4px solid #0284c7;
+      padding-bottom: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      line-height: 1.2;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2 {
+      font-size: 14pt;
+      color: #0369a1;
+      border-bottom: 2px solid #bae6fd;
+      padding-bottom: 4px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2.chapter-break {
+      page-break-before: always;
+      break-before: page;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #1e293b;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h4 {
+      font-size: 9.8pt;
+      color: #334155;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p, li {
+      margin-top: 0;
+      margin-bottom: 5px;
+    }
+    a {
+      color: #0284c7;
+      text-decoration: none;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+    pre.code-block, pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 7.5pt;
+      line-height: 1.34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0;
+      page-break-inside: avoid;
+    }
+    pre.code-block code, pre code {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+      border: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: auto;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    th {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    blockquote, .callout-blue, .lead {
+      border-left: 4px solid #0284c7;
+      background: #f0f9ff;
+      padding: 7px 10px;
+      margin: 8px 0;
+      color: #0c4a6e;
+      border-radius: 0 4px 4px 0;
+    }
+    blockquote.alert-important {
+      border-left-color: #0369a1;
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+    blockquote.alert-warning {
+      border-left-color: #d97706;
+      background: #fffbeb;
+      color: #78350f;
+    }
+    .doc-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      border-bottom: 4px solid #0284c7;
+      page-break-inside: avoid;
+    }
+    .doc-banner .kicker {
+      font-family: Consolas, monospace;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .doc-banner .banner-meta {
+      font-size: 8pt;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 10px;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: avoid;
+    }
+    .old-strike, del, s { color: #64748b; }
+    .new-blue { color: #0284c7; font-weight: 700; }
+    figure.svg-figure, .svg-card {
+      margin: 10px 0 14px 0;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    img { max-width: 100%; height: auto; page-break-inside: avoid; }
+    figcaption {
+      font-size: 8.2pt;
+      color: #475569;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    div.math-block {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #0284c7;
+      padding: 6px 10px;
+      margin: 6px 0;
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+    }
+
+  </style>
+</head>
+<body>
+<div class='doc-banner'><div class='kicker'>BFM-CHARLIE-RE-5010-GLU &bull; CHARLIE R&amp;D RELEASE charlie.00.01.0025</div><div style='font-size:13.5pt;font-weight:800;line-height:1.2;'>Model 5010 Standalone 15-Minute Glucose (mg/dL) Reverse-Engineering Report</div><div class='banner-meta'>BFM Biometric Function Monitor &bull; The Author (Sole Pioneer, Inventor, System Architect) &bull; Technology Sponsor: Google Gemini AI</div></div>
+<h1 class='doc-title'>Model 5010 Standalone 15-Minute Glucose (<code>mg/dL</code>) Watchface Reverse-Engineering &amp; Firmware Analysis Report</h1>
+<blockquote class='alert-important'><strong>IMPORTANT:</strong> <strong>BFM Biometric Function Monitor — Executive Governance &amp; Provenance Notice:</strong> The <strong>BFM Biometric Function Monitor</strong> (<code>JVEEPOO</code>, Charlie R&amp;D Release <code>charlie.00.01.0025</code>) was conceived and architected by <strong>The Author</strong> (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), with Corporate and Technology Sponsor <strong>Google</strong> (powering solutions via <strong>Google Gemini AI</strong>). This investigation was executed under strict non-disturbance isolation inside <code>D:\veepoo\Charlie\research\standalone_glucose\</code> while keeping Production Beta (<code>:8899</code>) and Charlie Current Release (<code>:8999</code>) <code>100%</code> untouched.</blockquote>
+<h2>1. Executive Technical Verdict</h2>
+<p><strong>Core Question:</strong> <em>Can the Veepoo Model 5010 watch (<code>VEE 5010</code>, JieLi <code>JL701N</code> / <code>AC701N</code> SoC, firmware <code>00.16.16.00</code>) compute and update an on-watchface <code>mg/dL</code> blood glucose readout every 15 minutes while running standalone (disconnected from a phone or PC)?</em></p>
+<p><strong>Empirically Verified Verdict:</strong></p>
+<table><thead><tr><th>Engineering Layer</th><th>Empirical Finding</th><th>Implication for 15-Min Watchface <code>mg/dL</code></th></tr></thead><tbody>
+<tr><td><strong>On-Watch Glucose Estimation MCU</strong></td><td>Confirmed inside <code>vpprotocol</code> (<code>vp_bu.java</code>, <code>vp_j.java</code>, <code>vp_ar.java</code>): the Model 5010 MCU <strong>computes blood glucose locally every 5 minutes</strong> inside <code>fiveMinuteData</code> (<code>uint16</code>: lower <code>13</code> bits <code>/ 100.0</code> = <code>mmol/L</code>, upper <code>3</code> bits = risk level; converted to <code>mg/dL</code> via <code>mmol/L * 18.0182</code>).</td><td>Raw glucose estimation already runs autonomously on the watch MCU without phone-side JNI processing.</td></tr>
+<tr><td><strong>Android <code>libnative-lib.so</code></strong></td><td>Audited all <code>535</code> defined ELF64 symbols in <code>jniLibs/arm64-v8a/libnative-lib.so</code> (<code>2,011,512 B</code>) and <code>JNIChange.java</code>. Only <code>4</code> JNI functions exist (<code>hrvAnalysisReport</code>, <code>ecgDetectEntry</code>, <code>ecgFilter</code>, <code>stringFromJNI</code> from <code>/Users/veepoo/Documents/SVN/Public_resorces/Android_SO/CSO/...</code>).</td><td>Android native C++ handles <strong>only</strong> Lead-I ECG filtering and HRV Lorenz analysis; it performs zero glucose math.</td></tr>
+<tr><td><strong>JieLi Official SDK AARs</strong></td><td>Audited all <code>4</code> AARs via <code>javap</code> (<code>JL_Watch_V1.13.1</code>, <code>jl_rcsp_V0.7.2</code>, <code>jl_bt_ota_V1.10.0</code>, <code>BmpConvert_V1.6.0</code> — <code>51</code> classes inspected). Found <code>0</code> blood-glucose RCSP commands or watchface widget APIs.</td><td>Zhuhai JieLi's upstream RCSP protocol (<code>0000AE00</code>) does not define a glucose <code>.sty</code> binding.</td></tr>
+<tr><td><strong><code>.watch</code> / <code>.sty</code> Corpus (<code>11</code> Dials + <code>SIDEBAR.bin</code>)</strong></td><td>Audited all <code>11</code> <code>.watch</code> containers and <code>SIDEBAR.bin</code>. Discovered <code>btn_bg</code> (<code>0x08</code> UI button in <code>240X284JL175.watch</code>) and <code>blood</code> (<code>0x0f</code> UI number <code>%d</code> in <code>284JL334.watch</code>). Visual verification against <code>284JL334_preview.png</code> proves <strong><code>blood</code> renders SpO2 (<code>98%</code>), NOT blood glucose</strong>.</td><td>Stock <code>.watch</code> <code>.sty</code> widgets bind only a fixed C lookup table (<code>rtc</code>, <code>step</code>, <code>heart</code>, <code>cal</code>, <code>dist</code>, <code>bat</code>, <code>bat_pre</code>, <code>ble</code>, <code>weather</code>, <code>u_weath</code>, <code>wea_map</code>, <code>week</code>, <code>sprg</code>, <code>ampm</code>, <code>blood</code> [SpO2], <code>btn_hr</code>, <code>btn_spt</code>, <code>btn_bg</code>, <code>strpic</code>, <code>text</code>, <code>none</code>).</td></tr>
+<tr><td><strong>Model 5010 <code>update.ufw</code> (<code>00.10.03</code>) Firmware &amp; Bootloader</strong></td><td>Retrieved official Veepoo OTA+UI package <code>J10W_5010_00100300_OTA_UI_230421_22.zip</code> (<code>10,115,304 B</code>, MD5 verified) from <code>https://www.vphband.com:9001/api/Version/GetVersionForSport</code>. Unpacked all <code>12</code> JieLi <code>JL701N</code> UFW v4 sections and <code>flash.bin</code> SDFile directory (<code>uboot.boot</code>, <code>isd_config.ini</code>, plaintext <code>21,640 B</code> <code>pi32v2</code> <code>user_api.bin</code>, plus vendor-key-encrypted <code>app_dir_head</code> &amp; <code>new_res.bin</code>).</td><td>Because <code>app_dir_head</code> (<code>flags=0x0000ff81</code>) uses a non-public JieLi <code>enc_key</code> enforced by <code>ota.bin</code>, unauthorized <code>.ufw</code> flashing via BLE is blocked and full standalone MCU patching requires either OEM firmware rebuild or physical external Quad-SPI flash inspection (<code>PC01..PC08</code>).</td></tr>
+<tr><td><strong>Fastest Zero-Reflash Dynamic Channel (BLE-Assisted)</strong></td><td>Inspected <code>vp_f.vp_c</code> &amp; <code>operate/parse/weather/vp_a.java</code>: Veepoo's <code>0xC8</code> Weather protocol encodes <code>temperatureF</code> as `(sign_byte, uint8</td><td>val</td><td>)<code> (</code>0..255<code>), which maps losslessly to integer </code>40..255 mg/dL<code> and drives </code>u_weath<code> widgets on </code>.watch<code> dials (</code>WATCH337.watch`).</td><td>Enables <strong>~20-byte, 15-minute <code>mg/dL</code> dial updates without reflashing <code>20 KB–150 KB</code> <code>.watch</code> files</strong>, though it requires a periodic phone/BFM BLE weather packet rather than running purely phone-less.</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>2. Reverse-Engineered Watch Architecture &amp; Execution Stack</h2>
+<h3>2.1 Dual-Stack BLE Architecture on Model 5010</h3>
+<p>The Model 5010 exposes two independent GATT services over BLE:</p>
+<table><thead><tr><th>Service UUID Layer</th><th>Owner &amp; Codebase</th><th>Characteristics &amp; Auth</th><th>Responsibilities</th></tr></thead><tbody>
+<tr><td><strong><code>F0080001-0451-4000-B000-000000000000</code></strong></td><td>Shenzhen Veepoo Custom Wrapper (<code>vpprotocol-2.3.96.15.aar</code>)</td><td>Write <code>F0080002</code> / Notify <code>F0080003</code> (Device password auth)</td><td>Biometric sync (<code>0xDF</code> / <code>OriginData3</code> 5-min records, <code>0x89</code> manual glucose &amp; calibration, <code>0x9E</code> / <code>0xA7</code> multi-channel vitals, <code>0xC8</code> weather push, device function flags).</td></tr>
+<tr><td><strong><code>0000AE00-0000-1000-8000-00805F9B34FB</code></strong></td><td>Zhuhai JieLi RCSP (<code>jl_rcsp_V0.7.2</code>, <code>JL_Watch_V1.13.1</code>)</td><td>Write <code>AE01</code> / Notify <code>AE02</code> (<code>SAFER+</code> 16-byte challenge-response)</td><td>External SPI FatFS browse/read/write (<code>0x24</code>), <code>.watch</code> custom dial slots (<code>/WATCH*</code>, <code>/BGP_W000</code>, <code>/BGP_W001</code>), active dial switch (<code>0xD6</code>), OTA transport (<code>CMD_OTA_* = 0xE1..0xE8</code>).</td></tr>
+</tbody></table>
+<h3>2.2 JieLi <code>JL701N</code> Bootloader, Pinout, and <code>pi32v2</code> Code Analysis (<code>update.ufw</code>)</h3>
+<p>Querying Veepoo's OTA endpoint discovered inside <code>com/veepoo/protocol/operate/vp_bt.java</code>:</p>
+<p><code>GET https://www.vphband.com:9001/api/Version/GetVersionForSport?type=android&amp;devicetype=5010&amp;testVersion=00.16.16.00</code></p>
+<p>returned the official Model 5010 <code>OTA_UI</code> bundle <strong><code>J10W_5010_00100300_OTA_UI_230421_22.zip</code></strong> (<code>10,115,304 B</code>, <code>MD5 = 9baf8af19fdbacdfe129b9a879acd37a</code>). Unpacking the outer Zhuhai JieLi UFW v4 header (<code>0x40</code>-byte header + twelve <code>80</code>-byte records XOR-decoded via JieLi's <code>0xFFFF</code> CRC-16/CCITT polynomial <code>0x1021</code> stream) yielded all <code>12</code> firmware container entries:</p>
+<table><thead><tr><th>Index</th><th>Entry Name</th><th>Offset (Hex)</th><th>Size (Bytes)</th><th>Decodability &amp; Structural Role</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td><code>info.log</code></td><td><code>0x0000400</code></td><td><code>0</code></td><td>Empty build log placeholder</td></tr>
+<tr><td><code>1</code></td><td><code>uboot.version</code></td><td><code>0x0000400</code></td><td><code>32</code></td><td>Bootloader version descriptor</td></tr>
+<tr><td><code>2</code></td><td><code>res.bin</code></td><td><code>0x0000420</code></td><td><code>7,513,664</code></td><td>SDFile container holding <code>new_res.bin</code> (<code>7,513,600 B</code>, <code>flags=0x1ff02</code>, vendor stream-scrambled UI pack: <code>KONE</code>, <code>FONT</code>, <code>SIDEBAR</code>, <code>WATCH*</code>)</td></tr>
+<tr><td><code>3</code></td><td><code>isd_config.ini</code></td><td><code>0x072AA60</code></td><td><code>1,154</code></td><td>JieLi Download Tool board pinout/flash configuration (encrypted copy; plaintext TLV copy embedded inside <code>flash.bin[0xF93..0x1045]</code>)</td></tr>
+<tr><td><code>4</code></td><td><code>v_ota.bin</code></td><td><code>0x072AF00</code></td><td><code>64</code></td><td>OTA descriptor header</td></tr>
+<tr><td><code>5</code></td><td><code>ota.bin</code></td><td><code>0x072AF40</code></td><td><code>83,298</code></td><td><code>ble_app_ota.bin</code> recovery/OTA loader (<code>flags=0x41</code>)</td></tr>
+<tr><td><code>6</code></td><td><code>script.ver</code></td><td><code>0x073F4C0</code></td><td><code>27</code></td><td>Build verification token</td></tr>
+<tr><td><code>7</code></td><td><code>flash.bin</code></td><td><code>0x073F4E0</code></td><td><code>1,556,480</code></td><td>Dual-bank primary flash image (<code>JL701N</code> SDFile root + bootloader + <code>user_api.bin</code> + <code>app_dir_head</code>)</td></tr>
+<tr><td><code>8</code></td><td><code>flash2.bin</code></td><td><code>0x08BB4E0</code></td><td><code>1,552,384</code></td><td>Dual-bank secondary flash image (A/B failsafe OTA slot)</td></tr>
+<tr><td><code>9</code></td><td><code>farg.cfg</code></td><td><code>0x0A364E0</code></td><td><code>5</code></td><td>Flash argument configuration</td></tr>
+<tr><td><code>10</code></td><td><code>blimit.bin</code></td><td><code>0x0A36500</code></td><td><code>144</code></td><td>Burn-limit/protection region descriptor</td></tr>
+<tr><td><code>11</code></td><td><code>tail.bin</code></td><td><code>0x0A365A0</code></td><td><code>64</code></td><td>Footer/tail verification block (32-byte key/signature echoed ahead of <code>isd_config.ini</code> TLV)</td></tr>
+</tbody></table>
+<h4>Plaintext Hardware &amp; Bootloader <code>pi32v2</code> Disassembly Results</h4>
+<p>Decoding <code>flash.bin</code> via JieLi's <code>0xFFFF</code> SDFile directory parser exposes five root entries (<code>uboot.boot</code>, <code>isd_config.ini</code>, <code>user_api.bin</code>, <code>app_dir_head</code>, <code>key_mac</code>), from which the <strong>plaintext</strong> <code>isd_config.ini</code> TLV and <strong><code>user_api.bin</code> (<code>21,640 B</code>, magic header <code>0x45584150</code> <code>"EXAP"</code>)</strong> reveal exact Model 5010 hardware wiring and MCU machine code:</p>
+<table><thead><tr><th>Artifact Source</th><th>Extracted Evidence</th><th>Verified Hardware / Firmware Fact</th></tr></thead><tbody>
+<tr><td><code>flash.bin[0x0F93]</code> (<code>isd_config.ini</code> TLV)</td><td><code>SPI=4_3_0_0</code>, <code>UTTX=PA04</code>, <code>UTBD=0x000F4240</code> (<code>1,000,000</code> bps)</td><td>Hardware UART debug console on pin <strong><code>PA04</code></strong> at <strong><code>1 Mbaud</code></strong>.</td></tr>
+<tr><td><code>flash.bin[0x0F93]</code> (<code>isd_config.ini</code> TLV)</td><td><code>EX_FLASH=PC03_1A_PC08</code>, <code>EX_FLASH_IO=4_PC01_PC02_PC04_PC05_PC00</code>, <code>FORCE_4K_ALIGN=YES</code></td><td>External NOR flash mapped to <strong><code>PC00..PC05, PC08</code></strong> in 4-bit Quad-SPI mode (stores FatFS <code>/KONE</code>, <code>/FONT</code>, <code>/SIDEBAR</code>, <code>/WATCH*</code>).</td></tr>
+<tr><td><code>user_api.bin</code> (<code>0x0000..0x5488</code>)</td><td>Header <code>45584150 00000000 0e2e1700 702f1700</code> (<code>EXAP</code>), entry vector <code>04820000 f83ff05d ...</code> (<code>pi32v2</code> <code>q32s</code> prologues <code>c0 ff 30 4f</code> / register push-pop)</td><td>Executes in <strong><code>JL701N</code> (<code>BR28</code>) <code>pi32v2</code> 32-bit RISC ISA</strong> linked at flash alias <code>0x172E0E</code> / <code>0x172F70</code>.</td></tr>
+<tr><td><code>user_api.bin</code> (<code>0x42CA..0x4A65</code>)</td><td><code>gc9307</code>, <code>veepoo lcd_drv_init ...</code>, <code>veepoo spi pin rest:%d, cs:%d, dc:%d, en:%d</code>, <code>E:\jl\codeblock\cpu\br28\ui_entry.c</code>, <code>E:\jl\codeblock\cpu\br28\ui_driver\lcd_drive\lcd_drive.c</code>, <code>E:\sdk-ui\ac701_uboot_lcd_ui_0.0.1_release\...</code></td><td>Display IC is <strong>GalaxyCore <code>GC9307</code></strong> (<code>240x284</code> SPI TFT). Built in <strong>Windows Code::Blocks</strong> on Zhuhai JieLi's <code>ac701_uboot_lcd_ui_0.0.1_release</code> SDK; Veepoo hooked <code>veepoo lcd_drv_init</code> cleanly into JieLi's <code>lcd_drive.c</code>.</td></tr>
+<tr><td><code>flash.bin</code> <code>app_dir_head</code> (<code>0x7000</code>) &amp; <code>res.bin/new_res.bin</code> (<code>0x40</code>)</td><td><code>flags=0x0000ff81</code> (bit 0 encrypted), <code>flags=0x0001ff02</code>, non-zero random-looking stream after <code>0xFFFF</code> decode</td><td>Protected by non-public Zhuhai JieLi/OEM chip <code>enc_key</code> (<code>key_mac</code> at <code>0x1FF000</code>). Full <code>app.bin</code> disassembly is cryptographically bounded in OTA distribution without OEM <code>enc_key</code> or external SPI flash dump.</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>3. Glucose Calculation &amp; <code>.sty</code> Watchface Binding Deep Dive</h2>
+<h3>3.1 How Model 5010 Computes and Transports Glucose (<code>vp_j.java</code>, <code>vp_bu.java</code>)</h3>
+<p>Audit of <code>D:\veepoo\opt2_decompiled\vpprotocol\sources\com\veepoo\protocol\operate\vp_j.java</code> and <code>vp_bu.java</code> confirms:</p>
+<ol>
+<li><strong>MCU-Resident Computation (Standalone Sensor -&gt; Estimator):</strong> Every 5 minutes (configurable in OEM health settings), the watch PPG sensor subsystem estimates glucose internally and writes a 16-bit packed word into <code>fiveMinuteData</code> (<code>OriginData3</code> / <code>0xDF</code> telemetry):</li>
+</ol>
+<ul>
+<li>Lower 13 bits (<code>val &amp; 0x1FFF</code>) store glucose scaled as <code>mmol/L * 100</code> (e.g., <code>555</code> = <code>5.55 mmol/L</code> = <code>100 mg/dL</code>).</li>
+<li>Upper 3 bits (<code>(val &amp; 0xE000) &gt;&gt; 13</code>) store <code>EBloodGlucoseRiskLevel</code> (<code>0 = NONE</code>, <code>1 = LOW</code>, <code>2 = MIDDLE</code>, <code>3 = HIGH</code>).</li>
+<li>Calibration targets (single-point <code>vp_a(f, z)</code> or 3-meal fasting/post-prandial calibration <code>0x89 / 0x03</code>) are written <strong>to the watch</strong> via <code>0x89</code> packets so the watch MCU adjusts its own output locally.</li>
+</ul>
+<ol>
+<li><strong>Android Native Library Verification (<code>libnative-lib.so</code>):</strong> ELF64 dynamic symbol inspection across <code>arm64-v8a</code> and <code>x86_64</code> confirms <code>libnative-lib.so</code> exports strictly <code>4</code> JNI entry points under <code>com.vp.cso.hrvreport.JNIChange</code>: <code>hrvAnalysisReport</code>, <code>ecgDetectEntry</code>, <code>ecgFilter</code>, and <code>stringFromJNI</code> (not blood glucose).</li>
+</ol>
+<h3>3.2 Complete Watchface <code>.sty</code> <code>data_source</code> Inventory</h3>
+<p>Across all <code>11</code> <code>.watch</code> containers (<code>6</code> stock ROM dials + <code>5</code> Shape-50 cloud dials) and <code>SIDEBAR.bin</code>, <code>31</code> meaningful <code>.sty</code> widget tokens were extracted and verified:</p>
+<table><thead><tr><th>Category</th><th>Extracted <code>.sty</code> Tokens</th><th>Bound Hardware / Protocol Variable</th><th>Observed Units / Notes</th></tr></thead><tbody>
+<tr><td><strong>Time &amp; Calendar</strong></td><td><code>rtc</code>, <code>use_rtc</code>, <code>week</code>, <code>ampm</code></td><td>RTC year/month/day/hour/min/sec &amp; weekday</td><td>Verified in <code>WATCH000..337</code>, <code>SIDEBAR.bin</code></td></tr>
+<tr><td><strong>Ambulation &amp; Fitness</strong></td><td><code>step</code>, <code>cal</code>, <code>dist</code>, <code>sprg</code></td><td>Pedometer steps, kcal, distance, goal progress bar</td><td><code>0x07/0x00</code> &amp; <code>fiveMinuteData</code></td></tr>
+<tr><td><strong>Vitals &amp; Optical PPG</strong></td><td><code>heart</code>, <strong><code>blood</code></strong></td><td>Heart rate (<code>bpm</code>) and <strong>SpO2% (<code>98%</code> confirmed on <code>284JL334_preview.png</code>)</strong></td><td><strong><code>blood</code> is SpO2, NOT Blood Glucose</strong></td></tr>
+<tr><td><strong>System &amp; Connectivity</strong></td><td><code>bat</code>, <code>bat_pre</code>, <code>ble</code>, <code>none</code>, <code>strpic</code>, <code>text</code></td><td>Battery percent (<code>%d</code>), BLE link icon, static image/text</td><td>Verified across <code>WATCH012..337</code>, <code>SIDEBAR</code></td></tr>
+<tr><td><strong>Weather Push Channel</strong></td><td><code>weather</code>, <code>u_weath</code>, <code>wea_map</code></td><td>Veepoo <code>0xC8</code> weather payload (<code>WeatherEvery3Hour.temperatureF</code> / <code>temperatureC</code>)</td><td><code>temperatureF</code> wire byte holds unsigned <code>0..255</code> integer</td></tr>
+<tr><td><strong>Interactive Touch Buttons</strong></td><td><code>btn_hr</code>, <code>btn_spt</code>, <strong><code>btn_bg</code></strong></td><td>Launches built-in Heart Rate, Sport, or <strong>Blood Glucose app page</strong> inside <code>KONE</code></td><td>Tapping <code>btn_bg</code> opens built-in Glucose UI; does not display <code>mg/dL</code> on idle dial</td></tr>
+<tr><td><strong>Photo Dial Regions</strong></td><td><code>up_pic</code>, <code>up_num</code>, <code>up_bt</code>, <code>up_bat</code>, <code>lo_pic</code>, <code>lo_num</code>, <code>lo_bt</code>, <code>lo_bat</code></td><td>Slot 5 dual-position time/battery overlay widgets (<code>WATCH000.watch</code>)</td><td>Confirmed in <code>WATCH000</code> (<code>11111111-...</code> UUID)</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>4. Definitive 4-Vector Matrix for 15-Minute <code>mg/dL</code> on Watchface</h2>
+<table><thead><tr><th>Vector</th><th>Mechanism</th><th>Standalone (No Phone)?</th><th>Requires Firmware/OTA?</th><th>Zero-Reflash Dial Updates?</th><th>Engineering Verdict &amp; Boundary</th></tr></thead><tbody>
+<tr><td><strong>Vector A: Native <code>.sty</code> Glucose Binding</strong></td><td>Put a <code>.sty</code> <code>UI_NUMBER</code> (<code>0x0f</code>) bound to a native MCU glucose <code>data_source</code> in Slot 6 <code>.watch</code></td><td><strong>Yes</strong></td><td>Yes (unless hidden string exists in <code>00.16.16.00</code> <code>KONE</code>)</td><td>Yes</td><td><strong>Blocked in stock <code>00.10.03</code></strong>, because neither JieLi AARs (<code>51</code> classes) nor all <code>11</code> <code>.watch</code> dials expose a glucose numeric <code>data_source</code> (<code>blood</code> = SpO2%, <code>btn_bg</code> = launcher button). Optional next check: run read-only <code>dump_kone_readonly.py</code> on live <code>00.16.16.00</code> watch <code>/KONE</code> when <code>:8999</code> is disconnected to verify whether <code>00.16.16.00</code> added a new <code>.sty</code> token.</td></tr>
+<tr><td><strong>Vector B: Dynamic Weather Numeric Channel (<code>u_weath</code> via <code>0xC8</code>)</strong></td><td>Bake a Slot 6 <code>.watch</code> dial replacing the weather number label with <code>MG/DL</code> using <strong><code>u_weath</code></strong>, and push integer <code>round(mg/dL)</code> every 15 min as <code>temperatureF</code> over <code>0xC8</code></td><td>No (needs periodic BLE packet)</td><td><strong>No</strong></td><td><strong>Yes (<code>~20 B</code> packet!)</strong></td><td><strong>Fastest Zero-Reflash Dynamic Path.</strong> <code>vp_f.vp_c</code> sends `loUint16(\</td><td>tempF\</td><td>)<code> as unsigned byte </code>0..255<code>, spanning the clinical </code>40..255 mg/dL<code> band without erasing SPI NOR sectors or rewriting </code>150 KB<code> </code>.watch<code> containers. Weather page/temp °F display repurposes to glucose </code>mg/dL`.</td></tr>
+<tr><td><strong>Vector C: Custom <code>JL701N</code> Firmware Patch (<code>app.bin</code> mod)</strong></td><td>Patch C <code>data_source</code> table in <code>app.bin</code> to map a new token (e.g., <code>glumg</code>) to <code>round(fiveMinuteData.bloodGlucose / 100.0 * 18.0182)</code></td><td><strong>Yes</strong></td><td><strong>Yes (invasive)</strong></td><td>Yes</td><td><strong>Cryptographically &amp; Hardware Bounded.</strong> <code>update.ufw</code> <code>app_dir_head</code> (<code>flags=0x0000ff81</code>) is protected by OEM <code>enc_key</code>; unsigned BLE OTA images are rejected by <code>ota.bin</code>. Physical modification requires SOIC-8 SPI clip on <code>PC00..PC08</code> + JieLi <code>pi32v2</code> toolchain + checksums, carrying brick risk.</td></tr>
+<tr><td><strong>Vector D: 15-Min Autonomous BFM Re-Bake (<code>Slot 5/6</code>)</strong></td><td>BFM/Android scheduler renders fresh Chrono PNG (<code>BFM2/3</code>) + <code>mg/dL</code> every 15 min and writes Slot 5/6 over RCSP <code>0x24</code></td><td>No (needs BLE link)</td><td><strong>No</strong></td><td>No (rewrites dial)</td><td><strong>Already Operational Baseline (<code>charlie.00.01.0020+</code>)</strong> for clean visual chronometer rendering while BLE is within range; wears SPI NOR marginally more (~96 writes/day vs Vector B's zero flash writes).</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>5. Verification Matrix &amp; Preserved Read-Only Tooling</h2>
+<p>All Phase 2 scripts and audit dumps reside exclusively in <code>D:\veepoo\Charlie\research\standalone_glucose\</code>:</p>
+<table><thead><tr><th>Artifact</th><th>Path</th><th>Purpose &amp; Empirical Status</th></tr></thead><tbody>
+<tr><td>JieLi AAR Bytecode Audit</td><td><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/analyze_jieli_aars.py">`analyze_jieli_aars.py`</a> / <code>jieli_sdk_audit.json</code></td><td>Audited <code>51</code> JieLi <code>javap</code> classes + <code>.so</code> strings (<code>0</code> glucose APIs, <code>23</code> weather hits).</td></tr>
+<tr><td>Veepoo SDK &amp; ELF Audit</td><td><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/analyze_veepoo_stack.py">`analyze_veepoo_stack.py`</a> / <code>veepoo_sdk_native_audit.json</code></td><td>Audited <code>866</code> <code>vpprotocol</code> + <code>191</code> <code>vpbluetooth</code> Java files + <code>libnative-lib.so</code> ELF symbols (<code>535</code> symbols).</td></tr>
+<tr><td><code>.watch</code> &amp; <code>SIDEBAR</code> Audit</td><td><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/analyze_watch_sty_corpus.py">`analyze_watch_sty_corpus.py`</a> / <code>sty_datasource_corpus.json</code></td><td>Parsed all <code>11</code> <code>.watch</code> containers + <code>SIDEBAR.bin</code> (<code>52</code> raw tokens; <code>31</code> meaningful <code>.sty</code> bindings).</td></tr>
+<tr><td>Firmware <code>update.ufw</code> Unpacker</td><td><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/analyze_5010_firmware.py">`analyze_5010_firmware.py`</a> / <code>firmware_5010_re_audit.json</code></td><td>Unpacked all <code>12</code> UFW v4 sections, decoded <code>flash.bin</code> SDFile + <code>isd_config.ini</code> + <code>user_api.bin</code>, probed Veepoo OTA API.</td></tr>
+<tr><td>Read-Only Live <code>KONE</code> Dumper</td><td><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/dump_kone_readonly.py">`dump_kone_readonly.py`</a></td><td>Ready-to-run standalone Bleak RCSP <code>/KONE</code> capture utility for <code>00.16.16.00</code> live watch comparison when <code>:8999</code> is idle.</td></tr>
+</tbody></table>
+<p><strong>Optional Next Read-Only Check (Live <code>00.16.16.00</code> <code>KONE</code> Inspection):</strong> Once finished monitoring on Charlie (<code>:8999</code>) so BLE is free, run <code>D:\veepoo\tools\python\python.exe D:\veepoo\Charlie\research\standalone_glucose\dump_kone_readonly.py</code> to pull <code>/KONE</code> (<code>4,058,592 B</code>) read-only and verify whether firmware <code>00.16.16.00</code> exposed any <code>.sty</code> string beyond <code>00.10.03</code>.</p>
+</body>
+</html>
