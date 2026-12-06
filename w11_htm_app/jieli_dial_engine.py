@@ -689,6 +689,15 @@ def build_bfm_hhmmss_watch_binary(big_rgba: bytes, thumb_rgba: bytes, width: int
     for hide_off in (0x064C, 0x060C, 0x05E0, 0x05B4, 0x0588, 0x055C, 0x0524, 0x04D4, 0x0458):
         _, _, hw, hh = struct.unpack_from("<iiii", sty, hide_off + 4)
         _set_css(hide_off, 12000, 12000, hw, hh)
+    for hand_css_off in (0x0700, 0x06D8, 0x06B0):
+        _set_css(hand_css_off, 12000, 12000, 0, 0)
+    for hand_piv_off in (0x00BC, 0x00D8, 0x00F4):
+        if sty[hand_piv_off:hand_piv_off + 4] != b"\x78\x00\x8e\x00":
+            raise ValueError(
+                f"Unexpected WATCH337.sty hand pivot bytes at 0x{hand_piv_off:04x}: "
+                f"{sty[hand_piv_off:hand_piv_off + 4].hex()}"
+            )
+        struct.pack_into("<HH", sty, hand_piv_off, 1000, 1000)
 
     # 2. Replace img[0] (240x284 background) in watch337.res and update all 85 image offsets + CRCs
     bg_res = encode_br28_bmp_to_res(big_rgba, width, height)
