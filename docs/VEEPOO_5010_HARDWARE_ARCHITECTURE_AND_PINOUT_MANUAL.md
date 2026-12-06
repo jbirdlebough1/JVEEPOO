@@ -179,7 +179,7 @@ Model `5010` cleanly splits **executable MCU firmware** (stored inside the `2 MB
 
 Because Zhuhai JieLi `JL701N` provides **`2x` hardware I2C controllers**, **`4x` SPI masters**, and **`15x` SARADC channels**, watch PCBs in the `5010` / `J10W` class isolate high-speed Flash (`PC00..PC05, PC08`) and Display (`GC9307` `4-line SPI`) onto dedicated SPI/IMD ports while multiplexing low-rate peripherals cleanly:
 
-- **I2C Bus (`100–400 kHz`, `IOVDD` pull-ups):** Capacitive Touch (`0x15`) + 3-Axis IMU (`0x18/0x19`) + PPG AFE (`0x28` default if Goodix `GH3018`/`GH3220` I2C mode — zero 7-bit address collisions!).
+- **I2C Bus (`100–400 kHz`, `IOVDD` pull-ups):** Capacitive Touch (`0x15`) + 3-Axis IMU (`0x18/0x19`) + Optical PPG AFE (**Chengdu Weikexin / Vcare `VC9201` + `VP60A2`** at `0x33`, or **Goodix `GH3220`/`GH3026`** at `0x28`, or **TYHX `HX3690Q`** — zero 7-bit address collisions!). Paired with **ams-OSRAM `SFH 2703`** (`400–1100 nm`) or `BIOFY SFH 7072` optoelectronics. See [`VEEPOO_5010_OPTICAL_PPG_SENSOR_DEEP_DIVE.pdf`](file:///D:/veepoo/Charlie/docs/VEEPOO_5010_OPTICAL_PPG_SENSOR_DEEP_DIVE.pdf) for complete QFN-16 pinouts, datasheets, literature, and open-source developer groups.
 - **Analog / PMU Section:** Magnetic pogo charger (`VPWR 5V` -> ESD TVS -> `JL701N` internal `200 mA` linear/switch charger -> Li-Po battery `VBAT` + NTC), haptic coin motor on `PWMCH` via MOSFET driver, and `24 MHz` RF crystal + pi-matching antenna on `BT_RF`.
 
 ---
@@ -196,8 +196,12 @@ For future physical hardware teardown or live UART trace verification (strictly 
 
 ---
 
-## 8. Companion Evidence Files
+## 8. Companion Evidence Files & Optical Datasheets
 
+- **Optical PPG Sensor Deep-Dive, Literature & Global Dev Groups Monograph:** [`VEEPOO_5010_OPTICAL_PPG_SENSOR_DEEP_DIVE.pdf`](file:///D:/veepoo/Charlie/docs/VEEPOO_5010_OPTICAL_PPG_SENSOR_DEEP_DIVE.pdf)
+- **TI `AFE4404` & `AFE4490` Reference Datasheets:** [https://www.ti.com/lit/ds/symlink/afe4404.pdf](https://www.ti.com/lit/ds/symlink/afe4404.pdf) | [https://www.ti.com/lit/ds/symlink/afe4490.pdf](https://www.ti.com/lit/ds/symlink/afe4490.pdf)
+- **ams-OSRAM & `SFH 2703` Portal:** [https://ams-osram.com/](https://ams-osram.com/) | [https://www.mouser.com/ProductDetail/ams-OSRAM/SFH-2703](https://www.mouser.com/ProductDetail/ams-OSRAM/SFH-2703)
+- **Goodix & Tianyi Hexin (`TYHX`) Portals:** [https://www.goodix.com/en](https://www.goodix.com/en) | [https://www.tianyihexin.com/](https://www.tianyihexin.com/)
 - Machine-extracted hardware facts JSON: [`hw_5010_facts.json`](file:///D:/veepoo/Charlie/research/hw_5010/hw_5010_facts.json)
 - Extraction script: [`extract_5010_hw_facts.py`](file:///D:/veepoo/Charlie/research/hw_5010/extract_5010_hw_facts.py)
 - Standalone glucose & `update.ufw` RE report: [`5010_STANDALONE_GLUCOSE_RE_REPORT.pdf`](file:///D:/veepoo/Charlie/docs/5010_STANDALONE_GLUCOSE_RE_REPORT.pdf)

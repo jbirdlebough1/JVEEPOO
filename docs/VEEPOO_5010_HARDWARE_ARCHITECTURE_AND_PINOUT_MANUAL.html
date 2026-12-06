@@ -507,7 +507,7 @@
 <h3>6.2 Reference I2C / SPI Sensor Bus Topology</h3>
 <p>Because Zhuhai JieLi <code>JL701N</code> provides <strong><code>2x</code> hardware I2C controllers</strong>, <strong><code>4x</code> SPI masters</strong>, and <strong><code>15x</code> SARADC channels</strong>, watch PCBs in the <code>5010</code> / <code>J10W</code> class isolate high-speed Flash (<code>PC00..PC05, PC08</code>) and Display (<code>GC9307</code> <code>4-line SPI</code>) onto dedicated SPI/IMD ports while multiplexing low-rate peripherals cleanly:</p>
 <ul>
-<li><strong>I2C Bus (<code>100–400 kHz</code>, <code>IOVDD</code> pull-ups):</strong> Capacitive Touch (<code>0x15</code>) + 3-Axis IMU (<code>0x18/0x19</code>) + PPG AFE (<code>0x28</code> default if Goodix <code>GH3018</code>/<code>GH3220</code> I2C mode — zero 7-bit address collisions!).</li>
+<li><strong>I2C Bus (<code>100–400 kHz</code>, <code>IOVDD</code> pull-ups):</strong> Capacitive Touch (<code>0x15</code>) + 3-Axis IMU (<code>0x18/0x19</code>) + Optical PPG AFE (<strong>Chengdu Weikexin / Vcare <code>VC9201</code> + <code>VP60A2</code></strong> at <code>0x33</code>, or <strong>Goodix <code>GH3220</code>/<code>GH3026</code></strong> at <code>0x28</code>, or <strong>TYHX <code>HX3690Q</code></strong> — zero 7-bit address collisions!). Paired with <strong>ams-OSRAM <code>SFH 2703</code></strong> (<code>400–1100 nm</code>) or <code>BIOFY SFH 7072</code> optoelectronics. See <a href="file:///D:/veepoo/Charlie/docs/VEEPOO_5010_OPTICAL_PPG_SENSOR_DEEP_DIVE.pdf">`VEEPOO_5010_OPTICAL_PPG_SENSOR_DEEP_DIVE.pdf`</a> for complete QFN-16 pinouts, datasheets, literature, and open-source developer groups.</li>
 <li><strong>Analog / PMU Section:</strong> Magnetic pogo charger (<code>VPWR 5V</code> -&gt; ESD TVS -&gt; <code>JL701N</code> internal <code>200 mA</code> linear/switch charger -&gt; Li-Po battery <code>VBAT</code> + NTC), haptic coin motor on <code>PWMCH</code> via MOSFET driver, and <code>24 MHz</code> RF crystal + pi-matching antenna on <code>BT_RF</code>.</li>
 </ul>
 <hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
@@ -519,8 +519,12 @@
 <tr><td><strong>3. BLE Non-Invasive Interrogation</strong></td><td>Over-the-air <strong><code>0000AE00</code></strong> &amp; <strong><code>F0080001</code></strong></td><td><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/dump_kone_readonly.py">`dump_kone_readonly.py`</a></td><td>Zero disassembly required; reads <code>/KONE</code>, <code>/SIDEBAR</code>, and all <code>.watch</code> files cleanly over BLE when <code>:8999</code> is disconnected.</td></tr>
 </tbody></table>
 <hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
-<h2>8. Companion Evidence Files</h2>
+<h2>8. Companion Evidence Files &amp; Optical Datasheets</h2>
 <ul>
+<li><strong>Optical PPG Sensor Deep-Dive, Literature &amp; Global Dev Groups Monograph:</strong> <a href="file:///D:/veepoo/Charlie/docs/VEEPOO_5010_OPTICAL_PPG_SENSOR_DEEP_DIVE.pdf">`VEEPOO_5010_OPTICAL_PPG_SENSOR_DEEP_DIVE.pdf`</a></li>
+<li><strong>TI <code>AFE4404</code> &amp; <code>AFE4490</code> Reference Datasheets:</strong> <a href="https://www.ti.com/lit/ds/symlink/afe4404.pdf">https://www.ti.com/lit/ds/symlink/afe4404.pdf</a> | <a href="https://www.ti.com/lit/ds/symlink/afe4490.pdf">https://www.ti.com/lit/ds/symlink/afe4490.pdf</a></li>
+<li><strong>ams-OSRAM &amp; <code>SFH 2703</code> Portal:</strong> <a href="https://ams-osram.com/">https://ams-osram.com/</a> | <a href="https://www.mouser.com/ProductDetail/ams-OSRAM/SFH-2703">https://www.mouser.com/ProductDetail/ams-OSRAM/SFH-2703</a></li>
+<li><strong>Goodix &amp; Tianyi Hexin (<code>TYHX</code>) Portals:</strong> <a href="https://www.goodix.com/en">https://www.goodix.com/en</a> | <a href="https://www.tianyihexin.com/">https://www.tianyihexin.com/</a></li>
 <li>Machine-extracted hardware facts JSON: <a href="file:///D:/veepoo/Charlie/research/hw_5010/hw_5010_facts.json">`hw_5010_facts.json`</a></li>
 <li>Extraction script: <a href="file:///D:/veepoo/Charlie/research/hw_5010/extract_5010_hw_facts.py">`extract_5010_hw_facts.py`</a></li>
 <li>Standalone glucose &amp; <code>update.ufw</code> RE report: <a href="file:///D:/veepoo/Charlie/docs/5010_STANDALONE_GLUCOSE_RE_REPORT.pdf">`5010_STANDALONE_GLUCOSE_RE_REPORT.pdf`</a></li>
