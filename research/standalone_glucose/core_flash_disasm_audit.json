@@ -1,0 +1,948 @@
+{
+  "flash_dual_bank": {
+    "flash_bin_bytes": 1556480,
+    "flash2_bin_bytes": 1552384,
+    "bank_delta_bytes": 4096,
+    "flash1_sdfile": [
+      {
+        "name": "uboot.boot",
+        "addr": 192,
+        "length": 3795,
+        "flags": "0x40",
+        "meta": "0x1f74e157"
+      },
+      {
+        "name": "isd_config.ini",
+        "addr": 3987,
+        "length": 178,
+        "flags": "0xff02",
+        "meta": "0x96f2ac73"
+      },
+      {
+        "name": "app_dir_head",
+        "addr": 28672,
+        "length": 4294967295,
+        "flags": "0xff81",
+        "meta": "0xffffb765"
+      },
+      {
+        "name": "key_mac",
+        "addr": 2093056,
+        "length": 4096,
+        "flags": "0x112",
+        "meta": "0xffff242c"
+      },
+      {
+        "name": "user_api.bin",
+        "addr": 4165,
+        "length": 21640,
+        "flags": "0x1ff04",
+        "meta": "0x619fc3be"
+      }
+    ],
+    "flash2_sdfile": [
+      {
+        "name": "uboot.boot",
+        "addr": 192,
+        "length": 3795,
+        "flags": "0x40",
+        "meta": "0x1f74e157"
+      },
+      {
+        "name": "isd_config.ini",
+        "addr": 3987,
+        "length": 178,
+        "flags": "0xff02",
+        "meta": "0x96f2ac73"
+      },
+      {
+        "name": "app_dir_head",
+        "addr": 25856,
+        "length": 4294967295,
+        "flags": "0xff81",
+        "meta": "0xffffb1da"
+      },
+      {
+        "name": "key_mac",
+        "addr": 2096896,
+        "length": 256,
+        "flags": "0x112",
+        "meta": "0xffffb053"
+      },
+      {
+        "name": "user_api.bin",
+        "addr": 4165,
+        "length": 21640,
+        "flags": "0x1ff04",
+        "meta": "0x619fc3be"
+      }
+    ],
+    "uboot_boot_decrypted_head64": "0100c30e00001000100000005b6670a3f0c1a167cebd5bb66c98a041e2356bf73eb2fe1656b5a4374839342540a5d47cc081ecfb68083061025a0be7fefd6d04",
+    "uboot_boot_entropy": 7.9539,
+    "user_api_exap_header": {
+      "magic": "EXAP",
+      "init_fn": "0x00172E0E",
+      "disp_fn": "0x00172F70",
+      "total_bytes": 21640,
+      "code_bytes": 17082,
+      "rodata_bytes": 4542,
+      "entropy": 6.7379
+    },
+    "ota_bin_header": {
+      "total_bytes": 83298,
+      "load_addr": "0x00140000",
+      "bss_start": "0x0015A560",
+      "bss_clear_len": "0x0000C000",
+      "sp_init": "0x00125000",
+      "usp_init": "0x00126000",
+      "boot_call_target": "0x00145A96",
+      "uncompressed_code_bytes": 66112,
+      "packed_data_bytes": 17122,
+      "packed_strings_sample": [
+        "  Hello Ota loader ",
+        "  Ota loader Version: 0003 ",
+        " %08x ",
+        " 0x03",
+        " 0xff",
+        " 679e",
+        " :[HCI_STD]",
+        " ARRAY_SIZE",
+        " CMDc",
+        " DATA HANDLE NOT REGC",
+        " EMU_CON ",
+        " JL_CEMU-",
+        " NOT MATCHq",
+        " NULL hw_entiry_%",
+        " SSP:",
+        " Trace: ",
+        " [Y-DCACHE",
+        " _DCU_",
+        " auth ini",
+        " entry-",
+        " fetch m ",
+        " flash bin num",
+        " icmd_c",
+        " info:",
+        " last buff11",
+        " misalgin",
+        " null",
+        " pack",
+        " priv:",
+        "%s:%d",
+        "- INSTANT_P",
+        "- INSTANT_PASSEDl",
+        "---UBOOT v",
+        "---lbuf alloc faile",
+        "--RF D",
+        "--func",
+        "-TRIGGER ",
+        "-ae01_rxV",
+        "-lenp",
+        "0 nv-ram j",
+        "0- 4[",
+        "0arsT",
+        "0lidU",
+        "0rx_i",
+        "0tarf",
+        "1H11A2221",
+        "1RYPe",
+        "1onev",
+        "1ve_8",
+        "20:43:10"
+      ]
+    },
+    "flash_64k_sectors": [
+      {
+        "range": "0x000000..0x010000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.6459,
+        "pct_ff": 5.74
+      },
+      {
+        "range": "0x010000..0x020000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9914,
+        "pct_ff": 0.52
+      },
+      {
+        "range": "0x020000..0x030000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9911,
+        "pct_ff": 0.49
+      },
+      {
+        "range": "0x030000..0x040000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.996,
+        "pct_ff": 0.38
+      },
+      {
+        "range": "0x040000..0x050000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9937,
+        "pct_ff": 0.43
+      },
+      {
+        "range": "0x050000..0x060000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.993,
+        "pct_ff": 0.47
+      },
+      {
+        "range": "0x060000..0x070000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9919,
+        "pct_ff": 0.45
+      },
+      {
+        "range": "0x070000..0x080000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.996,
+        "pct_ff": 0.41
+      },
+      {
+        "range": "0x080000..0x090000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9937,
+        "pct_ff": 0.48
+      },
+      {
+        "range": "0x090000..0x0A0000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.992,
+        "pct_ff": 0.49
+      },
+      {
+        "range": "0x0A0000..0x0B0000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9909,
+        "pct_ff": 0.46
+      },
+      {
+        "range": "0x0B0000..0x0C0000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9952,
+        "pct_ff": 0.35
+      },
+      {
+        "range": "0x0C0000..0x0D0000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9928,
+        "pct_ff": 0.42
+      },
+      {
+        "range": "0x0D0000..0x0E0000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9829,
+        "pct_ff": 0.48
+      },
+      {
+        "range": "0x0E0000..0x0F0000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9918,
+        "pct_ff": 0.44
+      },
+      {
+        "range": "0x0F0000..0x100000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.995,
+        "pct_ff": 0.41
+      },
+      {
+        "range": "0x100000..0x110000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9925,
+        "pct_ff": 0.43
+      },
+      {
+        "range": "0x110000..0x120000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9909,
+        "pct_ff": 0.46
+      },
+      {
+        "range": "0x120000..0x130000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9933,
+        "pct_ff": 0.46
+      },
+      {
+        "range": "0x130000..0x140000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9937,
+        "pct_ff": 0.43
+      },
+      {
+        "range": "0x140000..0x150000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9914,
+        "pct_ff": 0.46
+      },
+      {
+        "range": "0x150000..0x160000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9597,
+        "pct_ff": 0.65
+      },
+      {
+        "range": "0x160000..0x170000",
+        "bytes": 65536,
+        "entropy_bits_per_byte": 7.9909,
+        "pct_ff": 0.54
+      },
+      {
+        "range": "0x170000..0x17C000",
+        "bytes": 49152,
+        "entropy_bits_per_byte": 7.9282,
+        "pct_ff": 3.28
+      }
+    ]
+  },
+  "user_api_disasm": {
+    "name": "user_api.bin (EXAP UI & GC9307 LCD Driver)",
+    "asm_file": "D:\\veepoo\\Charlie\\research\\standalone_glucose\\disasm_user_api_pi32v2.asm",
+    "code_bytes": 17082,
+    "instructions": 5784,
+    "encoding_histogram": {
+      "16-bit": 3373,
+      "32-bit": 2065,
+      "48-bit": 346,
+      "byte": 0
+    },
+    "detected_prologues_count": 66,
+    "detected_prologues_sample": [
+      "0x0017003E",
+      "0x001700A8",
+      "0x0017012E",
+      "0x0017015A",
+      "0x001702D0",
+      "0x0017068C",
+      "0x001707B6",
+      "0x0017081C",
+      "0x00170D04",
+      "0x00170EBC",
+      "0x00171298",
+      "0x00171504",
+      "0x00171526",
+      "0x00171A0C",
+      "0x00171C68",
+      "0x00171D0C",
+      "0x00171F02",
+      "0x00171F64",
+      "0x00171FC6",
+      "0x00172176",
+      "0x00172204",
+      "0x00172258",
+      "0x001722C2",
+      "0x00172358",
+      "0x00172758"
+    ],
+    "unique_call_targets_count": 18,
+    "unique_call_targets_sample": [
+      "0x0001FD72",
+      "0x0001FD76",
+      "0x0001FD7A",
+      "0x0001FDFA",
+      "0x0001FDFE",
+      "0x0001FE02",
+      "0x0017000A",
+      "0x00170014",
+      "0x00170026",
+      "0x00170CFE",
+      "0x00172DC8",
+      "0x00172DD4",
+      "0x00172DDC",
+      "0x00172DE2",
+      "0x00172DE8",
+      "0x00172DFC",
+      "0x00172E02",
+      "0x00172FBC"
+    ],
+    "string_xrefs": [
+      {
+        "code_pc": "0x001701F2",
+        "reg": "r4",
+        "ptr": "0x00174788",
+        "text": "\"cpu %d file:%s, line:%d\""
+      },
+      {
+        "code_pc": "0x00170936",
+        "reg": "r0",
+        "ptr": "0x001742D1",
+        "text": "\"Unexpected end_angle = %d\\n\""
+      },
+      {
+        "code_pc": "0x00170E98",
+        "reg": "r4",
+        "ptr": "0x00174788",
+        "text": "\"cpu %d file:%s, line:%d\""
+      },
+      {
+        "code_pc": "0x00171C8C",
+        "reg": "r4",
+        "ptr": "0x00174772",
+        "text": "\"ASSERT-FAILD: __this \""
+      },
+      {
+        "code_pc": "0x00171F72",
+        "reg": "r0",
+        "ptr": "0x00174322",
+        "text": "\"MEM_HEAP\""
+      },
+      {
+        "code_pc": "0x00172050",
+        "reg": "r0",
+        "ptr": "0x0017432B",
+        "text": "\"1sbrk ret == NULL,sbrk_malloc: could not allocate %d byt\""
+      },
+      {
+        "code_pc": "0x00172224",
+        "reg": "r4",
+        "ptr": "0x00174772",
+        "text": "\"ASSERT-FAILD: __this \""
+      },
+      {
+        "code_pc": "0x0017228C",
+        "reg": "r4",
+        "ptr": "0x00174772",
+        "text": "\"ASSERT-FAILD: __this \""
+      },
+      {
+        "code_pc": "0x0017235E",
+        "reg": "r0",
+        "ptr": "0x001743A0",
+        "text": "\"veepoo lcd_drv_init ...\""
+      },
+      {
+        "code_pc": "0x00172374",
+        "reg": "r8",
+        "ptr": "0x001745D8",
+        "text": "\"cmd:%s\""
+      },
+      {
+        "code_pc": "0x001727B0",
+        "reg": "r4",
+        "ptr": "0x00174788",
+        "text": "\"cpu %d file:%s, line:%d\""
+      },
+      {
+        "code_pc": "0x00172866",
+        "reg": "r4",
+        "ptr": "0x00174772",
+        "text": "\"ASSERT-FAILD: __this \""
+      },
+      {
+        "code_pc": "0x001728F8",
+        "reg": "r4",
+        "ptr": "0x00174788",
+        "text": "\"cpu %d file:%s, line:%d\""
+      },
+      {
+        "code_pc": "0x001729C0",
+        "reg": "r7",
+        "ptr": "0x00174772",
+        "text": "\"ASSERT-FAILD: __this \""
+      },
+      {
+        "code_pc": "0x00172A82",
+        "reg": "r4",
+        "ptr": "0x00174772",
+        "text": "\"ASSERT-FAILD: __this \""
+      },
+      {
+        "code_pc": "0x00172B86",
+        "reg": "r0",
+        "ptr": "0x001742A4",
+        "text": "\"__lcd : 0x%x, lcd->power_ctrl : 0x%x\\n\""
+      },
+      {
+        "code_pc": "0x00172DAA",
+        "reg": "r4",
+        "ptr": "0x00174788",
+        "text": "\"cpu %d file:%s, line:%d\""
+      },
+      {
+        "code_pc": "0x00172F76",
+        "reg": "r5",
+        "ptr": "0x001745DF",
+        "text": "\"ui_disp\""
+      },
+      {
+        "code_pc": "0x001733CC",
+        "reg": "r0",
+        "ptr": "0x001742F8",
+        "text": "\"lcd_pap_set_draw_area [%d, %d], [%d, %d]\\n\""
+      },
+      {
+        "code_pc": "0x00173408",
+        "reg": "r0",
+        "ptr": "0x001743C0",
+        "text": "\"lcd_pap_draw begin.\""
+      },
+      {
+        "code_pc": "0x00173482",
+        "reg": "r0",
+        "ptr": "0x001743E0",
+        "text": "\"lcd_pap_draw end.\""
+      },
+      {
+        "code_pc": "0x001734A2",
+        "reg": "r0",
+        "ptr": "0x001742EC",
+        "text": "\"imd pap pnd\""
+      },
+      {
+        "code_pc": "0x0017370C",
+        "reg": "r0",
+        "ptr": "0x00174460",
+        "text": "\"imdrgb_init end.\""
+      },
+      {
+        "code_pc": "0x0017371C",
+        "reg": "r0",
+        "ptr": "0x00174420",
+        "text": "\"lcd_rgb_draw begin.\""
+      },
+      {
+        "code_pc": "0x00173750",
+        "reg": "r0",
+        "ptr": "0x00174440",
+        "text": "\"lcd_rgb_draw end.\""
+      },
+      {
+        "code_pc": "0x00173768",
+        "reg": "r4",
+        "ptr": "0x0017462C",
+        "text": "\"imd rgb pnd\""
+      },
+      {
+        "code_pc": "0x001737B6",
+        "reg": "r0",
+        "ptr": "0x00174400",
+        "text": "\"reset_allow_flag\""
+      },
+      {
+        "code_pc": "0x0017382C",
+        "reg": "r4",
+        "ptr": "0x001746E6",
+        "text": "\"0x%x, %d x %d\\n\""
+      },
+      {
+        "code_pc": "0x001739B2",
+        "reg": "r4",
+        "ptr": "0x00174788",
+        "text": "\"cpu %d file:%s, line:%d\""
+      },
+      {
+        "code_pc": "0x00173A32",
+        "reg": "r4",
+        "ptr": "0x00174788",
+        "text": "\"cpu %d file:%s, line:%d\""
+      },
+      {
+        "code_pc": "0x00173B3A",
+        "reg": "r4",
+        "ptr": "0x001746A4",
+        "text": "\"reg : 0x%x\\n\""
+      },
+      {
+        "code_pc": "0x00173ECC",
+        "reg": "r4",
+        "ptr": "0x00174739",
+        "text": "\"ASSERT-FAILD: 0 \""
+      },
+      {
+        "code_pc": "0x00173FDC",
+        "reg": "r0",
+        "ptr": "0x00174367",
+        "text": "\"mem_realloc: could not allocate %d bytes\\n\""
+      }
+    ],
+    "mmio_xrefs": [
+      {
+        "addr": "0x00FD0024",
+        "desc": "JL_SYSTEM / CMU / CLK+0x24",
+        "first_pc": "0x00171EA0",
+        "count": 1
+      },
+      {
+        "addr": "0x00FD1800",
+        "desc": "JL_SPI0 / IMD LCD+0x00",
+        "first_pc": "0x00171BBE",
+        "count": 3
+      },
+      {
+        "addr": "0x00FD5008",
+        "desc": "JL_PORTA (PA04 UTTX 1Mbaud)+0x08",
+        "first_pc": "0x00173024",
+        "count": 5
+      },
+      {
+        "addr": "0x00FD5508",
+        "desc": "JL_PORTG+0x08",
+        "first_pc": "0x0017386E",
+        "count": 1
+      },
+      {
+        "addr": "0x00FD6000",
+        "desc": "JL_IMD / LCD PAP/RGB DMA+0x00",
+        "first_pc": "0x00171C28",
+        "count": 3
+      },
+      {
+        "addr": "0x00FD6014",
+        "desc": "JL_IMD / LCD PAP/RGB DMA+0x14",
+        "first_pc": "0x00173856",
+        "count": 1
+      },
+      {
+        "addr": "0x00FE2D00",
+        "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x00",
+        "first_pc": "0x00171CEA",
+        "count": 9
+      },
+      {
+        "addr": "0x00FE2D18",
+        "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x18",
+        "first_pc": "0x00173070",
+        "count": 3
+      },
+      {
+        "addr": "0x00FE2D1C",
+        "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x1C",
+        "first_pc": "0x00171EC6",
+        "count": 1
+      },
+      {
+        "addr": "0x00FE2D20",
+        "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x20",
+        "first_pc": "0x0017221C",
+        "count": 9
+      },
+      {
+        "addr": "0x00FE2D28",
+        "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x28",
+        "first_pc": "0x0017224C",
+        "count": 5
+      },
+      {
+        "addr": "0x00FE2D34",
+        "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x34",
+        "first_pc": "0x00172244",
+        "count": 1
+      }
+    ]
+  },
+  "ota_bin_disasm": {
+    "name": "ota.bin (ble_app_ota.bin BLE/RCSP Bootloader)",
+    "asm_file": "D:\\veepoo\\Charlie\\research\\standalone_glucose\\disasm_ota_bin_pi32v2.asm",
+    "code_bytes": 66112,
+    "instructions": 27539,
+    "encoding_histogram": {
+      "16-bit": 22407,
+      "32-bit": 4747,
+      "48-bit": 385,
+      "byte": 0
+    },
+    "detected_prologues_count": 94,
+    "detected_prologues_sample": [
+      "0x0014017C",
+      "0x00140264",
+      "0x0014031C",
+      "0x001403B6",
+      "0x00140548",
+      "0x0014064A",
+      "0x00140820",
+      "0x0014089A",
+      "0x00140AB6",
+      "0x00140D02",
+      "0x00140D22",
+      "0x00140F7E",
+      "0x0014120A",
+      "0x001412C8",
+      "0x00141978",
+      "0x00141B96",
+      "0x00141C68",
+      "0x00141D7E",
+      "0x001422DC",
+      "0x00142330",
+      "0x00142750",
+      "0x00142B22",
+      "0x00142C54",
+      "0x00143306",
+      "0x00143542"
+    ],
+    "unique_call_targets_count": 6,
+    "unique_call_targets_sample": [
+      "0x00145A96",
+      "0x0119A103",
+      "0x11FF0AF3",
+      "0xBD204FFF",
+      "0xF82AECF6",
+      "0xFF55021D"
+    ],
+    "string_xrefs": [
+      {
+        "code_pc": "0x0014A72C",
+        "reg": "r1",
+        "ptr": "0x00151EA4",
+        "text": "\"01_rxV\""
+      },
+      {
+        "code_pc": "0x0014EEA0",
+        "reg": "r1",
+        "ptr": "0x00151E9C",
+        "text": "\"gn\\n\""
+      }
+    ],
+    "mmio_xrefs": [
+      {
+        "addr": "0x00FD1800",
+        "desc": "JL_SPI0 / IMD LCD+0x00",
+        "first_pc": "0x001474B0",
+        "count": 1
+      },
+      {
+        "addr": "0x00FD1950",
+        "desc": "JL_PERIPH(0xFD1950)",
+        "first_pc": "0x00142A78",
+        "count": 1
+      },
+      {
+        "addr": "0x00FD1C00",
+        "desc": "JL_SPI1 / FLASH_IF+0x00",
+        "first_pc": "0x00144CF4",
+        "count": 1
+      },
+      {
+        "addr": "0x00FD2000",
+        "desc": "JL_UART0 / DEBUG (PA04)+0x00",
+        "first_pc": "0x0014005A",
+        "count": 2
+      },
+      {
+        "addr": "0x00FD3B00",
+        "desc": "JL_WDT / SYSTIMER+0x00",
+        "first_pc": "0x001409E2",
+        "count": 2
+      },
+      {
+        "addr": "0x00FD6000",
+        "desc": "JL_IMD / LCD PAP/RGB DMA+0x00",
+        "first_pc": "0x00142426",
+        "count": 2
+      },
+      {
+        "addr": "0x00FE0004",
+        "desc": "JL_PERIPH(0xFE0004)",
+        "first_pc": "0x001455C6",
+        "count": 1
+      }
+    ]
+  },
+  "mmio_registers_user_api": [
+    {
+      "addr": "0x00FD0024",
+      "desc": "JL_SYSTEM / CMU / CLK+0x24",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD1800",
+      "desc": "JL_SPI0 / IMD LCD+0x00",
+      "hits": 3
+    },
+    {
+      "addr": "0x00FD5008",
+      "desc": "JL_PORTA (PA04 UTTX 1Mbaud)+0x08",
+      "hits": 5
+    },
+    {
+      "addr": "0x00FD5508",
+      "desc": "JL_PORTG+0x08",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD6000",
+      "desc": "JL_IMD / LCD PAP/RGB DMA+0x00",
+      "hits": 3
+    },
+    {
+      "addr": "0x00FD6014",
+      "desc": "JL_IMD / LCD PAP/RGB DMA+0x14",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FE2D00",
+      "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x00",
+      "hits": 9
+    },
+    {
+      "addr": "0x00FE2D18",
+      "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x18",
+      "hits": 3
+    },
+    {
+      "addr": "0x00FE2D1C",
+      "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x1C",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FE2D20",
+      "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x20",
+      "hits": 9
+    },
+    {
+      "addr": "0x00FE2D28",
+      "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x28",
+      "hits": 5
+    },
+    {
+      "addr": "0x00FE2D34",
+      "desc": "JL_BLE_BB / RF / SRAM_SHARED+0x34",
+      "hits": 1
+    }
+  ],
+  "mmio_registers_ota_bin": [
+    {
+      "addr": "0x00FD0314",
+      "desc": "JL_PERIPH(0xFD0314)",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD0500",
+      "desc": "JL_PERIPH(0xFD0500)",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD1800",
+      "desc": "JL_SPI0 / IMD LCD+0x00",
+      "hits": 2
+    },
+    {
+      "addr": "0x00FD1950",
+      "desc": "JL_PERIPH(0xFD1950)",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD1958",
+      "desc": "JL_PERIPH(0xFD1958)",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD1C00",
+      "desc": "JL_SPI1 / FLASH_IF+0x00",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD2000",
+      "desc": "JL_UART0 / DEBUG (PA04)+0x00",
+      "hits": 4
+    },
+    {
+      "addr": "0x00FD3500",
+      "desc": "JL_IIC / PERIPH_MUX+0x00",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD3B00",
+      "desc": "JL_WDT / SYSTIMER+0x00",
+      "hits": 2
+    },
+    {
+      "addr": "0x00FD5300",
+      "desc": "JL_PORTD+0x00",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD58B8",
+      "desc": "JL_IOMAP / CROSSBAR+0xB8",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FD6000",
+      "desc": "JL_IMD / LCD PAP/RGB DMA+0x00",
+      "hits": 2
+    },
+    {
+      "addr": "0x00FD6014",
+      "desc": "JL_IMD / LCD PAP/RGB DMA+0x14",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FE0004",
+      "desc": "JL_PERIPH(0xFE0004)",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FE0014",
+      "desc": "JL_PERIPH(0xFE0014)",
+      "hits": 1
+    },
+    {
+      "addr": "0x00FE2200",
+      "desc": "JL_PERIPH(0xFE2200)",
+      "hits": 1
+    }
+  ],
+  "external_rom_index9_font_bin": {
+    "present": true,
+    "bytes": 2089984,
+    "head_hex": "596a01392000000000e41f0003ff000072657300ffffffffffffffffffffffff",
+    "entries": [
+      {
+        "name": "index.idx",
+        "offset": 160,
+        "size": 61,
+        "flags": "0xff02",
+        "crc32": "0xe75e20a1"
+      },
+      {
+        "name": "F_UNIC_20.PIX",
+        "offset": 224,
+        "size": 2077548,
+        "flags": "0xff02",
+        "crc32": "0xe86711c1"
+      },
+      {
+        "name": "gpos.bin",
+        "offset": 2077776,
+        "size": 10126,
+        "flags": "0xff02",
+        "crc32": "0x447007d9"
+      },
+      {
+        "name": "ascii.res",
+        "offset": 2087904,
+        "size": 2074,
+        "flags": "0x1ff02",
+        "crc32": "0x44e2a77e"
+      }
+    ]
+  },
+  "live_kone_00161600_summary": {
+    "bytes": 4058592,
+    "jl_crc16_hex": "0x1BEA",
+    "packres_entries": [
+      {
+        "name": "index.idx",
+        "offset": 160,
+        "size": 55,
+        "flags": "0xff02"
+      },
+      {
+        "name": "KONE.res",
+        "offset": 367440,
+        "size": 2058627,
+        "flags": "0xff02"
+      },
+      {
+        "name": "KONE.sty",
+        "offset": 224,
+        "size": 367214,
+        "flags": "0xff02"
+      }
+    ],
+    "glucose_matched_tokens": [],
+    "btn_bs_count": 8
+  }
+}

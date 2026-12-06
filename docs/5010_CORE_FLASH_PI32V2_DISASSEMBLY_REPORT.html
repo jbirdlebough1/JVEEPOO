@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Model 5010 Core Flash pi32v2 Disassembly, Dual-Bank Layout &amp; Live KONE Audit — BFM Biometric Function Monitor (Charlie)</title>
+  <style>
+
+    @page {
+      size: Letter;
+      margin: 0.68in 0.6in 0.72in 0.6in;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9.6pt;
+      line-height: 1.44;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+    }
+    h1.doc-title, h1 {
+      font-size: 21pt;
+      color: #0f172a;
+      border-bottom: 4px solid #0284c7;
+      padding-bottom: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      line-height: 1.2;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2 {
+      font-size: 14pt;
+      color: #0369a1;
+      border-bottom: 2px solid #bae6fd;
+      padding-bottom: 4px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2.chapter-break {
+      page-break-before: always;
+      break-before: page;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #1e293b;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h4 {
+      font-size: 9.8pt;
+      color: #334155;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p, li {
+      margin-top: 0;
+      margin-bottom: 5px;
+    }
+    a {
+      color: #0284c7;
+      text-decoration: none;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+    pre.code-block, pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 7.5pt;
+      line-height: 1.34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0;
+      page-break-inside: avoid;
+    }
+    pre.code-block code, pre code {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+      border: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: auto;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    th {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    blockquote, .callout-blue, .lead {
+      border-left: 4px solid #0284c7;
+      background: #f0f9ff;
+      padding: 7px 10px;
+      margin: 8px 0;
+      color: #0c4a6e;
+      border-radius: 0 4px 4px 0;
+    }
+    blockquote.alert-important {
+      border-left-color: #0369a1;
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+    blockquote.alert-warning {
+      border-left-color: #d97706;
+      background: #fffbeb;
+      color: #78350f;
+    }
+    .doc-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      border-bottom: 4px solid #0284c7;
+      page-break-inside: avoid;
+    }
+    .doc-banner .kicker {
+      font-family: Consolas, monospace;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .doc-banner .banner-meta {
+      font-size: 8pt;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 10px;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: avoid;
+    }
+    .old-strike, del, s { color: #64748b; }
+    .new-blue { color: #0284c7; font-weight: 700; }
+    figure.svg-figure, .svg-card {
+      margin: 10px 0 14px 0;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    img { max-width: 100%; height: auto; page-break-inside: avoid; }
+    figcaption {
+      font-size: 8.2pt;
+      color: #475569;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    div.math-block {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #0284c7;
+      padding: 6px 10px;
+      margin: 6px 0;
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+    }
+
+  </style>
+</head>
+<body>
+<div class='doc-banner'><div class='kicker'>BFM-CHARLIE-DISASM-5010 &bull; CHARLIE R&amp;D RELEASE charlie.00.01.0029</div><div style='font-size:13.5pt;font-weight:800;line-height:1.2;'>Model 5010 Core Flash pi32v2 Disassembly, Dual-Bank Layout &amp; Live KONE Audit</div><div class='banner-meta'>BFM Biometric Function Monitor &bull; The Author (Sole Pioneer, Inventor, System Architect) &bull; Technology Sponsor: Google Gemini AI</div></div>
+<h1 class='doc-title'>Model 5010 Core Flash <code>pi32v2</code> Disassembly, Dual-Bank Layout &amp; Live <code>/KONE</code> Audit Report</h1>
+<blockquote class='alert-important'><strong>IMPORTANT:</strong> <strong>BFM Biometric Function Monitor — Executive Governance &amp; Evidence Attribution:</strong> The <strong>BFM Biometric Function Monitor</strong> (<code>JVEEPOO</code>, Charlie R&amp;D Release <code>charlie.00.01.0029</code>) was conceived and architected by <strong>The Author</strong> (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), with Corporate and Technology Sponsor <strong>Google</strong> (powering solutions via <strong>Google Gemini AI</strong>). Strictly adhering to non-disturbance and ethical security boundaries, this report documents the structural disassembly of all plaintext Zhuhai JieLi <code>JL701N</code> (<code>BR28</code> / <code>pi32v2</code>) binaries in Model <code>5010</code> Core Flash (<code>user_api.bin</code>, <code>ota.bin</code>, <code>uboot.boot</code>, <code>isd_config.ini</code>), external flash Index <code>9</code> (<code>FONT.bin</code>), live <code>00.16.16.00</code> <code>/KONE</code>, and the cryptographic entropy bounds of <code>app_dir_head</code>—without attempting any key cracking or firmware modification.</blockquote>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>1. Executive Disassembly Verdict &amp; Evidence Summary</h2>
+<p>Disassembling the plaintext segments inside Model <code>5010</code>'s official <code>update.ufw</code> (<code>J10W_5010_00100300_OTA_UI_230421_22.zip</code>) alongside our live read-only BLE capture of <code>00.16.16.00</code> <code>/KONE</code> and external flash Index <code>9</code> (<code>FONT.bin</code>) establishes the complete execution boundary of the watch:</p>
+<table><thead><tr><th>Firmware / ROM Artifact</th><th>Byte Size</th><th>Plaintext vs. Encrypted</th><th>Verified Findings from Disassembly &amp; Binary Audit</th></tr></thead><tbody>
+<tr><td><strong><code>user_api.bin</code></strong> (<code>EXAP</code>)</td><td><code>21,640 B</code></td><td><strong>Plaintext (<code>100%</code>)</strong></td><td>Linked at <strong><code>0x00170000</code></strong> (<code>17,082 B</code> code + <code>4,542 B</code> <code>.rodata</code>); <strong><code>5,784</code></strong> decoded <code>pi32v2</code> instructions (<code>66</code> prologues), <strong><code>33</code></strong> exact string XRefs (<code>veepoo lcd_drv_init ...</code>, <code>gc9307</code>, <code>ui_disp</code>, <code>MEM_HEAP</code>, <code>lcd_pap_draw</code>, <code>lcd_rgb_draw</code>), OS BootROM jump table at <strong><code>0x0001FDxx–0x0001FExx</code></strong>.</td></tr>
+<tr><td><strong><code>ota.bin</code></strong> (<code>ble_app_ota.bin</code>)</td><td><code>83,298 B</code></td><td><strong>Plaintext Code + Packed Data</strong></td><td>Linked at <strong><code>0x00140000</code></strong> (<code>66,112 B</code> uncompressed <code>pi32v2</code> code + <code>17,122 B</code> packed <code>.data</code>/<code>.rodata</code>); <strong><code>27,539</code></strong> instructions (<code>94</code> prologues), <strong><code>16</code> MMIO blocks</strong> (<code>SPI0/1</code>, <code>UART0</code>, <code>IIC</code>, <code>WDT</code>, <code>IMD</code>, <code>PORTD</code>, <code>IOMAP</code>), <code>RCSP_BLE</code> (<code>-ae01_rx</code>), built <strong><code>Dec 8 2022</code></strong>, <strong><code>Ota loader Version: 0003</code></strong>.</td></tr>
+<tr><td><strong><code>uboot.boot</code> &amp; <code>isd_config.ini</code></strong></td><td><code>3,795 B</code> / <code>178 B</code></td><td><strong>Standard <code>0xFFFF</code> Unpacked</strong></td><td><code>isd_config.ini</code> exposes <code>PA04</code> <code>1 Mbaud</code> UART (<code>UTTX=PA04</code>), Quad-SPI Ext Flash (<code>PC00..05, PC08</code>), <code>FORCE_4K_ALIGN=YES</code>; <code>uboot.boot</code> (<code>H = 7.954</code>) drives initial SPI flash bring-up.</td></tr>
+<tr><td><strong><code>app_dir_head</code></strong> (<code>flash.bin</code> / <code>flash2.bin</code>)</td><td><code>~1.52 MB</code></td><td><strong>Vendor <code>enc_key</code> Encrypted</strong></td><td><code>flags = 0xFF81</code> (bit <code>0</code> encrypted); <code>23</code> consecutive <code>64 KB</code> sectors measure <strong><code>H = 7.928–7.996 bits/B</code></strong> (<code>0.35%–0.65%</code> <code>0xFF</code>), bound to <code>key_mac</code> (<code>0x1FF000</code> / <code>0x1FFF00</code>). Main RTOS app &amp; glucose estimator cannot be statically disassembled from OTA alone.</td></tr>
+<tr><td><strong>Live <code>00.16.16.00</code> <code>/KONE</code></strong></td><td><code>4,058,592 B</code></td><td><strong>Plaintext PackRes (<code>CRC16 = 0x1BEA</code>)</strong></td><td>Read-only BLE dump verified <code>100%</code>; <code>KONE.sty</code> (<code>367,214 B</code>) proves <code>btn_bs</code> (<code>8</code>) launches Blood Sugar page whose <strong><code>142</code> numeric fields bind <code>data_source = "none"</code></strong> (page-local C callbacks in <code>app.bin</code>, <strong>Outcome B</strong>).</td></tr>
+<tr><td><strong>External Index <code>9</code>: <code>FONT.bin</code></strong></td><td><code>2,089,984 B</code></td><td><strong>Plaintext PackRes (<code>CRC16 = 0x6E4D</code>)</strong></td><td>Unpacks to <code>4</code> entries: <code>index.idx</code> (<code>61 B</code>), <strong><code>F_UNIC_20.PIX</code> (<code>2,077,548 B</code>)</strong>, <code>gpos.bin</code> (<code>10,126 B</code>), <code>ascii.res</code> (<code>2,074 B</code>).</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>2. Core Flash Dual-Bank Layout &amp; Entropy Profile (<code>flash.bin</code> vs. <code>flash2.bin</code>)</h2>
+<p>Official <code>update.ufw</code> ships two <code>~1.55 MB</code> internal flash images (<strong>Bank A <code>flash.bin</code> = <code>1,556,480 B</code></strong> and <strong>Bank B <code>flash2.bin</code> = <code>1,552,384 B</code></strong>, delta <code>4,096 B</code>) to support A/B failsafe OTA recovery on <code>JL701N</code>. Both share identical <code>uboot.boot</code>, <code>isd_config.ini</code>, and <code>user_api.bin</code>, while staggering <code>app_dir_head</code> and <code>key_mac</code> offsets cleanly.</p>
+<figure class="svg-figure">
+<svg viewBox="0 0 760 250" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+  <rect x="0" y="0" width="760" height="32" fill="#0f172a"/>
+  <text x="16" y="21" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700">MODEL 5010 CORE FLASH A/B BANKS &amp; SHANNON ENTROPY BOUNDARIES (update.ufw)</text>
+
+  <!-- Bank A Bar -->
+  <text x="18" y="54" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">Bank A (flash.bin: 1,556,480 B) &amp; Bank B (flash2.bin: 1,552,384 B)</text>
+  <rect x="18" y="62" width="135" height="62" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="85" y="81" text-anchor="middle" fill="#0c4a6e" font-family="Consolas, monospace" font-size="8.2" font-weight="700">SDFile Header + Boot</text>
+  <text x="85" y="96" text-anchor="middle" fill="#334155" font-family="Consolas, monospace" font-size="7.5">uboot.boot (3,795 B)</text>
+  <text x="85" y="109" text-anchor="middle" fill="#334155" font-family="Consolas, monospace" font-size="7.5">isd_config.ini (178 B)</text>
+
+  <rect x="157" y="62" width="160" height="62" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="237" y="81" text-anchor="middle" fill="#166534" font-family="Consolas, monospace" font-size="8.2" font-weight="700">user_api.bin (EXAP)</text>
+  <text x="237" y="96" text-anchor="middle" fill="#166534" font-family="Consolas, monospace" font-size="7.5">21,640 B @ 0x00170000</text>
+  <text x="237" y="109" text-anchor="middle" fill="#166534" font-family="Consolas, monospace" font-size="7.5">5,784 pi32v2 insns (OPEN)</text>
+
+  <rect x="321" y="62" width="320" height="62" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="481" y="81" text-anchor="middle" fill="#991b1b" font-family="Consolas, monospace" font-size="8.5" font-weight="700">app_dir_head (flags=0xFF81 | ENCRYPTED)</text>
+  <text x="481" y="96" text-anchor="middle" fill="#7f1d1d" font-family="Consolas, monospace" font-size="7.6">0x007000 (Bank A) / 0x006500 (Bank B) .. 0x17C000</text>
+  <text x="481" y="109" text-anchor="middle" fill="#7f1d1d" font-family="Consolas, monospace" font-size="7.6">23 sectors x 64 KB: Entropy H = 7.928 - 7.996 bits/B</text>
+
+  <rect x="645" y="62" width="97" height="62" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text x="693" y="83" text-anchor="middle" fill="#92400e" font-family="Consolas, monospace" font-size="8.2" font-weight="700">key_mac</text>
+  <text x="693" y="98" text-anchor="middle" fill="#78350f" font-family="Consolas, monospace" font-size="7.2">0x1FF000 (4KB)</text>
+  <text x="693" y="111" text-anchor="middle" fill="#78350f" font-family="Consolas, monospace" font-size="7.2">0x1FFF00 (256B)</text>
+
+  <!-- Bottom Boxes: ota.bin & External Flash -->
+  <rect x="18" y="142" width="354" height="90" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="18" y="142" width="354" height="22" rx="4" fill="#0369a1"/>
+  <text x="195" y="157" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="8.8" font-weight="700">ota.bin (ble_app_ota.bin - UFW Entry 5, 83,298 B)</text>
+  <text x="28" y="181" fill="#0f172a" font-family="Consolas, monospace" font-size="7.8">Load Base: 0x00140000 | BSS: 0x0015A560 (0xC000 B)</text>
+  <text x="28" y="196" fill="#166534" font-family="Consolas, monospace" font-size="7.8">66,112 B Open Code -> 27,539 pi32v2 insns (94 funcs)</text>
+  <text x="28" y="211" fill="#334155" font-family="Consolas, monospace" font-size="7.8">17,122 B Packed Data (RCSP_BLE, hw_dma.c, RF_ble, Dec 2022)</text>
+
+  <rect x="388" y="142" width="354" height="90" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="388" y="142" width="354" height="22" rx="4" fill="#0f766e"/>
+  <text x="565" y="157" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="8.8" font-weight="700">External Quad-SPI NOR Flash (PC00..05, PC08)</text>
+  <text x="398" y="181" fill="#0f172a" font-family="Consolas, monospace" font-size="7.8">Live Index 1: /KONE (4,058,592 B, CRC16=0x1BEA) -&gt; Outcome B</text>
+  <text x="398" y="196" fill="#334155" font-family="Consolas, monospace" font-size="7.8">Live Index 9: /FONT (2,089,984 B: F_UNIC_20.PIX, gpos, ascii)</text>
+  <text x="398" y="211" fill="#334155" font-family="Consolas, monospace" font-size="7.8">Dials: WATCH000..337 + Slot 6 WATCH129 + SIDEBAR (250,288 B)</text>
+</svg>
+<figcaption>Figure 1: Model 5010 Core Flash Dual-Bank Architecture, Plaintext vs. Encrypted Entropy Boundaries, and External FatFS Partitions.</figcaption>
+</figure>
+<table><thead><tr><th>SDFile Entry</th><th><code>flash.bin</code> (Bank A) Addr &amp; Size</th><th><code>flash2.bin</code> (Bank B) Addr &amp; Size</th><th>Flags</th><th>Technical Role</th></tr></thead><tbody>
+<tr><td><strong><code>uboot.boot</code></strong></td><td><code>0x0000C0</code> (<code>3,795 B</code>)</td><td><code>0x0000C0</code> (<code>3,795 B</code>)</td><td><code>0x40</code></td><td>Stage-1 bootloader (<code>0xFFFF</code> stream decoded header <code>01 00 C3 0E 00 00 10 00</code>)</td></tr>
+<tr><td><strong><code>isd_config.ini</code></strong></td><td><code>0x000F93</code> (<code>178 B</code>)</td><td><code>0x000F93</code> (<code>178 B</code>)</td><td><code>0xFF02</code></td><td>Pin &amp; flash TLV table (<code>SPI=4_3_0_0</code>, <code>UTTX=PA04</code>, <code>UTBD=1M</code>, <code>EX_FLASH=PC00..08</code>)</td></tr>
+<tr><td><strong><code>user_api.bin</code></strong></td><td><code>0x001045</code> (<code>21,640 B</code>)</td><td><code>0x001045</code> (<code>21,640 B</code>)</td><td><code>0x1FF04</code></td><td>Plaintext <strong><code>EXAP</code></strong> UI/LCD HAL plugin (<code>0x00170000..0x00175488</code>)</td></tr>
+<tr><td><strong><code>app_dir_head</code></strong></td><td><code>0x007000</code> (<code>4294967295</code> sentinel)</td><td><code>0x006500</code> (<code>4294967295</code> sentinel)</td><td><code>0xFF81</code></td><td><strong>Encrypted RTOS/BLE/Sensor core firmware (<code>H = 7.991–7.996 bits/B</code>)</strong></td></tr>
+<tr><td><strong><code>key_mac</code></strong></td><td><code>0x1FF000</code> (<code>4,096 B</code>)</td><td><code>0x1FFF00</code> (<code>256 B</code>)</td><td><code>0x112</code></td><td>Chip pairing/encryption &amp; BLE MAC parameter sector</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>3. <code>user_api.bin</code> (<code>EXAP</code>) <code>pi32v2</code> Disassembly (<code>0x00170000..0x00175488</code>)</h2>
+<p>Decoding <code>user_api.bin</code> (<code>21,640 B</code>) using JieLi <code>pi32v2</code> variable-length instruction framing (<code>16-bit</code>, <code>32-bit</code> where <code>hw[1] &gt;= 0xE0</code>, and <code>48-bit</code> escapes <code>c0..cf/80/e0/ed/ee ff &lt;imm32&gt;</code>) yielded <strong>zero leftover misaligned bytes</strong> (<code>3,373</code> <code>16-bit</code> + <code>2,065</code> <code>32-bit</code> + <code>346</code> <code>48-bit</code> = <strong><code>5,784</code> instructions</strong> across <code>17,082 B</code>).</p>
+<figure class="svg-figure">
+<svg viewBox="0 0 760 220" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+  <rect x="0" y="0" width="760" height="32" fill="#0f172a"/>
+  <text x="16" y="21" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700">DISASSEMBLED JL701N (pi32v2) EXECUTION &amp; HARDWARE MMIO CALL GRAPH</text>
+
+  <rect x="18" y="54" width="215" height="145" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="125" y="74" text-anchor="middle" fill="#166534" font-family="Segoe UI, Arial" font-size="9.2" font-weight="700">user_api.bin (0x00170000)</text>
+  <text x="28" y="94" fill="#0f172a" font-family="Consolas, monospace" font-size="7.8">EXAP Init: 0x00172E0E</text>
+  <text x="28" y="109" fill="#0f172a" font-family="Consolas, monospace" font-size="7.8">ui_disp:   0x00172F70</text>
+  <text x="28" y="124" fill="#0369a1" font-family="Consolas, monospace" font-size="7.8">veepoo_lcd:0x00172358</text>
+  <text x="28" y="139" fill="#334155" font-family="Consolas, monospace" font-size="7.8">lcd_pap:   0x001733C0</text>
+  <text x="28" y="154" fill="#334155" font-family="Consolas, monospace" font-size="7.8">lcd_rgb:   0x00173700</text>
+  <text x="28" y="175" fill="#166534" font-family="Consolas, monospace" font-size="7.5">33 string XRefs | 66 funcs</text>
+
+  <line x1="233" y1="126" x2="262" y2="126" stroke="#0284c7" stroke-width="2"/>
+  <polygon points="262,121 270,126 262,131" fill="#0284c7"/>
+
+  <rect x="270" y="54" width="220" height="145" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="380" y="74" text-anchor="middle" fill="#0c4a6e" font-family="Segoe UI, Arial" font-size="9.2" font-weight="700">JL701N OS / BootROM Bridge</text>
+  <text x="282" y="96" fill="#0f172a" font-family="Consolas, monospace" font-size="7.8">Jump Table: 0x0001FD72..FE02</text>
+  <text x="282" y="112" fill="#334155" font-family="Consolas, monospace" font-size="7.6">- log_print / MEM_HEAP</text>
+  <text x="282" y="127" fill="#334155" font-family="Consolas, monospace" font-size="7.6">- Shared RAM: 0x00FE2D00..34</text>
+  <text x="282" y="148" fill="#0c4a6e" font-family="Segoe UI, Arial" font-size="8.6" font-weight="700">ota.bin (0x00140000)</text>
+  <text x="282" y="164" fill="#334155" font-family="Consolas, monospace" font-size="7.6">sp=0x125000 | call 0x145A96</text>
+  <text x="282" y="179" fill="#334155" font-family="Consolas, monospace" font-size="7.6">BLE RF + RCSP + Flash Prog</text>
+
+  <line x1="490" y1="126" x2="518" y2="126" stroke="#0284c7" stroke-width="2"/>
+  <polygon points="518,121 526,126 518,131" fill="#0284c7"/>
+
+  <rect x="526" y="54" width="216" height="145" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <text x="634" y="74" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.2" font-weight="700">Hardware MMIO Registers</text>
+  <text x="536" y="96" fill="#0369a1" font-family="Consolas, monospace" font-size="7.7">0x00FD1800 : SPI0 (GC9307)</text>
+  <text x="536" y="111" fill="#0369a1" font-family="Consolas, monospace" font-size="7.7">0x00FD1C00 : SPI1 (Flash)</text>
+  <text x="536" y="126" fill="#334155" font-family="Consolas, monospace" font-size="7.7">0x00FD2000 : UART0 (PA04)</text>
+  <text x="536" y="141" fill="#334155" font-family="Consolas, monospace" font-size="7.7">0x00FD3500 : IIC (PPG/IMU)</text>
+  <text x="536" y="156" fill="#334155" font-family="Consolas, monospace" font-size="7.7">0x00FD3B00 : WDT / SysTimer</text>
+  <text x="536" y="171" fill="#334155" font-family="Consolas, monospace" font-size="7.7">0x00FD5008..58B8 : GPIO/IOMAP</text>
+  <text x="536" y="186" fill="#0f766e" font-family="Consolas, monospace" font-size="7.7">0x00FD6000 : IMD LCD DMA</text>
+</svg>
+<figcaption>Figure 2: Verified pi32v2 Execution Targets, OS Jump Table Bridges, and JL701N Hardware MMIO Map from Plaintext Core Flash Disassembly.</figcaption>
+</figure>
+<h3>3.1 <code>EXAP</code> Entry Header &amp; Verified Subroutines</h3>
+<ul>
+<li><strong>Magic Header (<code>0x0000..0x000F</code>):</strong> <code>EXAP</code> (<code>0x50415845</code>), <code>ver=0</code>, <strong><code>init_fn = 0x00172E0E</code></strong>, <strong><code>disp_fn = 0x00172F70</code> (<code>"ui_disp"</code>)</strong>.</li>
+<li><strong>Veepoo LCD Initialization (<code>0x00172358</code>):</strong> Prologue <code>push r15..lr</code> (<code>7f 04</code>) loads <code>"veepoo lcd_drv_init ..."</code> (<code>0x001743A0</code>) into <code>r0</code>, invokes the OS print/log trampoline via <code>call_rel</code>, loads <code>cmd:%s</code> (<code>0x001745D8</code>) into <code>r8</code>, and drives the <code>GalaxyCore GC9307</code> (<code>240x284</code>) initialization packet table (<code>0x001745D0+</code>) over <code>JL_SPI0</code> (<code>0x00FD1800</code>) and <code>JL_IMD</code> (<code>0x00FD6000</code>).</li>
+<li><strong>Heap Allocator &amp; Angle Guard (<code>0x00171F72</code>, <code>0x00172050</code>, <code>0x00170936</code>):</strong> Implements <code>sbrk_malloc</code> (<code>"MEM_HEAP"</code>, <code>"1sbrk ret == NULL..."</code>), <code>mem_realloc</code>, and arc-drawing bounds (<code>"Unexpected end_angle = %d\n"</code>).</li>
+<li><strong>IMD PAP/RGB DMA Rendering (<code>0x001733C0</code>, <code>0x00173700</code>):</strong> Drives hardware screen updates (<code>"lcd_pap_set_draw_area"</code>, <code>"lcd_pap_draw begin/end"</code>, <code>"imd pap pnd"</code>, <code>"lcd_rgb_draw begin/end"</code>, <code>"imd rgb pnd"</code>).</li>
+</ul>
+<h3>3.2 Annotated <code>user_api.bin</code> <code>pi32v2</code> Disassembly Excerpt (<code>0x00172F70</code> <code>"ui_disp"</code>)</h3>
+<pre class='code-block'><code>; === ENTRY SYMBOL: exap_ui_disp_entry (EXAP+0x0C) @ 0x00172F70 ===
+00172F70:  76 04               push    r6..lr
+00172F72:  14 16               mov     r1, r4
+00172F74:  06 16               mov     r0, r6
+00172F76:  c5 ff df 45 17 00   mov     r5, 0x001745DF       ; STR:&quot;ui_disp&quot;
+00172F7C:  00 e1 c1 51         op32    0x51C1E100
+00172F80:  51 16               mov     r5, r1
+00172F82:  62 16               mov     r6, r2
+00172F84:  43 16               mov     r4, r3
+00172F86:  80 ff 78 ce ea ff   call_rel 0x0001FDFE          ; OS Jump Table Trampoline
+00172F96:  c1 ff a0 4e 17 00   mov     r1, 0x00174EA0       ; .data struct (__this)
+00172FB0:  56 04               pop     r6..lr
+00172FB2:  04 46               rets</code></pre>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>4. <code>ota.bin</code> (<code>ble_app_ota.bin</code>) <code>pi32v2</code> Disassembly (<code>0x00140000</code>)</h2>
+<p>Unpacked UFW entry <code>5</code> (<code>ota.bin</code>, <code>83,298 B</code>, <code>flags = 0x41</code>) contains the standalone BLE OTA recovery firmware (<code>"ble_app_ota.bin"</code>, <code>"Hello Ota loader"</code>, <code>"Ota loader Version: 0003"</code>, built <strong><code>Dec 8 2022</code></strong>). Its first <code>66,112 B</code> (<code>0x00040..0x10280</code>) are uncompressed <code>pi32v2</code> machine code (<strong><code>27,539</code> instructions</strong>, <code>94</code> function prologues), followed by <code>17,122 B</code> of packed <code>.data</code>/<code>.rodata</code> containing <code>RCSP_BLE</code>, <code>-ae01_rx</code>, <code>JL_ble_status_callback</code>, <code>Classic/lmp_hci.c</code>, <code>port/br28/baseband/ble/RF_ble</code>, <code>common/hw_dma.c</code>, and <code>bveepoo</code>.</p>
+<h3>4.1 Reset Vector &amp; Memory Initialization (<code>0x00140000</code>)</h3>
+<pre class='code-block'><code>00140012:  ed ff 00 50 12 00   mov     sp, 0x00125000       ; Supervisor Stack Top
+00140018:  ee ff 00 60 12 00   mov     usp, 0x00126000      ; User Stack Top
+0014001E:  c0 ff 60 a5 15 00   mov     r0, 0x0015A560       ; .bss Zero-Init Start
+00140024:  41 20               op16    0x2041               ; r1 = 0
+00140026:  c2 ff 00 c0 00 00   mov     r2, 0x0000C000       ; Clear 48 KB .bss
+00140030:  e0 ff 96 5a 14 00   call    0x00145A96           ; -&gt; ota_runtime_unpack_and_main
+0014005A:  c2 ff 00 20 fd 00   mov     r2, 0x00FD2000       ; MMIO:JL_UART0 / DEBUG (PA04)</code></pre>
+<h3>4.2 Consolidated Hardware MMIO Registers Accessed by Plaintext Core Flash</h3>
+<table><thead><tr><th>MMIO Address</th><th>Peripheral Subsystem</th><th>Accessed By</th><th>Functional Role in Model 5010</th></tr></thead><tbody>
+<tr><td><strong><code>0x00FD0024</code>, <code>0x00FD0314</code>, <code>0x00FD0500</code></strong></td><td><code>JL_SYSTEM / CMU / PMU</code></td><td>Both</td><td>Clock multiplexing, PLL &amp; PMU domain gating</td></tr>
+<tr><td><strong><code>0x00FD1800</code>, <code>0x00FD1950</code>, <code>0x00FD1958</code></strong></td><td><code>JL_SPI0 / Display Controller</code></td><td>Both</td><td><code>GC9307</code> 4-wire SPI display bus</td></tr>
+<tr><td><strong><code>0x00FD1C00</code></strong></td><td><code>JL_SPI1 / FLASH_IF</code></td><td><code>ota.bin</code></td><td>Internal &amp; Quad-SPI NOR Flash page read/erase/program during OTA</td></tr>
+<tr><td><strong><code>0x00FD2000</code></strong></td><td><code>JL_UART0</code></td><td><code>ota.bin</code></td><td><code>PA04</code> <code>1 Mbaud</code> serial bootloader console</td></tr>
+<tr><td><strong><code>0x00FD3500</code></strong></td><td><code>JL_IIC / PERIPH_MUX</code></td><td><code>ota.bin</code></td><td>Hardware I2C peripheral setup</td></tr>
+<tr><td><strong><code>0x00FD3B00</code></strong></td><td><code>JL_WDT / SYSTIMER</code></td><td><code>ota.bin</code></td><td>Hardware watchdog feed &amp; timeout reset (<code>"watchdog time out"</code>)</td></tr>
+<tr><td><strong><code>0x00FD5008</code>, <code>0x00FD5300</code>, <code>0x00FD5508</code>, <code>0x00FD58B8</code></strong></td><td><code>JL_PORTA/D/G</code> &amp; <code>JL_IOMAP</code></td><td>Both</td><td>LCD <code>rst/cs/dc/en</code> GPIO lines &amp; crossbar pin mux</td></tr>
+<tr><td><strong><code>0x00FD6000</code>, <code>0x00FD6014</code></strong></td><td><code>JL_IMD / LCD PAP/RGB DMA</code></td><td>Both</td><td>Direct <code>240x284</code> framebuffer &amp; watchface DMA blitting</td></tr>
+<tr><td><strong><code>0x00FE2D00..0x00FE2D34</code>, <code>0x00FE0004..0x00FE2200</code></strong></td><td>Shared BLE/System RAM &amp; RF</td><td>Both</td><td>Sync flags, ISR locks, BLE controller state</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>5. Live <code>00.16.16.00</code> <code>/KONE</code> &amp; External ROM Index <code>9</code> (<code>FONT.bin</code>) Audit</h2>
+<h3>5.1 Live <code>/KONE</code> Capture Verification &amp; Glucose <code>.sty</code> Outcome B</h3>
+<p>Connecting strictly read-only over RCSP <code>0x24</code> to live <code>VEE 5010</code> (<code>8B:DE:40:83:F6:16</code>, firmware <code>00.16.16.00</code>) downloaded <strong><code>/KONE</code> (<code>4,058,592 B</code>)</strong> with <strong>exact CRC-16 match <code>0x1BEA</code></strong>:</p>
+<ul>
+<li><strong>Contained Files (<code>4</code>):</strong> <code>index.idx</code> (<code>55 B</code>), <code>KONE.sty</code> (<code>367,214 B</code>), <code>KONE.res</code> (<code>2,058,627 B</code>), and <code>KONE.str</code> (<code>1,632,498 B</code>).</li>
+<li><strong>Complete <code>UI_NUMBER</code> (<code>0x0f</code>) Audit across all <code>367,214 B</code> of <code>KONE.sty</code>:</strong></li>
+<li>Named biometric <code>UI_NUMBER</code> tokens exist <strong>only</strong> for <code>Rheart</code>, <code>RheartH</code>, <code>RheartL</code>, <code>RheartS</code>, <code>Roxygen</code>, <code>Spstep</code>, and <code>Rsfreq</code>.</li>
+<li>The menu button <code>btn_bs</code> (<code>8</code> instances) launches the built-in Blood Sugar app, but <strong>all <code>142</code> remaining health-screen numeric fields (<code>%d</code>, <code>%02d</code>, <code>%03d</code>, <code>%d.%d</code>, <code>%d/%d</code>) carry <code>data_source = "none"</code></strong> — confirming <strong>Outcome B</strong>: the Blood Sugar screen is driven strictly by a <strong>page-local C callback inside encrypted <code>app.bin</code></strong>, not by a global <code>.sty</code> watchface variable.</li>
+</ul>
+<h3>5.2 External Flash Index <code>9</code>: <code>FONT.bin</code> (<code>2,089,984 B</code>, <code>CRC16 = 0x6E4D</code>)</h3>
+<p>Unpacking <a href="file:///D:/veepoo/Charlie/dials_library/vee_rom_dump/FONT.bin">`FONT.bin`</a> (<code>cluster = 1323</code>, <code>index = 9</code> in external Quad-SPI NOR Flash) reveals <code>4</code> unencrypted PackRes font tables shared across <code>KONE</code> UI pages and dial overlays:</p>
+<ul>
+<li><code>index.idx</code> (<code>61 B</code>, <code>crc32 = 0xE75E20A1</code>)</li>
+<li><strong><code>F_UNIC_20.PIX</code></strong> (<code>2,077,548 B</code>, <code>flags = 0xFF02</code>, <code>crc32 = 0xE86711C1</code>) — 20px unified Unicode raster glyph atlas</li>
+<li><strong><code>gpos.bin</code></strong> (<code>10,126 B</code>, <code>flags = 0xFF02</code>, <code>crc32 = 0x447007D9</code>) — glyph kerning / positioning table</li>
+<li><strong><code>ascii.res</code></strong> (<code>2,074 B</code>, <code>flags = 0x1FF02</code>, <code>crc32 = 0x44E2A77E</code>) — ASCII bitmap fallback table</li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>6. Standalone Watchface Actionability &amp; Companion Artifacts</h2>
+<p>Because <strong>Outcome B</strong> (<code>0</code> global <code>.sty</code> glucose tokens in live <code>00.16.16.00</code> <code>/KONE</code>) is proved alongside <strong><code>H = 7.99+ bits/B</code> encryption on <code>app_dir_head</code></strong>, standalone phone-less <code>mg/dL</code> on wrist-flip wake requires modifying C code inside <code>app.bin</code>. The three viable engineering paths are: <strong>(1) Request Veepoo/FITAOS (<code>global@veepoo.cn</code>) to add ~10 lines of C exposing <code>glumg</code> (<code>round(fiveMinuteData.bloodGlucose / 100.0 * 18.0182)</code>) in a signed OTA <code>.ufw</code></strong>, <strong>(2) Sacrificial <code>$40</code> donor hardware SPI/UBOOT RE (<code>PC00..08</code> / <code>jl-uboot-tool</code>)</strong>, or <strong>(3) Open-firmware smartwatch hardware (e.g., Bangle.js 2 / ZSWatch)</strong>.</p>
+<h3>Preserved Research &amp; Disassembly Artifacts</h3>
+<ul>
+<li><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/disassemble_5010_core_flash.py">`disassemble_5010_core_flash.py`</a></li>
+<li><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/core_flash_disasm_audit.json">`core_flash_disasm_audit.json`</a></li>
+<li><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/disasm_user_api_pi32v2.asm">`disasm_user_api_pi32v2.asm`</a></li>
+<li><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/disasm_ota_bin_pi32v2.asm">`disasm_ota_bin_pi32v2.asm`</a></li>
+<li><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/kone_live_00161600_audit.json">`kone_live_00161600_audit.json`</a></li>
+<li><a href="file:///D:/veepoo/Charlie/docs/5010_STANDALONE_GLUCOSE_RE_REPORT.pdf">`5010_STANDALONE_GLUCOSE_RE_REPORT.pdf`</a></li>
+<li><a href="file:///D:/veepoo/Charlie/docs/VEEPOO_5010_HARDWARE_ARCHITECTURE_AND_PINOUT_MANUAL.pdf">`VEEPOO_5010_HARDWARE_ARCHITECTURE_AND_PINOUT_MANUAL.pdf`</a></li>
+</ul>
+</body>
+</html>
