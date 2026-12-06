@@ -9,6 +9,7 @@ Implements:
 """
 
 import asyncio
+import base64
 import datetime
 import json
 import os
@@ -744,6 +745,208 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
             conn.commit()
             conn.close()
         handler.send_json_response(res)
+        return True
+
+    if clean_path == "/api/dials/rcsp_auth_encrypt":
+        raw_hex = (payload.get("rand17_hex") or "").strip()
+        try:
+            raw = bytes.fromhex(raw_hex)
+            if len(raw) != 17 or raw[0] != 0x00:
+                raise ValueError(f"Expected 17-byte 0x00+rand16 hex, got len={len(raw)}")
+            enc = jde.jl_rcsp_encrypt_auth(raw)
+            handler.send_json_response({"ok": True, "enc17_hex": enc.hex()})
+        except Exception as e:
+            print(f"[MIL-SPEC HANDLED FAULT] /api/dials/rcsp_auth_encrypt: {e}")
+            handler.send_json_response({"ok": False, "error": str(e)}, status=400)
+        return True
+
+    if clean_path == "/api/dials/prepare_payload":
+        dial_kind = (payload.get("dial_kind") or "cloud").strip()
+        dial_id = (payload.get("dial_id") or "").strip()
+        screen_w = max(64, int(payload.get("screen_w") or jde.BIG_W))
+        screen_h = max(64, int(payload.get("screen_h") or jde.BIG_H))
+        try:
+            files = []
+            if dial_kind == "custom":
+                manifest = jde._load_manifest()
+                entry = next((d for d in manifest if d.get("id") == dial_id), None)
+                big_path = os.path.join(jde.CUSTOM_DIR, entry["big_file"]) if (entry and entry.get("big_file")) else os.path.join(jde.CUSTOM_DIR, f"{dial_id}_bgp_w001.png")
+                if not os.path.exists(big_path):
+                    raise FileNotFoundError(f"Custom dial PNG not found: {dial_id}")
+                with open(big_path, "rb") as f:
+                    png_bytes = f.read()
+                sw, sh, srgba = jde.decode_png_rgba(png_bytes)
+                rgba_big = jde.resize_rgba(sw, sh, srgba, screen_w, screen_h)
+                big_res = jde.encode_br28_bmp_to_res(rgba_big, screen_w, screen_h)
+                tw, th = (jde.THUMB_W, jde.THUMB_H) if (screen_w, screen_h) == (jde.BIG_W, jde.BIG_H) else (max(64, int(screen_w * 0.70) & ~1), max(64, int(screen_h * 0.70) & ~1))
+                rgba_thumb = jde.resize_rgba(screen_w, screen_h, rgba_big, tw, th)
+                thumb_res = jde.encode_br28_bmp_to_res(rgba_thumb, tw, th)
+                files.append({
+                    "name": "BGP_W000",
+                    "b64": base64.b64encode(thumb_res).decode("ascii"),
+                    "size": len(thumb_res),
+                    "crc16": jde.jl_crc16(thumb_res),
+                    "enable_cmd": "/BGP_W000",
+                })
+                files.append({
+                    "name": "BGP_W001",
+                    "b64": base64.b64encode(big_res).decode("ascii"),
+                    "size": len(big_res),
+                    "crc16": jde.jl_crc16(big_res),
+                    "enable_cmd": "/BGP_W001",
+                })
+                activate_name = "/BGP_W001"
+                activate_flag = 4
+            else:
+                watch_path = os.path.join(jde.CLOUD_DIR, f"{dial_id}.watch")
+                if not os.path.exists(watch_path):
+                    watch_path = jde.ensure_cloud_dial_downloaded(dial_id)
+                if not watch_path or not os.path.exists(watch_path):
+                    raise FileNotFoundError(f"Cloud dial not found: {dial_id}")
+                with open(watch_path, "rb") as f:
+                    dial_bytes = f.read()
+                files.append({
+                    "name": "WATCH_CLOUD",
+                    "b64": base64.b64encode(dial_bytes).decode("ascii"),
+                    "size": len(dial_bytes),
+                    "crc16": jde.jl_crc16(dial_bytes),
+                })
+                activate_name = "/WATCH_CLOUD"
+                activate_flag = 1
+            handler.send_json_response({
+                "ok": True,
+                "dial_kind": dial_kind,
+                "dial_id": dial_id,
+                "screen_w": screen_w,
+                "screen_h": screen_h,
+                "files": files,
+                "activate_name": activate_name,
+                "activate_flag": activate_flag,
+            })
+        except Exception as e:
+            print(f"[MIL-SPEC HANDLED FAULT] /api/dials/prepare_payload: {e}")
+            handler.send_json_response({"ok": False, "error": str(e)}, status=400)
+        return True
+
+    if clean_path == "/api/dials/log_result":
+        dial_kind = (payload.get("dial_kind") or "cloud").strip()
+        dial_id = (payload.get("dial_id") or "").strip()
+        watch_mac = (payload.get("watch_mac") or "WEBBLE_ACTIVE").strip()
+        transport = (payload.get("transport") or "webble_rcsp").strip()
+        ok_flag = bool(payload.get("ok"))
+        now_iso = datetime.datetime.now().isoformat()
+        with db_lock:
+            conn = sqlite3.connect(DB_PATH)
+            conn.execute("""
+                INSERT INTO dial_upload_tasks (transport, dial_kind, dial_id, watch_mac, status, result_json, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (transport, dial_kind, dial_id, watch_mac, "FLASHED" if ok_flag else "FAILED", json.dumps(payload), now_iso, now_iso))
+            conn.commit()
+            conn.close()
+        handler.send_json_response({"ok": True})
+        return True
+
+    if clean_path == "/api/dials/save_rom_dump":
+        import re as _re
+        dump_dir = os.path.join(jde.DIALS_ROOT, "vee_rom_dump")
+        os.makedirs(dump_dir, exist_ok=True)
+        watch_name = (payload.get("watch_name") or "Vee").strip()
+        watch_mac = (payload.get("watch_mac") or "").strip()
+        flash_info = payload.get("flash_info") or {}
+        directory = payload.get("directory") or []
+        in_files = payload.get("files") or []
+
+        def _parse_container_summary(raw_bytes):
+            entries = []
+            if len(raw_bytes) >= 16 and raw_bytes[12:16] == b"\x03\xff\x00\x00":
+                for off in range(0x20, min(len(raw_bytes) - 32, 0x400), 32):
+                    _, f_off, f_sz, flags, _ = struct.unpack_from("<IIIHH", raw_bytes, off)
+                    raw_nm = raw_bytes[off + 16:off + 32]
+                    if all(b == 0xFF for b in raw_nm) or flags == 0xFFFF:
+                        break
+                    nm = raw_nm.split(b"\x00", 1)[0].split(b"\xff", 1)[0].decode("ascii", errors="replace")
+                    if nm and all(0x20 <= ord(c) < 0x7F for c in nm):
+                        entries.append({"name": nm, "offset": f_off, "size": f_sz, "flags": hex(flags)})
+            ru30_list = []
+            for m in _re.finditer(b"RU30", raw_bytes):
+                o = m.start()
+                if o + 0x50 <= len(raw_bytes):
+                    hdr = raw_bytes[o:o + 0x50]
+                    w, h = struct.unpack_from("<HH", hdr, 0x42)
+                    ru30_list.append({"offset": o, "width": w, "height": h, "hdr_hex": hdr.hex(" ")})
+                if len(ru30_list) >= 3:
+                    break
+            return entries, ru30_list
+
+        dials_report = []
+        saved_count = 0
+        for item in in_files:
+            raw_name = (item.get("name") or "").strip()
+            safe_name = "".join(c for c in raw_name if c.isalnum() or c in ("_", "-")) or "UNKNOWN"
+            b64_data = item.get("b64") or ""
+            raw = base64.b64decode(b64_data) if b64_data else b""
+            out_path = os.path.join(dump_dir, f"{safe_name}.watch")
+            with open(out_path, "wb") as fp:
+                fp.write(raw)
+            saved_count += 1
+            reported_crc = int(item.get("crc16") or 0)
+            calc_crc = jde.jl_crc16(raw)
+            entries, ru30_list = _parse_container_summary(raw)
+            dials_report.append({
+                "name": safe_name,
+                "saved_path": out_path,
+                "size": len(raw),
+                "reported_size": int(item.get("size") or len(raw)),
+                "crc16": f"0x{reported_crc:04X}",
+                "calc_crc16": f"0x{calc_crc:04X}",
+                "crc_match": (calc_crc == reported_crc),
+                "ver": item.get("ver") or "",
+                "bg": item.get("bg") or "",
+                "entries": entries,
+                "ru30": ru30_list,
+            })
+
+        cloud_ref = None
+        try:
+            ref_path = os.path.join(jde.CLOUD_DIR, "240X284JL129.watch")
+            if os.path.exists(ref_path):
+                c_raw = open(ref_path, "rb").read()
+                c_entries, c_ru30 = _parse_container_summary(c_raw)
+                cloud_ref = {"name": "240X284JL129.watch", "size": len(c_raw), "entries": c_entries, "ru30": c_ru30[:1]}
+        except Exception as e:
+            print(f"[MIL-SPEC HANDLED FAULT] save_rom_dump cloud_ref: {e}")
+
+        custom_ref = None
+        try:
+            pngs = [f for f in sorted(os.listdir(jde.CUSTOM_DIR)) if f.lower().endswith(".png")] if os.path.exists(jde.CUSTOM_DIR) else []
+            if pngs:
+                p_bytes = open(os.path.join(jde.CUSTOM_DIR, pngs[0]), "rb").read()
+                sw, sh, srgba = jde.decode_png_rgba(p_bytes)
+                bw = int(flash_info.get("screen_w") or jde.BIG_W)
+                bh = int(flash_info.get("screen_h") or jde.BIG_H)
+                rgba_big = jde.resize_rgba(sw, sh, srgba, bw, bh)
+                res_big = jde.encode_br28_bmp_to_res(rgba_big, bw, bh)
+                _, r_ru30 = _parse_container_summary(res_big)
+                custom_ref = {"source_png": pngs[0], "screen": f"{bw}x{bh}", "ru30_bytes": len(res_big), "ru30": r_ru30[:1]}
+        except Exception as e:
+            print(f"[MIL-SPEC HANDLED FAULT] save_rom_dump custom_ref: {e}")
+
+        report = {
+            "ok": True,
+            "watch_name": watch_name,
+            "watch_mac": watch_mac,
+            "flash_info": flash_info,
+            "dump_dir": dump_dir,
+            "saved_count": saved_count,
+            "directory": directory,
+            "dials": dials_report,
+            "cloud_ref": cloud_ref,
+            "custom_ref": custom_ref,
+            "saved_at": datetime.datetime.now().isoformat(),
+        }
+        with open(os.path.join(dump_dir, "comparison_report.json"), "w", encoding="utf-8") as fp:
+            json.dump(report, fp, indent=2)
+        handler.send_json_response(report)
         return True
 
     if clean_path == "/api/watches/analyze":

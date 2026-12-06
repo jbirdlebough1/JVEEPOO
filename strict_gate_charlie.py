@@ -116,8 +116,39 @@ def check_3_workstream1_dials_and_apk():
         cq_code = e.code
     assert cq_code == 404, f"Expected HTTP 404 for /api/dials/cell_queue, got {cq_code}"
 
+    # Verify WebBLE stateless endpoints: /api/dials/rcsp_auth_encrypt, /api/dials/prepare_payload, /api/dials/save_rom_dump
+    _, auth_enc = http_json(f"{BASE_URL}/api/dials/rcsp_auth_encrypt", method="POST", body={
+        "rand17_hex": "006b2e33e5c2d2c6e5df0f9520b69411ae",
+    })
+    assert auth_enc.get("ok") is True and auth_enc.get("enc17_hex") == "01f336ae1443ca1e3e91fca83c42e704fd", f"rcsp_auth_encrypt failed: {auth_enc}"
+
+    import base64 as _b64
+    for sw, sh in ((240, 284), (172, 320)):
+        _, prep = http_json(f"{BASE_URL}/api/dials/prepare_payload", method="POST", body={
+            "dial_kind": "custom", "dial_id": did, "screen_w": sw, "screen_h": sh,
+        })
+        assert prep.get("ok") is True and len(prep.get("files", [])) == 2, f"prepare_payload failed: {prep}"
+        assert [f["name"] for f in prep["files"]] == ["BGP_W000", "BGP_W001"]
+        for fitem in prep["files"]:
+            raw_res = _b64.b64decode(fitem["b64"])
+            assert raw_res.startswith(b"RU30") and len(raw_res) == fitem["size"]
+            assert jde.jl_crc16(raw_res) == fitem["crc16"]
+
     # Clean up test custom dial
     http_json(f"{BASE_URL}/api/dials/custom/delete", method="POST", body={"id": did})
+
+    # Verify /api/dials/save_rom_dump with tiny synthetic container & clean up
+    synth_rom = b"\x00" * 12 + b"\x03\xff\x00\x00res\x00" + b"\xff" * 12 + b"RU30" + b"\x00" * 0x50
+    _, dump_res = http_json(f"{BASE_URL}/api/dials/save_rom_dump", method="POST", body={
+        "watch_name": "Vee", "watch_mac": "8B:DE:40:83:F6:16",
+        "flash_info": {"screen_w": 240, "screen_h": 284},
+        "directory": [{"name": "TEST_ROM", "size": len(synth_rom)}],
+        "files": [{"name": "TEST_ROM", "size": len(synth_rom), "crc16": jde.jl_crc16(synth_rom), "b64": _b64.b64encode(synth_rom).decode("ascii")}],
+    })
+    assert dump_res.get("ok") is True and dump_res["dials"][0]["crc_match"] is True, f"save_rom_dump failed: {dump_res}"
+    for tmp_f in (CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "TEST_ROM.watch", CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "comparison_report.json"):
+        if tmp_f.exists():
+            tmp_f.unlink()
 
     # BFM Server RCSP frame, CRC16, RcspAuth SAFER+ E1 & br28_bmp_to_res verification
     frame = jde.pack_rcsp_packet(0x03, b"\xff\xff\xff\xff\x01", sn=1)

@@ -766,10 +766,14 @@ class JieLiBleDialUploader:
         mtu_raw = getattr(client, "mtu_size", 247) or 247
         self._log(f"Starting RCSP transfer {remote_path} ({size} B, crc=0x{file_crc:04X}, gatt_mtu={mtu_raw})...")
 
-        # 1. InsertNewFileStart (0x1A op=2 flag=1)
+        # 1. InsertNewFileStart (0x1A op=2 flag=1); delete & retry once if existing
         st, pl = await self._rcsp_cmd(client, 0x1A, struct.pack(">BBI", 2, 1, size) + remote_path.encode("ascii"))
         if st != 0 or (len(pl) > 0 and pl[0] != 0):
-            raise RuntimeError(f"InsertNewFileStart({remote_path}) failed: status={st} data={pl.hex(' ')}")
+            await self._rcsp_cmd(client, 0x1A, b"\x05\x01" + remote_path.encode("ascii"))
+            await self._rcsp_cmd(client, 0x1A, b"\x05\x00")
+            st, pl = await self._rcsp_cmd(client, 0x1A, struct.pack(">BBI", 2, 1, size) + remote_path.encode("ascii"))
+            if st != 0 or (len(pl) > 0 and pl[0] != 0):
+                raise RuntimeError(f"InsertNewFileStart({remote_path}) failed: status={st} data={pl.hex(' ')}")
 
         # 2. NotifyPrepareEnv (0x21 env=0)
         st, _ = await self._rcsp_cmd(client, 0x21, b"\x00")

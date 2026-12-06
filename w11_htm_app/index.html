@@ -7954,6 +7954,7 @@
                 <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">JieLi RCSP (0000AE00/AE01/AE02) • 240x284 bgp_w001 + 172x200 bgp_w000 Thumbnail • Unlimited Server Library</div>
               </div>
               <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                <button class="lcars-btn btn-lilac" style="font-size: 0.76rem; padding: 5px 12px;" onclick="dumpCharlieWatchRomDials()">⬇ DUMP WATCH ROM DIALS</button>
                 <button class="lcars-btn btn-blue" style="font-size: 0.76rem; padding: 5px 12px;" onclick="syncCharlieCloudShape50()">☁ SYNC CLOUD SHAPE-50 (165)</button>
               </div>
             </div>
@@ -7985,7 +7986,7 @@
                   </div>
                   <div id="charlieCustomDialsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 10px;"></div>
                   <div id="charlieCloudDialsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; max-height: 240px; overflow-y: auto;"></div>
-                  <pre id="dialUploaderReportLog" style="margin-top: 10px; background: #0f172a; color: #38bdf8; font-family: var(--lcars-mono); font-size: 0.74rem; padding: 8px 10px; border-radius: 6px; max-height: 110px; overflow-y: auto; white-space: pre-wrap;">[CHARLIE DIAL ENGINE] BFM Server Direct BLE Uploader Ready (PC Python Bleak RCSP 0000AE00). Cell is strictly a data collector.</pre>
+                  <pre id="dialUploaderReportLog" style="margin-top: 10px; background: #0f172a; color: #38bdf8; font-family: var(--lcars-mono); font-size: 0.74rem; padding: 8px 10px; border-radius: 6px; max-height: 110px; overflow-y: auto; white-space: pre-wrap;">[CHARLIE DIAL ENGINE] BFM Server Dial Uploader Ready (Active WebBLE 0000AE00 + PC Python Bleak Fallback). Cell is strictly a data collector.</pre>
                 </div>
               </div>
             </div>
@@ -10363,7 +10364,7 @@ function renderWatchTabConnectedDetails() {
     let _pendingUniversalRefresh = false;
 
     async function triggerLiveWatchDeltaSync(reason = 'interaction', forceHistory = false) {
-      if (window._isFullWatchSyncRunning || window._isDeltaWatchSyncRunning) return;
+      if (window._isFullWatchSyncRunning || window._isDeltaWatchSyncRunning || window._isDialUploadRunning) return;
       if (!txCharacteristic || !gattServer || !gattServer.connected) return;
       window._isDeltaWatchSyncRunning = true;
       try {
@@ -11205,6 +11206,13 @@ function switchTab(tabId) {
         // Also discover any additional notify / write services (incl. JieLi RCSP 0000ae00)
         window._hasJieLiAe00 = false;
         window._discoveredServiceUuids = [];
+        window._jlTxChar = null;
+        window._jlRxChar = null;
+        if (!window._jlAe02HandlerRef) {
+          window._jlAe02HandlerRef = (ev) => {
+            if (typeof onCharlieJieLiAe02Notify === 'function') onCharlieJieLiAe02Notify(ev);
+          };
+        }
         try {
           const services = await gattServer.getPrimaryServices();
           for (const s of services) {
@@ -11217,18 +11225,31 @@ function switchTab(tabId) {
             try {
               const chars = await s.getCharacteristics();
               for (const c of chars) {
+                const cuuid = (c.uuid || '').toLowerCase();
+                const isJlAe01 = cuuid.includes('ae01');
+                const isJlAe02 = cuuid.includes('ae02');
+                if (isJlAe01 && (c.properties.write || c.properties.writeWithoutResponse)) {
+                  window._jlTxChar = c;
+                }
                 if (c.properties.write || c.properties.writeWithoutResponse) {
-                  if (!allWriteChars.includes(c)) allWriteChars.push(c);
-                  if (c.uuid.toLowerCase().includes('f0080003') && !txCharacteristic) {
+                  if (!isJlAe01 && !allWriteChars.includes(c)) allWriteChars.push(c);
+                  if (cuuid.includes('f0080003') && !txCharacteristic) {
                     txCharacteristic = c;
                   }
                 }
                 if (c.properties.notify || c.properties.indicate) {
                   try {
                     await c.startNotifications();
-                    c.removeEventListener('characteristicvaluechanged', onTelemetryReceived);
-                    c.addEventListener('characteristicvaluechanged', onTelemetryReceived);
-                    if (!rxCharacteristics.includes(c)) rxCharacteristics.push(c);
+                    if (isJlAe02) {
+                      window._jlRxChar = c;
+                      c.removeEventListener('characteristicvaluechanged', onTelemetryReceived);
+                      c.removeEventListener('characteristicvaluechanged', window._jlAe02HandlerRef);
+                      c.addEventListener('characteristicvaluechanged', window._jlAe02HandlerRef);
+                    } else {
+                      c.removeEventListener('characteristicvaluechanged', onTelemetryReceived);
+                      c.addEventListener('characteristicvaluechanged', onTelemetryReceived);
+                      if (!rxCharacteristics.includes(c)) rxCharacteristics.push(c);
+                    }
                   } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
                 }
               }
@@ -29628,10 +29649,732 @@ You logged: Entire Box (3.5 Servings / 99g)
       }
     }
 
+    function jlCrc16(data) {
+      let crc = 0;
+      for (let i = 0; i < data.length; i++) {
+        crc = (((crc >>> 8) | ((crc << 8) & 0xffff)) ^ (data[i] & 0xff)) & 0xffff;
+        crc ^= (crc & 0xff) >> 4;
+        crc ^= (crc << 12) & 0xffff;
+        crc ^= ((crc & 0xff) << 5) & 0xffff;
+      }
+      return crc & 0xffff;
+    }
+
+    function _jlCrc32Hex(str) {
+      let c = 0xffffffff;
+      for (let i = 0; i < str.length; i++) {
+        c ^= str.charCodeAt(i) & 0xff;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      return ((c ^ 0xffffffff) >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function _jlToHex(u8) {
+      return Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function _jlFromHex(hex) {
+      const clean = (hex || '').replace(/\s+/g, '');
+      const out = new Uint8Array(clean.length >> 1);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.substr(i * 2, 2), 16);
+      return out;
+    }
+
+    function _jlAsciiBytes(str) {
+      const out = new Uint8Array(str.length);
+      for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
+      return out;
+    }
+
+    function _jlEncodeFatName(name) {
+      const clean = String(name || '').replace(/[^\x20-\x7e]/g, '').replace(/[/:<>"\\]/g, '');
+      const dotIdx = clean.indexOf('.');
+      const stem = dotIdx >= 0 ? clean.slice(0, dotIdx) : clean;
+      const ext = dotIdx >= 0 ? clean.slice(dotIdx) : '';
+      if (stem.length < 9 && ext.length < 5) {
+        const out = new Uint8Array(clean.length + 2);
+        for (let i = 0; i < clean.length; i++) out[i] = clean.charCodeAt(i) & 0xff;
+        return out;
+      }
+      const out = new Uint8Array(2 + clean.length * 2 + 2);
+      out[0] = 0x5c; out[1] = 0x55; // \U
+      for (let i = 0; i < clean.length; i++) {
+        const code = clean.charCodeAt(i);
+        out[2 + i * 2] = code & 0xff;
+        out[2 + i * 2 + 1] = (code >> 8) & 0xff;
+      }
+      return out;
+    }
+
+    function packRcspPacket(opcode, paramBytes = new Uint8Array(0), sn = 1, isCmd = true, hasResp = true) {
+      const flags = (isCmd ? 0x80 : 0x00) | (hasResp ? 0x40 : 0x00);
+      const p = paramBytes || new Uint8Array(0);
+      const bodyLen = 1 + p.length;
+      const out = new Uint8Array(8 + p.length + 1);
+      out[0] = 0xfe; out[1] = 0xdc; out[2] = 0xba;
+      out[3] = flags; out[4] = opcode & 0xff;
+      out[5] = (bodyLen >> 8) & 0xff; out[6] = bodyLen & 0xff;
+      out[7] = sn & 0xff;
+      out.set(p, 8);
+      out[out.length - 1] = 0xef;
+      return out;
+    }
+
+    function packRcspResponse(opcode, status, sn, paramBytes = new Uint8Array(0)) {
+      const p = paramBytes || new Uint8Array(0);
+      const bodyLen = 2 + p.length;
+      const out = new Uint8Array(9 + p.length + 1);
+      out[0] = 0xfe; out[1] = 0xdc; out[2] = 0xba;
+      out[3] = 0x00; out[4] = opcode & 0xff;
+      out[5] = (bodyLen >> 8) & 0xff; out[6] = bodyLen & 0xff;
+      out[7] = status & 0xff; out[8] = sn & 0xff;
+      out.set(p, 9);
+      out[out.length - 1] = 0xef;
+      return out;
+    }
+
+    function packRcspDataCmd(sn, xmOpcode, payloadBytes = new Uint8Array(0)) {
+      const p = payloadBytes || new Uint8Array(0);
+      const bodyLen = 2 + p.length;
+      const out = new Uint8Array(9 + p.length + 1);
+      out[0] = 0xfe; out[1] = 0xdc; out[2] = 0xba;
+      out[3] = 0x80; out[4] = 0x01;
+      out[5] = (bodyLen >> 8) & 0xff; out[6] = bodyLen & 0xff;
+      out[7] = sn & 0xff; out[8] = xmOpcode & 0xff;
+      out.set(p, 9);
+      out[out.length - 1] = 0xef;
+      return out;
+    }
+
+    window._jlRcspState = window._jlRcspState || {
+      active: false, authed: false, sn: 0,
+      authQ: [], authWaiters: [],
+      streamBuf: [], frameQ: [], frameWaiters: [],
+      dataQ: [], dataWaiters: []
+    };
+
+    function onCharlieJieLiAe02Notify(ev) {
+      const st = window._jlRcspState;
+      if (!st || !st.active || !ev || !ev.target || !ev.target.value) return;
+      const dv = ev.target.value;
+      const chunk = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+      if (!st.authed) {
+        const copy = new Uint8Array(chunk);
+        if (st.authWaiters.length > 0) st.authWaiters.shift()(copy);
+        else st.authQ.push(copy);
+        return;
+      }
+      for (let i = 0; i < chunk.length; i++) st.streamBuf.push(chunk[i]);
+      while (st.streamBuf.length >= 8) {
+        let idx = -1;
+        for (let i = 0; i <= st.streamBuf.length - 3; i++) {
+          if (st.streamBuf[i] === 0xfe && st.streamBuf[i + 1] === 0xdc && st.streamBuf[i + 2] === 0xba) {
+            idx = i; break;
+          }
+        }
+        if (idx === -1) {
+          if (st.streamBuf.length > 2) st.streamBuf.splice(0, st.streamBuf.length - 2);
+          break;
+        }
+        if (idx > 0) st.streamBuf.splice(0, idx);
+        if (st.streamBuf.length < 8) break;
+        const flags = st.streamBuf[3];
+        const op = st.streamBuf[4];
+        const plen = (st.streamBuf[5] << 8) | st.streamBuf[6];
+        const totalLen = 8 + plen;
+        if (st.streamBuf.length < totalLen) break;
+        if (st.streamBuf[totalLen - 1] === 0xef) {
+          const pl = new Uint8Array(st.streamBuf.slice(7, totalLen - 1));
+          const frame = { flags, op, pl };
+          st.streamBuf.splice(0, totalLen);
+          if ((flags & 0x80) !== 0 && op === 0x01) {
+            if (st.dataWaiters.length > 0) st.dataWaiters.shift()(pl);
+            else st.dataQ.push(pl);
+          } else {
+            if (st.frameWaiters.length > 0) st.frameWaiters.shift()(frame);
+            else st.frameQ.push(frame);
+          }
+        } else {
+          st.streamBuf.splice(0, 3);
+        }
+      }
+    }
+
+    function _jlBytesToB64(u8) {
+      let bin = '';
+      for (let i = 0; i < u8.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+
+    async function _openJlRcspWebBleSession(logFn) {
+      const apiBase = _charlieApiBase();
+      if (!gattServer || !gattServer.connected) {
+        throw new Error('No active WebBLE connection');
+      }
+      if (!window._jlTxChar || !window._jlRxChar) {
+        await setupGattChannels();
+      }
+      const txChar = window._jlTxChar;
+      const rxChar = window._jlRxChar;
+      if (!txChar || !rxChar) {
+        throw new Error('Active WebBLE watch lacks JieLi 0000AE01/AE02 RCSP characteristics');
+      }
+
+      const st = window._jlRcspState;
+      st.active = true; st.authed = false; st.sn = 0;
+      st.authQ = []; st.authWaiters = []; st.streamBuf = [];
+      st.frameQ = []; st.frameWaiters = []; st.dataQ = []; st.dataWaiters = [];
+      window._isDialUploadRunning = true;
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const nextSn = () => { st.sn = (st.sn + 1) & 0xff; if (st.sn === 0) st.sn = 1; return st.sn; };
+      const writeAe01 = async (u8) => {
+        if (txChar.properties && txChar.properties.writeWithoutResponse && typeof txChar.writeValueWithoutResponse === 'function') {
+          await txChar.writeValueWithoutResponse(u8);
+        } else if (typeof txChar.writeValueWithResponse === 'function') {
+          await txChar.writeValueWithResponse(u8);
+        } else {
+          await txChar.writeValue(u8);
+        }
+      };
+      const popQueue = (q, waiters, timeoutMs, errLabel) => {
+        if (q.length > 0) return Promise.resolve(q.shift());
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            const idx = waiters.indexOf(onVal);
+            if (idx >= 0) waiters.splice(idx, 1);
+            reject(new Error(`${errLabel} timed out (${timeoutMs}ms)`));
+          }, timeoutMs);
+          const onVal = (val) => { clearTimeout(timer); resolve(val); };
+          waiters.push(onVal);
+        });
+      };
+      const rcspCmd = async (opcode, payloadBytes = new Uint8Array(0), timeoutMs = 5000) => {
+        const sn = nextSn();
+        await writeAe01(packRcspPacket(opcode, payloadBytes, sn, true, true));
+        const deadline = Date.now() + timeoutMs;
+        while (Date.now() < deadline) {
+          const f = await popQueue(st.frameQ, st.frameWaiters, Math.max(100, deadline - Date.now()), `RCSP 0x${opcode.toString(16)}`);
+          if ((f.flags & 0x80) === 0 && f.op === (opcode & 0xff) && f.pl.length >= 2 && f.pl[1] === sn) {
+            return { status: f.pl[0], data: f.pl.slice(2) };
+          }
+          if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
+            const reqSn = f.pl.length > 0 ? f.pl[0] : 0;
+            await writeAe01(packRcspResponse(0x24, 0, reqSn));
+          }
+        }
+        throw new Error(`RCSP opcode 0x${opcode.toString(16)} sn=${sn} timed out`);
+      };
+      const authenticate = async () => {
+        await writeAe01(_jlFromHex('FEDCBAC00600020001EF'));
+        await sleep(450);
+        const rand16 = new Uint8Array(16);
+        crypto.getRandomValues(rand16);
+        const myRand = new Uint8Array(17);
+        myRand[0] = 0x00;
+        myRand.set(rand16, 1);
+        const authResp = await _bfmFetchTimed(`${apiBase}/api/dials/rcsp_auth_encrypt`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rand17_hex: _jlToHex(myRand) })
+        }, 10000);
+        const authJson = await authResp.json();
+        if (!authJson.ok) throw new Error(authJson.error || 'rcsp_auth_encrypt failed');
+        const expectedHex = authJson.enc17_hex.toLowerCase();
+
+        if (logFn) logFn('TX AE01 RcspAuth Challenge...');
+        await writeAe01(myRand);
+        const authDeadline = Date.now() + 6500;
+        while (Date.now() < authDeadline) {
+          const pkt = await popQueue(st.authQ, st.authWaiters, Math.max(100, authDeadline - Date.now()), 'RcspAuth');
+          const pktHex = _jlToHex(pkt);
+          if (pkt.length === 17 && pkt[0] === 0x01) {
+            if (pktHex !== expectedHex) throw new Error('RcspAuth device response mismatch');
+            await writeAe01(new Uint8Array([0x02, 0x70, 0x61, 0x73, 0x73]));
+          } else if (pkt.length === 17 && pkt[0] === 0x00) {
+            const r2 = await _bfmFetchTimed(`${apiBase}/api/dials/rcsp_auth_encrypt`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ rand17_hex: pktHex })
+            }, 10000);
+            const j2 = await r2.json();
+            if (!j2.ok) throw new Error(j2.error || 'rcsp_auth_encrypt watch challenge failed');
+            await writeAe01(_jlFromHex(j2.enc17_hex));
+          } else if (pktHex === '0270617373') {
+            st.authed = true;
+            if (logFn) logFn('RCSP AUTH PASSED 100% OVER ACTIVE WEBBLE');
+            break;
+          }
+        }
+        if (!st.authed) throw new Error('JieLi RcspAuth did not reach pass state');
+      };
+      const close = () => {
+        st.active = false;
+        window._isDialUploadRunning = false;
+      };
+      return { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, close };
+    }
+
+    async function uploadCharlieDialViaWebBle(kind, dialId, logFn) {
+      const targetMac = (document.getElementById('selDialTargetWatchMac')?.value || 'WEBBLE_ACTIVE').trim();
+      const trace = [];
+      const log = (msg) => {
+        const line = `[WEBBLE_RCSP] ${msg}`;
+        trace.push(line);
+        if (typeof logFn === 'function') logFn(line);
+      };
+
+      let sess;
+      try {
+        sess = await _openJlRcspWebBleSession(log);
+      } catch (e) {
+        return { ok: false, transport: 'webble_rcsp', stage: 'GATT', error: e.message || String(e), trace };
+      }
+
+      const { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, close } = sess;
+      const transferFile = async (remoteName, fileBytes) => {
+        const remotePath = '/' + remoteName.replace(/^\/+/, '');
+        const size = fileBytes.length;
+        const fileCrc = jlCrc16(fileBytes);
+        log(`Starting RCSP transfer ${remotePath} (${size} B, crc=0x${fileCrc.toString(16).toUpperCase().padStart(4, '0')})...`);
+
+        // 1. InsertNewFileStart (0x1A op=2 flag=1); if file already exists, delete and retry once
+        const rpBytes = _jlAsciiBytes(remotePath);
+        const startPl = new Uint8Array(6 + rpBytes.length);
+        startPl[0] = 2; startPl[1] = 1;
+        startPl[2] = (size >>> 24) & 0xff; startPl[3] = (size >>> 16) & 0xff;
+        startPl[4] = (size >>> 8) & 0xff; startPl[5] = size & 0xff;
+        startPl.set(rpBytes, 6);
+        let r1 = await rcspCmd(0x1a, startPl);
+        if (r1.status !== 0 || (r1.data.length > 0 && r1.data[0] !== 0)) {
+          log(`InsertNewFileStart(${remotePath}) st=${r1.status} data=${_jlToHex(r1.data)}; deleting existing and retrying...`);
+          const delPl = new Uint8Array(2 + rpBytes.length);
+          delPl[0] = 5; delPl[1] = 1; delPl.set(rpBytes, 2);
+          await rcspCmd(0x1a, delPl);
+          await rcspCmd(0x1a, new Uint8Array([5, 0]));
+          r1 = await rcspCmd(0x1a, startPl);
+          if (r1.status !== 0 || (r1.data.length > 0 && r1.data[0] !== 0)) {
+            throw new Error(`InsertNewFileStart(${remotePath}) failed st=${r1.status}`);
+          }
+        }
+
+        // 2. NotifyPrepareEnv (0x21 env=0)
+        const r2 = await rcspCmd(0x21, new Uint8Array([0x00]));
+        if (r2.status !== 0) throw new Error(`NotifyPrepareEnv failed st=${r2.status}`);
+
+        // 3. DeviceExtendParam (0x27 op=0 dev=3 hasCrc16=1)
+        const extPl = new Uint8Array([0, 0, 0, 0, 3, 1]);
+        const r3 = await rcspCmd(0x27, extPl);
+        const useChunkCrc = (r3.status === 0 && r3.data.length >= 2 && r3.data[1] === 1);
+
+        // 4. StartLargeFileTransfer (0x1B size + crc16 + temp hash name)
+        const tmpStr = _jlCrc32Hex(remoteName) + '.tmp\0';
+        const tmpBytes = _jlAsciiBytes(tmpStr);
+        const b1Pl = new Uint8Array(6 + tmpBytes.length);
+        b1Pl[0] = (size >>> 24) & 0xff; b1Pl[1] = (size >>> 16) & 0xff;
+        b1Pl[2] = (size >>> 8) & 0xff; b1Pl[3] = size & 0xff;
+        b1Pl[4] = (fileCrc >> 8) & 0xff; b1Pl[5] = fileCrc & 0xff;
+        b1Pl.set(tmpBytes, 6);
+        const r4 = await rcspCmd(0x1b, b1Pl);
+        if (r4.status !== 0 || r4.data.length < 2) {
+          throw new Error(`StartLargeFileTransfer failed st=${r4.status}`);
+        }
+        const devMtu = (r4.data[0] << 8) | r4.data[1];
+        const effMtu = Math.max(16, Math.min(devMtu || 180, 180));
+        log(`0x1B ready: devMtu=${devMtu}, effMtu=${effMtu}, chunkCrc=${useChunkCrc}`);
+
+        // 5. Pull loop (0x20 GetName, 0x1D Data window, 0x1C Stop, 0x1E Cancel)
+        let lastPct = -1;
+        const deadline = Date.now() + 90000;
+        while (Date.now() < deadline) {
+          const f = await popQueue(st.frameQ, st.frameWaiters, 12000, `RCSP Transfer(${remotePath})`);
+          if ((f.flags & 0x80) === 0) continue;
+          const reqSn = f.pl.length > 0 ? f.pl[0] : 0;
+          if (f.op === 0x20) {
+            await writeAe01(packRcspResponse(0x20, 0, reqSn, _jlEncodeFatName(remoteName)));
+            log(`Sent GetName(${remoteName})`);
+          } else if (f.op === 0x1d) {
+            if (f.pl.length < 8) throw new Error('Malformed 0x1D frame');
+            const bufSz = (f.pl[2] << 8) | f.pl[3];
+            const offset = ((f.pl[4] << 24) | (f.pl[5] << 16) | (f.pl[6] << 8) | f.pl[7]) >>> 0;
+            const winEnd = Math.min(size, offset + bufSz);
+            let seq = 0;
+            let pos = offset;
+            while (pos < winEnd) {
+              const subEnd = Math.min(winEnd, pos + effMtu);
+              const sub = fileBytes.subarray(pos, subEnd);
+              let dbody;
+              if (useChunkCrc) {
+                const ccrc = jlCrc16(sub);
+                dbody = new Uint8Array(3 + sub.length);
+                dbody[0] = seq & 0xff;
+                dbody[1] = (ccrc >> 8) & 0xff;
+                dbody[2] = ccrc & 0xff;
+                dbody.set(sub, 3);
+              } else {
+                dbody = new Uint8Array(1 + sub.length);
+                dbody[0] = seq & 0xff;
+                dbody.set(sub, 1);
+              }
+              await writeAe01(packRcspDataCmd(nextSn(), 0x1d, dbody));
+              await sleep(10);
+              seq = (seq + 1) & 0xff;
+              pos = subEnd;
+            }
+            const pct = Math.min(100, Math.floor((winEnd * 100) / Math.max(1, size)));
+            if (pct >= lastPct + 25 || pct === 100) {
+              lastPct = pct;
+              log(`${remotePath}: ${pct}% (${winEnd}/${size} B)`);
+            }
+          } else if (f.op === 0x1c) {
+            const reason = f.pl.length > 1 ? f.pl[1] : 0;
+            await writeAe01(packRcspResponse(0x1c, 0, reqSn));
+            if (reason !== 0) throw new Error(`Watch aborted StopLargeFileTransfer reason=${reason}`);
+            log(`Transfer completed ${remotePath} (${size} B)`);
+            break;
+          } else if (f.op === 0x1e) {
+            await writeAe01(packRcspResponse(0x1e, 0, reqSn));
+            throw new Error('Watch cancelled large file transfer (0x1E)');
+          }
+        }
+
+        // 6. InsertNewFileEnd (0x1A op=2 flag=0)
+        const r6 = await rcspCmd(0x1a, new Uint8Array([0x02, 0x00]));
+        if (r6.status !== 0) throw new Error(`InsertNewFileEnd failed st=${r6.status}`);
+      };
+
+      let finalRes;
+      try {
+        await authenticate();
+
+        // Step 2: 0xD6 Flash geometry + 0x1A slot discovery
+        const d6Res = await rcspCmd(0xd6);
+        if (d6Res.status !== 0 || d6Res.data.length < 18) throw new Error(`0xD6 failed st=${d6Res.status}`);
+        const dv6 = new DataView(d6Res.data.buffer, d6Res.data.byteOffset, d6Res.data.byteLength);
+        const fsSys = dv6.getUint8(8);
+        const mvLen = dv6.getUint16(16, false);
+        const restOff = 18 + mvLen;
+        let scrW = 240, scrH = 284;
+        if (d6Res.data.length >= restOff + 6) {
+          const wVal = dv6.getUint16(restOff + 2, false);
+          const hVal = dv6.getUint16(restOff + 4, false);
+          if (wVal > 0 && hVal > 0) { scrW = wVal; scrH = hVal; }
+        }
+        log(`0xD6 screen=${scrW}x${scrH} system=${fsSys}`);
+        if (fsSys !== 1) throw new Error(`Watch system=${fsSys} requires raw FatFsWrite rather than RcspWatch`);
+
+        const curR = await rcspCmd(0x1a, new Uint8Array([0x03, 0x00]));
+        const curWatch = curR.data.length > 1
+          ? Array.from(curR.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/[\x00 ]+/g, '')
+          : '';
+        const slotPaths = Array.from({ length: 8 }, (_, i) => `/WATCH${String(i).padStart(3, '0')}`);
+        if (curWatch && !slotPaths.includes(curWatch)) slotPaths.push(curWatch);
+        let picDialPath = null, serviceDialPath = null;
+        const occupied = new Set();
+        for (const sp of slotPaths) {
+          try {
+            const sb = _jlAsciiBytes(sp);
+            const qp = new Uint8Array(2 + sb.length);
+            qp[0] = 0x03; qp[1] = 0x03; qp.set(sb, 2);
+            const vr = await rcspCmd(0x1a, qp, 1500);
+            if (vr.status === 0 && vr.data.length >= 2 && vr.data[0] === 0) {
+              const uuidTxt = Array.from(vr.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/[\x00 ]+/g, '');
+              occupied.add(sp);
+              if (uuidTxt.includes('11111111-1111-1111-1111-111111111111')) picDialPath = sp;
+              else if (uuidTxt.includes('22222222-2222-2222-2222-222222222222')) serviceDialPath = sp;
+            }
+          } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+        }
+
+        // Step 3: Fetch encoded RU30 / .watch payload bytes from Charlie server
+        const prepResp = await _bfmFetchTimed(`${apiBase}/api/dials/prepare_payload`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dial_kind: kind, dial_id: dialId, screen_w: scrW, screen_h: scrH })
+        }, 30000);
+        const prep = await prepResp.json();
+        if (!prep.ok) throw new Error(prep.error || 'prepare_payload failed');
+
+        // Step 4: Flash payload(s) & activate
+        if (kind === 'custom') {
+          if (picDialPath) {
+            const pb = _jlAsciiBytes(picDialPath);
+            const sw = new Uint8Array(2 + pb.length); sw[0] = 0x03; sw[1] = 0x01; sw.set(pb, 2);
+            await rcspCmd(0x1a, sw);
+            log(`Switched active face to photo slot ${picDialPath}`);
+          }
+          for (const f of prep.files) {
+            const rawStr = atob(f.b64);
+            const fBytes = new Uint8Array(rawStr.length);
+            for (let i = 0; i < rawStr.length; i++) fBytes[i] = rawStr.charCodeAt(i) & 0xff;
+            await transferFile(f.name, fBytes);
+            await sleep(150);
+            const eb = _jlAsciiBytes(f.enable_cmd || ('/' + f.name));
+            const ew = new Uint8Array(2 + eb.length); ew[0] = 0x03; ew[1] = 0x04; ew.set(eb, 2);
+            const enR = await rcspCmd(0x1a, ew);
+            log(`Enable ${f.enable_cmd || f.name} status=${enR.status}`);
+          }
+        } else {
+          let remoteName = serviceDialPath ? serviceDialPath.split('/').pop().toUpperCase() : null;
+          if (!remoteName) {
+            let freeIdx = 9;
+            for (let i = 6; i < 100; i++) {
+              if (!occupied.has(`/WATCH${String(i).padStart(3, '0')}`)) { freeIdx = i; break; }
+            }
+            remoteName = `WATCH${String(freeIdx).padStart(3, '0')}`;
+          }
+          const f = prep.files[0];
+          const rawStr = atob(f.b64);
+          const fBytes = new Uint8Array(rawStr.length);
+          for (let i = 0; i < rawStr.length; i++) fBytes[i] = rawStr.charCodeAt(i) & 0xff;
+          await transferFile(remoteName, fBytes);
+          await sleep(200);
+          const ab = _jlAsciiBytes('/' + remoteName);
+          const aw = new Uint8Array(2 + ab.length); aw[0] = 0x03; aw[1] = 0x01; aw.set(ab, 2);
+          const actR = await rcspCmd(0x1a, aw);
+          log(`Activated /${remoteName} status=${actR.status}`);
+        }
+
+        finalRes = {
+          ok: true, stage: 'FLASHED', transport: 'webble_rcsp',
+          device: (bluetoothDevice && bluetoothDevice.name) ? bluetoothDevice.name : targetMac,
+          dial_kind: kind, dial_id: dialId, screen: `${scrW}x${scrH}`,
+          pic_dial_path: picDialPath, trace
+        };
+      } catch (err) {
+        console.warn('[MIL-SPEC HANDLED FAULT] uploadCharlieDialViaWebBle:', err);
+        finalRes = {
+          ok: false, stage: 'WEBBLE_RCSP', transport: 'webble_rcsp',
+          dial_kind: kind, dial_id: dialId, error: err.message || String(err), trace
+        };
+      } finally {
+        close();
+      }
+
+      try {
+        await _bfmFetchTimed(`${apiBase}/api/dials/log_result`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...finalRes, watch_mac: targetMac })
+        }, 10000);
+      } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] log_result:', e); }
+      return finalRes;
+    }
+
+    async function dumpCharlieWatchRomDials() {
+      const logEl = document.getElementById('dialUploaderReportLog');
+      const appendLog = (msg) => {
+        if (logEl) {
+          logEl.textContent += `\n${msg}`;
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+      };
+      const targetMac = (document.getElementById('selDialTargetWatchMac')?.value || '8B:DE:40:83:F6:16').trim();
+      const watchName = (typeof bluetoothDevice !== 'undefined' && bluetoothDevice && bluetoothDevice.name) ? bluetoothDevice.name : 'Vee';
+      appendLog(`[ROM_DUMP] Connecting RCSP session to ${watchName} (${targetMac})...`);
+
+      let sess;
+      try {
+        sess = await _openJlRcspWebBleSession((m) => appendLog(`[ROM_DUMP] ${m}`));
+      } catch (e) {
+        appendLog(`[ROM_DUMP ERROR] ${e.message || e} (Click CONNECT WATCH and select VEE first.)`);
+        return null;
+      }
+
+      const { apiBase, st, sleep, writeAe01, popQueue, rcspCmd, authenticate, close } = sess;
+      try {
+        await authenticate();
+        const d6Res = await rcspCmd(0xd6);
+        if (d6Res.status !== 0 || d6Res.data.length < 18) throw new Error(`0xD6 failed st=${d6Res.status}`);
+        const dv6 = new DataView(d6Res.data.buffer, d6Res.data.byteOffset, d6Res.data.byteLength);
+        const fsSys = dv6.getUint8(8);
+        const mvLen = dv6.getUint16(16, false);
+        const matchVersions = Array.from(d6Res.data.slice(18, 18 + mvLen)).map((b) => String.fromCharCode(b)).join('');
+        const restOff = 18 + mvLen;
+        let scrW = 240, scrH = 284;
+        if (d6Res.data.length >= restOff + 6) {
+          const wVal = dv6.getUint16(restOff + 2, false);
+          const hVal = dv6.getUint16(restOff + 4, false);
+          if (wVal > 0 && hVal > 0) { scrW = wVal; scrH = hVal; }
+        }
+        const curR = await rcspCmd(0x1a, new Uint8Array([0x03, 0x00]));
+        const curWatch = curR.data.length > 1
+          ? Array.from(curR.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/[\x00 ]+/g, '')
+          : '';
+        const flashInfo = { system: fsSys, matchVersions, screen_w: scrW, screen_h: scrH, cur_watch: curWatch };
+        appendLog(`[ROM_DUMP] 0xD6 system=${fsSys} screen=${scrW}x${scrH} match=${matchVersions} cur=${curWatch}`);
+
+        // Paginate 0x0C StartFileBrowseCmd (devHandler=3)
+        const dirEntries = [];
+        const seenNames = new Set();
+        let startIdx = 1;
+        while (dirEntries.length < 120) {
+          st.dataQ = [];
+          const p0c = new Uint8Array(14);
+          p0c[0] = 0; p0c[1] = 20;
+          p0c[2] = (startIdx >> 8) & 0xff; p0c[3] = startIdx & 0xff;
+          p0c[4] = 0; p0c[5] = 0; p0c[6] = 0; p0c[7] = 3; // devHandler=3
+          p0c[8] = 0; p0c[9] = 4; // pathLen=4
+          // path[0]=0 already zero
+          await rcspCmd(0x0c, p0c, 4000);
+          await sleep(450);
+          let batchCount = 0;
+          while (st.dataQ.length > 0) {
+            const dp = st.dataQ.shift();
+            if (dp.length < 2 || dp[1] !== 0x0c) continue;
+            let pos = 2;
+            while (pos + 8 <= dp.length) {
+              const ftype = dp[pos];
+              const cluster = ((dp[pos + 1] << 24) | (dp[pos + 2] << 16) | (dp[pos + 3] << 8) | dp[pos + 4]) >>> 0;
+              const fileNum = (dp[pos + 5] << 8) | dp[pos + 6];
+              const nLen = dp[pos + 7];
+              pos += 8;
+              if (pos + nLen > dp.length) break;
+              const rawNm = dp.subarray(pos, pos + nLen);
+              pos += nLen;
+              let nm = '';
+              if (rawNm.length >= 2 && rawNm[0] === 0x5c && rawNm[1] === 0x55) {
+                for (let k = 2; k + 1 < rawNm.length; k += 2) {
+                  const ch = rawNm[k] | (rawNm[k + 1] << 8);
+                  if (ch) nm += String.fromCharCode(ch);
+                }
+              } else {
+                for (let k = 0; k < rawNm.length; k++) {
+                  if (rawNm[k]) nm += String.fromCharCode(rawNm[k]);
+                }
+              }
+              batchCount += 1;
+              if (nm && !seenNames.has(nm)) {
+                seenNames.add(nm);
+                dirEntries.push({ type: ftype, cluster, index: fileNum, name: nm });
+              }
+            }
+          }
+          if (batchCount === 0) break;
+          startIdx += batchCount;
+        }
+        appendLog(`[ROM_DUMP] Flash files (${dirEntries.length}): ${dirEntries.map((d) => d.name).join(', ')}`);
+
+        // Query 0x1A op=11 (size+crc16), op=3,3 (ver+uuid), op=3,5 (bg)
+        for (const d of dirEntries) {
+          const pb = _jlAsciiBytes('/' + d.name);
+          const mCmd = new Uint8Array(2 + pb.length); mCmd[0] = 0x0b; mCmd[1] = 0x00; mCmd.set(pb, 2);
+          const mr = await rcspCmd(0x1a, mCmd, 2000).catch(() => ({ status: -1, data: new Uint8Array(0) }));
+          if (mr.status === 0 && mr.data.length >= 7 && mr.data[0] === 0) {
+            const mdv = new DataView(mr.data.buffer, mr.data.byteOffset, mr.data.byteLength);
+            d.size = mdv.getUint32(1, false);
+            d.crc16 = mdv.getUint16(5, false);
+          } else {
+            d.size = 0; d.crc16 = 0;
+          }
+          const vCmd = new Uint8Array(2 + pb.length); vCmd[0] = 0x03; vCmd[1] = 0x03; vCmd.set(pb, 2);
+          const vr = await rcspCmd(0x1a, vCmd, 2000).catch(() => ({ status: -1, data: new Uint8Array(0) }));
+          d.ver = (vr.status === 0 && vr.data.length >= 2 && vr.data[0] === 0)
+            ? Array.from(vr.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/\x00+/g, '')
+            : '';
+          const bCmd = new Uint8Array(2 + pb.length); bCmd[0] = 0x03; bCmd[1] = 0x05; bCmd.set(pb, 2);
+          const br = await rcspCmd(0x1a, bCmd, 2000).catch(() => ({ status: -1, data: new Uint8Array(0) }));
+          d.bg = (br.status === 0 && br.data.length >= 2)
+            ? Array.from(br.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/\x00+/g, '')
+            : '';
+        }
+
+        // Download all WATCH* and BGP* dial files via 0x24 ReadFileFromDeviceCmd
+        const targets = dirEntries.filter((d) => /^(WATCH|BGP)/i.test(d.name) && d.size > 0);
+        const downloadedFiles = [];
+        for (const t of targets) {
+          st.dataQ = [];
+          const nb = _jlAsciiBytes(t.name);
+          const rCmd = new Uint8Array(10 + nb.length);
+          rCmd[0] = 2; rCmd[1] = 0; rCmd[2] = 0; rCmd[3] = 0; rCmd[4] = 3; // op=2 devHandler=3 offset=0
+          rCmd[9] = nb.length & 0xff;
+          rCmd.set(nb, 10);
+          appendLog(`[ROM_DUMP] Reading ${t.name} (${t.size} B, crc16=0x${t.crc16.toString(16).toUpperCase().padStart(4, '0')})...`);
+          const sr = await rcspCmd(0x24, rCmd, 4000);
+          if (sr.status !== 0) {
+            appendLog(`[ROM_DUMP] Skip ${t.name}: st=${sr.status}`);
+            continue;
+          }
+          const sdv = new DataView(sr.data.buffer, sr.data.byteOffset, sr.data.byteLength);
+          const repSz = sr.data.length >= 5 ? sdv.getUint32(1, false) : t.size;
+          const outBuf = new Uint8Array(repSz);
+          let rxEnd = 0;
+          let badPktCrc = 0;
+          const dlDeadline = Date.now() + 45000;
+          while (Date.now() < dlDeadline && rxEnd < repSz) {
+            while (st.frameQ.length > 0) {
+              const f = st.frameQ.shift();
+              if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
+                await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0));
+              }
+            }
+            const dp = await popQueue(st.dataQ, st.dataWaiters, 3000, `0x24 Read(${t.name})`).catch(() => null);
+            if (!dp) break;
+            if (dp.length < 8 || dp[1] !== 0x24) continue;
+            const pdv = new DataView(dp.buffer, dp.byteOffset, dp.byteLength);
+            const off = pdv.getUint32(2, false);
+            const pktCrc = pdv.getUint16(6, false);
+            const chunk = dp.subarray(8);
+            if (jlCrc16(chunk) !== pktCrc) badPktCrc += 1;
+            const end = Math.min(repSz, off + chunk.length);
+            if (off < repSz) {
+              outBuf.set(chunk.subarray(0, end - off), off);
+              if (end > rxEnd) rxEnd = end;
+            }
+          }
+          await sleep(150);
+          while (st.frameQ.length > 0) {
+            const f = st.frameQ.shift();
+            if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
+              await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0));
+            }
+          }
+          const finalBytes = outBuf.subarray(0, rxEnd);
+          const calcCrc = jlCrc16(finalBytes);
+          appendLog(`[ROM_DUMP]   ${t.name}: ${rxEnd}/${repSz} B | crc=0x${calcCrc.toString(16).toUpperCase().padStart(4, '0')} match=${calcCrc === t.crc16} badPktCrc=${badPktCrc}`);
+          downloadedFiles.push({
+            name: t.name, size: t.size, crc16: t.crc16, ver: t.ver, bg: t.bg,
+            b64: _jlBytesToB64(finalBytes)
+          });
+        }
+
+        const saveResp = await _bfmFetchTimed(`${apiBase}/api/dials/save_rom_dump`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            watch_name: watchName, watch_mac: targetMac,
+            flash_info: flashInfo, directory: dirEntries, files: downloadedFiles
+          })
+        }, 30000);
+        const saveRes = await saveResp.json();
+        appendLog(`[ROM_DUMP SAVED] ${JSON.stringify(saveRes)}`);
+        return saveRes;
+      } catch (err) {
+        console.warn('[MIL-SPEC HANDLED FAULT] dumpCharlieWatchRomDials:', err);
+        appendLog(`[ROM_DUMP ERROR] ${err.message || err}`);
+        return { ok: false, error: err.message || String(err) };
+      } finally {
+        close();
+      }
+    }
+
     async function uploadCharlieDial(kind, dialId, transport) {
       const logEl = document.getElementById('dialUploaderReportLog');
+      const appendLog = (msg) => {
+        if (logEl) {
+          logEl.textContent += `\n${msg}`;
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+      };
       const targetMac = (document.getElementById('selDialTargetWatchMac')?.value || '8B:DE:40:83:F6:16').trim();
-      if (logEl) logEl.textContent += `\n[${transport.toUpperCase()}] Dispatching ${kind} dial ${dialId} -> ${targetMac}...`;
+      const useWebBle = (typeof gattServer !== 'undefined' && gattServer && gattServer.connected);
+      if (useWebBle) {
+        appendLog(`[WEBBLE_RCSP] Flashing ${kind} dial ${dialId} over active WebBLE (${bluetoothDevice?.name || targetMac})...`);
+        if (!window._jlTxChar || !window._jlRxChar) {
+          try { await setupGattChannels(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] setupGattChannels:', e); }
+        }
+        const res = await uploadCharlieDialViaWebBle(kind, dialId, appendLog);
+        appendLog(`[RESULT] ${JSON.stringify(res)}`);
+        return;
+      }
+      appendLog(`[${transport.toUpperCase()}] Dispatching ${kind} dial ${dialId} -> ${targetMac}...`);
       try {
         const resp = await _bfmFetchTimed(`${_charlieApiBase()}/api/dials/upload`, {
           method: 'POST',
@@ -29639,10 +30382,10 @@ You logged: Entire Box (3.5 Servings / 99g)
           body: JSON.stringify({ dial_kind: kind, dial_id: dialId, transport: transport, watch_mac: targetMac })
         }, 120000);
         const res = await resp.json();
-        if (logEl) logEl.textContent += `\n[RESULT] ${JSON.stringify(res)}`;
+        appendLog(`[RESULT] ${JSON.stringify(res)}`);
       } catch (e) {
         console.warn('[MIL-SPEC HANDLED FAULT] uploadCharlieDial:', e);
-        if (logEl) logEl.textContent += `\n[ERROR] ${e.message}`;
+        appendLog(`[ERROR] ${e.message}`);
       }
     }
 
