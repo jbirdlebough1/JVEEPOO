@@ -1,9 +1,9 @@
 {
   "project": "JVEEPOO_CHARLIE",
-  "latest_build": "charlie.00.01.0028",
-  "synced_at": "2026-12-06T11:05:30",
-  "total_bugs": 32,
-  "total_resolved": 32,
+  "latest_build": "charlie.00.01.0029",
+  "synced_at": "2026-12-06T12:57:20",
+  "total_bugs": 33,
+  "total_resolved": 33,
   "total_open": 0,
   "bugs": [
     {
@@ -290,7 +290,7 @@
       "resolution": "Resolved in charlie.00.01.0018\u20130019: added explicit Slot 5 vs. Slot 6 selector, WebBLE/Bleak /WATCH129 upload routing, and dual-layer hand suppression for BFM1.",
       "comments": "Verified on physical VEE 5010 (8B:DE:40:83:F6:16).",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 11:05:30"
+      "resolved_at": "2026-12-06 12:57:20"
     },
     {
       "code": "CHR-023",
@@ -303,7 +303,7 @@
       "resolution": "Resolved in charlie.00.01.0018: aligned 7-entry outer CRCs + .res PackBits RU30 blocks and suppressed stock hands via CSS bounds (12000,12000) and off-screen pivots (1000,1000).",
       "comments": "User verified physical watch face perfect on VEE 5010.",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 11:05:30"
+      "resolved_at": "2026-12-06 12:57:20"
     },
     {
       "code": "CHR-024",
@@ -316,7 +316,7 @@
       "resolution": "Resolved in charlie.00.01.0020: restored zero-data defaults before telemetry sync, fixed _latestTelemetry.BATTERY fallback, and applied #0f172a/#b45309 contrast on BFM3 inverted white dial.",
       "comments": "Verified via Playwright and seeded Official BFM1/BFM2/BFM3 Collection.",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 11:05:30"
+      "resolved_at": "2026-12-06 12:57:20"
     },
     {
       "code": "CHR-025",
@@ -342,7 +342,7 @@
       "resolution": "Resolved in charlie.00.01.0023: separated VEE_5010 (telemetry.db) and H8/other watches (watch_dbs/telemetry_<id>.db), enforced single-watch BLE matching and Connect-time chart cache flush, suppressed WATCH_OFF_WRIST whenever worn vitals exist, and cleaned 804 contradictory H8 overlap rows.",
       "comments": "Verified via /api/watches/select isolation check, /api/subreports/today, Playwright visual check (only genuine 10:40-12:00 gap shown), and strict_gate_charlie.py 7/7 PASS.",
       "created_at": "2026-12-05 22:41:07",
-      "resolved_at": "2026-12-06 11:05:30"
+      "resolved_at": "2026-12-06 12:57:20"
     },
     {
       "code": "CHR-027",
@@ -421,6 +421,19 @@
       "comments": "Synced from git tag charlie.00.01.0028",
       "created_at": "2026-12-06 11:05:28",
       "resolved_at": "2026-12-06 11:05:28"
+    },
+    {
+      "code": "CHR-033",
+      "project": "JVEEPOO_CHARLIE",
+      "build": "charlie.00.01.0029",
+      "title": "[charlie.00.01.0029] docs(charlie): disassemble core flash pi32v2 & audit live 00.16.16.00 KONE (charlie.00.01.0029)",
+      "status": "RESOLVED",
+      "component": "Documentation & Presentation",
+      "affected_files": "tag charlie.00.01.0029, Tagger: CLE Operator <cle@localhost>, charlie.00.01.0029: Model 5010 Core Flash pi32v2 disassembly, FONT.bin index 9 & live KONE Outcome B audit, docs/5010_CORE_FLASH_PI32V2_DISASSEMBLY_REPORT.html, docs/5010_CORE_FL",
+      "resolution": "Git commit c46f640 (2026-12-06 12:57:18): docs(charlie): disassemble core flash pi32v2 & audit live 00.16.16.00 KONE (charlie.00.01.0029)",
+      "comments": "Synced from git tag charlie.00.01.0029",
+      "created_at": "2026-12-06 12:57:18",
+      "resolved_at": "2026-12-06 12:57:18"
     }
   ]
 }
