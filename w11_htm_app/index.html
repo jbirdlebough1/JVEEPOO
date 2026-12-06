@@ -29847,12 +29847,16 @@ You logged: Entire Box (3.5 Servings / 99g)
 
       const nextSn = () => { st.sn = (st.sn + 1) & 0xff; if (st.sn === 0) st.sn = 1; return st.sn; };
       const writeAe01 = async (u8) => {
-        if (txChar.properties && txChar.properties.writeWithoutResponse && typeof txChar.writeValueWithoutResponse === 'function') {
-          await txChar.writeValueWithoutResponse(u8);
-        } else if (typeof txChar.writeValueWithResponse === 'function') {
-          await txChar.writeValueWithResponse(u8);
+        const curTx = window._jlTxChar;
+        if (!curTx || !gattServer || !gattServer.connected) {
+          throw new Error('GATT disconnected / AE01 invalid');
+        }
+        if (curTx.properties && curTx.properties.writeWithoutResponse && typeof curTx.writeValueWithoutResponse === 'function') {
+          await curTx.writeValueWithoutResponse(u8);
+        } else if (typeof curTx.writeValueWithResponse === 'function') {
+          await curTx.writeValueWithResponse(u8);
         } else {
-          await txChar.writeValue(u8);
+          await curTx.writeValue(u8);
         }
       };
       const popQueue = (q, waiters, timeoutMs, errLabel) => {
@@ -29878,7 +29882,8 @@ You logged: Entire Box (3.5 Servings / 99g)
           }
           if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
             const reqSn = f.pl.length > 0 ? f.pl[0] : 0;
-            await writeAe01(packRcspResponse(0x24, 0, reqSn));
+            const subOp = f.pl.length > 1 ? f.pl[1] : 0x80;
+            await writeAe01(packRcspResponse(0x24, 0, reqSn, new Uint8Array([subOp])));
           }
         }
         throw new Error(`RCSP opcode 0x${opcode.toString(16)} sn=${sn} timed out`);
@@ -29974,11 +29979,30 @@ You logged: Entire Box (3.5 Servings / 99g)
         }
         return dirEntries;
       };
+      const ensureRcspConnected = async () => {
+        if (gattServer && gattServer.connected && window._jlTxChar && window._jlRxChar && st.authed) {
+          return true;
+        }
+        if (logFn) logFn('Reconnecting WebBLE GATT & re-authenticating RCSP...');
+        if (!gattServer || !gattServer.connected) {
+          const ok = await ensureConnected();
+          if (!ok) throw new Error('WebBLE reconnect failed');
+        }
+        await setupGattChannels();
+        if (!window._jlTxChar || !window._jlRxChar) {
+          throw new Error('Reconnected watch lacks 0000AE01/AE02');
+        }
+        st.active = true; st.authed = false;
+        st.authQ = []; st.authWaiters = []; st.streamBuf = [];
+        st.frameQ = []; st.frameWaiters = []; st.dataQ = []; st.dataWaiters = [];
+        await authenticate();
+        return true;
+      };
       const close = () => {
         st.active = false;
         window._isDialUploadRunning = false;
       };
-      return { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, close };
+      return { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, close };
     }
 
     async function uploadCharlieDialViaWebBle(kind, dialId, logFn) {
@@ -30293,7 +30317,7 @@ You logged: Entire Box (3.5 Servings / 99g)
         return null;
       }
 
-      const { apiBase, st, sleep, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, close } = sess;
+      const { apiBase, st, sleep, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, ensureRcspConnected, close } = sess;
       try {
         await authenticate();
         const d6Res = await rcspCmd(0xd6);
@@ -30393,12 +30417,15 @@ You logged: Entire Box (3.5 Servings / 99g)
           let expectedTotal = t.size || 0;
           let rxEnd = 0;
           let resumeAttempt = 0;
+          let stopAcked = false;
           const fileStartTs = Date.now();
           let lastPct = -1;
           let lastMilestoneKb = 0;
 
           while (resumeAttempt < 4) {
+            await ensureRcspConnected();
             st.dataQ = [];
+            st.frameQ = [];
             const rCmd = new Uint8Array(10 + nb.length);
             rCmd[0] = 2;
             rCmd[1] = 0; rCmd[2] = 0; rCmd[3] = 0; rCmd[4] = 3; // devHandler=3
@@ -30408,7 +30435,19 @@ You logged: Entire Box (3.5 Servings / 99g)
             rCmd.set(nb, 10);
 
             appendLog(`[ROM_DUMP] [${fileIdx + 1}/${targets.length}] Reading ${t.name} from offset=${rxEnd} (reported=${t.size} B, crc16=0x${t.crc16.toString(16).toUpperCase().padStart(4, '0')})...`);
-            const sr = await rcspCmd(0x24, rCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
+            let sr = await rcspCmd(0x24, rCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
+            if (sr.status !== 0 && t.cluster > 0) {
+              // Fallback: 0x24 op=1 StartWithClusterParam [op=1, devHandler=3(4B BE), offset(4B BE), cluster(4B BE)]
+              const cCmd = new Uint8Array(13);
+              cCmd[0] = 1;
+              cCmd[1] = 0; cCmd[2] = 0; cCmd[3] = 0; cCmd[4] = 3;
+              cCmd[5] = (rxEnd >>> 24) & 0xff; cCmd[6] = (rxEnd >>> 16) & 0xff;
+              cCmd[7] = (rxEnd >>> 8) & 0xff; cCmd[8] = rxEnd & 0xff;
+              cCmd[9] = (t.cluster >>> 24) & 0xff; cCmd[10] = (t.cluster >>> 16) & 0xff;
+              cCmd[11] = (t.cluster >>> 8) & 0xff; cCmd[12] = t.cluster & 0xff;
+              appendLog(`[ROM_DUMP]   ${t.name} op=2 status=${sr.status} (${sr.err || ''}); retrying 0x24 op=1 cluster=${t.cluster}...`);
+              sr = await rcspCmd(0x24, cCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
+            }
             if (sr.status !== 0) {
               appendLog(`[ROM_DUMP WARN]   ${t.name} 0x24 start failed st=${sr.status} err=${sr.err || ''}`);
               break;
@@ -30430,7 +30469,9 @@ You logged: Entire Box (3.5 Servings / 99g)
               while (st.frameQ.length > 0) {
                 const f = st.frameQ.shift();
                 if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
-                  await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0));
+                  const subOp = f.pl.length > 1 ? f.pl[1] : 0x80;
+                  await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0, new Uint8Array([subOp])));
+                  if (subOp === 0x80 || subOp === 0x81) stopAcked = true;
                 }
               }
               const dp = await popQueue(st.dataQ, st.dataWaiters, 10000, `0x24 Idle(${t.name})`).catch(() => null);
@@ -30464,44 +30505,51 @@ You logged: Entire Box (3.5 Servings / 99g)
             resumeAttempt += 1;
             appendLog(`[ROM_DUMP]   ${t.name} idle pause at ${rxEnd}/${expectedTotal} B; resume attempt ${resumeAttempt}/3...`);
             await rcspCmd(0x24, new Uint8Array([0x81, 0x00]), 2000).catch(() => null);
-            await sleep(300);
+            await sleep(400);
           }
 
-          // Wait up to 1500ms for device's 0x24 op=0x80 Stop frame & ACK cleanly
-          const stopWaitDeadline = Date.now() + 1500;
-          let stopAcked = false;
+          // Wait up to 3000ms for device's 0x24 op=0x80 Stop frame & ACK with [0x80] per GetFileTask.java
+          const stopWaitDeadline = Date.now() + 3000;
           while (Date.now() < stopWaitDeadline && !stopAcked) {
             while (st.frameQ.length > 0) {
               const f = st.frameQ.shift();
               if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
-                await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0));
-                if (f.pl.length > 1 && (f.pl[1] === 0x80 || f.pl[1] === 0x81)) stopAcked = true;
+                const subOp = f.pl.length > 1 ? f.pl[1] : 0x80;
+                await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0, new Uint8Array([subOp])));
+                if (subOp === 0x80 || subOp === 0x81) {
+                  stopAcked = true;
+                  appendLog(`[ROM_DUMP]   ${t.name} [STOP ACKED subOp=0x${subOp.toString(16)}]`);
+                }
               }
             }
-            if (!stopAcked) await sleep(120);
+            if (!stopAcked) await sleep(100);
           }
-          if (rxEnd < expectedTotal && !stopAcked) {
+          if (rxEnd > 0 && rxEnd < expectedTotal && !stopAcked) {
             await rcspCmd(0x24, new Uint8Array([0x81, 0x00]), 2000).catch(() => null);
           }
-          await sleep(350);
+          await sleep(1200); // Inter-file FatFs cooldown before opening next flash file
 
           const finalBytes = outBuf ? outBuf.subarray(0, rxEnd) : new Uint8Array(0);
           const calcCrc = jlCrc16(finalBytes);
-          const crcOk = (t.crc16 === 0 || calcCrc === t.crc16);
+          const crcOk = (rxEnd > 0 && (t.crc16 === 0 || calcCrc === t.crc16));
           appendLog(`[ROM_DUMP]   ${t.name} DONE: ${rxEnd}/${expectedTotal} B | crc=0x${calcCrc.toString(16).toUpperCase().padStart(4, '0')} expected=0x${t.crc16.toString(16).toUpperCase().padStart(4, '0')} match=${crcOk}`);
 
-          const saveResp = await _bfmFetchTimed(`${apiBase}/api/dials/save_rom_dump`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              watch_name: watchName, watch_mac: targetMac, merge: true,
-              flash_info: flashInfo, directory: dirEntries,
-              files: [{
-                name: t.name, size: expectedTotal || t.size, crc16: t.crc16, ver: t.ver, bg: t.bg,
-                b64: _jlBytesToB64(finalBytes)
-              }]
-            })
-          }, 60000);
-          lastSaveRes = await saveResp.json();
+          if (rxEnd > 0) {
+            const saveResp = await _bfmFetchTimed(`${apiBase}/api/dials/save_rom_dump`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                watch_name: watchName, watch_mac: targetMac, merge: true,
+                flash_info: flashInfo, directory: dirEntries,
+                files: [{
+                  name: t.name, size: expectedTotal || t.size, crc16: t.crc16, ver: t.ver, bg: t.bg,
+                  b64: _jlBytesToB64(finalBytes)
+                }]
+              })
+            }, 60000);
+            lastSaveRes = await saveResp.json();
+          } else {
+            appendLog(`[ROM_DUMP]   Skip saving 0-byte failed read for ${t.name}`);
+          }
           await flushDiskLog(false);
         }
 

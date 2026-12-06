@@ -912,6 +912,8 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
             safe_name = "".join(c for c in raw_name if c.isalnum() or c in ("_", "-")) or "UNKNOWN"
             b64_data = item.get("b64") or ""
             raw = base64.b64decode(b64_data) if b64_data else b""
+            if len(raw) == 0:
+                continue
             ext = ".watch" if safe_name.upper().startswith("WATCH") else ".bin"
             out_path = os.path.join(dump_dir, f"{safe_name}{ext}")
             with open(out_path, "wb") as fp:
@@ -930,7 +932,7 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                 "crc16": f"0x{reported_crc:04X}",
                 "calc_crc16": f"0x{calc_crc:04X}",
                 "crc_match": (calc_crc == reported_crc),
-                "is_complete": (len(raw) == reported_size and crc_ok),
+                "is_complete": (len(raw) > 0 and len(raw) == reported_size and crc_ok),
                 "ver": item.get("ver") or "",
                 "bg": item.get("bg") or "",
                 "entries": entries,

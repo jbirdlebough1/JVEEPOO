@@ -137,7 +137,12 @@ def check_3_workstream1_dials_and_apk():
     # Clean up test custom dial
     http_json(f"{BASE_URL}/api/dials/custom/delete", method="POST", body={"id": did})
 
-    # Verify /api/dials/save_rom_dump, /api/dials/rom_dump_status & /api/dials/rom_dump_log
+    # Verify /api/dials/save_rom_dump, /api/dials/rom_dump_status & /api/dials/rom_dump_log (preserve real WATCH* dump state)
+    dump_dir = CHARLIE_DIR / "dials_library" / "vee_rom_dump"
+    rpt_path = dump_dir / "comparison_report.json"
+    log_path = dump_dir / "rom_dump_log.txt"
+    prev_rpt = rpt_path.read_text(encoding="utf-8") if rpt_path.exists() else None
+    prev_log = log_path.read_text(encoding="utf-8") if log_path.exists() else None
     synth_rom = b"\x00" * 12 + b"\x03\xff\x00\x00res\x00" + b"\xff" * 12 + b"RU30" + b"\x00" * 0x50
     _, dump_res = http_json(f"{BASE_URL}/api/dials/save_rom_dump", method="POST", body={
         "watch_name": "Vee", "watch_mac": "8B:DE:40:83:F6:16",
@@ -150,14 +155,13 @@ def check_3_workstream1_dials_and_apk():
     assert st_res.get("ok") is True and len(st_res.get("dials", [])) >= 1, f"rom_dump_status failed: {st_res}"
     _, lg_res = http_json(f"{BASE_URL}/api/dials/rom_dump_log", method="POST", body={"reset": True, "text": "gate_check"})
     assert lg_res.get("ok") is True, f"rom_dump_log failed: {lg_res}"
-    for tmp_f in (
-        CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "TEST_ROM.watch",
-        CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "TEST_ROM.bin",
-        CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "comparison_report.json",
-        CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "rom_dump_log.txt",
-    ):
+    for tmp_f in (dump_dir / "TEST_ROM.watch", dump_dir / "TEST_ROM.bin", rpt_path, log_path):
         if tmp_f.exists():
             tmp_f.unlink()
+    if prev_rpt is not None:
+        rpt_path.write_text(prev_rpt, encoding="utf-8")
+    if prev_log is not None:
+        log_path.write_text(prev_log, encoding="utf-8")
 
     # BFM Server RCSP frame, CRC16, RcspAuth SAFER+ E1 & br28_bmp_to_res verification
     frame = jde.pack_rcsp_packet(0x03, b"\xff\xff\xff\xff\x01", sn=1)

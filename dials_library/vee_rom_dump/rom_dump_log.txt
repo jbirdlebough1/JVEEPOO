@@ -1,0 +1,54 @@
+[ROM_DUMP] Connecting RCSP session to VEE (8B:DE:40:83:F6:16)...
+[ROM_DUMP] TX AE01 RcspAuth Challenge...
+[ROM_DUMP] RCSP AUTH PASSED 100% OVER ACTIVE WEBBLE
+[ROM_DUMP] 0xD6 system=1 screen=240x284 match=W002 cur=/WATCH337
+[ROM_DUMP] Flash files (9): KONE, SIDEBAR, WATCH308, WATCH012, WATCH337, WATCH189, WATCH187, WATCH000, FONT
+[ROM_DUMP]   META KONE: reported_size=0 B crc16=0x0000 
+[ROM_DUMP]   META SIDEBAR: reported_size=0 B crc16=0x0000 
+[ROM_DUMP]   META WATCH308: reported_size=221632 B crc16=0x035C ver=W002,00000000-0000-0000-0000-000000000000
+[ROM_DUMP]   META WATCH012: reported_size=114368 B crc16=0xD096 ver=W002,00000000-0000-0000-0000-000000000000
+[ROM_DUMP]   META WATCH337: reported_size=265264 B crc16=0x1145 ver=W002,00000000-0000-0000-0000-000000000000
+[ROM_DUMP]   META WATCH189: reported_size=150816 B crc16=0xE619 ver=W002,00000000-0000-0000-0000-000000000000
+[ROM_DUMP]   META WATCH187: reported_size=155232 B crc16=0x6324 ver=W002,00000000-0000-0000-0000-000000000000
+[ROM_DUMP]   META WATCH000: reported_size=180752 B crc16=0xDC75 ver=W002,11111111-1111-1111-1111-111111111111
+[ROM_DUMP]   META FONT: reported_size=0 B crc16=0x0000 
+[ROM_DUMP] [1/9] Reading WATCH012 from offset=0 (reported=114368 B, crc16=0xD096)...
+[ROM_DUMP]   WATCH012 p0 pktOff=0 baseOff=0 hdr=042400000000930bb755d1b620000000
+[ROM_DUMP]   WATCH012: 9% (10496/114368 B, 5.9 KB/s)
+[ROM_DUMP]   WATCH012: 19% (21760/114368 B, 7.4 KB/s)
+[ROM_DUMP]   WATCH012: 29% (33280/114368 B, 8.0 KB/s)
+[ROM_DUMP]   WATCH012: 39% (44800/114368 B, 8.4 KB/s)
+[ROM_DUMP]   WATCH012: 49% (56064/114368 B, 8.5 KB/s)
+[ROM_DUMP]   WATCH012: 59% (67584/114368 B, 8.4 KB/s)
+[ROM_DUMP]   WATCH012: 69% (79104/114368 B, 8.6 KB/s)
+[ROM_DUMP]   WATCH012: 79% (90368/114368 B, 8.7 KB/s)
+[ROM_DUMP]   WATCH012: 89% (101888/114368 B, 8.9 KB/s)
+[ROM_DUMP]   WATCH012: 89% (102400/114368 B, 8.9 KB/s)
+[ROM_DUMP]   WATCH012: 99% (113408/114368 B, 9.0 KB/s)
+[ROM_DUMP]   WATCH012: 100% (114368/114368 B, 9.0 KB/s)
+[ROM_DUMP]   WATCH012 DONE: 114368/114368 B | crc=0xD096 expected=0xD096 match=true
+[ROM_DUMP] [2/9] Reading WATCH189 from offset=0 (reported=150816 B, crc16=0xE619)...
+[ROM_DUMP WARN]   WATCH189 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
+[ROM_DUMP]   WATCH189 DONE: 0/150816 B | crc=0x0000 expected=0xE619 match=false
+[ROM_DUMP] [3/9] Reading WATCH187 from offset=0 (reported=155232 B, crc16=0x6324)...
+[ROM_DUMP WARN]   WATCH187 0x24 start failed st=-1 err=Failed to execute 'writeValueWithoutResponse' on 'BluetoothRemoteGATTCharacteristic': GATT Server is disconnected. Cannot perform GATT operations. (Re)connect first with `device.gatt.connect`.
+[ROM_DUMP]   WATCH187 DONE: 0/155232 B | crc=0x0000 expected=0x6324 match=false
+[ROM_DUMP] [4/9] Reading WATCH000 from offset=0 (reported=180752 B, crc16=0xDC75)...
+[ROM_DUMP WARN]   WATCH000 0x24 start failed st=-1 err=Failed to execute 'writeValueWithoutResponse' on 'BluetoothRemoteGATTCharacteristic': Characteristic with UUID 0000ae01-0000-1000-8000-00805f9b34fb is no longer valid. Remember to retrieve the characteristic again after reconnecting.
+[ROM_DUMP]   WATCH000 DONE: 0/180752 B | crc=0x0000 expected=0xDC75 match=false
+[ROM_DUMP] [5/9] Reading WATCH308 from offset=0 (reported=221632 B, crc16=0x035C)...
+[ROM_DUMP WARN]   WATCH308 0x24 start failed st=-1 err=Failed to execute 'writeValueWithoutResponse' on 'BluetoothRemoteGATTCharacteristic': Characteristic with UUID 0000ae01-0000-1000-8000-00805f9b34fb is no longer valid. Remember to retrieve the characteristic again after reconnecting.
+[ROM_DUMP]   WATCH308 DONE: 0/221632 B | crc=0x0000 expected=0x035C match=false
+[ROM_DUMP] [6/9] Reading WATCH337 from offset=0 (reported=265264 B, crc16=0x1145)...
+[ROM_DUMP WARN]   WATCH337 0x24 start failed st=-1 err=Failed to execute 'writeValueWithoutResponse' on 'BluetoothRemoteGATTCharacteristic': Characteristic with UUID 0000ae01-0000-1000-8000-00805f9b34fb is no longer valid. Remember to retrieve the characteristic again after reconnecting.
+[ROM_DUMP]   WATCH337 DONE: 0/265264 B | crc=0x0000 expected=0x1145 match=false
+[ROM_DUMP] [7/9] Reading SIDEBAR from offset=0 (reported=0 B, crc16=0x0000)...
+[ROM_DUMP WARN]   SIDEBAR 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
+[ROM_DUMP]   SIDEBAR DONE: 0/0 B | crc=0x0000 expected=0x0000 match=true
+[ROM_DUMP] [8/9] Reading FONT from offset=0 (reported=0 B, crc16=0x0000)...
+[ROM_DUMP WARN]   FONT 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
+[ROM_DUMP]   FONT DONE: 0/0 B | crc=0x0000 expected=0x0000 match=true
+[ROM_DUMP] [9/9] Reading KONE from offset=0 (reported=0 B, crc16=0x0000)...
+[ROM_DUMP WARN]   KONE 0x24 start failed st=-1 err=RCSP 0x24 timed out (5000ms)
+[ROM_DUMP]   KONE DONE: 0/0 B | crc=0x0000 expected=0x0000 match=true
+[ROM_DUMP ALL DONE] Saved count=9 -> D:\veepoo\Charlie\dials_library\vee_rom_dump\
