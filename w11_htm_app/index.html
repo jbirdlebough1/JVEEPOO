@@ -7970,6 +7970,9 @@
                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                       <input type="checkbox" id="chkDialLiveGlucose" checked onchange="renderCharlieDialCanvas()"> Embed Live BFM Vitals (HR, BP, Glu, Steps)
                     </label>
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                      <input type="checkbox" id="chkDialLiveSeconds" checked onchange="renderCharlieDialCanvas()"> Live HH:MM:SS (.watch mode)
+                    </label>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 0.68rem;">
                       <label style="display: flex; flex-direction: column; font-weight: 700; color: #334155;">TIME POS
                         <select id="selDialTimePos" class="setup-select" style="padding: 3px 4px; font-size: 0.7rem;">
@@ -7989,8 +7992,8 @@
                       </label>
                       <label style="display: flex; flex-direction: column; font-weight: 700; color: #334155;">DOWN WIDGET
                         <select id="selDialDownWidget" class="setup-select" style="padding: 3px 4px; font-size: 0.7rem;">
-                          <option value="8" selected>Battery + BT</option>
-                          <option value="0">None (Clean)</option>
+                          <option value="0" selected>None (Clean)</option>
+                          <option value="8">Battery + BT</option>
                           <option value="3">Steps</option>
                           <option value="5">Heart</option>
                           <option value="1">Date</option>
@@ -9690,6 +9693,7 @@
           if (resp && resp.ok) {
             data = await resp.json();
             if (data && data.vitals) window._latestTelemetry = data.vitals;
+            if (data && data.ble) window._latestBle = data.ble;
           }
         }
         const vitals = (data && data.vitals) ? data.vitals : (window._latestTelemetry || {});
@@ -29542,15 +29546,70 @@ You logged: Entire Box (3.5 Servings / 99g)
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, 240, 284);
       }
-      // Leave top y=0..148 completely clear for VEE's white live hardware clock + BT & Battery icons (down_widget=8)
+      // Top y=24..72 stays open for live white HH:MM + SS digits; draw crisp white ":" between MM (x=150) & SS (x=166)
+      if (document.getElementById('chkDialLiveSeconds')?.checked) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(156, 40, 5, 5);
+        ctx.fillRect(156, 54, 5, 5);
+      }
+
       const showLive = document.getElementById('chkDialLiveGlucose')?.checked;
       if (showLive) {
         const lt = window._latestTelemetry || {};
+        const lb = window._latestBle || {};
+        const batt = (lt.BATTERY && lt.BATTERY.value1 > 0)
+          ? Math.round(lt.BATTERY.value1)
+          : (lb.battery_pct > 0 ? Math.round(lb.battery_pct) : 0);
+        const rssi = (lb && typeof lb.rssi === 'number' && lb.rssi < 0) ? Math.round(lb.rssi) : 0;
+        const btBars = rssi >= -65 && rssi < 0 ? 4 : (rssi >= -75 && rssi < 0 ? 3 : (rssi >= -85 && rssi < 0 ? 2 : (rssi < 0 ? 1 : 0)));
         const hr = (lt.HEART_RATE && lt.HEART_RATE.value1 > 0) ? Math.round(lt.HEART_RATE.value1) : 0;
         const bpSys = (lt.BLOOD_PRESSURE && lt.BLOOD_PRESSURE.value1 > 0) ? Math.round(lt.BLOOD_PRESSURE.value1) : 0;
         const bpDia = (lt.BLOOD_PRESSURE && lt.BLOOD_PRESSURE.value2 > 0) ? Math.round(lt.BLOOD_PRESSURE.value2) : 0;
         const gl = (lt.GLUCOSE && lt.GLUCOSE.value1 > 0) ? Math.round(lt.GLUCOSE.value1) : 0;
         const st = (lt.PEDOMETER && lt.PEDOMETER.value1 > 0) ? Math.round(lt.PEDOMETER.value1) : 0;
+
+        // Status strip above BP (y=116..146): Battery icon + % on left, BT rune + 4 signal bars + RSSI on right
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(10, 116, 220, 30);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(10, 116, 220, 30);
+
+        // Battery icon at x=18, y=124 (26x14 outline + 3x6 nub)
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(18, 124, 26, 14);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(44, 128, 3, 6);
+        if (batt > 0) {
+          ctx.fillStyle = batt >= 50 ? '#4ade80' : (batt >= 20 ? '#facc15' : '#ef4444');
+          ctx.fillRect(20, 126, Math.max(2, Math.round(22 * Math.min(100, batt) / 100)), 10);
+        }
+        ctx.fillStyle = batt > 0 ? '#f8fafc' : '#94a3b8';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(`${batt > 0 ? batt + '%' : '--%'}`, 53, 136);
+
+        // Bluetooth rune at x=122..130, y=122..140
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(126, 122); ctx.lineTo(126, 140);
+        ctx.moveTo(126, 122); ctx.lineTo(131, 127); ctx.lineTo(121, 135);
+        ctx.moveTo(121, 127); ctx.lineTo(131, 135); ctx.lineTo(126, 140);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4 ascending BT signal strength bars at x=138..162, baseline y=140
+        const barHeights = [5, 9, 13, 17];
+        for (let bi = 0; bi < 4; bi++) {
+          const bh = barHeights[bi];
+          ctx.fillStyle = bi < btBars ? '#38bdf8' : '#334155';
+          ctx.fillRect(138 + bi * 6, 140 - bh, 4, bh);
+        }
+        ctx.fillStyle = rssi < 0 ? '#e2e8f0' : '#94a3b8';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText(`${rssi < 0 ? rssi + 'dB' : 'BT--'}`, 166, 136);
 
         // BP strip above blue box (y=152..180)
         ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
@@ -29624,12 +29683,12 @@ You logged: Entire Box (3.5 Servings / 99g)
       const gl = (window._latestTelemetry && window._latestTelemetry.GLUCOSE && window._latestTelemetry.GLUCOSE.value1) ? Math.round(window._latestTelemetry.GLUCOSE.value1) : 0;
       const selTime = parseInt(document.getElementById('selDialTimePos')?.value ?? '1', 10);
       const selUp = parseInt(document.getElementById('selDialUpWidget')?.value ?? '0', 10);
-      const selDown = parseInt(document.getElementById('selDialDownWidget')?.value ?? '8', 10);
+      const selDown = parseInt(document.getElementById('selDialDownWidget')?.value ?? '0', 10);
       const selCol = parseInt(document.getElementById('selDialColor')?.value ?? '16777215', 10);
       const widgetCfg = {
         time_pos: Number.isFinite(selTime) ? selTime : 1,
         up_widget: Number.isFinite(selUp) ? selUp : 0,
-        down_widget: Number.isFinite(selDown) ? selDown : 8,
+        down_widget: Number.isFinite(selDown) ? selDown : 0,
         color_rgb888: Number.isFinite(selCol) ? selCol : 0xffffff
       };
       try {
@@ -30481,7 +30540,7 @@ You logged: Entire Box (3.5 Servings / 99g)
             const parsedColor = domColor ? parseInt(domColor.value, 10) : NaN;
             const timePos = Number.isFinite(parsedTimePos) ? parsedTimePos : (Number.isFinite(wcfg.time_pos) ? wcfg.time_pos : 1);
             const upW = Number.isFinite(parsedUpW) ? parsedUpW : (Number.isFinite(wcfg.up_widget) ? wcfg.up_widget : 0);
-            const downW = Number.isFinite(parsedDownW) ? parsedDownW : (Number.isFinite(wcfg.down_widget) ? wcfg.down_widget : 8);
+            const downW = Number.isFinite(parsedDownW) ? parsedDownW : (Number.isFinite(wcfg.down_widget) ? wcfg.down_widget : 0);
             const rgb = Number.isFinite(parsedColor) ? parsedColor : (Number.isFinite(wcfg.color_rgb888) ? wcfg.color_rgb888 : 0xffffff);
             const vpUiPkt = [
               0x50, 0x03, 0x02,
@@ -30879,13 +30938,14 @@ You logged: Entire Box (3.5 Servings / 99g)
         return;
       }
       const targetMac = (document.getElementById('selDialTargetWatchMac')?.value || '8B:DE:40:83:F6:16').trim();
+      const effectiveKind = (kind === 'custom' && document.getElementById('chkDialLiveSeconds')?.checked) ? 'custom_watch' : kind;
       const useWebBle = (typeof gattServer !== 'undefined' && gattServer && gattServer.connected);
       if (useWebBle) {
-        appendLog(`[WEBBLE_RCSP] Flashing ${kind} dial ${dialId} over active WebBLE (${bluetoothDevice?.name || targetMac})...`);
+        appendLog(`[WEBBLE_RCSP] Flashing ${effectiveKind} dial ${dialId} over active WebBLE (${bluetoothDevice?.name || targetMac})...`);
         if (!window._jlTxChar || !window._jlRxChar) {
           try { await setupGattChannels(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] setupGattChannels:', e); }
         }
-        const res = await uploadCharlieDialViaWebBle(kind, dialId, appendLog);
+        const res = await uploadCharlieDialViaWebBle(effectiveKind, dialId, appendLog);
         appendLog(`[RESULT] ${JSON.stringify(res)}`);
         return;
       }

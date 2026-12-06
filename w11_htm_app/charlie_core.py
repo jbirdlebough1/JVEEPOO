@@ -781,13 +781,13 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
         try:
             files = []
             widget_cfg = None
-            if dial_kind == "custom":
+            if dial_kind in ("custom", "custom_watch"):
                 manifest = jde._load_manifest()
                 entry = next((d for d in manifest if d.get("id") == dial_id), None)
                 widget_cfg = (entry.get("widget_cfg") if entry else None) or {
                     "time_pos": 1,
                     "up_widget": 0,
-                    "down_widget": 8,
+                    "down_widget": 0,
                     "color_rgb888": 0xFFFFFF,
                 }
                 big_path = os.path.join(jde.CUSTOM_DIR, entry["big_file"]) if (entry and entry.get("big_file")) else os.path.join(jde.CUSTOM_DIR, f"{dial_id}_bgp_w001.png")
@@ -797,26 +797,37 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                     png_bytes = f.read()
                 sw, sh, srgba = jde.decode_png_rgba(png_bytes)
                 rgba_big = jde.resize_rgba(sw, sh, srgba, screen_w, screen_h)
-                big_res = jde.encode_br28_bmp_to_res(rgba_big, screen_w, screen_h)
                 tw, th = (jde.THUMB_W, jde.THUMB_H) if (screen_w, screen_h) == (jde.BIG_W, jde.BIG_H) else (max(64, int(screen_w * 0.70) & ~1), max(64, int(screen_h * 0.70) & ~1))
                 rgba_thumb = jde.resize_rgba(screen_w, screen_h, rgba_big, tw, th)
-                thumb_res = jde.encode_br28_bmp_to_res(rgba_thumb, tw, th)
-                files.append({
-                    "name": "BGP_W000",
-                    "b64": base64.b64encode(thumb_res).decode("ascii"),
-                    "size": len(thumb_res),
-                    "crc16": jde.jl_crc16(thumb_res),
-                    "enable_cmd": "/BGP_W000",
-                })
-                files.append({
-                    "name": "BGP_W001",
-                    "b64": base64.b64encode(big_res).decode("ascii"),
-                    "size": len(big_res),
-                    "crc16": jde.jl_crc16(big_res),
-                    "enable_cmd": "/BGP_W001",
-                })
-                activate_name = "/BGP_W001"
-                activate_flag = 4
+                if dial_kind == "custom_watch":
+                    watch_bytes = jde.build_bfm_hhmmss_watch_binary(rgba_big, rgba_thumb, screen_w, screen_h)
+                    files.append({
+                        "name": "WATCH129",
+                        "b64": base64.b64encode(watch_bytes).decode("ascii"),
+                        "size": len(watch_bytes),
+                        "crc16": jde.jl_crc16(watch_bytes),
+                    })
+                    activate_name = "/WATCH129"
+                    activate_flag = 1
+                else:
+                    big_res = jde.encode_br28_bmp_to_res(rgba_big, screen_w, screen_h)
+                    thumb_res = jde.encode_br28_bmp_to_res(rgba_thumb, tw, th)
+                    files.append({
+                        "name": "BGP_W000",
+                        "b64": base64.b64encode(thumb_res).decode("ascii"),
+                        "size": len(thumb_res),
+                        "crc16": jde.jl_crc16(thumb_res),
+                        "enable_cmd": "/BGP_W000",
+                    })
+                    files.append({
+                        "name": "BGP_W001",
+                        "b64": base64.b64encode(big_res).decode("ascii"),
+                        "size": len(big_res),
+                        "crc16": jde.jl_crc16(big_res),
+                        "enable_cmd": "/BGP_W001",
+                    })
+                    activate_name = "/BGP_W001"
+                    activate_flag = 4
             else:
                 watch_path = os.path.join(jde.CLOUD_DIR, f"{dial_id}.watch")
                 if not os.path.exists(watch_path):

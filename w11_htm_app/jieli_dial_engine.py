@@ -409,7 +409,7 @@ def save_custom_dial(title, big_png_b64, thumb_png_b64=None, widget_cfg=None, gl
         "rgb565_file": rgb_fn,
         "big_size": len(big_png),
         "thumb_size": len(thumb_png),
-        "widget_cfg": widget_cfg or {"time_pos": 1, "up_widget": 0, "down_widget": 8, "color_rgb888": 0xFFFFFF},
+        "widget_cfg": widget_cfg or {"time_pos": 1, "up_widget": 0, "down_widget": 0, "color_rgb888": 0xFFFFFF},
         "glucose_mgdl": glucose_mgdl,
         "shape": 50,
         "resolution": "240x284",
@@ -625,10 +625,124 @@ def encode_br28_bmp_to_res(rgba: bytes, width: int, height: int) -> bytes:
     return header + payload
 
 
+def _extract_res_container_entries(container_bytes: bytes) -> dict:
+    """Parse 7-entry JieLi res container into {entry_name: bytes}."""
+    entries = {}
+    for idx in range(1, 10):
+        ent = container_bytes[idx * 32:(idx + 1) * 32]
+        if len(ent) < 32:
+            break
+        off, sz = struct.unpack_from("<II", ent, 4)
+        nm = ent[16:32].split(b"\x00", 1)[0].decode("ascii", errors="ignore")
+        if not nm or not re.match(r"^[A-Za-z0-9_.-]+$", nm):
+            break
+        entries[nm] = container_bytes[off:off + sz]
+    return entries
+
+
+def _pack_res_container_entry(offset: int, data: bytes, flags: int, name: str) -> bytes:
+    """Build a 32-byte JieLi res container directory record with jl_crc16 CRCs."""
+    tail = bytearray(30)
+    struct.pack_into("<HIII", tail, 0, jl_crc16(data), offset, len(data), flags)
+    nm_b = name.encode("ascii", errors="ignore")[:15]
+    tail[14:14 + len(nm_b)] = nm_b
+    tail[14 + len(nm_b):30] = b"\x00" * (16 - len(nm_b))
+    head_crc = jl_crc16(bytes(tail))
+    return struct.pack("<H", head_crc) + bytes(tail)
+
+
+def build_bfm_hhmmss_watch_binary(big_rgba: bytes, thumb_rgba: bytes, width: int = 240, height: int = 284) -> bytes:
+    """Build native Shape-50 W002 WATCH129 .watch container with white live HH:MM:SS over custom BFM background."""
+    tpl_watch_path = os.path.join(DIALS_ROOT, "vee_rom_dump", "WATCH337.watch")
+    idx_watch_path = os.path.join(CLOUD_DIR, "240X284JL129.watch")
+    if not os.path.exists(tpl_watch_path):
+        raise FileNotFoundError(f"Base ROM template missing: {tpl_watch_path}")
+    if not os.path.exists(idx_watch_path):
+        dl_info = ensure_cloud_dial_downloaded("240X284JL129")
+        idx_watch_path = dl_info["watch_path"] if isinstance(dl_info, dict) else idx_watch_path
+
+    tpl_entries = _extract_res_container_entries(open(tpl_watch_path, "rb").read())
+    idx_entries = _extract_res_container_entries(open(idx_watch_path, "rb").read())
+    index_idx = idx_entries["index.idx"]
+    sty = bytearray(tpl_entries["watch337.sty"])
+    res = bytearray(tpl_entries["watch337.res"])
+    str_b = tpl_entries["watch337.str"]
+
+    # 1. Patch watch337.sty: convert second rtc widget ('D' @0x03DC) to 's' with 28x37 white digits (id 3..12),
+    # position HH:MM at px=(18,30,132,37) and SS at px=(166,30,58,37), and hide unused stock overlay widgets.
+    if sty[0x03DC:0x03DE] != b"D\x00":
+        raise ValueError(f"Unexpected WATCH337.sty second rtc fmt bytes at 0x03DC: {sty[0x03DC:0x03DE].hex()}")
+    sty[0x03DC] = ord("s")
+    old_digits = bytes.fromhex("180019001a001b001c001d001e001f0020002100")
+    new_digits = bytes.fromhex("03000400050006000700080009000a000b000c00")
+    g_off = sty.find(old_digits, 0x03D0, 0x0430)
+    if g_off < 0:
+        raise ValueError("Could not locate seconds digit glyph table in WATCH337.sty")
+    sty[g_off:g_off + len(old_digits)] = new_digits
+
+    def _set_css(off: int, x: int, y: int, w: int, h: int):
+        c0 = struct.unpack_from("<i", sty, off)[0]
+        struct.pack_into("<iiiii", sty, off, c0, x, y, w, h)
+
+    _set_css(0x0684, 750, 1056, 5500, 1303)   # rtc h:m -> px(18, 30, 132, 37)
+    _set_css(0x04A8, 6917, 1056, 2417, 1303)  # rtc s   -> px(166, 30, 58, 37)
+    for hide_off in (0x064C, 0x060C, 0x05E0, 0x05B4, 0x0588, 0x055C, 0x0524, 0x04D4, 0x0458):
+        _, _, hw, hh = struct.unpack_from("<iiii", sty, hide_off + 4)
+        _set_css(hide_off, 12000, 12000, hw, hh)
+
+    # 2. Replace img[0] (240x284 background) in watch337.res and update all 85 image offsets + CRCs
+    bg_res = encode_br28_bmp_to_res(big_rgba, width, height)
+    new_bg_payload = bg_res[0x450:]
+    img_count = struct.unpack_from("<H", res, 0x28)[0]
+    old_plen, old_doff = struct.unpack_from("<II", res, 0x3C + 12)
+    new_res = bytearray(res[:old_doff]) + new_bg_payload + res[old_doff + old_plen:]
+    delta = len(new_bg_payload) - old_plen
+    struct.pack_into("<HIHHII", new_res, 0x3C + 2, jl_crc16(new_bg_payload), 0x24010000, width, height, len(new_bg_payload), old_doff)
+    struct.pack_into("<H", new_res, 0x3C, jl_crc16(bytes(new_res[0x3E:0x50])))
+    for k in range(1, img_count):
+        eoff = 0x3C + k * 20
+        cur_doff = struct.unpack_from("<I", new_res, eoff + 16)[0]
+        struct.pack_into("<I", new_res, eoff + 16, cur_doff + delta)
+        struct.pack_into("<H", new_res, eoff, jl_crc16(bytes(new_res[eoff + 2:eoff + 20])))
+
+    # 3. Encode 172x200 watch129.view thumbnail & watch129.json (SERVICE_DIAL W002)
+    view_b = encode_br28_bmp_to_res(thumb_rgba, THUMB_W, THUMB_H)
+    json_b = b'{\r\n    "prj_uuid": "22222222-2222-2222-2222-222222222222",\r\n    "version_id": "W002"\r\n}\r\n'
+
+    # 4. Pack 7-entry JieLi res container with 16-byte 0xFF alignment
+    subfiles = [
+        ("index.idx", index_idx, 0x0000FF02),
+        ("watch129.sty", bytes(sty), 0x0000FF02),
+        ("watch129.res", bytes(new_res), 0x0000FF02),
+        ("watch129.str", str_b, 0x0000FF02),
+        ("watch129.view", view_b, 0x0000FF02),
+        ("watch129.json", json_b, 0x0001FF02),
+    ]
+    cursor = 0xE0
+    body = bytearray()
+    dir_entries = [b""] * 7
+    for idx, (nm, data, flags) in enumerate(subfiles, start=1):
+        dir_entries[idx] = _pack_res_container_entry(cursor, data, flags, nm)
+        body.extend(data)
+        cursor += len(data)
+        pad_len = (-cursor) & 0x0F
+        if pad_len:
+            body.extend(b"\xFF" * pad_len)
+            cursor += pad_len
+
+    sub_table = b"".join(dir_entries[1:])
+    res_body_for_crc = sub_table + bytes(body)
+    tail0 = bytearray(30)
+    struct.pack_into("<HIII", tail0, 0, jl_crc16(res_body_for_crc), 0x20, 0xE0 + len(body), 0x0000FF03)
+    tail0[14:17] = b"res"
+    dir_entries[0] = struct.pack("<H", jl_crc16(bytes(tail0))) + bytes(tail0)
+    return dir_entries[0] + res_body_for_crc
+
+
 # ---------------------------------------------------------------------------
 # Path 1A: Veepoo 0x50 Layout Builder + PC Bleak JieLi RCSP Direct Uploader
 # ---------------------------------------------------------------------------
-def build_veepoo_custom_ui_cmd(time_pos=1, up_widget=0, down_widget=8, color_rgb888=0xFFFFFF, is_default=False):
+def build_veepoo_custom_ui_cmd(time_pos=1, up_widget=0, down_widget=0, color_rgb888=0xFFFFFF, is_default=False):
     """Build Veepoo vp_dc.java 0x50 0x03 0x02 20-byte custom widget layout command."""
     cmd = bytearray(20)
     cmd[0] = 0x50
@@ -1055,11 +1169,11 @@ class JieLiBleDialUploader:
                         self._log(f"Verify post-flash: cur_watch={post_cur!r}, custom_bg={bg_info!r}")
 
                     if has_f008:
-                        eff_cfg = widget_cfg or (entry.get("widget_cfg") if entry else None) or {"time_pos": 1, "up_widget": 0, "down_widget": 8, "color_rgb888": 0xFFFFFF}
+                        eff_cfg = widget_cfg or (entry.get("widget_cfg") if entry else None) or {"time_pos": 1, "up_widget": 0, "down_widget": 0, "color_rgb888": 0xFFFFFF}
                         layout_pkt = build_veepoo_custom_ui_cmd(
                             time_pos=eff_cfg.get("time_pos", 1),
                             up_widget=eff_cfg.get("up_widget", 0),
-                            down_widget=eff_cfg.get("down_widget", 8),
+                            down_widget=eff_cfg.get("down_widget", 0),
                             color_rgb888=eff_cfg.get("color_rgb888", 0xFFFFFF),
                             is_default=False,
                         )
