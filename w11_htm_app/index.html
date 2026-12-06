@@ -30025,7 +30025,13 @@ You logged: Entire Box (3.5 Servings / 99g)
           }
         }
         if (!connectedOk) throw new Error('WebBLE GATT reconnect failed after 3 attempts');
-        await setupGattChannels();
+        await sleep(1000);
+        for (let chAtt = 1; chAtt <= 3; chAtt++) {
+          await setupGattChannels();
+          if (window._jlTxChar && window._jlRxChar) break;
+          console.warn(`[MIL-SPEC HANDLED FAULT] AE01/AE02 bind attempt ${chAtt}/3 retrying...`);
+          await sleep(800);
+        }
         if (!window._jlTxChar || !window._jlRxChar) {
           throw new Error('Reconnected watch lacks 0000AE01/AE02');
         }
@@ -30574,8 +30580,8 @@ You logged: Entire Box (3.5 Servings / 99g)
             await sleep(400);
           }
 
-          // Wait up to 1200ms for device's 0x24 op=0x80 Stop frame & log any trailing frames/streamBuf
-          const stopWaitDeadline = Date.now() + 1200;
+          // Wait up to 4500ms (covers watch screen sleep BLE interval slowdown) for 0x24 op=0x80 Stop frame
+          const stopWaitDeadline = Date.now() + 4500;
           while (Date.now() < stopWaitDeadline && !stopAcked) {
             while (st.frameQ.length > 0) {
               const f = st.frameQ.shift();
