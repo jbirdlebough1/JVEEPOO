@@ -792,8 +792,9 @@ class JieLiBleDialUploader:
         dev_mtu = struct.unpack(">H", pl[:2])[0]
         if dev_mtu <= 0:
             raise RuntimeError(f"Invalid device transferMtu={dev_mtu}")
-        eff_mtu = max(16, min(dev_mtu, (mtu_raw - 16) if mtu_raw > 32 else 200))
-        self._log(f"0x1B ready: dev_mtu={dev_mtu}, eff_mtu={eff_mtu}, chunk_crc={use_chunk_crc}")
+        chunk_mtu = max(16, dev_mtu)
+        att_slice = max(20, min(180, (mtu_raw - 3) if mtu_raw > 23 else 180))
+        self._log(f"0x1B ready: dev_mtu={dev_mtu}, chunk_mtu={chunk_mtu}, att_slice={att_slice}, chunk_crc={use_chunk_crc}")
 
         # 5. Drive pull loop (0x20 GetName, 0x1D LargeFileTransferOp -> 0x01 DataCmd, 0x1C Stop)
         last_pct = -1
@@ -815,13 +816,17 @@ class JieLiBleDialUploader:
                 seq = 0
                 pos = 0
                 while pos < len(window):
-                    sub = window[pos:pos + eff_mtu]
+                    sub = window[pos:pos + chunk_mtu]
                     if use_chunk_crc:
                         dbody = bytes([seq & 0xFF]) + struct.pack(">H", jl_crc16(sub)) + sub
                     else:
                         dbody = bytes([seq & 0xFF]) + sub
-                    await client.write_gatt_char(JL_TX_UUID, pack_rcsp_data_cmd(self._next_sn(), 0x1D, dbody), response=False)
-                    await asyncio.sleep(0.008)
+                    pkt = pack_rcsp_data_cmd(self._next_sn(), 0x1D, dbody)
+                    for gatt_off in range(0, len(pkt), att_slice):
+                        await client.write_gatt_char(JL_TX_UUID, pkt[gatt_off:gatt_off + att_slice], response=False)
+                        if len(pkt) > att_slice:
+                            await asyncio.sleep(0.005)
+                    await asyncio.sleep(0.015)
                     seq += 1
                     pos += len(sub)
                 pct = min(100, int(((offset + len(window)) * 100) / max(1, size)))

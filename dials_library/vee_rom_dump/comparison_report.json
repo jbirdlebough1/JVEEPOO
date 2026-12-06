@@ -10,15 +10,15 @@
     "cur_watch": "/WATCH337"
   },
   "dump_dir": "D:\\veepoo\\Charlie\\dials_library\\vee_rom_dump",
-  "saved_count": 5,
+  "saved_count": 8,
   "directory": [
     {
       "type": 15,
       "cluster": 2,
       "index": 1,
       "name": "KONE",
-      "size": 0,
-      "crc16": 0,
+      "size": 4058592,
+      "crc16": 7146,
       "ver": "",
       "bg": ""
     },
@@ -27,8 +27,8 @@
       "cluster": 993,
       "index": 2,
       "name": "SIDEBAR",
-      "size": 0,
-      "crc16": 0,
+      "size": 250288,
+      "crc16": 44995,
       "ver": "",
       "bg": ""
     },
@@ -97,8 +97,8 @@
       "cluster": 1323,
       "index": 9,
       "name": "FONT",
-      "size": 0,
-      "crc16": 0,
+      "size": 2089984,
+      "crc16": 28237,
       "ver": "",
       "bg": ""
     }
@@ -513,6 +513,203 @@
           "hdr_hex": "52 55 33 30 00 03 01 00 01 00 00 00 00 00 00 00 00 00 00 00 18 00 00 00 30 00 00 00 01 00 54 00 00 00 00 00 3c 00 00 00 01 00 50 00 00 00 00 00 00 01 00 00 50 00 00 00 00 04 00 00 17 65 16 e1 00 00 01 30 ac 00 c8 00 d7 02 01 00 50 04 00 00"
         }
       ]
+    },
+    {
+      "name": "WATCH337",
+      "saved_path": "D:\\veepoo\\Charlie\\dials_library\\vee_rom_dump\\WATCH337.watch",
+      "size": 265264,
+      "reported_size": 265264,
+      "crc16": "0x1145",
+      "calc_crc16": "0x1145",
+      "crc_match": true,
+      "is_complete": true,
+      "ver": "W002,00000000-0000-0000-0000-000000000000",
+      "bg": "null",
+      "entries": [
+        {
+          "name": "index.idx",
+          "offset": 224,
+          "size": 103,
+          "flags": "0xff02"
+        },
+        {
+          "name": "watch337.sty",
+          "offset": 336,
+          "size": 2088,
+          "flags": "0xff02"
+        },
+        {
+          "name": "watch337.res",
+          "offset": 2432,
+          "size": 206077,
+          "flags": "0xff02"
+        },
+        {
+          "name": "watch337.str",
+          "offset": 208512,
+          "size": 28,
+          "flags": "0xff02"
+        },
+        {
+          "name": "watch337.view",
+          "offset": 208544,
+          "size": 56616,
+          "flags": "0xff02"
+        },
+        {
+          "name": "watch337.json",
+          "offset": 265168,
+          "size": 89,
+          "flags": "0xff02"
+        },
+        {
+          "name": "s",
+          "offset": 1952544514,
+          "size": 859007075,
+          "flags": "0x2e37"
+        },
+        {
+          "name": "view",
+          "offset": 1996755693,
+          "size": 1751348321,
+          "flags": "0x3333"
+        }
+      ],
+      "ru30": [
+        {
+          "offset": 2432,
+          "width": 240,
+          "height": 284,
+          "hdr_hex": "52 55 33 30 00 03 01 00 01 00 00 00 8c 4b e0 b3 00 00 00 00 18 00 00 00 30 00 00 00 01 00 54 00 00 00 00 00 3c 00 00 00 55 00 50 00 00 00 00 00 00 01 00 00 e0 06 00 00 00 04 00 00 9a e5 e1 8b 00 00 01 24 f0 00 1c 01 67 f5 00 00 e0 0a 00 00"
+        },
+        {
+          "offset": 208512,
+          "width": 60,
+          "height": 0,
+          "hdr_hex": "52 55 33 30 00 03 01 00 01 00 00 00 3e 14 23 ca 1c 00 00 00 00 00 53 16 ff ff 3f 00 ff ff ff ff 52 55 33 30 00 03 01 00 01 00 00 00 00 00 00 00 00 00 00 00 18 00 00 00 30 00 00 00 01 00 54 00 00 00 00 00 3c 00 00 00 01 00 50 00 00 00 00 00"
+        },
+        {
+          "offset": 208544,
+          "width": 172,
+          "height": 200,
+          "hdr_hex": "52 55 33 30 00 03 01 00 01 00 00 00 00 00 00 00 00 00 00 00 18 00 00 00 30 00 00 00 01 00 54 00 00 00 00 00 3c 00 00 00 01 00 50 00 00 00 00 00 00 01 00 00 50 00 00 00 00 04 00 00 45 a6 4c ef 00 00 01 30 ac 00 c8 00 d8 d8 00 00 50 04 00 00"
+        }
+      ]
+    },
+    {
+      "name": "SIDEBAR",
+      "saved_path": "D:\\veepoo\\Charlie\\dials_library\\vee_rom_dump\\SIDEBAR.bin",
+      "size": 250288,
+      "reported_size": 250288,
+      "crc16": "0xAFC3",
+      "calc_crc16": "0xAFC3",
+      "crc_match": true,
+      "is_complete": true,
+      "ver": "",
+      "bg": "",
+      "entries": [
+        {
+          "name": "index.idx",
+          "offset": 192,
+          "size": 80,
+          "flags": "0xff02"
+        },
+        {
+          "name": "sidebar.sty",
+          "offset": 272,
+          "size": 8400,
+          "flags": "0xff02"
+        },
+        {
+          "name": "sidebar.res",
+          "offset": 8672,
+          "size": 150931,
+          "flags": "0xff02"
+        },
+        {
+          "name": "sidebar.str",
+          "offset": 159616,
+          "size": 90017,
+          "flags": "0xff02"
+        },
+        {
+          "name": "sidebar.tab",
+          "offset": 249648,
+          "size": 634,
+          "flags": "0xff02"
+        },
+        {
+          "name": "d",
+          "offset": 0,
+          "size": 65280,
+          "flags": "0x0"
+        },
+        {
+          "name": "none",
+          "offset": 4294967040,
+          "size": 134225925,
+          "flags": "0x4a0"
+        },
+        {
+          "name": "h:m",
+          "offset": 6517874,
+          "size": 3,
+          "flags": "0xff01"
+        }
+      ],
+      "ru30": [
+        {
+          "offset": 8672,
+          "width": 936,
+          "height": 0,
+          "hdr_hex": "52 55 33 30 00 03 01 00 03 00 00 00 cf 5c f7 91 00 00 00 00 28 00 00 00 01 00 00 00 5f b8 00 00 02 00 00 00 a8 25 01 00 40 00 00 00 01 00 54 00 00 00 00 00 4c 00 00 00 2b 00 50 00 00 00 00 00 00 01 00 00 a8 03 00 00 00 04 00 00 6b 18 89 8b"
+        },
+        {
+          "offset": 159616,
+          "width": 12533,
+          "height": 41615,
+          "hdr_hex": "52 55 33 30 00 03 01 00 03 00 00 00 98 2a 64 5b 1c 00 00 00 f0 00 53 08 55 86 00 01 40 15 71 30 01 00 01 04 36 00 1b 00 2f 01 00 00 dc 12 00 00 7d 5b 92 49 01 00 02 04 36 00 1b 00 35 01 00 00 0b 14 00 00 f5 30 8f a2 01 00 03 04 36 00 1b 00"
+        }
+      ]
+    },
+    {
+      "name": "FONT",
+      "saved_path": "D:\\veepoo\\Charlie\\dials_library\\vee_rom_dump\\FONT.bin",
+      "size": 2089984,
+      "reported_size": 2089984,
+      "crc16": "0x6E4D",
+      "calc_crc16": "0x6E4D",
+      "crc_match": true,
+      "is_complete": true,
+      "ver": "",
+      "bg": "",
+      "entries": [
+        {
+          "name": "index.idx",
+          "offset": 160,
+          "size": 61,
+          "flags": "0xff02"
+        },
+        {
+          "name": "F_UNIC_20.PIX",
+          "offset": 224,
+          "size": 2077548,
+          "flags": "0xff02"
+        },
+        {
+          "name": "gpos.bin",
+          "offset": 2077776,
+          "size": 10126,
+          "flags": "0xff02"
+        },
+        {
+          "name": "ascii.res",
+          "offset": 2087904,
+          "size": 2074,
+          "flags": "0xff02"
+        }
+      ],
+      "ru30": []
     }
   ],
   "cloud_ref": {
@@ -590,5 +787,5 @@
       }
     ]
   },
-  "saved_at": "2026-12-05T17:17:47.430987"
+  "saved_at": "2026-12-05T19:17:12.266111"
 }

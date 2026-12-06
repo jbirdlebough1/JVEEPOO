@@ -29857,12 +29857,23 @@ You logged: Entire Box (3.5 Servings / 99g)
         if (!curTx || !gattServer || !gattServer.connected) {
           throw new Error('GATT disconnected / AE01 invalid');
         }
-        if (curTx.properties && curTx.properties.writeWithoutResponse && typeof curTx.writeValueWithoutResponse === 'function') {
-          await curTx.writeValueWithoutResponse(u8);
-        } else if (typeof curTx.writeValueWithResponse === 'function') {
-          await curTx.writeValueWithResponse(u8);
-        } else {
-          await curTx.writeValue(u8);
+        const ATT_SLICE = 180;
+        const doWrite = async (chunk) => {
+          if (curTx.properties && curTx.properties.writeWithoutResponse && typeof curTx.writeValueWithoutResponse === 'function') {
+            await curTx.writeValueWithoutResponse(chunk);
+          } else if (typeof curTx.writeValueWithResponse === 'function') {
+            await curTx.writeValueWithResponse(chunk);
+          } else {
+            await curTx.writeValue(chunk);
+          }
+        };
+        if (u8.length <= ATT_SLICE) {
+          await doWrite(u8);
+          return;
+        }
+        for (let off = 0; off < u8.length; off += ATT_SLICE) {
+          await doWrite(u8.subarray(off, Math.min(u8.length, off + ATT_SLICE)));
+          await sleep(5);
         }
       };
       const popQueue = (q, waiters, timeoutMs, errLabel) => {
@@ -30115,8 +30126,8 @@ You logged: Entire Box (3.5 Servings / 99g)
           throw new Error(`StartLargeFileTransfer failed st=${r4.status}`);
         }
         const devMtu = (r4.data[0] << 8) | r4.data[1];
-        const effMtu = Math.max(16, Math.min(devMtu || 180, 180));
-        log(`0x1B ready: devMtu=${devMtu}, effMtu=${effMtu}, chunkCrc=${useChunkCrc}`);
+        const chunkMtu = Math.max(16, devMtu || 512);
+        log(`0x1B ready: devMtu=${devMtu}, chunkMtu=${chunkMtu}, chunkCrc=${useChunkCrc}`);
 
         // 5. Pull loop (0x20 GetName, 0x1D Data window, 0x1C Stop, 0x1E Cancel)
         let lastPct = -1;
@@ -30133,10 +30144,11 @@ You logged: Entire Box (3.5 Servings / 99g)
             const bufSz = (f.pl[2] << 8) | f.pl[3];
             const offset = ((f.pl[4] << 24) | (f.pl[5] << 16) | (f.pl[6] << 8) | f.pl[7]) >>> 0;
             const winEnd = Math.min(size, offset + bufSz);
+            log(`0x1D offset=${offset} bufSz=${bufSz} -> ${winEnd}/${size}`);
             let seq = 0;
             let pos = offset;
             while (pos < winEnd) {
-              const subEnd = Math.min(winEnd, pos + effMtu);
+              const subEnd = Math.min(winEnd, pos + chunkMtu);
               const sub = fileBytes.subarray(pos, subEnd);
               let dbody;
               if (useChunkCrc) {
@@ -30152,7 +30164,7 @@ You logged: Entire Box (3.5 Servings / 99g)
                 dbody.set(sub, 1);
               }
               await writeAe01(packRcspDataCmd(nextSn(), 0x1d, dbody));
-              await sleep(10);
+              await sleep(15);
               seq = (seq + 1) & 0xff;
               pos = subEnd;
             }
@@ -30650,6 +30662,10 @@ You logged: Entire Box (3.5 Servings / 99g)
           logEl.scrollTop = logEl.scrollHeight;
         }
       };
+      if (window._isDialUploadRunning) {
+        appendLog('[BUSY] Dial transfer already in progress...');
+        return;
+      }
       const targetMac = (document.getElementById('selDialTargetWatchMac')?.value || '8B:DE:40:83:F6:16').trim();
       const useWebBle = (typeof gattServer !== 'undefined' && gattServer && gattServer.connected);
       if (useWebBle) {
