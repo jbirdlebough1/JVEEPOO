@@ -7968,7 +7968,7 @@
                     <input type="text" id="inpCustomDialTitle" class="setup-input" placeholder="Dial name (e.g. LCARS Glucose)" value="BFM Live Glucose Dial" style="padding: 4px 6px;">
                     <input type="file" id="inpCustomDialPhoto" accept="image/*" onchange="onCustomDialPhotoSelected(this)" style="font-size: 0.72rem;">
                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-                      <input type="checkbox" id="chkDialLiveGlucose" checked onchange="renderCharlieDialCanvas()"> Embed Latest BFM Glucose &amp; Steps
+                      <input type="checkbox" id="chkDialLiveGlucose" checked onchange="renderCharlieDialCanvas()"> Embed Live BFM Vitals (HR, BP, Glu, Steps)
                     </label>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 0.68rem;">
                       <label style="display: flex; flex-direction: column; font-weight: 700; color: #334155;">TIME POS
@@ -7984,16 +7984,25 @@
                           <option value="1">Date</option>
                           <option value="5">Heart</option>
                           <option value="3">Steps</option>
-                          <option value="8">Battery</option>
+                          <option value="8">Battery + BT</option>
                         </select>
                       </label>
-                      <label style="display: flex; flex-direction: column; font-weight: 700; color: #334155; grid-column: span 2;">DOWN WIDGET
+                      <label style="display: flex; flex-direction: column; font-weight: 700; color: #334155;">DOWN WIDGET
                         <select id="selDialDownWidget" class="setup-select" style="padding: 3px 4px; font-size: 0.7rem;">
-                          <option value="0" selected>None (Clean)</option>
+                          <option value="8" selected>Battery + BT</option>
+                          <option value="0">None (Clean)</option>
                           <option value="3">Steps</option>
                           <option value="5">Heart</option>
                           <option value="1">Date</option>
                           <option value="6">Kcal</option>
+                        </select>
+                      </label>
+                      <label style="display: flex; flex-direction: column; font-weight: 700; color: #334155;">TIME COLOR
+                        <select id="selDialColor" class="setup-select" style="padding: 3px 4px; font-size: 0.7rem;">
+                          <option value="16777215" selected>White (Default)</option>
+                          <option value="3718648">Cyan</option>
+                          <option value="16436245">Gold</option>
+                          <option value="4906624">Green</option>
                         </select>
                       </label>
                     </div>
@@ -29533,25 +29542,56 @@ You logged: Entire Box (3.5 Servings / 99g)
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, 240, 284);
       }
-      // Leave top y=0..178 completely clear for VEE's live hardware clock (no baked static clock)
+      // Leave top y=0..148 completely clear for VEE's white live hardware clock + BT & Battery icons (down_widget=8)
       const showLive = document.getElementById('chkDialLiveGlucose')?.checked;
       if (showLive) {
-        const gl = (window._latestTelemetry && window._latestTelemetry.GLUCOSE && window._latestTelemetry.GLUCOSE.value1) ? Math.round(window._latestTelemetry.GLUCOSE.value1) : 0;
-        const st = (window._latestTelemetry && window._latestTelemetry.PEDOMETER && window._latestTelemetry.PEDOMETER.value1) ? Math.round(window._latestTelemetry.PEDOMETER.value1) : 0;
+        const lt = window._latestTelemetry || {};
+        const hr = (lt.HEART_RATE && lt.HEART_RATE.value1 > 0) ? Math.round(lt.HEART_RATE.value1) : 0;
+        const bpSys = (lt.BLOOD_PRESSURE && lt.BLOOD_PRESSURE.value1 > 0) ? Math.round(lt.BLOOD_PRESSURE.value1) : 0;
+        const bpDia = (lt.BLOOD_PRESSURE && lt.BLOOD_PRESSURE.value2 > 0) ? Math.round(lt.BLOOD_PRESSURE.value2) : 0;
+        const gl = (lt.GLUCOSE && lt.GLUCOSE.value1 > 0) ? Math.round(lt.GLUCOSE.value1) : 0;
+        const st = (lt.PEDOMETER && lt.PEDOMETER.value1 > 0) ? Math.round(lt.PEDOMETER.value1) : 0;
+
+        // BP strip above blue box (y=152..180)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fillRect(10, 152, 220, 28);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(10, 152, 220, 28);
+        ctx.fillStyle = (bpSys > 0 && bpDia > 0) ? '#f8fafc' : '#94a3b8';
+        ctx.font = 'bold 16px monospace';
+        ctx.fillText(`BP: ${(bpSys > 0 && bpDia > 0) ? `${bpSys}/${bpDia} mmHg` : '--/--'}`, 20, 172);
+
+        // Blue clinical box (y=186..274): Heart icon + HR, GLU, STEPS
         ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
         ctx.fillRect(10, 186, 220, 88);
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 2;
         ctx.strokeRect(10, 186, 220, 88);
-        ctx.fillStyle = '#38bdf8';
-        ctx.font = 'bold 11px monospace';
-        ctx.fillText('BFM CHARLIE', 20, 204);
+
+        // Vector red heart icon at (20..36, 195..210)
+        ctx.save();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(28, 210);
+        ctx.bezierCurveTo(28, 207, 20, 203, 20, 199);
+        ctx.bezierCurveTo(20, 195, 25, 194, 28, 198);
+        ctx.bezierCurveTo(31, 194, 36, 195, 36, 199);
+        ctx.bezierCurveTo(36, 203, 28, 207, 28, 210);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = hr > 0 ? '#f8fafc' : '#94a3b8';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(`${hr > 0 ? hr + ' BPM' : '-- BPM'}`, 44, 209);
+
         ctx.fillStyle = gl > 0 ? '#4ade80' : '#94a3b8';
-        ctx.font = 'bold 20px monospace';
-        ctx.fillText(`GLU: ${gl > 0 ? gl + ' mg/dL' : '-- (SYNC)'}`, 20, 232);
+        ctx.font = 'bold 19px monospace';
+        ctx.fillText(`GLU: ${gl > 0 ? gl + ' mg/dL' : '-- (SYNC)'}`, 20, 236);
+
         ctx.fillStyle = '#f59e0b';
-        ctx.font = 'bold 16px monospace';
-        ctx.fillText(`STEPS: ${st.toLocaleString()}`, 20, 260);
+        ctx.font = 'bold 17px monospace';
+        ctx.fillText(`STEPS: ${st.toLocaleString()}`, 20, 263);
       }
     }
 
@@ -29582,11 +29622,15 @@ You logged: Entire Box (3.5 Servings / 99g)
       const thumbB64 = thumbC.toDataURL('image/png');
       const title = (document.getElementById('inpCustomDialTitle')?.value || 'BFM Custom Dial').trim();
       const gl = (window._latestTelemetry && window._latestTelemetry.GLUCOSE && window._latestTelemetry.GLUCOSE.value1) ? Math.round(window._latestTelemetry.GLUCOSE.value1) : 0;
+      const selTime = parseInt(document.getElementById('selDialTimePos')?.value ?? '1', 10);
+      const selUp = parseInt(document.getElementById('selDialUpWidget')?.value ?? '0', 10);
+      const selDown = parseInt(document.getElementById('selDialDownWidget')?.value ?? '8', 10);
+      const selCol = parseInt(document.getElementById('selDialColor')?.value ?? '16777215', 10);
       const widgetCfg = {
-        time_pos: parseInt(document.getElementById('selDialTimePos')?.value || '1', 10) || 1,
-        up_widget: parseInt(document.getElementById('selDialUpWidget')?.value || '0', 10) || 0,
-        down_widget: parseInt(document.getElementById('selDialDownWidget')?.value || '0', 10) || 0,
-        color_rgb888: 0x38bdf8
+        time_pos: Number.isFinite(selTime) ? selTime : 1,
+        up_widget: Number.isFinite(selUp) ? selUp : 0,
+        down_widget: Number.isFinite(selDown) ? selDown : 8,
+        color_rgb888: Number.isFinite(selCol) ? selCol : 0xffffff
       };
       try {
         const resp = await fetch(`${_charlieApiBase()}/api/dials/custom/save`, {
@@ -30105,7 +30149,7 @@ You logged: Entire Box (3.5 Servings / 99g)
         return { ok: false, transport: 'webble_rcsp', stage: 'GATT', error: e.message || String(e), trace };
       }
 
-      const { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, close } = sess;
+      const { apiBase, st, sleep, nextSn, writeAe01, popQueue, rcspCmd, authenticate, browseFlashFiles, cycleGattAndReauth, close } = sess;
       const transferFile = async (remoteName, fileBytes) => {
         const remotePath = '/' + remoteName.replace(/^\/+/, '');
         const size = fileBytes.length;
@@ -30241,11 +30285,33 @@ You logged: Entire Box (3.5 Servings / 99g)
       let prep = null;
       let systemDialCount = 0;
       try {
-        await authenticate();
+        let d6Res = null;
+        try {
+          st.authed = true;
+          const probeD6 = await rcspCmd(0xd6, new Uint8Array(0), 1500);
+          if (probeD6 && probeD6.status === 0 && probeD6.data.length >= 18) {
+            d6Res = probeD6;
+            log('Reused active RCSP authenticated session');
+          }
+        } catch (probeErr) {
+          console.warn('[MIL-SPEC HANDLED FAULT] RCSP already-authed 0xD6 probe miss:', probeErr);
+        }
+
+        if (!d6Res) {
+          st.authed = false;
+          st.authQ = []; st.frameQ = []; st.streamBuf = [];
+          try {
+            await authenticate();
+          } catch (authErr) {
+            console.warn('[MIL-SPEC HANDLED FAULT] RCSP authenticate failed, cycling GATT:', authErr);
+            log(`RcspAuth retry via GATT reconnect (${authErr.message || authErr})...`);
+            await cycleGattAndReauth();
+          }
+          d6Res = await rcspCmd(0xd6);
+        }
 
         // Step 2: 0xD6 Flash geometry + 0x1A slot discovery
-        const d6Res = await rcspCmd(0xd6);
-        if (d6Res.status !== 0 || d6Res.data.length < 18) throw new Error(`0xD6 failed st=${d6Res.status}`);
+        if (!d6Res || d6Res.status !== 0 || d6Res.data.length < 18) throw new Error(`0xD6 failed st=${d6Res ? d6Res.status : '?'}`);
         const dv6 = new DataView(d6Res.data.buffer, d6Res.data.byteOffset, d6Res.data.byteLength);
         const fsSys = dv6.getUint8(8);
         const mvLen = dv6.getUint16(16, false);
@@ -30408,10 +30474,15 @@ You logged: Entire Box (3.5 Servings / 99g)
             const domTimePos = document.getElementById('selDialTimePos');
             const domUpW = document.getElementById('selDialUpWidget');
             const domDownW = document.getElementById('selDialDownWidget');
-            const timePos = domTimePos ? parseInt(domTimePos.value, 10) : (Number.isFinite(wcfg.time_pos) ? wcfg.time_pos : 1);
-            const upW = domUpW ? parseInt(domUpW.value, 10) : (Number.isFinite(wcfg.up_widget) ? wcfg.up_widget : 0);
-            const downW = domDownW ? parseInt(domDownW.value, 10) : (Number.isFinite(wcfg.down_widget) ? wcfg.down_widget : 0);
-            const rgb = Number.isFinite(wcfg.color_rgb888) ? wcfg.color_rgb888 : 0x38bdf8;
+            const domColor = document.getElementById('selDialColor');
+            const parsedTimePos = domTimePos ? parseInt(domTimePos.value, 10) : NaN;
+            const parsedUpW = domUpW ? parseInt(domUpW.value, 10) : NaN;
+            const parsedDownW = domDownW ? parseInt(domDownW.value, 10) : NaN;
+            const parsedColor = domColor ? parseInt(domColor.value, 10) : NaN;
+            const timePos = Number.isFinite(parsedTimePos) ? parsedTimePos : (Number.isFinite(wcfg.time_pos) ? wcfg.time_pos : 1);
+            const upW = Number.isFinite(parsedUpW) ? parsedUpW : (Number.isFinite(wcfg.up_widget) ? wcfg.up_widget : 0);
+            const downW = Number.isFinite(parsedDownW) ? parsedDownW : (Number.isFinite(wcfg.down_widget) ? wcfg.down_widget : 8);
+            const rgb = Number.isFinite(parsedColor) ? parsedColor : (Number.isFinite(wcfg.color_rgb888) ? wcfg.color_rgb888 : 0xffffff);
             const vpUiPkt = [
               0x50, 0x03, 0x02,
               timePos & 0x1f,

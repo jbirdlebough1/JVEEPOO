@@ -787,8 +787,8 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                 widget_cfg = (entry.get("widget_cfg") if entry else None) or {
                     "time_pos": 1,
                     "up_widget": 0,
-                    "down_widget": 0,
-                    "color_rgb888": 0x38BDF8,
+                    "down_widget": 8,
+                    "color_rgb888": 0xFFFFFF,
                 }
                 big_path = os.path.join(jde.CUSTOM_DIR, entry["big_file"]) if (entry and entry.get("big_file")) else os.path.join(jde.CUSTOM_DIR, f"{dial_id}_bgp_w001.png")
                 if not os.path.exists(big_path):

@@ -409,7 +409,7 @@ def save_custom_dial(title, big_png_b64, thumb_png_b64=None, widget_cfg=None, gl
         "rgb565_file": rgb_fn,
         "big_size": len(big_png),
         "thumb_size": len(thumb_png),
-        "widget_cfg": widget_cfg or {"time_pos": 1, "up_widget": 0, "down_widget": 0, "color_rgb888": 0x38BDF8},
+        "widget_cfg": widget_cfg or {"time_pos": 1, "up_widget": 0, "down_widget": 8, "color_rgb888": 0xFFFFFF},
         "glucose_mgdl": glucose_mgdl,
         "shape": 50,
         "resolution": "240x284",
@@ -628,7 +628,7 @@ def encode_br28_bmp_to_res(rgba: bytes, width: int, height: int) -> bytes:
 # ---------------------------------------------------------------------------
 # Path 1A: Veepoo 0x50 Layout Builder + PC Bleak JieLi RCSP Direct Uploader
 # ---------------------------------------------------------------------------
-def build_veepoo_custom_ui_cmd(time_pos=1, up_widget=0, down_widget=0, color_rgb888=0x38BDF8, is_default=False):
+def build_veepoo_custom_ui_cmd(time_pos=1, up_widget=0, down_widget=8, color_rgb888=0xFFFFFF, is_default=False):
     """Build Veepoo vp_dc.java 0x50 0x03 0x02 20-byte custom widget layout command."""
     cmd = bytearray(20)
     cmd[0] = 0x50
@@ -1055,12 +1055,12 @@ class JieLiBleDialUploader:
                         self._log(f"Verify post-flash: cur_watch={post_cur!r}, custom_bg={bg_info!r}")
 
                     if has_f008:
-                        eff_cfg = widget_cfg or (entry.get("widget_cfg") if entry else None) or {"time_pos": 1, "up_widget": 0, "down_widget": 0, "color_rgb888": 0x38BDF8}
+                        eff_cfg = widget_cfg or (entry.get("widget_cfg") if entry else None) or {"time_pos": 1, "up_widget": 0, "down_widget": 8, "color_rgb888": 0xFFFFFF}
                         layout_pkt = build_veepoo_custom_ui_cmd(
                             time_pos=eff_cfg.get("time_pos", 1),
                             up_widget=eff_cfg.get("up_widget", 0),
-                            down_widget=eff_cfg.get("down_widget", 0),
-                            color_rgb888=eff_cfg.get("color_rgb888", 0x38BDF8),
+                            down_widget=eff_cfg.get("down_widget", 8),
+                            color_rgb888=eff_cfg.get("color_rgb888", 0xFFFFFF),
                             is_default=False,
                         )
                         await client.write_gatt_char(VEEPOO_TX_UUID, layout_pkt, response=False)
