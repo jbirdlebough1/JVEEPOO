@@ -7,6 +7,7 @@ The **BFM Biometric Function Monitor** (`JVEEPOO`) is an independent, open-sourc
 [![Presentation: 89 Slides](https://img.shields.io/badge/Presentation-89%20Slides%20%2B%20Audio-green.svg)](https://jbirdlebough1.github.io/JVEEPOO/presentation/preview.html)
 [![Zero Defect: Six Sigma](https://img.shields.io/badge/CLEBUGGER-80%2F80%20Zero%20Open-brightgreen.svg)](Beta/docs/BETA_BACKLOG_TODO.md)
 [![License: GPL v3 / Open Source](https://img.shields.io/badge/License-GPL%20v3%20%2F%20Open%20Source-green.svg)](https://github.com/jbirdlebough1/JVEEPOO)
+[![Charlie Current Release: charlie.00.01.0022](https://img.shields.io/badge/Charlie%20Current%20Release-charlie.00.01.0022-0284c7.svg)](https://github.com/jbirdlebough1/JVEEPOO/tree/charlie)
 
 > [!IMPORTANT]
 > **Quick Launch — 1-Click Download & Full Windows Install (Do NOT Clone the 1.4 GB Repo)**
@@ -112,6 +113,20 @@ Operates identically via local server (`http://127.0.0.1:8899/`) and standalone 
 | [`audit_zero_defect.py`](audit_zero_defect.py) | HTML tag balance (`BFM.HTM` `1961/1961`, `cell.html` `77/77`), SHA-256 parity, zero-data rules | `21/21 PASS` |
 | [`test_beta1_e2e.py`](test_beta1_e2e.py) | Live port `8899` APIs, Cell provisioning & dock, Epic FHIR R4 + SQLite backup, JS AST | `10/10 PASS` |
 | [`strict_gate_v2.py`](strict_gate_v2.py) | Multi-tenant triad, GATT serialization, log flood guard, `0xE0`/`0xDF` parity, CLEBUGGER (`0 OPEN`) | `18/18 PASS` (`80/80` tags synced) |
+
+---
+
+## Current Release: Charlie R&D (`charlie` — `charlie.00.01.0022`)
+
+Active development and the current release live on the [**`charlie` branch**](https://github.com/jbirdlebough1/JVEEPOO/tree/charlie) (`port :8999`), maintaining **108/108 SHA-256 immutability** across Production Beta (`main` / `beta-1.0` • `port :8899`) while tracking every Charlie build and fix in **CLEBUGGER (`JVEEPOO_CHARLIE`)**:
+
+- **Charlie README & Dedicated Folders**:
+  - [**Charlie Branch README**](https://github.com/jbirdlebough1/JVEEPOO/blob/charlie/README.md) — Complete release guide, Slot 5 vs. Slot 6 table, and Quickstart (`:8999`).
+  - [**`charlie/docs/`** (Documentation Suite)](https://github.com/jbirdlebough1/JVEEPOO/tree/charlie/docs) — Complete **112-page** [`VEEPOO_Watchface_Development_Manual.pdf`](https://github.com/jbirdlebough1/JVEEPOO/blob/charlie/docs/VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.pdf) (16 vector SVGs + Appendix A `BFM1` step-by-step lab), 12 unified Gold-Standard PDFs, and Charlie CLEBUGGER audit [`docs/cle_bugs_audit.json`](https://github.com/jbirdlebough1/JVEEPOO/blob/charlie/docs/cle_bugs_audit.json).
+  - [**`charlie/presentation/`** (94-Slide Deck)](https://github.com/jbirdlebough1/JVEEPOO/tree/charlie/presentation) — Interactive 94-slide workstation briefing ([`preview.html`](https://github.com/jbirdlebough1/JVEEPOO/blob/charlie/presentation/preview.html), [`TRANSCRIPT.md`](https://github.com/jbirdlebough1/JVEEPOO/blob/charlie/presentation/TRANSCRIPT.md), and `en-AU-NatashaNeural` audio tracks covering Slides 91–94).
+- **9-File VEE NOR Flash ROM Dump & RCSP Engine (`0000AE00`)**: Extracted `KONE` (`4.06 MB`), `FONT` (`2.09 MB`), `SIDEBAR` (`250 KB`), and all 6 stock dials (`WATCH000`–`WATCH337`) with 100% CRC-16 parity; confirmed only 17 native `.sty` RTOS variables exist (zero native glucose variable — solved by live BFM server dial re-baking).
+- **Explicit Slot 5 vs. Slot 6 Dial Architecture & Official Collection**: Clean separation between Slot 5 (`/WATCH000` photo overlay) and Slot 6 (`/WATCH129` standalone custom `.watch`), featuring **`BFM1`** (`Clinical Digital HH:MM:SS`, dual-layer hand suppression), **`BFM2`** (`Unified Perimeter Chronometer — Dark`), and **`BFM3`** (`Unified Perimeter Chronometer — Inverted Clinical White`).
+- **Universal `H8 (5115)` `0xA7`/`0xA1` + Family Modes + `0xD4` Walk Mode + CLEBUGGER**: `Analyze Watch` capability matrix, isolated household `TRIAD` / `WATCH_ONLY` / `PHONE_ONLY` modes, 60/hr 1-minute Walk Mode ingestion, and full `JVEEPOO_CHARLIE` CLEBUGGER gate (`strict_gate_charlie.py`, `7/7 PASS`).
 
 ---
 
