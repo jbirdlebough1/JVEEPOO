@@ -14508,3 +14508,1212 @@ ast
 [22:40:39] [TX] [*] Populating Setup parameters from active profile... | Host Command Transmission to Watch
 [22:40:39] [SYS] [+] Using initialized baseline parameters for Model 5010. | LCARS System Telemetry Event
 [22:40:39] [SYS] Smartwatch sensor ready. Auto-connecting in background whenever in range. | LCARS System Telemetry Event
+[22:50:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[22:50:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[23:05:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[23:05:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[23:20:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[23:20:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[23:35:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[23:35:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[23:50:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[23:50:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[00:05:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[00:05:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[00:20:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[00:20:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[00:35:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[00:35:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[00:50:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[00:50:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[01:05:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[01:05:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[01:13:52] [RX] [+] Watch link automatically restored (Attempt 608)! | Watch Link Automatically Restored
+[01:14:43] [RX] [★] UI Control Channel Bound: f0030002 | Watch Sensor Telemetry Broadcast
+[01:14:43] [RX] [★] UI Binary Data Channel Bound: f0030003 | Watch Sensor Telemetry Broadcast
+[01:14:51] [RX] RX [f0080002]: bd 03 01 02 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[01:14:52] [TX] [*] Transmitting 0xA1 Authentication & Time Handshake... | Host-Watch Chronometer Synchronization
+[01:14:52] [TX] [*] Synchronized watch daily step goal to 2,000 steps (Opcode 0xA3). | Host Command Transmission to Watch
+[01:14:52] [RX] [★ CONNECT SYNC ENGAGED] VEE linked. Downloading full watch dataset... | Watch Sensor Telemetry Broadcast
+[01:14:52] [TX] TX [f0080003]: a1 00 00 00 07 ea 0c 06 01 0e 34 00 01 e0 00 00 00 00 00 00 | Host-to-Watch Time Sync Handshake (0xA1)
+[01:14:52] [TX] [*] Synchronized watch daily step goal to 2,000 steps (Opcode 0xA3). | Host Command Transmission to Watch
+[01:14:52] [TX] TX [f0080003]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Host Command Transmission to Watch
+[01:14:52] [TX] TX [f0080003]: a3 af 4b 41 01 07 d0 01 e0 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:52] [TX] TX [f0080003]: a1 00 00 00 07 ea 0c 06 01 0e 34 00 01 e0 00 00 00 00 00 00 | Host-to-Watch Time Sync Handshake (0xA1)
+[01:14:52] [TX] TX [f0080003]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Host Command Transmission to Watch
+[01:14:53] [TX] TX [f0080003]: a3 af 4b 41 01 07 d0 01 e0 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:53] [TX] TX [f0080003]: 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Hardware System Information & Battery Query (0x03)
+[01:14:53] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[01:14:53] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:53] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[01:14:53] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:53] [TX] TX [f0080003]: 50 02 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:54] [RX] RX [f0080002]: a7 01 00 01 01 01 01 00 02 14 01 01 03 00 00 01 00 06 05 01 | Watch Sensor Telemetry Broadcast
+[01:14:54] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:54] [TX] TX [f0080003]: a7 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:54] [TX] [*] Querying Watch Blood Glucose Calibration Offset (0x89 0x02 0x02)... | Blood Glucose Optical Baseline Calibration
+[01:14:54] [TX] TX [f0080003]: 89 02 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:54] [RX] RX [f0080002]: a7 00 03 04 00 03 05 00 01 01 05 01 01 01 02 06 03 00 01 02 | Watch Sensor Telemetry Broadcast
+[01:14:54] [RX] RX [f0080002]: a7 02 11 00 02 01 01 04 01 00 00 00 01 00 00 04 01 01 01 03 | Watch Sensor Telemetry Broadcast
+[01:14:55] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[01:14:55] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:56] [TX] TX [f0080003]: 50 02 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:14:56] [RX] RX [f0080002]: a7 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 | Watch Sensor Telemetry Broadcast
+[01:14:56] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 02 00 02 02 02 02 02 02 02 00 00 02 | Watch Sensor Telemetry Broadcast
+[01:14:57] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 00 00 00 00 00 00 00 00 00 00 00 10 | Watch Sensor Telemetry Broadcast
+[01:14:58] [RX] RX [f0080002]: b8 02 02 02 01 01 00 00 00 00 01 01 00 00 00 00 01 00 00 00 | Watch Sensor Telemetry Broadcast
+[01:14:58] [RX] RX [f0080002]: b8 02 00 00 01 02 00 01 00 00 02 01 02 02 00 00 00 00 00 01 | Watch Sensor Telemetry Broadcast
+[01:15:00] [RX] RX [f0080002]: bd 03 01 02 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[01:15:00] [RX] RX [f0080002]: a1 00 00 06 13 92 00 10 10 00 00 01 16 f6 83 40 de 8b 00 00 | Device Authentication • Model 5010 v0.16.16.0
+[01:15:00] [RX] RX [f0080002]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Watch Sensor Telemetry Broadcast
+[01:15:01] [RX] RX [f0080002]: a3 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[01:15:07] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 1)... | Host Command Transmission to Watch
+[01:15:07] [TX] TX [f0080003]: e0 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[01:15:07] [SYS] Watch link severed (screen asleep or out of range). Reconnecting in background... | Watch Standby / Out of Range
+[01:15:17] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[01:15:17] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 2)... | Host Command Transmission to Watch
+[01:15:17] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[01:15:26] [TX] Connecting to GATT server on VEE (Attempt 2/3)... | Host Command Transmission to Watch
+[01:15:35] [TX] Connecting to GATT server on VEE (Attempt 3/3)... | Host Command Transmission to Watch
+[01:15:42] [ERR] Connection Failed: Connection Error: Connection attempt failed.. Ensure watch screen is lit & awake. | Bluetooth Telemetry Bus Warning / Error
+[01:15:42] [ERR] Error: Could not connect to watch. Ensure watch screen is awake. | Bluetooth Telemetry Bus Warning / Error
+[01:17:31] [RX] [★ SYNC 100% COMPLETE] Full watch dataset downloaded from VEE and synchronized across all consoles & reports. | Watch Sensor Telemetry Broadcast
+[01:20:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[01:20:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[01:35:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[01:35:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[01:50:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[01:50:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[02:05:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[02:05:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[02:20:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[02:20:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[02:35:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[02:35:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[02:50:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[02:50:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[03:05:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[03:05:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[03:20:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[03:20:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[03:35:34] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[03:35:34] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[03:50:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[03:50:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[04:05:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[04:05:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[04:20:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[04:20:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[04:35:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[04:35:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[04:50:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[04:50:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[05:05:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[05:05:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[05:20:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[05:20:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[05:35:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[05:35:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[05:50:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[05:50:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[06:05:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[06:05:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[06:20:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[06:20:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[06:35:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[06:35:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[06:50:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[06:50:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[07:05:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[07:05:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[07:20:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[07:20:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[07:35:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[07:35:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[07:43:32] [RX] [+] Watch link automatically restored (Attempt 1479)! | Watch Link Automatically Restored
+[07:43:53] [ERR] [!] UI Transfer Service F0030001 not found on watch hardware (Failed to execute 'getPrimaryService' on 'BluetoothRemoteGATTServer': GATT Server is disconnected. Cannot retrieve services. (Re)connect first with `device.gatt.connect`.) | Bluetooth Telemetry Bus Warning / Error
+[07:43:53] [SYS] Watch link severed (screen asleep or out of range). Reconnecting in background... | Watch Standby / Out of Range
+[07:43:53] [TX] [*] Transmitting 0xA1 Authentication & Time Handshake... | Host-Watch Chronometer Synchronization
+[07:43:53] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[07:43:53] [RX] [★ CONNECT SYNC ENGAGED] VEE linked. Downloading full watch dataset... | Watch Sensor Telemetry Broadcast
+[07:43:53] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[07:43:54] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[07:43:57] [ERR] [!] AUTH HANDSHAKE TIMEOUT — NO RX ACK received on notify channel. Aborting false sync completion. | Host-Watch Chronometer Synchronization
+[07:44:10] [TX] Connecting to GATT server on VEE (Attempt 2/3)... | Host Command Transmission to Watch
+[07:44:19] [TX] Connecting to GATT server on VEE (Attempt 3/3)... | Host Command Transmission to Watch
+[07:44:27] [ERR] Connection Failed: Connection Error: Connection attempt failed.. Ensure watch screen is lit & awake. | Bluetooth Telemetry Bus Warning / Error
+[07:44:27] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[07:44:27] [ERR] Error: Could not connect to watch. Ensure watch screen is awake. | Bluetooth Telemetry Bus Warning / Error
+[07:44:27] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[07:44:36] [TX] Connecting to GATT server on VEE (Attempt 2/3)... | Host Command Transmission to Watch
+[07:44:45] [TX] Connecting to GATT server on VEE (Attempt 3/3)... | Host Command Transmission to Watch
+[07:44:53] [ERR] Connection Failed: Connection Error: Connection attempt failed.. Ensure watch screen is lit & awake. | Bluetooth Telemetry Bus Warning / Error
+[07:44:53] [ERR] Error: Could not connect to watch. Ensure watch screen is awake. | Bluetooth Telemetry Bus Warning / Error
+[07:44:53] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[07:44:53] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[07:45:02] [TX] Connecting to GATT server on VEE (Attempt 2/3)... | Host Command Transmission to Watch
+[07:45:10] [TX] Connecting to GATT server on VEE (Attempt 3/3)... | Host Command Transmission to Watch
+[07:45:17] [ERR] Connection Failed: Connection Error: Connection attempt failed.. Ensure watch screen is lit & awake. | Bluetooth Telemetry Bus Warning / Error
+[07:45:17] [ERR] Error: Could not connect to watch. Ensure watch screen is awake. | Bluetooth Telemetry Bus Warning / Error
+[07:45:17] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[07:45:17] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[07:45:25] [RX] [+] GATT Bluetooth connection established! | BLE Bluetooth Link Connected
+[07:45:25] [SYS] Watch link severed (screen asleep or out of range). Reconnecting in background... | Watch Standby / Out of Range
+[07:45:25] [ERR] [!] UI Transfer Service F0030001 not found on watch hardware (Failed to execute 'getPrimaryService' on 'BluetoothRemoteGATTServer': GATT Server is disconnected. Cannot retrieve services. (Re)connect first with `device.gatt.connect`.) | Bluetooth Telemetry Bus Warning / Error
+[07:45:25] [TX] [*] Transmitting 0xA1 Authentication & Time Handshake... | Host-Watch Chronometer Synchronization
+[07:45:25] [ERR] [!] GATT connected but command channel not ready. Retrying... | Bluetooth Telemetry Bus Warning / Error
+[07:45:25] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[07:45:25] [ERR] Error: Could not connect to watch. Ensure watch screen is awake. | Bluetooth Telemetry Bus Warning / Error
+[07:45:26] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[07:45:26] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[07:45:42] [TX] Connecting to GATT server on VEE (Attempt 2/3)... | Host Command Transmission to Watch
+[07:45:51] [TX] Connecting to GATT server on VEE (Attempt 3/3)... | Host Command Transmission to Watch
+[07:45:59] [ERR] Connection Failed: Connection Error: Connection attempt failed.. Ensure watch screen is lit & awake. | Bluetooth Telemetry Bus Warning / Error
+[07:45:59] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[07:45:59] [ERR] Error: Could not connect to watch. Ensure watch screen is awake. | Bluetooth Telemetry Bus Warning / Error
+[07:45:59] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[07:46:08] [TX] Connecting to GATT server on VEE (Attempt 2/3)... | Host Command Transmission to Watch
+[07:46:17] [TX] Connecting to GATT server on VEE (Attempt 3/3)... | Host Command Transmission to Watch
+[07:46:25] [ERR] Connection Failed: Connection Error: Connection attempt failed.. Ensure watch screen is lit & awake. | Bluetooth Telemetry Bus Warning / Error
+[07:46:25] [ERR] Error: Could not connect to watch. Ensure watch screen is awake. | Bluetooth Telemetry Bus Warning / Error
+[07:46:25] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[07:46:25] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[07:46:34] [TX] Connecting to GATT server on VEE (Attempt 2/3)... | Host Command Transmission to Watch
+[07:46:42] [TX] Connecting to GATT server on VEE (Attempt 3/3)... | Host Command Transmission to Watch
+[07:46:50] [ERR] Connection Failed: Connection Error: Connection attempt failed.. Ensure watch screen is lit & awake. | Bluetooth Telemetry Bus Warning / Error
+[07:46:50] [ERR] Error: Could not connect to watch. Ensure watch screen is awake. | Bluetooth Telemetry Bus Warning / Error
+[07:46:50] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[07:46:50] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[07:46:59] [TX] Connecting to GATT server on VEE (Attempt 2/3)... | Host Command Transmission to Watch
+[07:47:06] [TX] Connecting to GATT server on VEE (Attempt 3/3)... | Host Command Transmission to Watch
+[07:47:14] [ERR] Connection Failed: Connection Error: Connection attempt failed.. Ensure watch screen is lit & awake. | Bluetooth Telemetry Bus Warning / Error
+[07:47:14] [ERR] Error: Could not connect to watch. Ensure watch screen is awake. | Bluetooth Telemetry Bus Warning / Error
+[07:50:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[07:50:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[08:05:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[08:05:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[08:20:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[08:20:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[08:35:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[08:35:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[08:50:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[08:50:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[09:05:35] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[09:05:35] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+[09:17:11] [RX] [+] Watch link automatically restored (Attempt 353)! | Watch Link Automatically Restored
+[09:19:21] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[09:19:21] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[09:19:21] [RX] [+] GATT Bluetooth connection established! | BLE Bluetooth Link Connected
+[09:19:24] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[09:19:24] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[09:19:24] [RX] [+] GATT Bluetooth connection established! | BLE Bluetooth Link Connected
+[09:19:27] [TX] [*] Populating Setup parameters from active profile... | Host Command Transmission to Watch
+[09:19:27] [SYS] [+] Using initialized baseline parameters for Model 5010. | LCARS System Telemetry Event
+[09:19:27] [SYS] Smartwatch sensor ready. Auto-connecting in background whenever in range. | LCARS System Telemetry Event
+[09:19:30] [TX] [*] Establishing link with watch... | Host Command Transmission to Watch
+[09:19:30] [TX] Scanning for all visible Bluetooth smartwatch devices... | Active BLE Device Discovery
+[09:19:32] [SYS] [*] Watch disconnected. Standing by for next 15-min interval. | LCARS System Telemetry Event
+ry Event
+[09:19:40] [TX] Connecting to GATT server on VEE (Attempt 1/3)... | Host Command Transmission to Watch
+[09:19:40] [RX] [+] GATT Bluetooth connection established! | BLE Bluetooth Link Connected
+[09:19:45] [RX] [★] UI Control Channel Bound: f0030002 | Watch Sensor Telemetry Broadcast
+[09:19:45] [RX] [★] UI Binary Data Channel Bound: f0030003 | Watch Sensor Telemetry Broadcast
+[09:19:46] [TX] [*] Transmitting 0xA1 Authentication & Time Handshake... | Host-Watch Chronometer Synchronization
+[09:19:46] [TX] [*] Synchronized watch daily step goal to 2,000 steps (Opcode 0xA3). | Host Command Transmission to Watch
+[09:19:46] [TX] TX [f0080003]: a1 00 00 00 07 ea 0c 06 09 13 2e 00 01 e0 00 00 00 00 00 00 | Host-to-Watch Time Sync Handshake (0xA1)
+[09:19:46] [RX] [★] Watch GATT channels ready and verified online (VEE)! | GATT Command & RX Channels Ready
+[09:19:46] [TX] [*] Populating Setup parameters from active profile... | Host Command Transmission to Watch
+[09:19:46] [SYS] [+] Using initialized baseline parameters for Model 5010. | LCARS System Telemetry Event
+[09:19:46] [TX] [*] Synchronized watch daily step goal to 2,000 steps (Opcode 0xA3). | Host Command Transmission to Watch
+[09:19:46] [RX] [★ CONNECT SYNC ENGAGED] VEE linked. Downloading full watch dataset... | Watch Sensor Telemetry Broadcast
+[09:19:46] [RX] RX [f0080002]: a7 01 00 01 01 01 01 00 02 14 01 01 03 00 00 01 00 06 05 01 | Watch Sensor Telemetry Broadcast
+[09:19:46] [RX] RX [f0080002]: a7 00 03 04 00 03 05 00 01 01 05 01 01 01 02 06 03 00 01 02 | Watch Sensor Telemetry Broadcast
+[09:19:46] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 02 00 02 02 02 02 02 02 02 00 00 02 | Watch Sensor Telemetry Broadcast
+[09:19:46] [RX] RX [f0080002]: a7 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 | Watch Sensor Telemetry Broadcast
+[09:19:46] [RX] RX [f0080002]: b8 02 02 01 01 01 00 00 00 00 01 01 00 00 00 00 01 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:19:46] [RX] RX [f0080002]: b8 02 00 00 01 02 00 01 00 00 02 01 02 02 00 00 00 00 00 01 | Watch Sensor Telemetry Broadcast
+[09:19:46] [RX] RX [f0080002]: bd 03 01 01 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:19:46] [RX] RX [f0080002]: a1 00 00 06 13 92 00 10 10 00 00 01 16 f6 83 40 de 8b 00 00 | Device Authentication • Model 5010 v0.16.16.0
+[09:19:47] [TX] TX [f0080003]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Host Command Transmission to Watch
+[09:19:47] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:19:48] [RX] RX [f0080002]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Watch Sensor Telemetry Broadcast
+[09:19:48] [TX] TX [f0080003]: a3 af 4b 41 01 07 d0 01 e0 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:19:48] [RX] RX [f0080002]: a3 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:19:49] [TX] TX [f0080003]: a1 00 00 00 07 ea 0c 06 09 13 2e 00 01 e0 00 00 00 00 00 00 | Host-to-Watch Time Sync Handshake (0xA1)
+[09:19:50] [RX] RX [f0080002]: a7 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 | Watch Sensor Telemetry Broadcast
+[09:19:50] [RX] RX [f0080002]: a7 01 00 01 01 01 01 00 02 14 01 01 03 00 00 01 00 06 05 01 | Watch Sensor Telemetry Broadcast
+[09:19:50] [RX] RX [f0080002]: a7 02 11 00 02 01 01 04 01 00 00 00 01 00 00 04 01 01 01 03 | Watch Sensor Telemetry Broadcast
+[09:19:50] [RX] RX [f0080002]: a7 00 03 04 00 03 05 00 01 01 05 01 01 01 02 06 03 00 01 02 | Watch Sensor Telemetry Broadcast
+[09:19:50] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 02 00 02 02 02 02 02 02 02 00 00 02 | Watch Sensor Telemetry Broadcast
+[09:19:50] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 00 00 00 00 00 00 00 00 00 00 00 10 | Watch Sensor Telemetry Broadcast
+[09:19:50] [RX] RX [f0080002]: b8 02 02 01 01 01 00 00 00 00 01 01 00 00 00 00 01 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:19:50] [RX] RX [f0080002]: b8 02 00 00 01 02 00 01 00 00 02 01 02 02 00 00 00 00 00 01 | Watch Sensor Telemetry Broadcast
+[09:19:50] [RX] RX [f0080002]: bd 03 01 01 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:19:50] [RX] RX [f0080002]: a1 00 00 06 13 92 00 10 10 00 00 01 16 f6 83 40 de 8b 00 00 | Device Authentication • Model 5010 v0.16.16.0
+[09:19:50] [TX] TX [f0080003]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Host Command Transmission to Watch
+[09:19:51] [RX] RX [f0080002]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Watch Sensor Telemetry Broadcast
+[09:19:51] [TX] TX [f0080003]: a3 af 4b 41 01 07 d0 01 e0 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:19:51] [RX] RX [f0080002]: a3 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:19:52] [TX] TX [f0080003]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Host Command Transmission to Watch
+[09:19:52] [RX] RX [f0080002]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Watch Sensor Telemetry Broadcast
+[09:19:53] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:19:54] [TX] TX [f0080003]: 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Hardware System Information & Battery Query (0x03)
+[09:19:55] [TX] TX [f0080003]: 50 02 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:19:55] [RX] RX [f0080002]: 50 02 01 01 00 00 00 00 93 1c 09 00 02 00 32 00 00 00 00 01 | Watch Sensor Telemetry Broadcast
+[09:19:55] [RX] [✔] FLASH PARTITION AUDIT: Addr 0x0 | Max: 597139B (583KB) | Shape: 50 | CRC: 0 (0x0) | Firmware Flash Memory Partition Check
+[09:19:56] [TX] TX [f0080003]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Host Command Transmission to Watch
+[09:19:56] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:19:56] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:19:57] [RX] RX [f0080002]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Watch Sensor Telemetry Broadcast
+[09:19:57] [TX] TX [f0080003]: 50 02 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:19:57] [RX] RX [f0080002]: 50 02 02 01 00 00 00 00 80 14 02 32 01 08 ff ff ff 00 00 01 | Watch Sensor Telemetry Broadcast
+[09:19:57] [RX] [✔] FLASH PARTITION AUDIT: Addr 0x0 | Max: 838997120B (819333KB) | Shape: 65535 | CRC: 255 (0xFF) | Firmware Flash Memory Partition Check
+[09:19:58] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:19:59] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:19:59] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:19:59] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:19:59] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:20:00] [TX] TX [f0080003]: a7 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:01] [RX] RX [f0080002]: a7 01 00 01 01 01 01 00 02 14 01 01 03 00 00 01 00 06 05 01 | Watch Sensor Telemetry Broadcast
+[09:20:01] [RX] RX [f0080002]: a7 02 11 00 02 01 01 04 01 00 00 00 01 00 00 04 01 01 01 03 | Watch Sensor Telemetry Broadcast
+[09:20:01] [RX] RX [f0080002]: a7 00 03 04 00 03 05 00 01 01 05 01 01 01 02 06 03 00 01 02 | Watch Sensor Telemetry Broadcast
+[09:20:01] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 02 00 02 02 02 02 02 02 02 00 00 02 | Watch Sensor Telemetry Broadcast
+[09:20:01] [RX] RX [f0080002]: a7 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 | Watch Sensor Telemetry Broadcast
+[09:20:01] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 00 00 00 00 00 00 00 00 00 00 00 10 | Watch Sensor Telemetry Broadcast
+[09:20:02] [TX] TX [f0080003]: 89 02 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:02] [TX] [*] Querying Watch Blood Glucose Calibration Offset (0x89 0x02 0x02)... | Blood Glucose Optical Baseline Calibration
+[09:20:03] [RX] RX [f0080002]: 89 02 02 01 84 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:20:03] [RX] [★ GLUCOSE CALIBRATION] Watch stored baseline: 70 mg/dL (3.88 mmol/L) | Private Mode: ACTIVE | Blood Glucose Optical Baseline Calibration
+[09:20:03] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:20:03] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:06] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:20:06] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 1)... | Host Command Transmission to Watch
+[09:20:06] [TX] TX [f0080003]: e0 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:09] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 7.9h total (Deep 1.5h, Light 4.0h, REM 1.6h) | Watch Sensor Telemetry Broadcast
+[09:20:09] [TX] TX [f0080003]: e0 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:09] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 2)... | Host Command Transmission to Watch
+[09:20:12] [SYS] [🌙 SOMNO-03] No sleep sessions recorded on watch for queried date. | LCARS System Telemetry Event
+[09:20:12] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:20:12] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:15] [RX] [✔ 0xDF LOCAL JS] Decoded 112 5-min watch blocks (225 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:20:17] [RX] [✔ 0xDF ORIGIN] Decoded 112 5-min watch blocks (57 steps, 5032 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:20:17] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 1)... | Host Command Transmission to Watch
+[09:20:17] [TX] TX [f0080003]: df 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:27] [RX] [✔ 0xDF LOCAL JS] Decoded 287 5-min watch blocks (575 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:20:30] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 2)... | Host Command Transmission to Watch
+[09:20:30] [TX] TX [f0080003]: df 01 00 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:30] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:20:31] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:32] [RX] [✔ 0x88 LOCAL JS] Decoded 56 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:20:32] [RX] [✔ 0x88 TEMP HISTORY] Decoded 56 5-min thermal readings (+56 stored). | Watch Sensor Telemetry Broadcast
+[09:20:32] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 1)... | Host Command Transmission to Watch
+[09:20:32] [TX] TX [f0080003]: 88 01 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:35] [RX] [✔ 0xDF LOCAL JS] Decoded 14 5-min watch blocks (28 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:20:35] [RX] [✔ 0xDF ORIGIN] Decoded 14 5-min watch blocks (0 steps, 652 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:20:35] [RX] [✔ 0x88 LOCAL JS] Decoded 131 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:20:35] [RX] [✔ 0x88 TEMP HISTORY] Decoded 131 5-min thermal readings (+9 stored). | Watch Sensor Telemetry Broadcast
+[09:20:35] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 2)... | Host Command Transmission to Watch
+[09:20:35] [TX] TX [f0080003]: 88 01 02 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:38] [RX] [✔ 0xDF LOCAL JS] Decoded 8 5-min watch blocks (16 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:20:38] [RX] [✔ 0xDF ORIGIN] Decoded 8 5-min watch blocks (0 steps, 374 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:20:41] [RX] [✔ 0x88 LOCAL JS] Decoded 141 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:20:41] [RX] [✔ 0x88 TEMP HISTORY] Decoded 141 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:20:41] [TX] TX [f0080003]: d3 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:20:41] [RX] RX [f0080002]: d3 01 01 93 49 63 2f 6b d6 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:20:51] [RX] [✔ 0xDF LOCAL JS] Decoded 266 5-min watch blocks (533 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:20:55] [RX] [★ SYNC 100% COMPLETE] Full watch dataset downloaded from VEE and synchronized across all consoles & reports. | Watch Sensor Telemetry Broadcast
+[09:21:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:21:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:21:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:21:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:21:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:21:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:21:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:21:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:21:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:21:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:21:28] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:21:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:21:28] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:21:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:21:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:21:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:21:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:21:30] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:21:30] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:21:30] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:21:31] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:21:32] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:21:32] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:21:35] [RX] [✔ 0xDF LOCAL JS] Decoded 112 5-min watch blocks (225 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:21:38] [RX] [✔ 0xDF ORIGIN] Decoded 112 5-min watch blocks (57 steps, 5032 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:21:38] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:21:38] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:21:39] [RX] [✔ 0x88 LOCAL JS] Decoded 56 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:21:39] [RX] [✔ 0x88 TEMP HISTORY] Decoded 56 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:21:39] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:21:39] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:21:42] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:21:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:21:53] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:21:53] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:21:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:21:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:22:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:22:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:22:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:22:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:22:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:22:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:22:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:22:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:22:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:22:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:22:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:22:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:22:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:22:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:22:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:22:40] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:22:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:22:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:22:41] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:22:41] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:22:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:22:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:22:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:22:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:22:54] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:23:05] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:23:05] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:23:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:13] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:23:13] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:23:13] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:13] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:23:14] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:14] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:14] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:14] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:14] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:14] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:23:14] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:23:14] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:14] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:14] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:18] [RX] [✔ 0xDF LOCAL JS] Decoded 112 5-min watch blocks (225 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:23:20] [RX] [✔ 0xDF ORIGIN] Decoded 112 5-min watch blocks (57 steps, 5032 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:23:24] [RX] [✨ GEMINI MEAL COACH] Evaluated: "Sunday breakfast 1 two eggs scrambled, 1/2 small orange, mix berries 3 oz, whole wheat slide of toast with margerine, coffee with 1/2 oz sugar free creamer 24oz." -> 29g Net Carbs (GOAL MET), 383 kcal | Watch Sensor Telemetry Broadcast
+[09:23:24] [RX] [✨ GEMINI MEAL COACH] Evaluated: "Sunday breakfast 1 two eggs scrambled, 1/2 small orange, mix berries 3 oz, whole wheat slide of toast with margerine, coffee with 1/2 oz sugar free creamer 24oz." -> 29g Net Carbs (GOAL MET), 383 kcal | Watch Sensor Telemetry Broadcast
+[09:23:24] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:23:24] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:24] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:24] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:23:24] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:24] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:27] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:23:27] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:27] [RX] [✨ GEMINI MEAL COACH] Evaluated: "Sunday breakfast 1 two eggs scrambled, 1/2 small orange, mix berries 3 oz, whole wheat slide of toast with margerine, coffee with 1/2 oz sugar free creamer 24oz" -> 40.5g Net Carbs (GOAL MET), 586 kcal | Watch Sensor Telemetry Broadcast
+[09:23:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:27] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:27] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:23:27] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:27] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:23:27] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:23:27] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:23:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:27] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:28] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:28] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:23:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:23:28] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:28] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:23:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:32] [RX] [✔ 0xDF LOCAL JS] Decoded 112 5-min watch blocks (225 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:23:34] [RX] [✔ 0xDF ORIGIN] Decoded 112 5-min watch blocks (57 steps, 5032 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:23:34] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:23:34] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:35] [RX] [✔ 0x88 LOCAL JS] Decoded 56 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:23:35] [RX] [✔ 0x88 TEMP HISTORY] Decoded 56 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:23:35] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:23:35] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:38] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:23:39] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:23:39] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:23:39] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:23:39] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:39] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:45] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:23:45] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:47] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:47] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:47] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:23:47] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:51] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:23:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:23:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:23:52] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:58] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:23:58] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:58] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:23:58] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:58] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:23:58] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:58] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:58] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:23:59] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:59] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:23:59] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:23:59] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:24:03] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:24:03] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:24:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:24:04] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:24:15] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:24:15] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:24:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:24:16] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:24:20] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:24:20] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:24:20] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:20] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:24:21] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:24:21] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:24:21] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:21] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:21] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:21] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:21] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:24:21] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:24:21] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:24:21] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:24:25] [RX] [✔ 0xDF LOCAL JS] Decoded 112 5-min watch blocks (225 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:24:27] [RX] [✔ 0xDF ORIGIN] Decoded 112 5-min watch blocks (57 steps, 5032 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:24:27] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:24:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:27] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:24:27] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:24:27] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:24:39] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:24:39] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:24:39] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:24:39] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:40] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:24:51] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:24:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:24:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:24:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:24:52] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:03] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:25:03] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:25:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:25:04] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:07] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:25:07] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:25:07] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:07] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:25:07] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:07] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:07] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:25:07] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:07] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:07] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:25:07] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:07] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:07] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:07] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:10] [RX] [✓ INTAKE 1 CONFIRMED] All 11 morning medications taken at Today 09:25 AM (Breakfast). Adherence recorded. | Watch Sensor Telemetry Broadcast
+[09:25:11] [RX] [✔ 0xDF LOCAL JS] Decoded 112 5-min watch blocks (225 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:25:13] [RX] [✔ 0xDF ORIGIN] Decoded 112 5-min watch blocks (57 steps, 5032 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:25:15] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:25:15] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:15] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:25:15] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:15] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:25:15] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:15] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:15] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:25:15] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:15] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:15] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:15] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:27] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:25:27] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:25:27] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:25:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:28] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:28] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:28] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:25:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:25:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:28] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:28] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:25:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:32] [RX] [✔ 0xDF LOCAL JS] Decoded 113 5-min watch blocks (227 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:25:34] [RX] [✔ 0xDF ORIGIN] Decoded 113 5-min watch blocks (57 steps, 5077 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:25:34] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:25:34] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:35] [RX] [✔ 0x88 LOCAL JS] Decoded 57 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:25:35] [RX] [✔ 0x88 TEMP HISTORY] Decoded 57 5-min thermal readings (+1 stored). | Watch Sensor Telemetry Broadcast
+[09:25:35] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:25:35] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:38] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:25:39] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:25:39] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:25:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:25:40] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:25:51] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:25:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:25:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:25:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:25:52] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:26:03] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:26:03] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:26:03] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:26:03] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:26:04] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:26:15] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:26:15] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:26:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:26:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:26:16] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:26:27] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:26:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:26:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:26:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:26:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:26:39] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:26:39] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:26:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:26:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:26:40] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:26:51] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:26:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:26:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:26:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:26:52] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:27:03] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:27:03] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:27:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:27:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:27:15] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:27:15] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:27:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:27:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:27:16] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:27:27] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:27:27] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:27:27] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:27:27] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:27:27] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:27:27] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:27:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:27:27] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:27:27] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:27:27] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:27:27] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:27:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:27:27] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:27:27] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:27:32] [RX] [✔ 0xDF LOCAL JS] Decoded 113 5-min watch blocks (227 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:27:34] [RX] [✔ 0xDF ORIGIN] Decoded 113 5-min watch blocks (57 steps, 5077 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:27:39] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:27:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:27:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:27:40] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:27:40] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:27:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:27:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:27:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:27:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:27:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:28:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:28:05] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:28:05] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:28:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:28:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:28:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:28:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:28:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:28:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:28:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:28:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:28:29] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:28:29] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:28:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:28:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:28:40] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:28:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:28:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:28:41] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:28:41] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:28:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:28:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:28:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:28:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:28:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:29:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:29:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:29:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:29:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:29:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:29:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:29:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:29:17] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:29:17] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:29:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:29:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:29:28] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:29:28] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:29:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:29:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:29:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:29:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:29:30] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:29:30] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:29:30] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:29:31] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:29:32] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:29:32] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:29:36] [RX] [✔ 0xDF LOCAL JS] Decoded 113 5-min watch blocks (227 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:29:38] [RX] [✔ 0xDF ORIGIN] Decoded 113 5-min watch blocks (57 steps, 5077 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:29:39] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:29:39] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:29:40] [RX] [✔ 0x88 LOCAL JS] Decoded 57 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:29:40] [RX] [✔ 0x88 TEMP HISTORY] Decoded 57 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:29:41] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:29:41] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:29:44] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:29:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:29:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:29:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:29:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:29:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:30:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:30:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:30:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:30:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:30:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:30:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:30:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:30:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:30:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:30:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:30:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:30:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:30:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:30:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:30:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:30:40] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:30:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:30:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:30:41] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:30:41] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:30:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:30:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:30:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:30:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:30:54] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:31:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:31:05] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:31:05] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:31:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:31:06] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:31:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:31:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:31:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:31:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:31:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:31:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:31:28] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:31:28] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:31:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:31:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:31:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:31:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:31:30] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:31:30] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:31:30] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:31:31] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:31:32] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:31:32] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:31:44] [RX] [✔ 0xDF LOCAL JS] Decoded 114 5-min watch blocks (229 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:31:46] [RX] [✔ 0xDF ORIGIN] Decoded 114 5-min watch blocks (57 steps, 5120 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:31:46] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:31:46] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:31:48] [RX] [✔ 0x88 LOCAL JS] Decoded 57 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:31:48] [RX] [✔ 0x88 TEMP HISTORY] Decoded 57 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:31:48] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:31:48] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:31:51] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:31:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:31:53] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:31:53] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:31:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:31:54] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:32:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:32:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:32:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:32:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:32:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:32:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:32:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:32:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:32:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:32:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:32:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:32:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:32:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:32:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:32:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:32:40] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:32:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:32:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:32:41] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:32:42] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:32:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:32:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:32:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:32:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:32:54] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:33:05] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:33:05] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:33:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:06] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:33:17] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:33:17] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:33:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:18] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:33:28] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:33:28] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:33:29] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:33:29] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:33:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:30] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:30] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:30] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:33:31] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:32] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:32] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:35] [RX] [✔ 0xDF LOCAL JS] Decoded 114 5-min watch blocks (229 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:33:37] [RX] [✔ 0xDF ORIGIN] Decoded 114 5-min watch blocks (57 steps, 5120 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:33:37] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:33:37] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:38] [RX] [✔ 0x88 LOCAL JS] Decoded 57 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:33:38] [RX] [✔ 0x88 TEMP HISTORY] Decoded 57 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:33:38] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:33:38] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:41] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:33:51] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:33:51] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:51] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:33:51] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:51] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:51] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:33:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:51] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:51] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:51] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:33:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:51] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:51] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:33:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:33:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:33:52] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:33:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:34:03] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:34:03] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:03] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:34:03] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:34:03] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:34:15] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:34:15] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:34:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:34:16] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:34:27] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:34:27] [SYS] [★ 15-MIN AUTO-DUMP] Verifying watch proximity & active connection... | LCARS System Telemetry Event
+[09:34:27] [RX] [★ CONNECT SYNC ENGAGED] VEE linked. Downloading full watch dataset... | Watch Sensor Telemetry Broadcast
+[09:34:27] [RX] [★ 15-MIN AUTO-DUMP] Watch connected! Executing full telemetry harvest... | Automated Watch Telemetry Harvest
+[09:34:27] [TX] [*] Synchronized watch daily step goal to 2,000 steps (Opcode 0xA3). | Host Command Transmission to Watch
+[09:34:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:28] [TX] TX [f0080003]: a1 00 00 00 07 ea 0c 06 09 22 1b 00 01 e0 00 00 00 00 00 00 | Host-to-Watch Time Sync Handshake (0xA1)
+[09:34:28] [TX] TX [f0080003]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Host Command Transmission to Watch
+[09:34:28] [TX] TX [f0080003]: a3 af 4b 41 01 07 d0 01 e0 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:34:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: a7 01 00 01 01 01 01 00 02 14 01 01 03 00 00 01 00 06 05 01 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: a7 00 03 04 00 03 05 00 01 01 05 01 01 01 02 06 03 00 01 02 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: a7 02 11 00 02 01 01 04 01 00 00 00 01 00 00 04 01 01 01 03 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: a7 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 02 00 02 02 02 02 02 02 02 00 00 02 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: b8 02 02 01 01 01 00 00 00 00 01 01 00 00 00 00 01 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 00 00 00 00 00 00 00 00 00 00 00 10 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: b8 02 00 00 01 02 00 01 00 00 02 01 02 02 00 00 00 00 00 01 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: bd 03 01 01 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: a1 00 00 06 13 92 00 10 10 00 00 01 16 f6 83 40 de 8b 00 00 | Device Authentication • Model 5010 v0.16.16.0
+[09:34:28] [RX] RX [f0080002]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Watch Sensor Telemetry Broadcast
+[09:34:28] [RX] RX [f0080002]: a3 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:34:28] [TX] TX [f0080003]: 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Hardware System Information & Battery Query (0x03)
+[09:34:28] [TX] TX [f0080003]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Host Command Transmission to Watch
+[09:34:29] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:34:29] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:29] [RX] RX [f0080002]: b8 01 02 02 01 01 02 02 02 02 01 01 01 02 02 02 01 00 02 00 | Watch Sensor Telemetry Broadcast
+[09:34:29] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:34:29] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:34:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:34:29] [TX] TX [f0080003]: a7 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:29] [RX] RX [f0080002]: a7 01 00 01 01 01 01 00 02 14 01 01 03 00 00 01 00 06 05 01 | Watch Sensor Telemetry Broadcast
+[09:34:29] [RX] RX [f0080002]: a7 00 03 04 00 03 05 00 01 01 05 01 01 01 02 06 03 00 01 02 | Watch Sensor Telemetry Broadcast
+[09:34:29] [RX] RX [f0080002]: a7 02 11 00 02 01 01 04 01 00 00 00 01 00 00 04 01 01 01 03 | Watch Sensor Telemetry Broadcast
+[09:34:29] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 02 00 02 02 02 02 02 02 02 00 00 02 | Watch Sensor Telemetry Broadcast
+[09:34:29] [RX] RX [f0080002]: ad 02 02 02 02 02 00 02 00 00 00 00 00 00 00 00 00 00 00 10 | Watch Sensor Telemetry Broadcast
+[09:34:29] [TX] [*] Querying Watch Blood Glucose Calibration Offset (0x89 0x02 0x02)... | Blood Glucose Optical Baseline Calibration
+[09:34:29] [TX] TX [f0080003]: 89 02 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:30] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:34:30] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:30] [RX] RX [f0080002]: 89 02 02 01 84 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:34:30] [RX] [★ GLUCOSE CALIBRATION] Watch stored baseline: 70 mg/dL (3.88 mmol/L) | Private Mode: ACTIVE | Blood Glucose Optical Baseline Calibration
+[09:34:32] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:34:32] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 1)... | Host Command Transmission to Watch
+[09:34:32] [TX] TX [f0080003]: e0 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:35] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 7.9h total (Deep 1.5h, Light 4.0h, REM 1.6h) | Watch Sensor Telemetry Broadcast
+[09:34:35] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 2)... | Host Command Transmission to Watch
+[09:34:35] [TX] TX [f0080003]: e0 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:37] [SYS] [🌙 SOMNO-03] No sleep sessions recorded on watch for queried date. | LCARS System Telemetry Event
+[09:34:37] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:34:37] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:41] [RX] [✔ 0xDF LOCAL JS] Decoded 114 5-min watch blocks (229 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:34:43] [RX] [✔ 0xDF ORIGIN] Decoded 114 5-min watch blocks (57 steps, 5120 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:34:43] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 1)... | Host Command Transmission to Watch
+[09:34:43] [TX] TX [f0080003]: df 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:44] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 2)... | Host Command Transmission to Watch
+[09:34:44] [TX] TX [f0080003]: df 01 00 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:53] [RX] [✔ 0xDF LOCAL JS] Decoded 288 5-min watch blocks (581 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:34:53] [RX] [✔ 0xDF ORIGIN] Decoded 0 5-min watch blocks (0 steps, 0 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:34:55] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:34:55] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:34:57] [RX] [✔ 0x88 LOCAL JS] Decoded 57 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:34:58] [RX] [✔ 0x88 TEMP HISTORY] Decoded 57 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:34:58] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 1)... | Host Command Transmission to Watch
+[09:34:58] [TX] TX [f0080003]: 88 01 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:01] [RX] [✔ 0x88 LOCAL JS] Decoded 131 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:35:01] [RX] [✔ 0x88 TEMP HISTORY] Decoded 131 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:35:01] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 2)... | Host Command Transmission to Watch
+[09:35:01] [TX] TX [f0080003]: 88 01 02 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:06] [RX] [✔ 0x88 LOCAL JS] Decoded 141 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:35:06] [RX] [✔ 0x88 TEMP HISTORY] Decoded 141 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:35:06] [TX] TX [f0080003]: d3 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:06] [RX] RX [f0080002]: d3 01 01 93 49 63 2f 6b d6 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:35:18] [RX] [★ SYNC 100% COMPLETE] Full watch dataset downloaded from VEE and synchronized across all consoles & reports. | Watch Sensor Telemetry Broadcast
+[09:35:18] [RX] [★ 15-MIN AUTO-DUMP COMPLETE] Full watch dump captured and deduplicated in SQLite. | Watch Sensor Telemetry Broadcast
+[09:35:27] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:35:27] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:35:27] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:35:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:28] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:35:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:35:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:35:28] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:28] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:35:28] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:35:28] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:35:33] [RX] [✔ 0xDF LOCAL JS] Decoded 115 5-min watch blocks (231 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:35:35] [RX] [✔ 0xDF ORIGIN] Decoded 115 5-min watch blocks (57 steps, 5145 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:35:35] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:35:35] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:37] [RX] [✔ 0x88 LOCAL JS] Decoded 58 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:35:37] [RX] [✔ 0x88 TEMP HISTORY] Decoded 58 5-min thermal readings (+1 stored). | Watch Sensor Telemetry Broadcast
+[09:35:37] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:35:37] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:39] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:35:51] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:35:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:35:51] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:35:51] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:35:52] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:36:03] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:36:03] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:36:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:36:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:36:04] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:36:15] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:36:15] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:36:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:36:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:36:16] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:36:27] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:36:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:36:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:36:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:36:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:36:39] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:36:39] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:36:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:36:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:36:40] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:36:51] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:36:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:36:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:36:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:36:52] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:37:03] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:37:03] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:37:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:37:04] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:37:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:37:15] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:37:15] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:37:15] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:37:15] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:37:16] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:37:27] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:37:27] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:37:27] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:37:27] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:37:28] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:37:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:37:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:37:28] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:37:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:37:28] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:37:28] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:37:28] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:37:28] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:37:34] [RX] [✔ 0xDF LOCAL JS] Decoded 115 5-min watch blocks (231 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:37:37] [RX] [✔ 0xDF ORIGIN] Decoded 115 5-min watch blocks (57 steps, 5145 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:37:37] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:37:37] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:37:39] [RX] [✔ 0x88 LOCAL JS] Decoded 58 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:37:39] [RX] [✔ 0x88 TEMP HISTORY] Decoded 58 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:37:39] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:37:39] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:37:43] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:37:51] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:37:51] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:37:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:37:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:37:52] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:38:03] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:38:03] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:38:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:38:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:38:04] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:38:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:38:17] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:38:17] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:38:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:38:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:38:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:38:29] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:38:29] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:38:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:38:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:38:40] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:38:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:38:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:38:41] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:38:42] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:38:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:38:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:38:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:38:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:38:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:39:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:39:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:39:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:39:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:39:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:39:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:39:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:39:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:39:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:39:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:39:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:39:28] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:39:28] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:39:29] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:39:29] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:39:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:39:30] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:39:30] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:39:30] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:39:30] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:39:31] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:39:32] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:39:32] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:39:38] [RX] [✔ 0xDF LOCAL JS] Decoded 115 5-min watch blocks (231 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:39:40] [RX] [✔ 0xDF ORIGIN] Decoded 115 5-min watch blocks (57 steps, 5145 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:39:40] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:39:40] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:39:42] [RX] [✔ 0x88 LOCAL JS] Decoded 58 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:39:42] [RX] [✔ 0x88 TEMP HISTORY] Decoded 58 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:39:42] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:39:42] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:39:46] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:39:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:39:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:39:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:39:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:39:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:40:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:40:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:40:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:40:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:40:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:40:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:40:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:40:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:40:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:40:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:40:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:40:29] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:40:29] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:40:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:40:30] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:40:40] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:40:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:40:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:40:41] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:40:41] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:40:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:40:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:40:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:40:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:40:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:41:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:41:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:41:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:41:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:41:06] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:41:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:41:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:41:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:41:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:41:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:41:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:41:28] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:41:28] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:41:29] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:41:29] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:41:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:41:30] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:41:30] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:41:31] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:41:31] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:41:31] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:41:32] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:41:32] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:41:37] [RX] [✔ 0xDF LOCAL JS] Decoded 116 5-min watch blocks (233 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:41:39] [RX] [✔ 0xDF ORIGIN] Decoded 116 5-min watch blocks (57 steps, 5188 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:41:40] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:41:40] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:41:42] [RX] [✔ 0x88 LOCAL JS] Decoded 58 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:41:42] [RX] [✔ 0x88 TEMP HISTORY] Decoded 58 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:41:42] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:41:42] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:41:45] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:41:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:41:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:41:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:41:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:41:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:42:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:42:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:42:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:42:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:42:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:42:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:42:17] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:42:17] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:42:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:42:17] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:42:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:42:28] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:42:28] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:42:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:42:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:42:40] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:42:40] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:42:40] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:42:41] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:42:41] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:42:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:42:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:42:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:42:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:42:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:43:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:43:05] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:43:05] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:43:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:43:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:43:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:43:17] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:43:17] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:43:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:43:18] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:43:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:43:28] [TX] [*] Synchronizing real watch pedometer & active calories (0xA8 / 0x07)... | Host Command Transmission to Watch
+[09:43:28] [TX] [*] Transmitting Opcode 0xDF to sync 5-Min Overnight Steps, Temp & R-R Telemetry (Day 0)... | Host Command Transmission to Watch
+[09:43:29] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:43:29] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:43:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:43:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:43:30] [TX] TX [f0080003]: a8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:43:31] [RX] RX [f0080002]: a8 00 00 00 39 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:43:31] [RX] [👟 PEDOMETER] Real watch step data: 57 steps | 0.02 mi (0.04 km) | 0 kcal | Watch Sensor Telemetry Broadcast
+[09:43:31] [TX] TX [f0080003]: df 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:43:32] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:43:32] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:43:37] [RX] [✔ 0xDF LOCAL JS] Decoded 116 5-min watch blocks (233 BLE packets) directly in browser. | Watch Sensor Telemetry Broadcast
+[09:43:39] [RX] [✔ 0xDF ORIGIN] Decoded 116 5-min watch blocks (57 steps, 5188 R-R epochs). | Watch Sensor Telemetry Broadcast
+[09:43:40] [TX] [*] Transmitting Opcode 0x88 to sync 5-Min Historical Core & Skin Temp (Day 0)... | Host Command Transmission to Watch
+[09:43:40] [TX] TX [f0080003]: 88 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:43:42] [RX] [✔ 0x88 LOCAL JS] Decoded 58 thermal readings directly in browser. | Watch Sensor Telemetry Broadcast
+[09:43:42] [RX] [✔ 0x88 TEMP HISTORY] Decoded 58 5-min thermal readings (+0 stored). | Watch Sensor Telemetry Broadcast
+[09:43:42] [TX] [*] Transmitting Opcode 0xE0 to read 24h Sleep & Nap Architecture (Day 0)... | Host Command Transmission to Watch
+[09:43:42] [TX] TX [f0080003]: e0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:43:45] [RX] [🌙 SOMNO-03] 24h Sleep Decoded (4 sessions, 0 nap): 8.4h total (Deep 1.1h, Light 3.5h, REM 3.4h) | Watch Sensor Telemetry Broadcast
+[09:43:52] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:43:52] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:43:52] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:43:53] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:43:53] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:44:04] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:44:04] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:44:04] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:44:05] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:44:05] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:44:16] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:44:16] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:44:16] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:44:17] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:44:18] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:44:28] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:44:29] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:44:29] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:44:29] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:44:29] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
+[09:44:40] [TX] TX [f0080003]: a0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 0% Battery
+[09:44:41] [RX] [🔋 BATTERY] Smartwatch battery status: 83% | Watch Sensor Telemetry Broadcast
+[09:44:41] [RX] RX [f0080002]: a0 00 00 00 53 01 53 01 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Power Status • 83% Battery
+[09:44:41] [TX] TX [f0080003]: 07 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Host Command Transmission to Watch
+[09:44:42] [RX] RX [f0080002]: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | Watch Sensor Telemetry Broadcast
