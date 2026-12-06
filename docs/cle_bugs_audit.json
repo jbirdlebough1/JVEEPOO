@@ -1,9 +1,9 @@
 {
   "project": "JVEEPOO_CHARLIE",
-  "latest_build": "charlie.00.01.0026",
-  "synced_at": "2026-12-06T10:20:11",
-  "total_bugs": 30,
-  "total_resolved": 30,
+  "latest_build": "charlie.00.01.0027",
+  "synced_at": "2026-12-06T10:40:50",
+  "total_bugs": 31,
+  "total_resolved": 31,
   "total_open": 0,
   "bugs": [
     {
@@ -290,7 +290,7 @@
       "resolution": "Resolved in charlie.00.01.0018\u20130019: added explicit Slot 5 vs. Slot 6 selector, WebBLE/Bleak /WATCH129 upload routing, and dual-layer hand suppression for BFM1.",
       "comments": "Verified on physical VEE 5010 (8B:DE:40:83:F6:16).",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 10:20:10"
+      "resolved_at": "2026-12-06 10:40:50"
     },
     {
       "code": "CHR-023",
@@ -303,7 +303,7 @@
       "resolution": "Resolved in charlie.00.01.0018: aligned 7-entry outer CRCs + .res PackBits RU30 blocks and suppressed stock hands via CSS bounds (12000,12000) and off-screen pivots (1000,1000).",
       "comments": "User verified physical watch face perfect on VEE 5010.",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 10:20:10"
+      "resolved_at": "2026-12-06 10:40:50"
     },
     {
       "code": "CHR-024",
@@ -316,7 +316,7 @@
       "resolution": "Resolved in charlie.00.01.0020: restored zero-data defaults before telemetry sync, fixed _latestTelemetry.BATTERY fallback, and applied #0f172a/#b45309 contrast on BFM3 inverted white dial.",
       "comments": "Verified via Playwright and seeded Official BFM1/BFM2/BFM3 Collection.",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 10:20:10"
+      "resolved_at": "2026-12-06 10:40:50"
     },
     {
       "code": "CHR-025",
@@ -342,7 +342,7 @@
       "resolution": "Resolved in charlie.00.01.0023: separated VEE_5010 (telemetry.db) and H8/other watches (watch_dbs/telemetry_<id>.db), enforced single-watch BLE matching and Connect-time chart cache flush, suppressed WATCH_OFF_WRIST whenever worn vitals exist, and cleaned 804 contradictory H8 overlap rows.",
       "comments": "Verified via /api/watches/select isolation check, /api/subreports/today, Playwright visual check (only genuine 10:40-12:00 gap shown), and strict_gate_charlie.py 7/7 PASS.",
       "created_at": "2026-12-05 22:41:07",
-      "resolved_at": "2026-12-06 10:20:10"
+      "resolved_at": "2026-12-06 10:40:50"
     },
     {
       "code": "CHR-027",
@@ -395,6 +395,19 @@
       "comments": "Synced from git tag charlie.00.01.0026",
       "created_at": "2026-12-06 10:20:09",
       "resolved_at": "2026-12-06 10:20:09"
+    },
+    {
+      "code": "CHR-031",
+      "project": "JVEEPOO_CHARLIE",
+      "build": "charlie.00.01.0027",
+      "title": "[charlie.00.01.0027] docs(optical-ppg): Model 5010 optical sensor deep dive, verified datasheets, literature & dev groups (charlie.00.01.0027)",
+      "status": "RESOLVED",
+      "component": "Documentation & Presentation",
+      "affected_files": "tag charlie.00.01.0027, Tagger: CLE Operator <cle@localhost>, Charlie Model 5010 Optical PPG Sensor Deep-Dive, Datasheets, Literature & Dev Groups, docs/VEEPOO_5010_HARDWARE_ARCHITECTURE_AND_PINOUT_MANUAL.html, docs/VEEPOO_5010_HARDWARE_ARC",
+      "resolution": "Git commit bb8b44b (2026-12-06 10:40:48): docs(optical-ppg): Model 5010 optical sensor deep dive, verified datasheets, literature & dev groups (charlie.00.01.0027)",
+      "comments": "Synced from git tag charlie.00.01.0027",
+      "created_at": "2026-12-06 10:40:48",
+      "resolved_at": "2026-12-06 10:40:48"
     }
   ]
 }
