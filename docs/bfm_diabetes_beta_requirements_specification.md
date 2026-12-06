@@ -22,7 +22,7 @@
 To guarantee enterprise elegance, maximum readability across all platforms, and zero documentation defects:
 1. **Zero Broken Image Links & Zero SVG Fragility**: Absolutely zero fragile external `.svg` or unverified image embeds in markdown documents that render as broken image boxes (`file:///D:/`). All architectural diagrams, workflows, and pipelines must be authored using robust, universally portable, natively rendered Markdown Architecture Tables.
 2. **Zero LaTeX / Raw Math Clutter**: Absolutely zero `$` or `$$` math delimiters, zero KaTeX / MathJax markers, zero LaTeX macros (`\frac`, `\sigma`, `\sqrt`, `\approx`, `\pm`, `\times`, `\ge`, `\le`, `\iff`, `\ne`). Math must use natural, clean plain-text typography (`(Glucose + 46.7) / 28.7`, `sigma / sqrt(N)`, `<= 45g`, `+/- 15%`).
-3. **Zero Monospace ASCII Box-Art**: Absolutely zero box-drawing characters (`┌`, `┐`, `└`, `┘`, `│`, `─`, `├`, `┤`, `┬`, `┴`, `┼`). Replaced with clean, accessible Markdown tables.
+3. **Zero Monospace ASCII Box-Art**: Absolutely zero box-drawing characters (Unicode U+2500..U+257F box-drawing glyphs). Replaced with clean, accessible Markdown tables.
 4. **Zero Raw Text Flowchart Code Blocks**: Absolutely zero `flowchart TD`, `subgraph`, or raw text pseudo-code diagrams in user-facing documents.
 5. **Zero Forbidden Legacy Terms**: Zero "5010", zero "patient", zero "clinical", zero sci-fi or trademarked franchise terms in-app or docs.
 6. **Mandatory Automated Pre-Commit Audit**: Every document, presentation, and display code file must pass the automated `audit_zero_defect.py` tool (`-Werror`) with zero defects before staging or committing.
@@ -249,3 +249,26 @@ To foster an unstoppable open-source movement for global health, Google Gemini p
 | **REQ-29** | <span style="color:#0066cc;font-weight:700;">Universal Veepoo / H8 (`5115`) & `Analyze Watch` (`charlie`)</span> | <span style="color:#0066cc;font-weight:700;">Supports any Veepoo/`H8` (`Model 5115`) wearable with strict `0xA1` RX ACK verification (aborting false sync completion when 0 RX bytes return), dynamic `VEE_<model>` IDs, and `Analyze Watch` (`0xA7` Pkgs 1–5 decoder -> compatibility tier table).</span> | <span style="color:#0066cc;font-weight:700;">`POST /api/watches/analyze` & `0xA1` gate</span> |
 | **REQ-30** | <span style="color:#0066cc;font-weight:700;">Multi-User Family & Decoupled Modes (`charlie`)</span> | <span style="color:#0066cc;font-weight:700;">Supports isolated family profiles (`user_uid`-scoped meals, meds, feelings, vitals, timelines), `TRIAD`, `WATCH_ONLY` (suppresses Cell nag), and `PHONE_ONLY` / `FITNESS_NON_DIABETIC` (no watch required, tracks intake, HDYF, steps, macro budgets).</span> | <span style="color:#0066cc;font-weight:700;">Multi-user API & `10-CONFIG` roster test</span> |
 | **REQ-31** | <span style="color:#0066cc;font-weight:700;">Exercise / Walk Mode (`0xD3`/`0xD4`) & RE Audit (`charlie`)</span> | <span style="color:#0066cc;font-weight:700;">Ingests `0xD4` SportModel sessions at 60 samples/hr (`1 sample/min`), lists workouts in `02-METABOLIC`, overlays HR/steps inside `04-REPORTS` `HOUR EXPAND`, and documents read-only `.watch` / OTA binary findings (`Charlie/research/watch_re_report.md`).</span> | <span style="color:#0066cc;font-weight:700;">`POST /api/workouts/ingest` & `watch_re_report.md`</span> |
+
+---
+
+<!-- CHARLIE_0021_SECTION_START -->
+## Charlie R&D Release Update (`charlie.00.01.0021`)
+
+Within the **BFM Biometric Function Monitor** (conceived and architected by **The Author**, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology sponsor **Google Gemini AI**), the **Charlie R&D track** (`D:\veepoo\Charlie\`, branch `charlie`, port `:8999`) operates with strict filesystem, database, and SHA-256 boundary isolation from Production Beta (`D:\veepoo\`, port `:8899`, `108/108` Beta immutability verified by `strict_gate_charlie.py`).
+
+{{SVG:CHARLIE_SLOT_ARCHITECTURE}}
+
+### Key Empirical Milestones in `charlie.00.01.0021`
+
+| Subsystem | Verified Implementation in `charlie.00.01.0021` | Verification Evidence |
+| :--- | :--- | :--- |
+| **9-File VEE NOR Flash ROM Dump** | Extracted all 9 files over live WebBLE RCSP (`0000AE00`) from VEE Model 5010 (`240x284`, `W002`): `KONE` (`4,058,592 B`), `FONT` (`2,089,984 B`), `SIDEBAR` (`250,288 B`), and 6 stock dials (`WATCH000`, `WATCH012`, `WATCH187`, `WATCH189`, `WATCH308`, `WATCH337`). | 100% hardware CRC-16 match (`0x1BEA`, `0x6E4D`, `0xAFC3`, `0xDC75`, `0x1145`). |
+| **Slot 5 vs. Slot 6 Dial Architecture** | Explicit separation between **Slot 5** (`/WATCH000` photo overlay via `/BGP_W000` `172x200` + `/BGP_W001` `240x284`) and **Slot 6** (`/WATCH129` standalone `.watch` binary replacing the dynamic custom slot without overwriting factory Slots 1–5). | Live WebBLE & PC Bleak (`upload_custom_watch`) verified on physical VEE watch. |
+| **Official BFM Watchface Collection** | Seeded **`BFM1`** (`BFM1 Clinical Digital HH:MM:SS`, dual-layer analog hand suppression, `10,599 B`), **`BFM2`** (`Unified Chronometer Dark`, active hands `(120,142)` + live `HH:MM`/HR/Steps, `41,331 B`), and **`BFM3`** (`Unified Chronometer Inverted Clinical White`, `42,214 B`). | `7/7` outer CRCs + `85/85` `.res` CRCs + live SQLite hydration. |
+| **Real-Time `mg/dL` Binding Proof** | Exhaustive parser audit of all 6 ROM `.sty` files proves only 17 native firmware variables exist (`ampm`, `bat`, `bat_pre`, `ble`, `btn_hr`, `btn_spt`, `cal`, `dist`, `heart`, `none`, `rtc`, `sprg`, `step`, `u_weath`, `wea_map`, `weather`, `week`). Zero native glucose variable exists in the closed Veepoo RTOS; therefore BFM pushes live glucose via sub-second re-bake + RCSP flash. | Deterministic `.sty` binary parse in [`watch_re_facts.json`](../research/watch_re_facts.json). |
+| **Universal Watch, Family & Walk Mode** | Added `0xA7` Pkgs 1–5 analyzer for Model 5010 & `H8 (5115)` with strict `0xA1` RX ACK gating, Multi-User Family isolation (`TRIAD`, `WATCH_ONLY`, `PHONE_ONLY`), and `0xD4` 60/hr 1-minute Walk Mode ingestion. | `6/6` `strict_gate_charlie.py` + extended Playwright `0` console errors. |
+| **112-Page Watchface Manual** | Authored comprehensive 112-page [`VEEPOO_Watchface_Development_Manual.pdf`](VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.pdf) with 16 inline vector SVGs and Appendix A `BFM1` step-by-step build lab. | Verified PDF (`2.79 MB`, 112 pages). |
+
+{{SVG:CHARLIE_ISOLATION_TOPOLOGY}}
+<!-- CHARLIE_0021_SECTION_END -->

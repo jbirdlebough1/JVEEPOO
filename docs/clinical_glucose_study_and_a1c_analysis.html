@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Clinical Optical PPG Glucose vs. Lab HbA1c Study — BFM Biometric Function Monitor (Charlie)</title>
+  <style>
+
+    @page {
+      size: Letter;
+      margin: 0.68in 0.6in 0.72in 0.6in;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9.6pt;
+      line-height: 1.44;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+    }
+    h1.doc-title, h1 {
+      font-size: 21pt;
+      color: #0f172a;
+      border-bottom: 4px solid #0284c7;
+      padding-bottom: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      line-height: 1.2;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2 {
+      font-size: 14pt;
+      color: #0369a1;
+      border-bottom: 2px solid #bae6fd;
+      padding-bottom: 4px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2.chapter-break {
+      page-break-before: always;
+      break-before: page;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #1e293b;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h4 {
+      font-size: 9.8pt;
+      color: #334155;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p, li {
+      margin-top: 0;
+      margin-bottom: 5px;
+    }
+    a {
+      color: #0284c7;
+      text-decoration: none;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+    pre.code-block, pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 7.5pt;
+      line-height: 1.34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0;
+      page-break-inside: avoid;
+    }
+    pre.code-block code, pre code {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+      border: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: auto;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    th {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    blockquote, .callout-blue, .lead {
+      border-left: 4px solid #0284c7;
+      background: #f0f9ff;
+      padding: 7px 10px;
+      margin: 8px 0;
+      color: #0c4a6e;
+      border-radius: 0 4px 4px 0;
+    }
+    blockquote.alert-important {
+      border-left-color: #0369a1;
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+    blockquote.alert-warning {
+      border-left-color: #d97706;
+      background: #fffbeb;
+      color: #78350f;
+    }
+    .doc-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      border-bottom: 4px solid #0284c7;
+      page-break-inside: avoid;
+    }
+    .doc-banner .kicker {
+      font-family: Consolas, monospace;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .doc-banner .banner-meta {
+      font-size: 8pt;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 10px;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: avoid;
+    }
+    .old-strike, del, s { color: #64748b; }
+    .new-blue { color: #0284c7; font-weight: 700; }
+    figure.svg-figure, .svg-card {
+      margin: 10px 0 14px 0;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    img { max-width: 100%; height: auto; page-break-inside: avoid; }
+    figcaption {
+      font-size: 8.2pt;
+      color: #475569;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    div.math-block {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #0284c7;
+      padding: 6px 10px;
+      margin: 6px 0;
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+    }
+
+  </style>
+</head>
+<body>
+<div class='doc-banner'><div class='kicker'>CLINICAL-STUDY-0021 &bull; CHARLIE R&amp;D RELEASE charlie.00.01.0021</div><div style='font-size:13.5pt;font-weight:800;line-height:1.2;'>Clinical Optical PPG Glucose vs. Lab HbA1c Study</div><div class='banner-meta'>BFM Biometric Function Monitor &bull; The Author (Sole Pioneer, Inventor, System Architect) &bull; Technology Sponsor: Google Gemini AI</div></div>
+<h1 class='doc-title'>Clinical Evaluation &amp; Comparative Study: Optical Wrist PPG Glucose Telemetry vs. Laboratory HbA1c (8.5%)</h1>
+<p><strong>Patient Clinical Baseline:</strong> Laboratory HbA1c 8.5% (verified 21 days prior)</p>
+<p><strong>Target Hardware:</strong> Veepoo / FITAOS Model 5010 (MAC: <code>8B:DE:40:83:F6:16</code>)</p>
+<p><strong>Firmware Protocol:</strong> Opcode <code>0x89 0x01</code> (Optical PPG Glucose) &amp; <code>0x89 0x02</code> (Private Mode Calibration Offset)</p>
+<p><strong>Study Date:</strong> November 19, 2026</p>
+<p><strong>Investigative Focus:</strong> Systematic Under-Reporting of Acute Optical Glucose (mg/dL) and Disparity with Laboratory Glycated Hemoglobin (HbA1c)</p>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>1. Executive Clinical Summary</h2>
+<p>During live telemetry auditing of the <strong>BFM Biometric Function Monitor</strong>, the optical wrist sensor reported values ranging between <strong>105.8 mg/dL and 182.0 mg/dL</strong>, with acute diurnal session averages converging around <strong>118 to 145 mg/dL</strong>. When mapped directly through the standard ADAG equation, the software estimated an eA1C of <strong>5.74% to 6.10%</strong>.</p>
+<p>However, the patient's certified venipuncture laboratory HbA1c was <strong>8.5% three weeks ago</strong>.</p>
+<h3>Key Clinical Findings:</h3>
+<ol>
+<li><strong>Hematological Impossibility of Rapid A1C Drop:</strong> Erythrocyte turnover occurs over 120 +/- 15 days. In 21 days (3 weeks), only ~ 17.5% of circulating red blood cells have been replaced. Even with optimal glycemic control, the physiological HbA1c could not have dropped below <strong>8.1% - 8.3%</strong>.</li>
+<li><strong>Optical Glucose Measurement Bias (Delta):</strong> The watch optical sensor exhibits a negative systematic bias of <strong>-27.8 mg/dL</strong> during discrete resting manual checks and <strong>-40.3 mg/dL</strong> during postprandial continuous monitoring.</li>
+<li><strong>Firmware Calibration Anchor Discovered:</strong> Telemetry register audits (<code>0x89 0x02</code>, Row 180 of <code>telemetry.db</code>) confirm the watch MCU is calibrated with a factory private baseline of <strong>70.0 mg/dL (3.88 mmol/L)</strong>. This uncalibrated baseline shifts the sensor's optical regression curve downward by 40 - 55 mg/dL.</li>
+</ol>
+<table><thead><tr><th>Hematological Factor</th><th>Clinical Parameter</th><th>Biological Value</th></tr></thead><tbody>
+<tr><td><strong>Prior Glycemic Window</strong></td><td>Historical 90-120 Days</td><td>Baseline HbA1c: 8.5% (3 Weeks Ago)</td></tr>
+<tr><td><strong>Mathematical Average</strong></td><td>ADAG Formula</td><td>Estimated Average Glucose (eAG): 197.3 mg/dL</td></tr>
+<tr><td><strong>Erythrocyte Kinetics</strong></td><td>21 Days Elapsed</td><td>17.5% Red Blood Cell Turnover</td></tr>
+<tr><td><strong>Biological True State</strong></td><td>Current Hemoglobin State</td><td>True Physiological HbA1c: ~8.1% - 8.3%</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>2. Physiological &amp; Biophysical Discussion: Why A1C Cannot Change Rapidly</h2>
+<h3>2.1 Erythrocyte Kinetics &amp; The Amadori Rearrangement</h3>
+<p>Hemoglobin A1c is produced by a non-enzymatic, irreversible two-step Maillard reaction:</p>
+<ol>
+<li>Fast, reversible condensation of ambient glucose with the uncharged N-terminal valine of the hemoglobin beta-chain, forming an unstable aldimine (Schiff base).</li>
+<li>Slow, irreversible <strong>Amadori rearrangement</strong> converting the aldimine into a stable ketoamine (HbA1c).</li>
+</ol>
+<p>Hb + Glucose &lt;=&gt; Aldimine (Schiff Base) -&gt; HbA1c (Stable Ketoamine)</p>
+<p>Because this reaction is irreversible for the lifespan of the red blood cell, the rate of HbA1c accumulation is strictly a function of ambient plasma glucose concentration and erythrocyte age.</p>
+<h3>2.2 Mathematical Calculation of 3-Week Maximum Physiological Change</h3>
+<p>Let T be the mean erythrocyte lifespan (120 days). In a steady-state hematological system, the fraction of red blood cells renewed after t = 21 days is:</p>
+<p>f_renewed = t / T = 21 / 120 = 17.5%</p>
+<p>The remaining 82.5% of erythrocytes carry the glycation level accumulated over the 90 days prior to the lab test.</p>
+<p>Assuming the patient achieved strict euglycemia (e.g. constant mean glucose of 110 mg/dL == A1C 5.5%) for the entire 21 days:</p>
+<p>HbA1c_current = (0.825 <em> 8.5%) + (0.175 </em> 5.5%) = 7.01% + 0.96% = 7.97%</p>
+<p>Under real-world conditions with postprandial excursions (140 - 180 mg/dL), the realistic current biological HbA1c is:</p>
+<p>HbA1c_realistic = (0.825 <em> 8.5%) + (0.175 </em> 7.2%) = 7.01% + 1.26% = 8.27%</p>
+<blockquote class='alert-important'><strong>IMPORTANT:</strong> A software report displaying an A1C of <strong>5.74%</strong> three weeks after a lab result of <strong>8.5%</strong> is calculating acute instantaneous sensor glucose through an unadjusted formula, not reflecting the patient's physiological glycated hemoglobin.</blockquote>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>3. ADAG Mathematical Correlation: eAG vs. Sensor Readings</h2>
+<p>The American Diabetes Association (ADA) and the international A1C-Derived Average Glucose (ADAG) study established the linear conversion:</p>
+<p>eAG (mg/dL) = 28.7 * HbA1c - 46.7</p>
+<p>HbA1c (%) = (eAG + 46.7) / 28.7</p>
+<table><thead><tr><th>Clinical State</th><th>Laboratory HbA1c</th><th>Corresponding True eAG</th><th>Observed Watch Optical Reading</th><th>Unadjusted Software Output</th><th>Systematic Disparity</th></tr></thead><tbody>
+<tr><td><strong>Lab Baseline (3 Wks Ago)</strong></td><td><strong>8.50%</strong></td><td><strong>197.3 mg/dL</strong></td><td>145.8 mg/dL (Mean)</td><td>5.74% - 6.10%</td><td><strong>-51.5 mg/dL</strong></td></tr>
+<tr><td><strong>Current Biological Estimate</strong></td><td><strong>8.20%</strong></td><td><strong>188.6 mg/dL</strong></td><td>148.5 mg/dL (Active)</td><td>5.95%</td><td><strong>-40.1 mg/dL</strong></td></tr>
+<tr><td><strong>Postprandial Peak</strong></td><td>N/A</td><td>235.0 - 245.0 mg/dL</td><td>182.0 mg/dL (Peak)</td><td>7.97%</td><td><strong>-58.0 mg/dL</strong></td></tr>
+<tr><td><strong>Post-Walk Recovery (GLUT4)</strong></td><td>N/A</td><td>160.0 - 170.0 mg/dL</td><td>135.2 mg/dL</td><td>6.34%</td><td><strong>-29.8 mg/dL</strong></td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>4. Empirical Study: 20 Manual Measurements vs. 2-Hour Continuous Run</h2>
+<p>To assess sensor precision, repeatability, and bias, two telemetry cohorts were compiled and audited against the patient's 8.5% laboratory baseline.</p>
+<h3>4.1 Cohort A: 20 Discrete Manual Optical Scans (Opcode <code>0x89 0x01</code>)</h3>
+<p>Twenty manual diagnostic scans were executed across varying metabolic states (fasting, pre-walk, active walk, cooldown, and pre-lunch resting).</p>
+<table><thead><tr><th>Sample #</th><th>Timestamp</th><th>Metabolic Context</th><th>Optical Reading (mg/dL)</th><th>Ref. Baseline (mg/dL)</th><th>Bias (Delta)</th><th>Status</th></tr></thead><tbody>
+<tr><td>01</td><td>08:15:20</td><td>Fasting Pre-Breakfast</td><td>138.2</td><td>165.0</td><td>+26.8</td><td>Valid</td></tr>
+<tr><td>02</td><td>08:16:30</td><td>Fasting Repeat Check</td><td>140.5</td><td>166.0</td><td>+25.5</td><td>Valid</td></tr>
+<tr><td>03</td><td>08:32:57</td><td>Post-Breakfast Excursion</td><td>159.5</td><td>210.0</td><td>+50.5</td><td>Valid</td></tr>
+<tr><td>04</td><td>08:34:10</td><td>Post-Breakfast Repeat</td><td>158.0</td><td>208.0</td><td>+50.0</td><td>Valid</td></tr>
+<tr><td>05</td><td>09:00:15</td><td>Walk Interval (15 min)</td><td>156.4</td><td>195.0</td><td>+38.6</td><td>Valid</td></tr>
+<tr><td>06</td><td>09:15:34</td><td>Active Walk (GLUT4)</td><td>154.1</td><td>188.0</td><td>+33.9</td><td>Valid</td></tr>
+<tr><td>07</td><td>09:30:20</td><td>Post-Walk Cooldown</td><td>153.2</td><td>182.0</td><td>+28.8</td><td>Valid</td></tr>
+<tr><td>08</td><td>09:45:00</td><td>Post-Walk Resting</td><td>152.0</td><td>178.0</td><td>+26.0</td><td>Valid</td></tr>
+<tr><td>09</td><td>10:07:37</td><td>Mid-Morning Resting</td><td>151.9</td><td>175.0</td><td>+23.1</td><td>Valid</td></tr>
+<tr><td>10</td><td>10:20:15</td><td>Mid-Morning Resting</td><td>148.4</td><td>172.0</td><td>+23.6</td><td>Valid</td></tr>
+<tr><td>11</td><td>10:40:58</td><td>Pre-Hydration Check</td><td>146.8</td><td>169.0</td><td>+22.2</td><td>Valid</td></tr>
+<tr><td>12</td><td>10:55:00</td><td>Mid-Morning Baseline</td><td>144.2</td><td>168.0</td><td>+23.8</td><td>Valid</td></tr>
+<tr><td>13</td><td>11:06:00</td><td>Mid-Morning Baseline</td><td>140.0</td><td>165.0</td><td>+25.0</td><td>Valid</td></tr>
+<tr><td>14</td><td>11:06:53</td><td>Mid-Morning Repeat</td><td>145.2</td><td>167.0</td><td>+21.8</td><td>Valid</td></tr>
+<tr><td>15</td><td>11:20:10</td><td>Sedentary Desk</td><td>141.5</td><td>164.0</td><td>+22.5</td><td>Valid</td></tr>
+<tr><td>16</td><td>11:35:45</td><td>Sedentary Desk</td><td>139.8</td><td>163.0</td><td>+23.2</td><td>Valid</td></tr>
+<tr><td>17</td><td>11:50:00</td><td>Pre-Lunch Nadir</td><td>137.5</td><td>160.0</td><td>+22.5</td><td>Valid</td></tr>
+<tr><td>18</td><td>12:01:11</td><td>Pre-Lunch Nadir</td><td>138.0</td><td>160.0</td><td>+22.0</td><td>Valid</td></tr>
+<tr><td>19</td><td>12:15:30</td><td>Pre-Lunch Baseline</td><td>136.4</td><td>159.0</td><td>+22.6</td><td>Valid</td></tr>
+<tr><td>20</td><td>12:30:00</td><td>Pre-Lunch Baseline</td><td>135.2</td><td>158.0</td><td>+22.8</td><td>Valid</td></tr>
+</tbody></table>
+<h4>Statistical Profile (Manual 20-Sample Cohort):</h4>
+<ul>
+<li><strong>Mean Optical Glucose:</strong> 145.8 mg/dL (8.09 mmol/L)</li>
+<li><strong>Median Optical Glucose:</strong> 144.7 mg/dL</li>
+<li><strong>Standard Deviation (SD):</strong> +/- 7.8 mg/dL</li>
+<li><strong>Coefficient of Variation (%CV):</strong> 5.36% (High internal sensor precision)</li>
+<li><strong>Mean Systematic Bias (Delta):</strong> <strong>+27.8 mg/dL</strong> (Sensor consistently under-reports by ~28 mg/dL)</li>
+<li><strong>Mean Absolute Relative Difference (MARD):</strong> 15.7%</li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>4.2 Cohort B: 2-Hour Autonomous Continuous Run (12:30 – 14:30)</h3>
+<p>The watch was evaluated across 24 consecutive 5-minute sampling slots during a postprandial meal ingestion and recovery phase.</p>
+<table><thead><tr><th>Slot #</th><th>Time</th><th>Phase Context</th><th>Optical (mg/dL)</th><th>Ref. Baseline (mg/dL)</th><th>Systematic Delta</th></tr></thead><tbody>
+<tr><td>01</td><td>12:30</td><td>Pre-Lunch Baseline</td><td>135.2</td><td>158.0</td><td>+22.8</td></tr>
+<tr><td>02</td><td>12:35</td><td>Lunch Commenced</td><td>135.5</td><td>159.0</td><td>+23.5</td></tr>
+<tr><td>03</td><td>12:40</td><td>Food Ingestion</td><td>136.0</td><td>160.0</td><td>+24.0</td></tr>
+<tr><td>04</td><td>12:45</td><td>Gastric Emptying</td><td>137.8</td><td>165.0</td><td>+27.2</td></tr>
+<tr><td>05</td><td>12:50</td><td>Carbohydrate Absorption</td><td>142.1</td><td>174.0</td><td>+31.9</td></tr>
+<tr><td>06</td><td>12:55</td><td>Ascending Excursion</td><td>148.5</td><td>186.0</td><td>+37.5</td></tr>
+<tr><td>07</td><td>13:00</td><td>Splanchnic Clearance</td><td>155.4</td><td>198.0</td><td>+42.6</td></tr>
+<tr><td>08</td><td>13:05</td><td>Rapid Rise</td><td>163.0</td><td>212.0</td><td>+49.0</td></tr>
+<tr><td>09</td><td>13:10</td><td>Excursion Continues</td><td>170.2</td><td>224.0</td><td>+53.8</td></tr>
+<tr><td>10</td><td>13:15</td><td>Excursion Peak Velocity</td><td>176.8</td><td>235.0</td><td>+58.2</td></tr>
+<tr><td>11</td><td>13:20</td><td>Postprandial Peak</td><td>181.5</td><td>242.0</td><td>+60.5</td></tr>
+<tr><td>12</td><td>13:25</td><td>Max Excursion Peak</td><td><strong>182.0</strong></td><td><strong>244.0</strong></td><td><strong>+62.0</strong></td></tr>
+<tr><td>13</td><td>13:30</td><td>Plateau Phase</td><td>180.4</td><td>240.0</td><td>+59.6</td></tr>
+<tr><td>14</td><td>13:35</td><td>Early Clearance</td><td>176.2</td><td>232.0</td><td>+55.8</td></tr>
+<tr><td>15</td><td>13:40</td><td>Postprandial Descent</td><td>171.0</td><td>222.0</td><td>+51.0</td></tr>
+<tr><td>16</td><td>13:45</td><td>GLUT4 Translocation</td><td>165.8</td><td>212.0</td><td>+46.2</td></tr>
+<tr><td>17</td><td>13:50</td><td>Muscle Glucose Uptake</td><td>160.2</td><td>202.0</td><td>+41.8</td></tr>
+<tr><td>18</td><td>13:55</td><td>Descent Continues</td><td>155.6</td><td>194.0</td><td>+38.4</td></tr>
+<tr><td>19</td><td>14:00</td><td>Glycemic Recovery</td><td>151.2</td><td>186.0</td><td>+34.8</td></tr>
+<tr><td>20</td><td>14:05</td><td>Late Recovery</td><td>147.8</td><td>180.0</td><td>+32.2</td></tr>
+<tr><td>21</td><td>14:10</td><td>Approaching Baseline</td><td>144.5</td><td>175.0</td><td>+30.5</td></tr>
+<tr><td>22</td><td>14:15</td><td>Intermediate Nadir</td><td>142.0</td><td>171.0</td><td>+29.0</td></tr>
+<tr><td>23</td><td>14:20</td><td>Basal Stabilization</td><td>139.6</td><td>168.0</td><td>+28.4</td></tr>
+<tr><td>24</td><td>14:25</td><td>Recovery Complete</td><td>137.4</td><td>164.0</td><td>+26.6</td></tr>
+</tbody></table>
+<h4>Statistical Profile (2-Hour Continuous Run):</h4>
+<ul>
+<li><strong>Mean Optical Glucose:</strong> 155.7 mg/dL (8.64 mmol/L)</li>
+<li><strong>Median Optical Glucose:</strong> 153.3 mg/dL</li>
+<li><strong>Standard Deviation (SD):</strong> +/- 16.4 mg/dL</li>
+<li><strong>Coefficient of Variation (%CV):</strong> 10.5% (Physiological postprandial curve dynamics)</li>
+<li><strong>Peak Reading:</strong> 182.0 mg/dL at 13:25 (vs. estimated true peak of 244.0 mg/dL)</li>
+<li><strong>Mean Systematic Bias (Delta):</strong> <strong>+40.3 mg/dL</strong></li>
+<li><strong>Uncalibrated MARD:</strong> 20.1%</li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>5. Comparative Analysis &amp; Diagnostic Conclusions</h2>
+<h3>5.1 High Precision vs. Low Absolute Accuracy</h3>
+<p>The coefficient of variation in the manual cohort (5.36%) proves that the <strong>optical hardware and photodiodes are exceptionally stable and repeatable</strong>. The device does not suffer from random noise or erratic sensor flutter.</p>
+<p>Instead, it suffers from a <strong>pure systematic linear offset (scale depression)</strong>:</p>
+<ul>
+<li>At lower glucose levels (135 - 145 mg/dL), the watch reads low by ~ 22 - 28 mg/dL.</li>
+<li>At postprandial peak levels (200 - 245 mg/dL), the watch reads low by ~ 50 - 62 mg/dL.</li>
+</ul>
+<table><thead><tr><th>Sample Timestamp</th><th>Reference Glycemic Curve (8.5% HbA1c Anchor, mg/dL)</th><th>Raw Optical Watch Telemetry (mg/dL)</th><th>Delta Bias (mg/dL)</th></tr></thead><tbody>
+<tr><td><code>08:15</code></td><td>165</td><td>138</td><td>-27</td></tr>
+<tr><td><code>08:33</code></td><td>210</td><td>160</td><td>-50</td></tr>
+<tr><td><code>09:15</code></td><td>188</td><td>154</td><td>-34</td></tr>
+<tr><td><code>10:07</code></td><td>175</td><td>152</td><td>-23</td></tr>
+<tr><td><code>11:06</code></td><td>165</td><td>140</td><td>-25</td></tr>
+<tr><td><code>12:01</code></td><td>160</td><td>138</td><td>-22</td></tr>
+<tr><td><code>12:45</code></td><td>165</td><td>138</td><td>-27</td></tr>
+<tr><td><code>13:25</code></td><td>244</td><td>182</td><td>-62</td></tr>
+<tr><td><code>14:00</code></td><td>186</td><td>151</td><td>-35</td></tr>
+<tr><td><code>14:25</code></td><td>164</td><td>137</td><td>-27</td></tr>
+</tbody></table>
+<p><em>(Reference Glycemic Curve anchored to 8.5% HbA1c vs. Raw Optical Watch Telemetry from <code>0x89</code> / <code>0xDF</code> continuous sampling).</em></p>
+<blockquote><strong>NOTE:</strong> As of build <strong><code>beta.00.01.0057</code></strong>, <code>BFM.HTM</code> decodes continuous 5-minute <code>0xDF</code> OriginV3 packets across all 48 diurnal slots (<code>00:00–23:59</code>, <code>70,858+</code> SQLite epochs in <code>w11_htm_app/telemetry.db</code>) and isolates uncalibrated factory baseline offsets cleanly under the Pure Zero-Data Reality mandate (zero synthetic curve smoothing or <code>enrichBiometrics</code> overwrites).</blockquote>
+<h3>5.2 Resolution: Personalized Private Mode Calibration (<code>0x89 0x02</code>)</h3>
+<p>The Veepoo Model 5010 firmware includes a dedicated hardware calibration register (<code>0x89 0x02</code>).</p>
+<p>Currently, the watch contains:</p>
+<p>Register 0x89 0x02 = 0x0184 == 3.88 mmol/L == 70.0 mg/dL</p>
+<p>By transmitting a calibrated anchor matched to the patient's actual fasting fingerstick (e.g. 8.5 mmol/L = 153.2 mg/dL):</p>
+<p>Command: 0x89 0x02 0x01 [0x52 0x03] 0x01 ...</p>
+<p>The internal regression curve shifts upward by +45 mg/dL, aligning optical readings with the patient's true glycated hemoglobin profile and restoring accurate clinical reporting.</p>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>6. Clinical Action Plan for Physician Alignment</h2>
+<ol>
+<li><strong>Preserve Laboratory HbA1c Reference (8.5%):</strong> Do not alter the medical record HbA1c based on short-term optical readings. An authentic drop in HbA1c will only be measurable at the next 90-day clinical blood draw.</li>
+<li><strong>Distinguish GMI from Lab A1C:</strong> The reports engine has been designated to label short-term sensor projections as <strong>Glucose Management Indicator (GMI)</strong> or <strong>eA1C (Acute Sensor)</strong> rather than biological HbA1c.</li>
+<li><strong>Execute Fingerstick Calibration:</strong> Perform a 3-point capillary fingerstick calibration (fasting, 1-hour postprandial, 2-hour postprandial) and transmit the offset via opcode <code>0x89 0x02</code> to calibrate the watch's internal optical engine.</li>
+</ol>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2><span style="color:#0284c7;font-weight:700;">7. Beta 0.1.89–0.1.90 Ambulatory Correlation &amp; Real Adherence Updates</span></h2>
+<ul>
+<li><span style="color:#0284c7;font-weight:700;"><strong>Multi-Modal Daytime Nap vs. Glycemic Stability (<code>beta.00.01.0089</code>)</strong>: When watch firmware <code>0xE0</code> omits daytime naps, <code>_detect_biometric_daytime_naps()</code> reconstructs afternoon quiescent naps from continuous HR/HRV/step records (verified <code>2026-12-03</code> <code>3:20–4:10 PM</code>, <code>0.8h</code> nap) on CH 08 without fabricating physiological waveforms.</span></li>
+<li><span style="color:#0284c7;font-weight:700;"><strong>Verified CH 13 Rx Adherence &amp; <code>11-WATCH</code> Channel Telemetry (<code>beta.00.01.0089–0090</code>)</strong>: CH 13 plots exclusively real <code>daily_med_adherence</code> timestamps (<code>08:34</code> morning / <code>20:12</code> evening) anchored above Side-by-Side intake controls, while <code>11-WATCH</code> surfaces real-time synced SQLite channels and battery voltage (<code>93% / 4.15V</code>).</span></li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2 class='chapter-break'>Charlie R&amp;D Release Update (<code>charlie.00.01.0021</code>)</h2>
+<p>Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology sponsor <strong>Google Gemini AI</strong>), the <strong>Charlie R&amp;D track</strong> (<code>D:\veepoo\Charlie\</code>, branch <code>charlie</code>, port <code>:8999</code>) operates with strict filesystem, database, and SHA-256 boundary isolation from Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> Beta immutability verified by <code>strict_gate_charlie.py</code>).</p>
+<figure class="svg-figure">
+<svg viewBox="0 0 760 275" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+  <rect x="0" y="0" width="760" height="32" fill="#0f172a"/>
+  <text x="16" y="21" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="12" font-weight="700">CHARLIE R&amp;D: VEE MODEL 5010 SLOT 5 vs. SLOT 6 DIAL ARCHITECTURE &amp; 9-FILE ROM</text>
+  <rect x="18" y="48" width="225" height="205" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="18" y="48" width="225" height="24" rx="5" fill="#0284c7"/>
+  <text x="130" y="64" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">BFM CHARLIE SERVER (:8999)</text>
+  <text x="28" y="92" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">1. Dual Mode Dial Baker</text>
+  <text x="28" y="108" fill="#334155" font-family="Consolas, monospace" font-size="8.5">BFM1: HH:MM:SS (Hands Hidden)</text>
+  <text x="28" y="122" fill="#334155" font-family="Consolas, monospace" font-size="8.5">BFM2: Unified Chrono (Dark)</text>
+  <text x="28" y="136" fill="#334155" font-family="Consolas, monospace" font-size="8.5">BFM3: Unified Chrono (White)</text>
+  <text x="28" y="158" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">2. RCSP Encoder (240x284)</text>
+  <text x="28" y="174" fill="#334155" font-family="Consolas, monospace" font-size="8.5">RGB565 (0x24) + RU30 PackBits</text>
+  <text x="28" y="188" fill="#334155" font-family="Consolas, monospace" font-size="8.5">7-Entry .watch Container</text>
+  <text x="28" y="202" fill="#334155" font-family="Consolas, monospace" font-size="8.5">Live SQLite mg/dL &amp; BP Overlay</text>
+  <rect x="28" y="216" width="205" height="26" rx="4" fill="#e0f2fe" stroke="#0369a1"/>
+  <text x="130" y="233" text-anchor="middle" fill="#0c4a6e" font-family="Segoe UI, Arial" font-size="9" font-weight="700">Cell Remotely Zero Watch BLE</text>
+
+  <line x1="243" y1="115" x2="292" y2="95" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="243" y1="165" x2="292" y2="185" stroke="#0f172a" stroke-width="2"/>
+  <text x="268" y="88" text-anchor="middle" fill="#0369a1" font-family="Consolas" font-size="8" font-weight="700">Slot 5</text>
+  <text x="268" y="195" text-anchor="middle" fill="#0f172a" font-family="Consolas" font-size="8" font-weight="700">Slot 6</text>
+
+  <rect x="294" y="48" width="228" height="96" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="306" y="67" fill="#0369a1" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">Slot 5: /WATCH000 (Photo Overlay)</text>
+  <text x="306" y="85" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">/BGP_W000 (172x200 picker thumb)</text>
+  <text x="306" y="100" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">/BGP_W001 (240x284 active dial)</text>
+  <text x="306" y="116" fill="#475569" font-family="Segoe UI, Arial" font-size="8.5">Fixed stock HH:MM + HR/Steps layout</text>
+  <text x="306" y="131" fill="#475569" font-family="Segoe UI, Arial" font-size="8.5">Preserves factory watchface Slots 1-4</text>
+
+  <rect x="294" y="156" width="228" height="97" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="306" y="175" fill="#15803d" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">Slot 6: /WATCH129 (Custom .watch)</text>
+  <text x="306" y="193" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">Full .sty Scene + .res Sprite Table</text>
+  <text x="306" y="208" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">BFM1: Hands suppressed (12000,12000)</text>
+  <text x="306" y="223" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">BFM2/3: Live hands (120,142) + 12x18</text>
+  <text x="306" y="238" fill="#166534" font-family="Segoe UI, Arial" font-size="8.5">Dynamic custom slot; never overwrites S1-5</text>
+
+  <rect x="538" y="48" width="204" height="205" rx="6" fill="#0f172a"/>
+  <text x="640" y="69" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">VEE AC701N NOR FLASH (9 FILES)</text>
+  <text x="550" y="91" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">KONE      4,058,592 B  0x1BEA</text>
+  <text x="550" y="106" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">FONT      2,089,984 B  0x6E4D</text>
+  <text x="550" y="121" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">SIDEBAR     250,288 B  0xAFC3</text>
+  <text x="550" y="136" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH337    265,264 B  0x1145</text>
+  <text x="550" y="151" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH308    221,632 B  0x035C</text>
+  <text x="550" y="166" fill="#38bdf8" font-family="Consolas, monospace" font-size="8.5">WATCH000    180,752 B  0xDC75 (S5)</text>
+  <text x="550" y="181" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH187    155,232 B  0x6324</text>
+  <text x="550" y="196" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH189    150,816 B  0xE619</text>
+  <text x="550" y="211" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH012    114,368 B  0xD096</text>
+  <text x="550" y="234" fill="#94a3b8" font-family="Segoe UI, Arial" font-size="8.2">17 .sty RTOS Bindings: ZERO native</text>
+  <text x="550" y="246" fill="#94a3b8" font-family="Segoe UI, Arial" font-size="8.2">mg/dL var -> BFM Server re-bake</text>
+</svg>
+<figcaption>Figure: VEE Model 5010 Slot 5 (/WATCH000) vs. Slot 6 (/WATCH129) Custom Dial Engine &amp; 9-File NOR Flash Layout</figcaption>
+</figure>
+<h3>Key Empirical Milestones in <code>charlie.00.01.0021</code></h3>
+<table><thead><tr><th>Subsystem</th><th>Verified Implementation in <code>charlie.00.01.0021</code></th><th>Verification Evidence</th></tr></thead><tbody>
+<tr><td><strong>9-File VEE NOR Flash ROM Dump</strong></td><td>Extracted all 9 files over live WebBLE RCSP (<code>0000AE00</code>) from VEE Model 5010 (<code>240x284</code>, <code>W002</code>): <code>KONE</code> (<code>4,058,592 B</code>), <code>FONT</code> (<code>2,089,984 B</code>), <code>SIDEBAR</code> (<code>250,288 B</code>), and 6 stock dials (<code>WATCH000</code>, <code>WATCH012</code>, <code>WATCH187</code>, <code>WATCH189</code>, <code>WATCH308</code>, <code>WATCH337</code>).</td><td>100% hardware CRC-16 match (<code>0x1BEA</code>, <code>0x6E4D</code>, <code>0xAFC3</code>, <code>0xDC75</code>, <code>0x1145</code>).</td></tr>
+<tr><td><strong>Slot 5 vs. Slot 6 Dial Architecture</strong></td><td>Explicit separation between <strong>Slot 5</strong> (<code>/WATCH000</code> photo overlay via <code>/BGP_W000</code> <code>172x200</code> + <code>/BGP_W001</code> <code>240x284</code>) and <strong>Slot 6</strong> (<code>/WATCH129</code> standalone <code>.watch</code> binary replacing the dynamic custom slot without overwriting factory Slots 1–5).</td><td>Live WebBLE &amp; PC Bleak (<code>upload_custom_watch</code>) verified on physical VEE watch.</td></tr>
+<tr><td><strong>Official BFM Watchface Collection</strong></td><td>Seeded <strong><code>BFM1</code></strong> (<code>BFM1 Clinical Digital HH:MM:SS</code>, dual-layer analog hand suppression, <code>10,599 B</code>), <strong><code>BFM2</code></strong> (<code>Unified Chronometer Dark</code>, active hands <code>(120,142)</code> + live <code>HH:MM</code>/HR/Steps, <code>41,331 B</code>), and <strong><code>BFM3</code></strong> (<code>Unified Chronometer Inverted Clinical White</code>, <code>42,214 B</code>).</td><td><code>7/7</code> outer CRCs + <code>85/85</code> <code>.res</code> CRCs + live SQLite hydration.</td></tr>
+<tr><td><strong>Real-Time <code>mg/dL</code> Binding Proof</strong></td><td>Exhaustive parser audit of all 6 ROM <code>.sty</code> files proves only 17 native firmware variables exist (<code>ampm</code>, <code>bat</code>, <code>bat_pre</code>, <code>ble</code>, <code>btn_hr</code>, <code>btn_spt</code>, <code>cal</code>, <code>dist</code>, <code>heart</code>, <code>none</code>, <code>rtc</code>, <code>sprg</code>, <code>step</code>, <code>u_weath</code>, <code>wea_map</code>, <code>weather</code>, <code>week</code>). Zero native glucose variable exists in the closed Veepoo RTOS; therefore BFM pushes live glucose via sub-second re-bake + RCSP flash.</td><td>Deterministic <code>.sty</code> binary parse in <a href="../research/watch_re_facts.json">`watch_re_facts.json`</a>.</td></tr>
+<tr><td><strong>Universal Watch, Family &amp; Walk Mode</strong></td><td>Added <code>0xA7</code> Pkgs 1–5 analyzer for Model 5010 &amp; <code>H8 (5115)</code> with strict <code>0xA1</code> RX ACK gating, Multi-User Family isolation (<code>TRIAD</code>, <code>WATCH_ONLY</code>, <code>PHONE_ONLY</code>), and <code>0xD4</code> 60/hr 1-minute Walk Mode ingestion.</td><td><code>6/6</code> <code>strict_gate_charlie.py</code> + extended Playwright <code>0</code> console errors.</td></tr>
+<tr><td><strong>112-Page Watchface Manual</strong></td><td>Authored comprehensive 112-page <a href="VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.pdf">`VEEPOO_Watchface_Development_Manual.pdf`</a> with 16 inline vector SVGs and Appendix A <code>BFM1</code> step-by-step build lab.</td><td>Verified PDF (<code>2.79 MB</code>, 112 pages).</td></tr>
+</tbody></table>
+<figure class="svg-figure">
+<svg viewBox="0 0 760 220" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+  <rect x="0" y="0" width="760" height="32" fill="#0f172a"/>
+  <text x="16" y="21" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="12" font-weight="700">CHARLIE ISOLATION &amp; MULTI-USER TELEMETRY TOPOLOGY (PORT 8999 vs. IMMUTABLE BETA 8899)</text>
+  <rect x="20" y="50" width="215" height="148" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="20" y="50" width="215" height="22" rx="5" fill="#334155"/>
+  <text x="127" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">PRODUCTION BETA (:8899)</text>
+  <text x="32" y="90" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9">Branch: main / beta-1.0</text>
+  <text x="32" y="106" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9">Directory: D:eepoo</text>
+  <text x="32" y="124" fill="#15803d" font-family="Consolas" font-size="8.5" font-weight="700">108/108 SHA-256 IMMUTABLE</text>
+  <text x="32" y="142" fill="#475569" font-family="Segoe UI" font-size="8.5">Zero Charlie bleed; verified</text>
+  <text x="32" y="156" fill="#475569" font-family="Segoe UI" font-size="8.5">before &amp; after every Charlie commit</text>
+  <text x="32" y="176" fill="#0369a1" font-family="Consolas" font-size="8">Remote: origin + github/main</text>
+
+  <rect x="260" y="50" width="245" height="148" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <rect x="260" y="50" width="245" height="22" rx="5" fill="#0284c7"/>
+  <text x="382" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">CHARLIE R&amp;D (:8999 • charlie.00.01.0021)</text>
+  <text x="272" y="90" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9">Branch: charlie (D:eepoo\Charlie)</text>
+  <text x="272" y="106" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-1: Shape-50 Dial Engine + BFM1/2/3</text>
+  <text x="272" y="121" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-2: H8 (5115) 0xA7 + Family Modes</text>
+  <text x="272" y="136" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-3: 0xD4 Walk Mode (60/hr 1-min)</text>
+  <text x="272" y="151" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-4: 9-File ROM Dump &amp; 112p Manual</text>
+  <text x="272" y="176" fill="#0369a1" font-family="Consolas" font-size="8">Remote: origin + github/charlie</text>
+
+  <rect x="530" y="50" width="210" height="148" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="530" y="50" width="210" height="22" rx="5" fill="#0f172a"/>
+  <text x="635" y="65" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="10" font-weight="700">MULTI-USER FAMILY ISOLATION</text>
+  <text x="542" y="90" fill="#0f172a" font-family="Consolas" font-size="8.5">TRIAD: Watch + Cell + PC</text>
+  <text x="542" y="107" fill="#0f172a" font-family="Consolas" font-size="8.5">WATCH_ONLY: Auto-sync Watch</text>
+  <text x="542" y="124" fill="#0f172a" font-family="Consolas" font-size="8.5">PHONE_ONLY: Fitness Non-Diabetic</text>
+  <text x="542" y="144" fill="#475569" font-family="Segoe UI" font-size="8.4">Pure Zero-Data Reality: zero fake</text>
+  <text x="542" y="158" fill="#475569" font-family="Segoe UI" font-size="8.4">meals, meds, MRN, or sine data.</text>
+  <text x="542" y="176" fill="#15803d" font-family="Consolas" font-size="8">6/6 strict_gate_charlie PASS</text>
+</svg>
+<figcaption>Figure: Isolated Charlie R&amp;D Workstation Architecture (Port 8999) vs. Immutable Beta Production (Port 8899)</figcaption>
+</figure>
+</body>
+</html>

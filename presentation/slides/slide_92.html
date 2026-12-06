@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slide 92: 9-File VEE ROM Dump, Slot 5 vs. Slot 6 &amp; Real-Time Glucose Binding Proof</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100vh; overflow: hidden; background: #f8fafc; color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .slide-container { width: 100%; height: 100vh; padding: 12px 18px; display: flex; flex-direction: column; background: #f8fafc; }
+    .slide-header { border-bottom: 2px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; flex-shrink: 0; }
+    .module-badge { display: inline-block; background: #e0f2fe; border: 1px solid #0284c7; color: #0369a1; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; font-family: monospace; margin-bottom: 3px; }
+    .slide-title { font-size: 1.24rem; font-weight: 800; color: #0f172a; line-height: 1.15; }
+    .slide-desc { font-size: 0.78rem; color: #475569; margin-top: 2px; font-weight: 500; }
+    .slide-num-badge { font-family: monospace; font-size: 0.78rem; font-weight: 800; color: #0284c7; background: #ffffff; border: 1px solid #cbd5e1; padding: 3px 9px; border-radius: 4px; flex-shrink: 0; }
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; overflow: hidden; }
+    .left-screenshot-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .left-screenshot-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 6px; flex-shrink: 0; }
+    .left-screenshot-viewport { flex: 1; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 4px; background: #ffffff; }
+    .right-column { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+    .content-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 9px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; overflow-y: auto; }
+    .bullet-item { border-left: 4px solid transparent; border-radius: 4px; padding: 5px 8px; font-size: 0.76rem; line-height: 1.35; color: #1e293b; background: #f8fafc; transition: background 0.25s ease, border-left-color 0.25s ease; }
+    .visual-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; flex-shrink: 0; max-height: 46%; overflow-y: auto; }
+    .card-header-strip { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 5px; font-family: monospace; font-size: 0.70rem; font-weight: 800; color: #0284c7; }
+    .slide-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; margin-top: 6px; display: flex; justify-content: space-between; font-family: monospace; font-size: 0.67rem; color: #64748b; font-weight: 600; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="slide-header">
+      <div>
+        <div class="module-badge">Charlie R&amp;D • NOR Flash ROM Dump &amp; Dial Architecture</div>
+        <div class="slide-title">9-File VEE ROM Dump, Slot 5 vs. Slot 6 &amp; Real-Time Glucose Binding Proof</div>
+        <div class="slide-desc">Extracted all 9 NOR flash files over active WebBLE RCSP and decoded all 6 stock <span style="color:#0284c7;font-weight:700;">.sty</span> scene graphs to prove why custom <span style="color:#0284c7;font-weight:700;">/WATCH129</span> re-bakes live glucose safely.</div>
+      </div>
+      <div class="slide-num-badge">SLIDE 92 / 94</div>
+    </div>
+
+    <div class="grid-2col">
+      <div class="left-screenshot-card">
+        <div class="left-screenshot-header">
+          <span style="font-family: monospace; font-size: 0.69rem; color: #0284c7; font-weight: 800;">CHARLIE DIAL COMPOSER • BFM1/2/3 COLLECTION &amp; 9-FILE ROM DUMP</span>
+          <span style="background: #0284c7; color: #ffffff; font-size: 0.59rem; font-weight: 800; padding: 2px 6px; border-radius: 3px; font-family: monospace;">PORT 8999 LIVE</span>
+        </div>
+        <div class="left-screenshot-viewport">
+          <img src="../images/charlie_official_collection.png" alt="9-File VEE ROM Dump, Slot 5 vs. Slot 6 &amp; Real-Time Glucose Binding Proof" style="width:100%;height:auto;display:block;">
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="content-card">
+          <div class="card-header-strip">
+            <span>ROM EXTRACTION, SLOT ISOLATION &amp; RTOS BINDING MATRIX</span>
+            <span style="color: #0284c7;">PORT 8999 &bull; CHARLIE.00.01.0021</span>
+          </div>
+          <div class="bullet-item bullet-item-0" data-idx="0"><strong style="color:#0284c7;">Complete 9-File NOR Flash Dump (100% CRC-16 Match):</strong> <span style="color:#0284c7;font-weight:700;">Read KONE (4.06 MB), FONT (2.09 MB), SIDEBAR (250 KB), and 6 stock dials (WATCH000, WATCH012, WATCH187, WATCH189, WATCH308, WATCH337) over 0000AE00 RCSP.</span></div>
+          <div class="bullet-item bullet-item-1" data-idx="1"><strong style="color:#0284c7;">Slot 5 (/WATCH000 Photo) vs. Slot 6 (/WATCH129 Custom .watch):</strong> <span style="color:#0284c7;font-weight:700;">Slot 5 updates photo wallpaper (BGP_W000 172x200 + BGP_W001 240x284) preserving stock layout; Slot 6 flashes a full 7-entry .watch binary to /WATCH129 with dual-layer hand control and HH:MM:SS.</span></div>
+          <div class="bullet-item bullet-item-2" data-idx="2"><strong style="color:#0284c7;">Definitive Real-Time mg/dL Answer (17 Native .sty Variables):</strong> <span style="color:#0284c7;font-weight:700;">Only 17 RTOS variables exist (ampm, bat, bat_pre, ble, btn_hr, btn_spt, cal, dist, heart, none, rtc, sprg, step, u_weath, wea_map, weather, week). Zero native glucose binding exists; BFM pushes live mg/dL via RCSP re-bake.</span></div>
+          <div style="background: #eff6ff; border-left: 4px solid #0284c7; padding: 6px 10px; border-radius: 4px; font-size: 0.74rem; color: #1e3a8a; margin-top: auto; flex-shrink: 0;">
+            <strong>Key Takeaway:</strong> Separating Slot 5 photo overlays from Slot 6 standalone .watch binaries prevents overwriting factory slots while answering the closed-RTOS glucose question with binary proof.
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="card-header-strip">
+            <span>VERIFIED VEE FLASH FILES &amp; SLOT MAPPING</span>
+            <span style="background: #0369a1; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">9 FILES • CRC-16 OK</span>
+          </div>
+          <table style='width:100%;border-collapse:collapse;font-size:0.70rem;'><thead><tr style='background:#0f172a;color:#f8fafc;text-align:left;'><th style='padding:3px 6px;'>Flash Path / Slot</th><th style='padding:3px 6px;'>Size / CRC-16</th><th style='padding:3px 6px;'>Engineering Role</th></tr></thead><tbody><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:3px 6px;'><code>/WATCH000</code> (Slot 5)</td><td style='padding:3px 6px;'>180,752 B • <code>0xDC75</code></td><td style='padding:3px 6px;'>Photo dial host (<code>BGP_W000</code> + <code>BGP_W001</code>)</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:3px 6px;'><code>/WATCH129</code> (Slot 6)</td><td style='padding:3px 6px;'>Custom <code>.watch</code></td><td style='padding:3px 6px;'>Full custom UI (hands on/off, <code>HH:MM:SS</code>)</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:3px 6px;'><code>KONE</code> + <code>FONT</code> + <code>SIDEBAR</code></td><td style='padding:3px 6px;'>6,398,864 B • Match</td><td style='padding:3px 6px;'>OS assets, system fonts, sidebar tiles</td></tr><tr><td style='padding:3px 6px;'><code>WATCH337..WATCH012</code></td><td style='padding:3px 6px;'>5 Factory Dials</td><td style='padding:3px 6px;'>Slots 0–4 immutable; 17 <code>.sty</code> bindings decoded</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div>BFM BIOMETRIC FUNCTION MONITOR &bull; CHARLIE R&amp;D &bull; POWERED BY GOOGLE GEMINI AI</div>
+      <div>VEE AC701N 240x284 • RCSP 0000AE00 PROVEN</div>
+    </div>
+  </div>
+  <script>
+    (function() {
+      let curL = 0, tgtL = 0, curR = 0, tgtR = 0;
+      const vp = document.querySelector('.left-screenshot-viewport');
+      const vc = document.querySelector('.visual-card');
+      const bullets = document.querySelectorAll('.bullet-item');
+      window.addEventListener('message', (ev) => {
+        const d = ev.data;
+        if (!d || d.type !== 'bfmSync') return;
+        bullets.forEach((b, idx) => {
+          if (idx === d.activeIdx) {
+            b.style.background = '#e0f2fe';
+            b.style.borderLeft = '4px solid #0284c7';
+            b.style.color = '#0369a1';
+          } else {
+            b.style.background = '#f8fafc';
+            b.style.borderLeft = '4px solid transparent';
+            b.style.color = '#1e293b';
+          }
+        });
+        if (d.isSteady) { tgtL = 0; tgtR = 0; }
+        else {
+          if (vp && vp.scrollHeight > vp.clientHeight) tgtL = (d.targetPct || 0) * (vp.scrollHeight - vp.clientHeight);
+          if (vc && vc.scrollHeight > vc.clientHeight) tgtR = (d.rightPct || 0) * (vc.scrollHeight - vc.clientHeight);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (['Space', 'ArrowRight', 'ArrowLeft'].includes(e.code) && window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'bfmKey', code: e.code }, '*');
+        }
+      });
+      function tick() {
+        if (vp && vp.scrollHeight > vp.clientHeight) { curL += (tgtL - curL) * 0.12; if (Math.abs(vp.scrollTop - curL) > 0.4) vp.scrollTop = curL; }
+        if (vc && vc.scrollHeight > vc.clientHeight) { curR += (tgtR - curR) * 0.12; if (Math.abs(vc.scrollTop - curR) > 0.4) vc.scrollTop = curR; }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

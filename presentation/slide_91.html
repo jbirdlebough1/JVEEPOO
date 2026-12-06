@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slide 91: BFM Charlie R&amp;D — Shape-50 Dial Engine, H8 5115, Family Modes &amp; 0xD4 Walk Telemetry</title>
+  <title>Slide 91: BFM Charlie: Shape-50 Dial Engine, H8 (5115), Family Modes &amp; 0xD4 Walk Telemetry</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -12,19 +12,19 @@
     }
     .slide-container { width: 100%; height: 100vh; padding: 12px 18px; display: flex; flex-direction: column; background: #f8fafc; }
     .slide-header { border-bottom: 2px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; flex-shrink: 0; }
-    .module-badge { display: inline-block; background: #e0f2fe; border: 1px solid #0066cc; color: #0066cc; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; font-family: monospace; margin-bottom: 3px; }
-    .slide-title { font-size: 1.24rem; font-weight: 800; color: #0066cc; line-height: 1.15; }
+    .module-badge { display: inline-block; background: #e0f2fe; border: 1px solid #0284c7; color: #0369a1; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; font-family: monospace; margin-bottom: 3px; }
+    .slide-title { font-size: 1.24rem; font-weight: 800; color: #0f172a; line-height: 1.15; }
     .slide-desc { font-size: 0.78rem; color: #475569; margin-top: 2px; font-weight: 500; }
-    .slide-num-badge { font-family: monospace; font-size: 0.78rem; font-weight: 800; color: #0066cc; background: #ffffff; border: 1px solid #cbd5e1; padding: 3px 9px; border-radius: 4px; flex-shrink: 0; }
+    .slide-num-badge { font-family: monospace; font-size: 0.78rem; font-weight: 800; color: #0284c7; background: #ffffff; border: 1px solid #cbd5e1; padding: 3px 9px; border-radius: 4px; flex-shrink: 0; }
     .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; overflow: hidden; }
     .left-screenshot-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
     .left-screenshot-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 6px; flex-shrink: 0; }
     .left-screenshot-viewport { flex: 1; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 4px; background: #ffffff; }
     .right-column { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
     .content-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 9px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; overflow-y: auto; }
-    .bullet-item { border-left: 4px solid #0066cc; border-radius: 4px; padding: 5px 8px; font-size: 0.76rem; line-height: 1.35; color: #0066cc; background: #f8fafc; }
+    .bullet-item { border-left: 4px solid transparent; border-radius: 4px; padding: 5px 8px; font-size: 0.76rem; line-height: 1.35; color: #1e293b; background: #f8fafc; transition: background 0.25s ease, border-left-color 0.25s ease; }
     .visual-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; flex-shrink: 0; max-height: 46%; overflow-y: auto; }
-    .card-header-strip { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 5px; font-family: monospace; font-size: 0.70rem; font-weight: 800; color: #0066cc; }
+    .card-header-strip { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 5px; font-family: monospace; font-size: 0.70rem; font-weight: 800; color: #0284c7; }
     .slide-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; margin-top: 6px; display: flex; justify-content: space-between; font-family: monospace; font-size: 0.67rem; color: #64748b; font-weight: 600; flex-shrink: 0; }
   </style>
 </head>
@@ -32,71 +32,92 @@
   <div class="slide-container">
     <div class="slide-header">
       <div>
-        <div class="module-badge">Charlie R&amp;D Track • charlie.00.01.0001</div>
-        <div class="slide-title">BFM Charlie: Shape-50 Server Dials, H8 (5115), Family Modes &amp; 0xD4 Walk Telemetry</div>
-        <div class="slide-desc"><del>Single-watch Model 5010 hidden faces &amp; single-user LAN assumptions</del> <span style="color:#0066cc;font-weight:700;">upgraded in isolated Charlie (:8999) without touching production Beta (:8899).</span></div>
+        <div class="module-badge">Charlie R&amp;D Track • charlie.00.01.0021</div>
+        <div class="slide-title">BFM Charlie: Shape-50 Dial Engine, H8 (5115), Family Modes &amp; 0xD4 Walk Telemetry</div>
+        <div class="slide-desc"><del>Single-watch Model 5010 hidden faces &amp; single-user LAN assumptions</del> <span style="color:#0284c7;font-weight:700;">upgraded in isolated Charlie (:8999) without touching immutable Beta (:8899).</span></div>
       </div>
-      <div class="slide-num-badge">SLIDE 91 / 91</div>
+      <div class="slide-num-badge">SLIDE 91 / 94</div>
     </div>
 
     <div class="grid-2col">
       <div class="left-screenshot-card">
         <div class="left-screenshot-header">
-          <span style="font-family: monospace; font-size: 0.69rem; color: #0066cc; font-weight: 800;">CHARLIE 11-WATCH &bull; 0xA7 ANALYZE WATCH + SHAPE-50 DIAL LIBRARY</span>
-          <span style="background: #0066cc; color: #ffffff; font-size: 0.59rem; font-weight: 800; padding: 2px 6px; border-radius: 3px; font-family: monospace;">PORT 8999 LIVE</span>
+          <span style="font-family: monospace; font-size: 0.69rem; color: #0284c7; font-weight: 800;">CHARLIE 11-WATCH • 0xA7 ANALYZE WATCH + 12 HARDWARE CHANNELS</span>
+          <span style="background: #0284c7; color: #ffffff; font-size: 0.59rem; font-weight: 800; padding: 2px 6px; border-radius: 3px; font-family: monospace;">PORT 8999 LIVE</span>
         </div>
         <div class="left-screenshot-viewport">
-          <img src="images/charlie_11watch_dials.png" alt="BFM Charlie 11-WATCH Analyze Watch & Shape-50 Dial Library" style="width:100%;height:auto;display:block;">
+          <img src="images/charlie_11watch_dials.png" alt="BFM Charlie: Shape-50 Dial Engine, H8 (5115), Family Modes &amp; 0xD4 Walk Telemetry" style="width:100%;height:auto;display:block;">
         </div>
       </div>
 
       <div class="right-column">
         <div class="content-card">
           <div class="card-header-strip">
-            <span>CHARLIE WORKSTREAMS 1&ndash;4 ARCHITECTURE</span>
-            <span style="color: #0066cc;">PORT 8999 &bull; LOCAL GIT ONLY</span>
+            <span>CHARLIE WORKSTREAMS 1-4 ARCHITECTURE</span>
+            <span style="color: #0284c7;">PORT 8999 &bull; CHARLIE.00.01.0021</span>
           </div>
-          <div class="bullet-item bullet-item-0" data-idx="0">
-            <strong>WS-1 Shape-50 Dial Library &amp; Server RCSP:</strong> Stores unlimited 240x284 + 172x200 <code>bgp_w000</code>/<code>bgp_w001</code> dials + 165 cloud <code>.watch</code> dials; managed strictly by BFM Server PC Bleak RCSP (<code>0000AE00</code>), zero Watch BLE on Cell.
-          </div>
-          <div class="bullet-item bullet-item-1" data-idx="1">
-            <strong>WS-2 Universal Veepoo/H8 (5115) &amp; Family Modes:</strong> Decodes <code>0xA7</code> Pkgs 1&ndash;5 via <code>Analyze Watch</code>, enforces strict <code>0xA1</code> RX ACK checks, and isolates multi-user family <code>TRIAD</code>, <code>WATCH_ONLY</code>, and <code>PHONE_ONLY</code> (<code>FITNESS_NON_DIABETIC</code>) data.
-          </div>
-          <div class="bullet-item bullet-item-2" data-idx="2">
-            <strong>WS-3 &amp; WS-4 0xD4 Walk Mode (60/hr) + Read-Only RE:</strong> Parses <code>0xD4</code> 1-min workout blocks into <code>04-REPORTS</code> <code>HOUR EXPAND</code> and documents Shape-50 <code>index.idx</code> container + safe <code>bgp_w001</code> live glucose canvas strategy.
-          </div>
-          <div style="background: #eff6ff; border-left: 4px solid #0066cc; padding: 6px 10px; border-radius: 4px; font-size: 0.74rem; color: #1e3a8a; margin-top: auto; flex-shrink: 0;">
-            <strong>Isolation Guarantee:</strong> Production Beta (:8899 &bull; <code>main</code> branch) remains 100% immutable (108/108 SHA-256 verified) while Charlie advances R&amp;D on branch <code>charlie</code>.
+          <div class="bullet-item bullet-item-0" data-idx="0"><strong style="color:#0284c7;">WS-1 Shape-50 Dial Library &amp; Server RCSP:</strong> <span style="color:#0284c7;font-weight:700;">Stores custom 240x284 bgp_w001 and 172x200 bgp_w000 dials plus 165 Shape-50 cloud themes; driven strictly from BFM Server WebBLE (0000AE00) and PC Bleak fallback with zero Watch BLE on Cell.</span></div>
+          <div class="bullet-item bullet-item-1" data-idx="1"><strong style="color:#0284c7;">WS-2 Universal Veepoo/H8 (5115) &amp; Family Modes:</strong> <span style="color:#0284c7;font-weight:700;">Decodes 0xA7 Pkgs 1-5 via Analyze Watch, enforces strict 0xA1 RX ACK checks, and isolates multi-user family TRIAD, WATCH_ONLY, and PHONE_ONLY (FITNESS_NON_DIABETIC) data.</span></div>
+          <div class="bullet-item bullet-item-2" data-idx="2"><strong style="color:#0284c7;">WS-3 &amp; WS-4 0xD4 Walk Mode (60/hr) + ROM Reverse Engineering:</strong> <span style="color:#0284c7;font-weight:700;">Parses 0xD4 1-minute workout blocks into 04-REPORTS HOUR EXPAND and extracts complete NOR flash ROM telemetry over RCSP to verify Shape-50 binary layouts.</span></div>
+          <div style="background: #eff6ff; border-left: 4px solid #0284c7; padding: 6px 10px; border-radius: 4px; font-size: 0.74rem; color: #1e3a8a; margin-top: auto; flex-shrink: 0;">
+            <strong>Key Takeaway:</strong> Production Beta (:8899, main/beta-1.0) remains 100% immutable (108/108 SHA-256) while Charlie advances hardware R&amp;D on branch charlie.
           </div>
         </div>
 
         <div class="visual-card">
           <div class="card-header-strip">
             <span>CHARLIE EMPIRICAL DELTA VS. BETA 0.1.90</span>
-            <span style="background: #0066cc; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">charlie.00.01.0001</span>
+            <span style="background: #0066cc; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">CHARLIE • PORT 8999</span>
           </div>
-          <table style="width:100%;border-collapse:collapse;font-size:0.72rem;">
-            <thead>
-              <tr style="background:#f1f5f9;text-align:left;">
-                <th style="padding:4px 6px;">Capability</th>
-                <th style="padding:4px 6px;">Superseded Beta</th>
-                <th style="padding:4px 6px;color:#0066cc;">Charlie R&amp;D Active</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:4px 6px;">Dial Transport</td><td style="padding:4px 6px;"><del>Shape 4 DOOG only</del></td><td style="padding:4px 6px;color:#0066cc;font-weight:700;">Shape 50 Server RCSP (Zero Cell BLE)</td></tr>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:4px 6px;">Watch Support</td><td style="padding:4px 6px;"><del>5010 / silent H8 fail</del></td><td style="padding:4px 6px;color:#0066cc;font-weight:700;">0xA7 Matrix + 0xA1 RX Gate</td></tr>
-              <tr><td style="padding:4px 6px;">Users &amp; Walk</td><td style="padding:4px 6px;"><del>Single-user / 12/hr only</del></td><td style="padding:4px 6px;color:#0066cc;font-weight:700;">Family Modes + 60/hr 0xD4</td></tr>
-            </tbody>
-          </table>
+          <table style='width:100%;border-collapse:collapse;font-size:0.72rem;'><thead><tr style='background:#0f172a;color:#f8fafc;text-align:left;'><th style='padding:4px 6px;'>Capability</th><th style='padding:4px 6px;'>Production Beta</th><th style='padding:4px 6px;'>Charlie R&amp;D (:8999)</th></tr></thead><tbody><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Dial Transport</td><td style='padding:4px 6px;'><del>Shape 4 DOOG only</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>Shape-50 RCSP (Zero Cell BLE)</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Watch Support</td><td style='padding:4px 6px;'><del>5010 / silent H8 fail</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>0xA7 Matrix + 0xA1 RX Gate</td></tr><tr><td style='padding:4px 6px;'>Users &amp; Walk</td><td style='padding:4px 6px;'><del>Single-user / 12 per hr</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>Family Modes + 60/hr 0xD4</td></tr></tbody></table>
         </div>
       </div>
     </div>
 
     <div class="slide-footer">
       <div>BFM BIOMETRIC FUNCTION MONITOR &bull; CHARLIE R&amp;D &bull; POWERED BY GOOGLE GEMINI AI</div>
-      <div>ISOLATED TREE (PORT 8999) &bull; LOCAL GIT ORIGIN ONLY</div>
+      <div>ISOLATED TREE (PORT 8999) • LOCAL GIT + GITHUB CHARLIE</div>
     </div>
   </div>
+  <script>
+    (function() {
+      let curL = 0, tgtL = 0, curR = 0, tgtR = 0;
+      const vp = document.querySelector('.left-screenshot-viewport');
+      const vc = document.querySelector('.visual-card');
+      const bullets = document.querySelectorAll('.bullet-item');
+      window.addEventListener('message', (ev) => {
+        const d = ev.data;
+        if (!d || d.type !== 'bfmSync') return;
+        bullets.forEach((b, idx) => {
+          if (idx === d.activeIdx) {
+            b.style.background = '#e0f2fe';
+            b.style.borderLeft = '4px solid #0284c7';
+            b.style.color = '#0369a1';
+          } else {
+            b.style.background = '#f8fafc';
+            b.style.borderLeft = '4px solid transparent';
+            b.style.color = '#1e293b';
+          }
+        });
+        if (d.isSteady) { tgtL = 0; tgtR = 0; }
+        else {
+          if (vp && vp.scrollHeight > vp.clientHeight) tgtL = (d.targetPct || 0) * (vp.scrollHeight - vp.clientHeight);
+          if (vc && vc.scrollHeight > vc.clientHeight) tgtR = (d.rightPct || 0) * (vc.scrollHeight - vc.clientHeight);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (['Space', 'ArrowRight', 'ArrowLeft'].includes(e.code) && window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'bfmKey', code: e.code }, '*');
+        }
+      });
+      function tick() {
+        if (vp && vp.scrollHeight > vp.clientHeight) { curL += (tgtL - curL) * 0.12; if (Math.abs(vp.scrollTop - curL) > 0.4) vp.scrollTop = curL; }
+        if (vc && vc.scrollHeight > vc.clientHeight) { curR += (tgtR - curR) * 0.12; if (Math.abs(vc.scrollTop - curR) > 0.4) vc.scrollTop = curR; }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
 </body>
 </html>

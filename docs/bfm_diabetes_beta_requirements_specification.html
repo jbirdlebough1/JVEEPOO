@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>BFM Diabetes Requirements &amp; Architectural Specification — BFM Biometric Function Monitor (Charlie)</title>
+  <style>
+
+    @page {
+      size: Letter;
+      margin: 0.68in 0.6in 0.72in 0.6in;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9.6pt;
+      line-height: 1.44;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+    }
+    h1.doc-title, h1 {
+      font-size: 21pt;
+      color: #0f172a;
+      border-bottom: 4px solid #0284c7;
+      padding-bottom: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      line-height: 1.2;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2 {
+      font-size: 14pt;
+      color: #0369a1;
+      border-bottom: 2px solid #bae6fd;
+      padding-bottom: 4px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2.chapter-break {
+      page-break-before: always;
+      break-before: page;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #1e293b;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h4 {
+      font-size: 9.8pt;
+      color: #334155;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p, li {
+      margin-top: 0;
+      margin-bottom: 5px;
+    }
+    a {
+      color: #0284c7;
+      text-decoration: none;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+    pre.code-block, pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 7.5pt;
+      line-height: 1.34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0;
+      page-break-inside: avoid;
+    }
+    pre.code-block code, pre code {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+      border: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: auto;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    th {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    blockquote, .callout-blue, .lead {
+      border-left: 4px solid #0284c7;
+      background: #f0f9ff;
+      padding: 7px 10px;
+      margin: 8px 0;
+      color: #0c4a6e;
+      border-radius: 0 4px 4px 0;
+    }
+    blockquote.alert-important {
+      border-left-color: #0369a1;
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+    blockquote.alert-warning {
+      border-left-color: #d97706;
+      background: #fffbeb;
+      color: #78350f;
+    }
+    .doc-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      border-bottom: 4px solid #0284c7;
+      page-break-inside: avoid;
+    }
+    .doc-banner .kicker {
+      font-family: Consolas, monospace;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .doc-banner .banner-meta {
+      font-size: 8pt;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 10px;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: avoid;
+    }
+    .old-strike, del, s { color: #64748b; }
+    .new-blue { color: #0284c7; font-weight: 700; }
+    figure.svg-figure, .svg-card {
+      margin: 10px 0 14px 0;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    img { max-width: 100%; height: auto; page-break-inside: avoid; }
+    figcaption {
+      font-size: 8.2pt;
+      color: #475569;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    div.math-block {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #0284c7;
+      padding: 6px 10px;
+      margin: 6px 0;
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+    }
+
+  </style>
+</head>
+<body>
+<div class='doc-banner'><div class='kicker'>REQ-CHARLIE-0021 &bull; CHARLIE R&amp;D RELEASE charlie.00.01.0021</div><div style='font-size:13.5pt;font-weight:800;line-height:1.2;'>BFM Diabetes Requirements &amp; Architectural Specification</div><div class='banner-meta'>BFM Biometric Function Monitor &bull; The Author (Sole Pioneer, Inventor, System Architect) &bull; Technology Sponsor: Google Gemini AI</div></div>
+<h1 class='doc-title'>BFM Biometric Function Monitor: Requirements &amp; Architectural Specification</h1>
+<h2>Beta 1 Release: Universal Personal Biofunction &amp; Metabolic Self-Help Platform</h2>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>1. Document Control &amp; Mission Charter</h3>
+<ul>
+<li><strong>System Name</strong>: <strong>BFM Biometric Function Monitor</strong> (Console Powered By Gemini)</li>
+<li><strong>Pioneer, Inventor &amp; Philosophical Leader</strong>: <strong>The Author</strong> (Creator, Chief Architect, and Leader of the BFM Philosophy)</li>
+<li><strong>Sponsorship Status</strong>: Independent Open-Source Beta — <strong>no current sponsors</strong> (actively seeking sponsorship from Veepoo / FITAOS, similar PPG watch vendors, and Google Gemini)</li>
+<li><strong>Desktop Workstation Console</strong>: <strong>BFM Biometric Function Monitor</strong> (<code>BFM.HTM</code> &amp; <code>BFM_Launcher.exe</code>)</li>
+<li><strong>Mobile Auxiliary Unit</strong>: <strong>BFM Companion Portal</strong> (<code>cell.html</code>, registered as <strong>Cell 1, Cell 2, Cell 3</strong>)</li>
+<li><strong>Registered Mobile Devices</strong>: <strong>Cell 1, Cell 2, Cell 3</strong> (Assigned to registered family users)</li>
+<li><strong>Paired Wearables</strong>: <strong>Linked Watch 1, Linked Watch 2</strong> (Bound to PC, UID, and Cell ESN)</li>
+<li><strong>License &amp; Distribution</strong>: <strong>Copyleft • All Rights Released • Open Source • Community Supported</strong></li>
+<li><strong>Target Audience</strong>: 800+ Million Individuals Living with Type 2 Diabetes Worldwide</li>
+<li><strong>Author's Provenance</strong>: Engineered out of personal necessity by an individual living with Type 2 Diabetes to assist in personal daily survival, metabolic tracking, and lifestyle optimization.</li>
+<li><strong>Core Philosophy</strong>: Free, air-gapped, zero-cloud personal biofunction empowerment showcasing <strong>Google Gemini</strong> as a benevolent, life-affirming AI force for human health and daily wellbeing.</li>
+</ul>
+<h4>Visual Cleanliness &amp; Zero Defect Quality Mandate</h4>
+<p>To guarantee enterprise elegance, maximum readability across all platforms, and zero documentation defects:</p>
+<ol>
+<li><strong>Zero Broken Image Links &amp; Zero SVG Fragility</strong>: Absolutely zero fragile external <code>.svg</code> or unverified image embeds in markdown documents that render as broken image boxes (<code>file:///D:/</code>). All architectural diagrams, workflows, and pipelines must be authored using robust, universally portable, natively rendered Markdown Architecture Tables.</li>
+<li><strong>Zero LaTeX / Raw Math Clutter</strong>: Absolutely zero <code>$</code> or <code>$$</code> math delimiters, zero KaTeX / MathJax markers, zero LaTeX macros (<code>\frac</code>, <code>\sigma</code>, <code>\sqrt</code>, <code>\approx</code>, <code>\pm</code>, <code>\times</code>, <code>\ge</code>, <code>\le</code>, <code>\iff</code>, <code>\ne</code>). Math must use natural, clean plain-text typography (<code>(Glucose + 46.7) / 28.7</code>, <code>sigma / sqrt(N)</code>, <code>&lt;= 45g</code>, <code>+/- 15%</code>).</li>
+<li><strong>Zero Monospace ASCII Box-Art</strong>: Absolutely zero box-drawing characters (Unicode U+2500..U+257F box-drawing glyphs). Replaced with clean, accessible Markdown tables.</li>
+<li><strong>Zero Raw Text Flowchart Code Blocks</strong>: Absolutely zero <code>flowchart TD</code>, <code>subgraph</code>, or raw text pseudo-code diagrams in user-facing documents.</li>
+<li><strong>Zero Forbidden Legacy Terms</strong>: Zero "5010", zero "patient", zero "clinical", zero sci-fi or trademarked franchise terms in-app or docs.</li>
+<li><strong>Mandatory Automated Pre-Commit Audit</strong>: Every document, presentation, and display code file must pass the automated <code>audit_zero_defect.py</code> tool (<code>-Werror</code>) with zero defects before staging or committing.</li>
+</ol>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>2. Legal Framework, Self-Help Status &amp; Liability Release</h3>
+<p>To protect the author, open-source contributors, and community partners from legal claims, regulatory entanglements, and medical liability, the software is strictly decoupled from clinical or medical device status.</p>
+<h4>A. Regulatory Decoupling</h4>
+<ul>
+<li><strong>Non-Clinical Designation</strong>: The software is strictly a <strong>personal self-help biofeedback tool</strong>. It is <strong>NOT</strong> cleared, certified, or approved by the U.S. Food and Drug Administration (FDA) or any global medical regulatory body.</li>
+<li><strong>Terminology Sanitization</strong>:</li>
+<li>The term <strong>"Patient" is strictly prohibited</strong> across the codebase, UI, and documentation; <strong>"User"</strong> or <strong>"Operator"</strong> is used exclusively.</li>
+<li>The term <strong>"Clinical" is strictly prohibited</strong>; replaced with <strong>"Personal"</strong>, <strong>"Biometric"</strong>, <strong>"Self-Help"</strong>, or <strong>"Biofunction"</strong>.</li>
+<li>All third-party franchise or sci-fi terminology is strictly barred from the application software and documentation to prevent trademark infringement and maintain clinical neutrality.</li>
+<li>Device-specific labels (e.g. <strong>5010</strong>) are completely removed in favor of universal <strong>Wearable Bio-Sensor Array</strong> support.</li>
+</ul>
+<h4>B. Complete Release of Liability</h4>
+<p>A prominent, unambiguous legal notice and waiver is presented during user onboarding and accessible on the Configuration screen:</p>
+<ol>
+<li><strong>Self-Help Affirmation</strong>: The user explicitly acknowledges the software is experimental self-help code provided as-is under Copyleft with all rights released.</li>
+<li><strong>No Medical Advice</strong>: The software does not provide medical diagnoses, treatment prescriptions, or clinical advice. All nutritional calculations and glycemic curves (eA1C) are mathematical estimates that must never replace direct blood tests or professional physician care.</li>
+<li><strong>Complete Release of Claims</strong>: The user assumes 100% of the risk and permanently releases and holds harmless the author, contributors, and distributors from any liability, injury, or damages.</li>
+</ol>
+<h4>C. Immutable User Acceptance Database Audit Record</h4>
+<p>To provide indisputable evidentiary protection in the event of any legal challenge, user acceptance is cryptographically recorded in the user's isolated local SQLite vault.</p>
+<pre class='code-block'><code>CREATE TABLE IF NOT EXISTS user_legal_acceptance (
+    agreement_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_uid TEXT NOT NULL,                     -- Unique UUID for this family member
+    user_callsign TEXT NOT NULL,                -- User display handle
+    terms_version TEXT NOT NULL,                -- e.g. &quot;BFM-BETA1-TERMS-2026.11&quot;
+    terms_sha256 TEXT NOT NULL,                 -- SHA-256 hash of the exact terms string
+    accepted_timestamp TEXT NOT NULL,           -- ISO 8601 UTC timestamp of explicit click
+    client_user_agent TEXT NOT NULL,            -- Browser / OS platform signature
+    signature_acknowledgment INTEGER DEFAULT 1, -- 1 = User Explicitly Checked &amp; Accepted
+    FOREIGN KEY(user_uid) REFERENCES user_profiles(user_uid)
+);</code></pre>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>3. Multi-User Family PC Architecture: The 3-Way Hardware Binding Triad</h3>
+<p>In millions of households, multiple family members share a single desktop or laptop computer. Normal web applications suffer from the <strong>"Active Screen Collision Trap"</strong>, where incoming biometric data is mistakenly saved to whichever profile happens to be displayed on the monitor.</p>
+<p>The BFM platform completely eliminates this vulnerability via the <strong>3-Way Hardware Binding Triad</strong>:</p>
+<p><strong>USER UID &lt;-&gt; CELL PHONE ESN &lt;-&gt; LINKED WATCH MAC</strong></p>
+<table><thead><tr><th>Household Member Profile</th><th>User UID</th><th>Registered Cell Phone</th><th>Hardware ESN Signature</th><th>Linked Watch MAC</th><th>Dedicated User Vault</th></tr></thead><tbody>
+<tr><td><strong>Profile 01: John (Dad)</strong></td><td><code>USR-001</code></td><td>Cell 1 (Pixel 9 Pro)</td><td><code>ESN-9482-A018-7F</code></td><td><code>8B:DE:40:83:F6:16</code></td><td><code>telemetry_user_USR-001.db</code></td></tr>
+<tr><td><strong>Profile 02: Mary (Mom)</strong></td><td><code>USR-002</code></td><td>Cell 2 (Galaxy S24)</td><td><code>ESN-7731-B942-3C</code></td><td><code>C4:12:9A:33:02:51</code></td><td><code>telemetry_user_USR-002.db</code></td></tr>
+<tr><td><strong>Profile 03: Alex (Son)</strong></td><td><code>USR-003</code></td><td>Cell 3 (iPhone 15)</td><td><code>ESN-4410-C209-1E</code></td><td><code>E1:55:88:99:A2:00</code></td><td><code>telemetry_user_USR-003.db</code></td></tr>
+</tbody></table>
+<h4>Core Routing &amp; Anti-Collision Guarantees:</h4>
+<ol>
+<li><strong>Watch-to-PC Ingestion Routing</strong>: When continuous watch telemetry (optical glucose tonometry, 24h heart rate, SpO2, temperature) streams to the PC via Bluetooth Low Energy (BLE), the PC inspects the packet source MAC. It routes incoming packets <strong>strictly into the database associated with that watch's linked <code>user_uid</code> and <code>phone_esn</code></strong>, completely ignoring which profile is active on the monitor screen.</li>
+<li><strong>Cell-to-PC Docking Routing</strong>: When Cell 2 returns home and transmits field meals, the server identifies <code>phone_esn: ESN-7731-B942-3C</code>, binds it to <code>USR-002-BETA</code>, and writes strictly to <code>telemetry_user_2.db</code>.</li>
+<li><strong>Cross-Stream Metabolic Synthesis</strong>: On the PC workstation, Dad's watch telemetry is correlated strictly with Dad's cell meals, while Mom's watch telemetry is correlated strictly with Mom's cell meals. Cross-tenant contamination is mathematically impossible.</li>
+</ol>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>4. Registered Family Cells &amp; Wearables Roster (Tab 10)</h3>
+<p>The bottom of the Configuration Screen (Tab 10) features the master <strong>Registered Family Cells &amp; Wearables Roster</strong> (pure zero-data compliant: empty unless real cells register, strictly excluding any Cell desktop shortcut on the Windows 11 BFM Server):</p>
+<table><thead><tr><th>Cell #</th><th>Registry</th><th>User Name</th><th>Phone App</th><th>Hardware ESN</th><th>Link Mode</th><th>Status</th></tr></thead><tbody>
+<tr><td><strong>Cell 1</strong></td><td><code>BFM-5010-01</code></td><td>Active Household Member</td><td><code>Android BFM Cell App</code></td><td><code>ESN-9482-A01</code></td><td>Home Wi-Fi -&gt; Server</td><td><code>ACTIVE</code></td></tr>
+</tbody></table>
+<h4>Management Features &amp; Strict Architectural Role Separation:</h4>
+<ul>
+<li><strong>Add Cell &amp; User (<code>[ + Add Cell &amp; User ]</code>)</strong>:</li>
+<li>Generates a dynamic QR code (<code>/api/qrcode/cell</code>) pointing to <code>http://&lt;PC-LAN-IP&gt;:8899/install/cell</code>.</li>
+<li><strong>Android APK QR Auto-Install (<code>BFM-Cell.apk</code>)</strong>: Scanning the QR code automatically downloads signed standalone <code>BFM-Cell.apk</code> (<code>com.bfm.cell</code>, v2/v3 APK Signature, <strong>zero Bluetooth permissions</strong>) into the phone's <code>Downloads</code> folder -&gt; tap <strong>Open -&gt; Install -&gt; Open</strong> -&gt; launch from the permanent <strong>BFM Cell</strong> cross &amp; Wi-Fi Home Screen icon (<code>icon-192.png</code> / <code>icon-512.png</code>).</li>
+<li><strong>Auto-Register Handshake (<code>/api/shuttle/register</code>)</strong>:</li>
+<li>Launching <strong>BFM Cell</strong> on Home Wi-Fi automatically executes an <code>auto_register</code> handshake back to <code>server.py</code>, registering the active phone even if an earlier Cell row was deleted (<code>status = ACTIVE</code>).</li>
+<li><strong>Windows 11 Desktop Isolation</strong>:</li>
+<li><code>/api/system/create_shortcuts</code> excludes mobile Cell shortcuts from Windows 11 Start Menu/Desktop and deletes any legacy <code>BFM Mobile Cell Gateway.lnk</code>, while <code>cell.html</code> restricts install banners solely to mobile web browsers and hides <code>#pwaInstallBanner</code> inside the installed APK (<code>BFM_IS_NATIVE_APP</code>).</li>
+<li>Windows 11 Bluetooth Swift Pair toast popups (<code>Windows.SystemToast.Bthprops</code>, <code>Windows.SystemToast.BthQuickPair</code>, <code>Bluetooth\QuickPair</code>) are suppressed via startup <code>winreg</code> enforcement.</li>
+<li><strong>Edit / Delete Cell (<code>[ ✏️ Edit ]</code> / <code>[ 🗑️ Delete ]</code>)</strong>:</li>
+<li>Updates profile goals or decommissions a registered Cell cleanly.</li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>5. BFM Mobile Companion (<code>BFM-Cell.apk</code>): Field Independence, Homecoming Sync &amp; 3-State Meds</h3>
+<h4>A. Strict Dual-Role Boundary (Never Connects to Watch)</h4>
+<ul>
+<li><strong>Zero Watch BLE Coupling</strong>: Wrist watch biometric acquisition runs exclusively on the Windows 11 BFM PC Server. <code>BFM-Cell.apk</code> declares <strong>zero Bluetooth permissions</strong> (<code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>CAMERA</code>, <code>RECORD_AUDIO</code> only) and exclusively handles <strong>Meal/Beverage Intake (text, multi-photo, voice order)</strong>, <strong>"How Do You Feel?" (HDYF) voice/pain/mood logs</strong>, and the <strong>3-State Daily Medication Button</strong>.</li>
+</ul>
+<h4>B. Multi-Day Autonomous Field Operation &amp; Homecoming Wi-Fi Sync</h4>
+<ul>
+<li><strong>Native Offline Boot</strong>: <code>BFM-Cell.apk</code> loads <code>file:///android_asset/cell.html</code> directly from APK storage so it launches immediately away from home with zero browser bar and zero install banners.</li>
+<li><strong>Home Wi-Fi Detection &amp; Tap-to-Edit IP</strong>:</li>
+<li>When home Wi-Fi reaches the BFM Server (<code>/api/telemetry/latest</code>), the status pill displays green <strong><code>CONNECTED TO BFM SERVER</code></strong> and automatically uploads any locally staged meals, HDYF feelings, and pending medication clicks (<code>POST /api/meds/daily_status</code>).</li>
+<li>Away from home, the status pill switches to <strong><code>FIELD MODE (SAVING LOCALLY)</code></strong>, persisting meals, photos, audio transcripts, feelings, and med clicks in <code>localStorage</code> until home Wi-Fi returns. Tapping the status pill lets the user inspect or update the BFM Server LAN IP if the router IP changes.</li>
+<li><strong>3-State Daily Med Toggle Button (<code>#btnCellDailyMed</code> -&gt; <code>/api/meds/daily_status</code>)</strong>:</li>
+<li>Mirrors BFM desktop <code>09-MEDICATION</code>: starts <strong>light blue</strong> (<code>MEDS: NOT TAKEN YET</code>), 1st tap marks <strong>morning meds taken</strong> (mid blue + timestamp), 2nd tap marks <strong>morning &amp; dinner meds taken</strong> (green + timestamp), and auto-resets to <strong>light blue</strong> daily at <code>00:01</code> local time, syncing with desktop <code>takeAllMorningMeds()</code> / <code>takeDinnerMeds()</code> via SQLite table <code>daily_med_adherence</code>.</li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>6. Automated Daily Dual USB / SD Card External Backup</h3>
+<p>To guarantee long-term data preservation without relying on third-party cloud servers, the Gemini Console incorporates an automated external backup subsystem:</p>
+<table><thead><tr><th>Backup Dimension</th><th>Format 1: Raw SQLite (Disaster Recovery)</th><th>Format 2: Epic FHIR R4 JSON (Interoperability)</th></tr></thead><tbody>
+<tr><td><strong>Data Scope</strong></td><td>Complete byte-for-byte clone of local database</td><td>Standard HL7 FHIR R4 Observation bundles</td></tr>
+<tr><td><strong>Clinical Standard</strong></td><td>Native application relational schema</td><td>Verified LOINC codes for metabolic biomarkers</td></tr>
+<tr><td><strong>Recovery Path</strong></td><td>Zero-configuration local database restore</td><td>Direct hospital EHR import for physician review</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>7. Zero-PHI Cloud Privacy Architecture</h3>
+<p>The platform enforces strict air-gapped data partitioning:</p>
+<ul>
+<li><strong>Zero PHI Egress</strong>: All biometric telemetry, glucose tonometry, watch MACs, medication schedules, and user identities remain 100% local on the PC.</li>
+<li><strong>Commodity Food Only</strong>: Outbound cloud requests are strictly limited to public food queries (e.g. <em>"Banquet beef pot pie 7oz"</em>), returning standard nutritional disclosures.</li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>8. The 360° Diabetes Food Sphere: Demand Intelligence &amp; 10-Mile Radar</h3>
+<p>Aggregating non-identifiable public food queries creates a beneficial feedback loop between users, grocers, and food processors:</p>
+<ol>
+<li><strong>Food Manufacturer &amp; Retailer Demand Insights</strong>: Highlights consumer demand for satisfying, crispy, &lt;= 45g net carb meal options.</li>
+<li><strong>Google Diabetes News: 10-Mile Local Sourcing</strong>: Surfaces verified restaurants and grocers within 10 miles offering diabetic-compliant options.</li>
+</ol>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>9. Universal Accessibility: Hands-Free Voice In &amp; Speech Out</h3>
+<ul>
+<li><strong>Speech-to-Text (STT)</strong>: Hands-free voice intake and tab navigation via native Web Speech API.</li>
+<li><strong>Text-to-Speech (TTS)</strong>: Spoken telemetry readouts and urgent glycemic alerts.</li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>10. Global Community &amp; Developer Incentives: Rewarding Human Health</h3>
+<p>To foster an unstoppable open-source movement for global health, Google Gemini provides an unprecedented developer and researcher support ecosystem:</p>
+<h4>A. The Author's 20-Year AI Provenance: From Claude's 18-Month Struggle to Gemini's Triumph</h4>
+<ul>
+<li><strong>Two Decades of AI &amp; Cloud Architecture (Since 2007)</strong>: The author has engineered cloud and AI systems since 2007. Having evaluated early Gemini upon initial release, the author spent <strong>18 grueling months fighting Claude's chronic development issues</strong>—including persistent context drift, subtle logic hallucinations, broken code regressions, and fragile tool handling.</li>
+<li><strong>Immediate Success with Current Generation Gemini</strong>: Transitioning to the current generation of Google Gemini yielded <strong>immediate, transformative success</strong>: dramatically lower defect rates, strict architectural adherence, and vastly superior full-stack code quality.</li>
+<li><strong>Full Public .jsonl Engineering Trajectory (<code>session_logs/transcript.jsonl</code>)</strong>: In an unprecedented commitment to scientific transparency, the author has committed <strong>the complete 14.3+ MB raw <code>.jsonl</code> engineering trajectory directly into the public build tree</strong>.</li>
+<li>Allows Google AI engineers and researchers to observe real agentic interactions across hundreds of complex turns.</li>
+<li>Documents exactly how bugs were diagnosed, how mistakes were corrected, and how Gemini systematically achieved Six Sigma quality.</li>
+<li><strong>Formal Systems Engineering over Random Comments</strong>: Instead of cryptic commit messages or random code comments, every phase of the <strong>BFM Biometric Function Monitor</strong> project is comprehensively formalized into Requirements Specifications, Functional Specifications (FS), and FMEA risk post-mortems so developers and researchers get up to speed instantly.</li>
+</ul>
+<h4>B. Unlimited Google Gemini Resources &amp; Compute Grants</h4>
+<ul>
+<li><strong>Unlimited Developer API Access</strong>: Verified developers who submit functional device drivers, UI modules, security audits, or localizations receive <strong>unlimited time, tokens, and compute resources across all Google Gemini models (Gemini Ultra, Pro, Flash)</strong>.</li>
+<li><strong>Research Model Allocations</strong>: Metabolic researchers and computational biologists receive dedicated cloud GPU/TPU quotas to train predictive time-series models on anonymized non-PHI telemetry.</li>
+</ul>
+<h4>C. Direct Communication with Google Gemini Engineering &amp; Research Teams</h4>
+<ul>
+<li><strong>Dedicated Collaboration Channels</strong>: Approved code and research contributors gain direct access to private communication channels (Slack/Discord/Google Developer Groups) with core Google Gemini, DeepMind, and Google Health engineering teams.</li>
+<li><strong>Bi-Weekly Virtual Office Hours</strong>: Interactive technical sessions to review architectural optimizations, computer vision food classifiers, and biometric edge analytics.</li>
+</ul>
+<h4>D. Institutional Governance: The Google Gemini BFM Review Board</h4>
+<ul>
+<li><strong>Joint Scientific &amp; Engineering Review Board</strong>:</li>
+<li>Composed of Google AI engineers, attending endocrinologists, and lead open-source architects.</li>
+<li>Oversees code quality, vets mathematical models, and certifies peer-reviewed research papers for publication.</li>
+<li><strong>Academic Recognition &amp; Co-Authorship</strong>:</li>
+<li>Researchers submitting validated glycemic studies receive official co-authorship recognition, featured placement on the Google AI Research portal, and Google Open Source Contributor Hall of Fame honors.</li>
+<li><strong>Patient Recognition Spiffs</strong>: Diabetic individuals sharing documented lifestyle modifications and glycemic stabilization achievements earn community badges and partner spiffs.</li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>11. Final Version Scope: Emergency Critical Dispatch (Physio-Control Heritage)</h3>
+<ol>
+<li><strong>Level 1 (Local Awakening)</strong>: Escalating high-decibel auditory alarms awaken the sleeping user during acute nocturnal hypoglycemia nadir (&lt; 54 mg/dL).</li>
+<li><strong>Level 2 (Escalated Dispatch)</strong>: Auto-SMS with GPS and acute vitals dispatched to 911/EMS and physician if user is unresponsive for 3 minutes.</li>
+<li><strong>Level 3 (30-Day Triage Download)</strong>: Paramedics and ER doctors extract preceding 30 days of continuous telemetry via BLE or QR code to immediately diagnose root cause.</li>
+</ol>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>12. Verification &amp; Quality Gates</h3>
+<ul>
+<li><strong>Six Sigma Quality Standard</strong>: All releases must pass <code>strict_gate_v2.py</code> (<del><code>13/13</code></del> <span style="color:#0284c7;font-weight:700;"><code>26/26</code></span>), <code>audit_zero_defect.py</code> (<code>21/21</code>), <del>and <code>test_beta1_e2e.py</code> (<code>10/10</code>)</del> <span style="color:#0284c7;font-weight:700;"><code>test_beta1_e2e.py</code> (<code>10/10</code>), <code>verify_gui_3tools.py</code> (<code>3/3</code>), and <code>tools/audit_presentation_full.py</code> (<code>90/90</code>)</span>:</li>
+</ul>
+<ol>
+<li>Bit-for-bit dual/triple-file SHA-256 mirror parity (<code>BFM.HTM</code> == <code>index.html</code> == <code>w11_htm_app/index.html</code>).</li>
+<li>Perfect HTML tag and DOM tree balance (<code>div</code> balance = <code>1,957</code>, diff = <code>0</code>).</li>
+<li>Static JavaScript syntax verification via Node.js <code>--check</code>.</li>
+<li>Python server bytecode compilation (<code>w11_htm_app/server.py</code>).</li>
+<li>SQLite deduplication and confectionery safety verification (<code>15</code> verified <code>popular_meals</code>).</li>
+<li>Zero monetary cost strings in nutritional headers.</li>
+<li>Multi-tenant database isolation &amp; 3-way binding verification (<code>UID &lt;-&gt; ESN &lt;-&gt; Watch MAC</code>).</li>
+<li>Canonical Build Naming Verification (<del><code>beta.00.01.0057</code></del> <span style="color:#0284c7;font-weight:700;"><code>beta.00.01.0090</code> / <code>BFM-Cell v0.1.90</code></span> match across UI, API, and FHIR metadata).</li>
+<li>Fail-closed CLEBUGGER synchronization (<code>tools/sync_clebugger.py --check</code>, <code>0 OPEN</code> in <code>D:\CLEBUGGER\bugs.db</code>).</li>
+<li>Subjective Experiential Telemetry (HDYF) logging, <code>13-Lane</code> &amp; <code>3D Multi</code> correlation, and HL7 FHIR R4 export.</li>
+</ol>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h3>13. System Formal Requirements Traceability Matrix (REQ-01 to REQ-24)</h3>
+<table><thead><tr><th>Requirement ID</th><th>Requirement Category</th><th>Requirement Specification Mandate</th><th>Verification Method</th></tr></thead><tbody>
+<tr><td><strong>REQ-01</strong></td><td>Architecture</td><td>Sovereign, air-gapped standalone execution from local file system (<code>BFM.HTM</code>) with zero mandatory cloud connectivity.</td><td>Dual origin test (<code>file:///</code> and <code>http://127.0.0.1:8899</code>)</td></tr>
+<tr><td><strong>REQ-02</strong></td><td>Security &amp; Legal</td><td>Mandatory startup terms-of-use acceptance modal cryptographically hashed and logged to SQLite table <code>user_legal_acceptance</code>.</td><td>Audit table inspection</td></tr>
+<tr><td><strong>REQ-03</strong></td><td>Hardware Binding</td><td>3-Way binding triad strictly isolating data: User Profile (<code>UID</code>) &lt;-&gt; Cell Portal (<code>ESN</code>) &lt;-&gt; Watch Sensor (<code>MAC</code>).</td><td>Relational schema integrity check</td></tr>
+<tr><td><strong>REQ-04</strong></td><td>Data Storage</td><td>Relational SQLite vault storing continuous 5-minute telemetry, meals, exercises, and medications.</td><td>Schema DDL validation</td></tr>
+<tr><td><strong>REQ-05</strong></td><td>EHR Export</td><td>1-Click US-Core Epic FHIR R4 JSON bundle and LOINC-coded CSV clinical export generated strictly on demand.</td><td>FHIR R4 JSON schema validator</td></tr>
+<tr><td><strong>REQ-06</strong></td><td>Dual Backup</td><td>Automated daily dual external backup generating synchronized SQLite snapshot, FHIR JSON, and SHA-256 checksum manifest.</td><td>Backup engine audit</td></tr>
+<tr><td><strong>REQ-07</strong></td><td>Nutrition BOM</td><td>Compound meal intake decomposition: calories, net carbs, fat, protein, and glycemic load without monetary cost strings.</td><td>Nutrition calculator audit</td></tr>
+<tr><td><strong>REQ-08</strong></td><td>GLUT4 Engine</td><td>Correlated physical activity logging calculating non-insulin kinetic glucose clearance and post-meal recovery deltas.</td><td>Metabolic correlation engine</td></tr>
+<tr><td><strong>REQ-09</strong></td><td>Prescription Safety</td><td>Dedicated medication registry tracking drug name, dosage, schedule, and titration milestones. <strong>Absolute zero-mock data policy</strong>.</td><td>Medication table audit</td></tr>
+<tr><td><strong>REQ-10</strong></td><td>Personal Goals</td><td>Personalized configured targets (fasting glucose, postprandial ceiling, <code>2,000</code> daily step goal aligned to watch <code>0xA3</code>) overriding legacy defaults.</td><td>Goal compliance &amp; <code>0xA3</code> test</td></tr>
+<tr><td><strong>REQ-11</strong></td><td>Dial Compatibility</td><td>Interactive dial manager supporting F0030001 OTA flash for compatible watches <del>and hiding write UI cleanly on non-writable Model 5010 dials (<code>#boxDialOverwriteExp</code>)</del>. <span style="color:#0066cc;font-weight:700;">Charlie Workstream 1 enables Shape-50 JieLi (<code>240x284</code> <code>bgp_w001</code> + <code>172x200</code> <code>bgp_w000</code>) via Unlimited Server Dial Library &amp; BFM Server Direct BLE RCSP (<code>0000AE00</code>/<code>AE01</code>/<code>AE02</code>); Cell remains strictly a pure data collector with zero Watch BLE.</span></td><td>Dial UI &amp; Server RCSP check</td></tr>
+<tr><td><strong>REQ-12</strong></td><td>Voice Synthesis</td><td>Hands-free Web Speech accessibility reading aloud real-time biometric readings and nutritional summaries on demand.</td><td>Speech API synthetic event</td></tr>
+<tr><td><strong>REQ-13</strong></td><td>Quality Gate</td><td>Six Sigma (<code>-Werror</code>) <del>13-point (<code>strict_gate_v2.py</code>)</del> <span style="color:#0284c7;font-weight:700;">26-point (<code>strict_gate_v2.py</code>)</span> + 21-point (<code>audit_zero_defect.py</code>) automated verification gates enforcing zero regressions.</td><td>Pre-commit gate execution</td></tr>
+<tr><td><strong>REQ-14</strong></td><td>Defect Logging</td><td>Fail-closed CLEBUGGER synchronization (<code>tools/sync_clebugger.py --check</code> against <code>D:\CLEBUGGER\bugs.db</code>), enforcing <code>0 OPEN</code> items per build.</td><td><code>strict_gate_v2.py</code> Check 12</td></tr>
+<tr><td><strong>REQ-15</strong></td><td>Canonical Taxonomy</td><td>Standardized build versioning: <code>alpha.xx.xx.xx.xxxx</code> (Alpha) and <code>beta.00.01.xxxx</code> (Beta, <del>current <code>beta.00.01.0057</code></del> <span style="color:#0284c7;font-weight:700;">current <code>beta.00.01.0090</code> / <code>BFM-Cell v0.1.90</code></span>) pinned across UI and API.</td><td>Build badge &amp; AST scanner</td></tr>
+<tr><td><strong>REQ-16</strong></td><td>Human Success</td><td>Primary governing philosophy: daily user adoption and physician trust overriding purely mathematical process rankings.</td><td>User &amp; clinician audit</td></tr>
+<tr><td><strong>REQ-17</strong></td><td>HDYF Telemetry</td><td>"How Do You Feel?" 360° x 360° spherical telemetry capturing natural language voice/text comments anchored to master timeline (<code>feeling_entries</code>).</td><td>Experiential journal test</td></tr>
+<tr><td><strong>REQ-18</strong></td><td>Governance</td><td>The Author is the sole Pioneer, Inventor, and Philosophical Leader; the project currently has no sponsors and is actively seeking sponsorship (Veepoo / FITAOS, PPG watch vendors, Google Gemini).</td><td>Document &amp; legal review</td></tr>
+<tr><td><strong>REQ-19</strong></td><td>Somatosensory Pain</td><td>Real-time classification and tracking of all voiced pain and physical discomfort rendered directly in <code>CH 09: PAIN INDEX</code>.</td><td>NLP &amp; timeline anchor test</td></tr>
+<tr><td><strong>REQ-20</strong></td><td>HBand 2.0 Parity</td><td>Complete hardware equivalence (<code>0xDF</code> OriginV3 244B MTU, <code>0x88</code> Temp history, <code>0xE0</code> Sleep + naps, <code>0xB8</code> 12/24h lock, <code>8,859</code>-epoch Lorenz, ECG, METs).</td><td>Transponder GATT protocol check</td></tr>
+<tr><td><strong>REQ-21</strong></td><td>Clinical UI Aesthetic</td><td>Interface follows luminous clean clinical white/slate (<code>#f8fafc</code>), ice-blue (<code>#0284c7</code>), and monospaced tabular numerals.</td><td>DOM class &amp; CSS audit</td></tr>
+<tr><td><strong>REQ-22</strong></td><td>Zero-Data Reality</td><td>Zero Data = Zero Line: un-synced charts show <code>0</code>, no <code>enrichBiometrics</code> overwrites, no hardcoded fake medications (<code>Metformin</code>), blank unassigned MRN.</td><td>State &amp; chart rendering audit</td></tr>
+<tr><td><strong>REQ-23</strong></td><td>Consolidated Export</td><td>All EHR, FHIR R4, CSV, and deduplicated SQLite USB backup triggers centralized in <strong><code>13-EXPORT</code></strong> (<code>pageExport</code>, formerly Bay 05), zero duplicate buttons.</td><td>DOM button presence audit</td></tr>
+<tr><td><strong>REQ-24</strong></td><td>13-Channel Chart Parity</td><td>Identical 13 channels (<code>CH 01</code> Glucose–<code>CH 13</code> Medications Rx) with blue off-wrist exclusion bands rendered uniformly in 3D Multi &amp; 13-Lane Tall Chart.</td><td><code>getTallSynchronizedDataset()</code> check</td></tr>
+<tr><td><strong>REQ-25</strong></td><td>Native Desktop Launcher</td><td>Compiled <code>BFM_Launcher.exe</code> enabling Windows 11 Taskbar pinning and dual <code>file:///</code> + <code>127.0.0.1:8899</code> runtime parity.</td><td>Desktop &amp; E2E smoke test</td></tr>
+<tr><td><strong>REQ-26</strong></td><td><span style="color:#0284c7;font-weight:700;">Zero-PHI USDA + OFF Estimator (<code>0087–0088</code>)</span></td><td><span style="color:#0284c7;font-weight:700;">All pantry templates (<code>22</code> verified SQLite <code>popular_meals</code>) and compound natural-language meal inputs decompose locally via USDA SR Legacy + OpenFoodFacts without leaking PHI or invoking synthetic fallback presets; enforces trailing shared oz splitting and exact oz-to-gram (<code>28.3495g</code>) scaling.</span></td><td><span style="color:#0284c7;font-weight:700;"><code>strict_gate_v2.py</code> Check 26 &amp; Meal API Audit</span></td></tr>
+<tr><td><strong>REQ-27</strong></td><td><span style="color:#0284c7;font-weight:700;">Biometric Daytime Nap &amp; Med Intake Truth (<code>0089</code>)</span></td><td><span style="color:#0284c7;font-weight:700;">Detects afternoon naps multi-modally from continuous HR/HRV/step quiescent drops even when firmware <code>0xE0</code> omits daytime blocks; restores <code>00. DAILY MEDICATION INTAKE LOG</code> above Morning/Evening windows and plots verified CH 13 <code>Rx marker</code> markers without synthetic <code>MED CHANGE</code> flags.</span></td><td><span style="color:#0284c7;font-weight:700;"><code>server.py</code> Sleep &amp; Timeline Audit</span></td></tr>
+<tr><td><strong>REQ-28</strong></td><td><span style="color:#0284c7;font-weight:700;">Live 12-Channel Watch Analyzer &amp; Scrollable Archive (<code>0089–0090</code>)</span></td><td><span style="color:#0284c7;font-weight:700;"><code>11-WATCH</code> dynamically populates battery voltage and all 12 hardware channels (<code>GLUCOSE</code>, <code>BP</code>, <code>TEMP</code>, <code>SPO2</code>, <code>HR</code>, <code>HRV</code>, <code>ECG_QTC</code>, <code>MET_5MIN</code>, <code>BLOOD_COMP</code>, <code>BODY_COMP</code>, <code>SLEEP</code>, <code>PEDOMETER</code>) directly from SQLite/watch streams; <code>12-DATA LOG</code> exposes 28,184+ SQLite records and a 300-line scrollable packet inspector.</span></td><td><span style="color:#0284c7;font-weight:700;">Playwright <code>verify_gui_3tools.py</code> &amp; <code>11-WATCH</code> Gate</span></td></tr>
+<tr><td><strong>REQ-29</strong></td><td><span style="color:#0066cc;font-weight:700;">Universal Veepoo / H8 (<code>5115</code>) &amp; <code>Analyze Watch</code> (<code>charlie</code>)</span></td><td><span style="color:#0066cc;font-weight:700;">Supports any Veepoo/<code>H8</code> (<code>Model 5115</code>) wearable with strict <code>0xA1</code> RX ACK verification (aborting false sync completion when 0 RX bytes return), dynamic <code>VEE_&lt;model&gt;</code> IDs, and <code>Analyze Watch</code> (<code>0xA7</code> Pkgs 1–5 decoder -&gt; compatibility tier table).</span></td><td><span style="color:#0066cc;font-weight:700;"><code>POST /api/watches/analyze</code> &amp; <code>0xA1</code> gate</span></td></tr>
+<tr><td><strong>REQ-30</strong></td><td><span style="color:#0066cc;font-weight:700;">Multi-User Family &amp; Decoupled Modes (<code>charlie</code>)</span></td><td><span style="color:#0066cc;font-weight:700;">Supports isolated family profiles (<code>user_uid</code>-scoped meals, meds, feelings, vitals, timelines), <code>TRIAD</code>, <code>WATCH_ONLY</code> (suppresses Cell nag), and <code>PHONE_ONLY</code> / <code>FITNESS_NON_DIABETIC</code> (no watch required, tracks intake, HDYF, steps, macro budgets).</span></td><td><span style="color:#0066cc;font-weight:700;">Multi-user API &amp; <code>10-CONFIG</code> roster test</span></td></tr>
+<tr><td><strong>REQ-31</strong></td><td><span style="color:#0066cc;font-weight:700;">Exercise / Walk Mode (<code>0xD3</code>/<code>0xD4</code>) &amp; RE Audit (<code>charlie</code>)</span></td><td><span style="color:#0066cc;font-weight:700;">Ingests <code>0xD4</code> SportModel sessions at 60 samples/hr (<code>1 sample/min</code>), lists workouts in <code>02-METABOLIC</code>, overlays HR/steps inside <code>04-REPORTS</code> <code>HOUR EXPAND</code>, and documents read-only <code>.watch</code> / OTA binary findings (<code>Charlie/research/watch_re_report.md</code>).</span></td><td><span style="color:#0066cc;font-weight:700;"><code>POST /api/workouts/ingest</code> &amp; <code>watch_re_report.md</code></span></td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2 class='chapter-break'>Charlie R&amp;D Release Update (<code>charlie.00.01.0021</code>)</h2>
+<p>Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology sponsor <strong>Google Gemini AI</strong>), the <strong>Charlie R&amp;D track</strong> (<code>D:\veepoo\Charlie\</code>, branch <code>charlie</code>, port <code>:8999</code>) operates with strict filesystem, database, and SHA-256 boundary isolation from Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> Beta immutability verified by <code>strict_gate_charlie.py</code>).</p>
+<figure class="svg-figure">
+<svg viewBox="0 0 760 275" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+  <rect x="0" y="0" width="760" height="32" fill="#0f172a"/>
+  <text x="16" y="21" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="12" font-weight="700">CHARLIE R&amp;D: VEE MODEL 5010 SLOT 5 vs. SLOT 6 DIAL ARCHITECTURE &amp; 9-FILE ROM</text>
+  <rect x="18" y="48" width="225" height="205" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <rect x="18" y="48" width="225" height="24" rx="5" fill="#0284c7"/>
+  <text x="130" y="64" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">BFM CHARLIE SERVER (:8999)</text>
+  <text x="28" y="92" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">1. Dual Mode Dial Baker</text>
+  <text x="28" y="108" fill="#334155" font-family="Consolas, monospace" font-size="8.5">BFM1: HH:MM:SS (Hands Hidden)</text>
+  <text x="28" y="122" fill="#334155" font-family="Consolas, monospace" font-size="8.5">BFM2: Unified Chrono (Dark)</text>
+  <text x="28" y="136" fill="#334155" font-family="Consolas, monospace" font-size="8.5">BFM3: Unified Chrono (White)</text>
+  <text x="28" y="158" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">2. RCSP Encoder (240x284)</text>
+  <text x="28" y="174" fill="#334155" font-family="Consolas, monospace" font-size="8.5">RGB565 (0x24) + RU30 PackBits</text>
+  <text x="28" y="188" fill="#334155" font-family="Consolas, monospace" font-size="8.5">7-Entry .watch Container</text>
+  <text x="28" y="202" fill="#334155" font-family="Consolas, monospace" font-size="8.5">Live SQLite mg/dL &amp; BP Overlay</text>
+  <rect x="28" y="216" width="205" height="26" rx="4" fill="#e0f2fe" stroke="#0369a1"/>
+  <text x="130" y="233" text-anchor="middle" fill="#0c4a6e" font-family="Segoe UI, Arial" font-size="9" font-weight="700">Cell Remotely Zero Watch BLE</text>
+
+  <line x1="243" y1="115" x2="292" y2="95" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="243" y1="165" x2="292" y2="185" stroke="#0f172a" stroke-width="2"/>
+  <text x="268" y="88" text-anchor="middle" fill="#0369a1" font-family="Consolas" font-size="8" font-weight="700">Slot 5</text>
+  <text x="268" y="195" text-anchor="middle" fill="#0f172a" font-family="Consolas" font-size="8" font-weight="700">Slot 6</text>
+
+  <rect x="294" y="48" width="228" height="96" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="306" y="67" fill="#0369a1" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">Slot 5: /WATCH000 (Photo Overlay)</text>
+  <text x="306" y="85" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">/BGP_W000 (172x200 picker thumb)</text>
+  <text x="306" y="100" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">/BGP_W001 (240x284 active dial)</text>
+  <text x="306" y="116" fill="#475569" font-family="Segoe UI, Arial" font-size="8.5">Fixed stock HH:MM + HR/Steps layout</text>
+  <text x="306" y="131" fill="#475569" font-family="Segoe UI, Arial" font-size="8.5">Preserves factory watchface Slots 1-4</text>
+
+  <rect x="294" y="156" width="228" height="97" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="306" y="175" fill="#15803d" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">Slot 6: /WATCH129 (Custom .watch)</text>
+  <text x="306" y="193" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">Full .sty Scene + .res Sprite Table</text>
+  <text x="306" y="208" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">BFM1: Hands suppressed (12000,12000)</text>
+  <text x="306" y="223" fill="#0f172a" font-family="Consolas, monospace" font-size="8.5">BFM2/3: Live hands (120,142) + 12x18</text>
+  <text x="306" y="238" fill="#166534" font-family="Segoe UI, Arial" font-size="8.5">Dynamic custom slot; never overwrites S1-5</text>
+
+  <rect x="538" y="48" width="204" height="205" rx="6" fill="#0f172a"/>
+  <text x="640" y="69" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="10.5" font-weight="700">VEE AC701N NOR FLASH (9 FILES)</text>
+  <text x="550" y="91" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">KONE      4,058,592 B  0x1BEA</text>
+  <text x="550" y="106" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">FONT      2,089,984 B  0x6E4D</text>
+  <text x="550" y="121" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">SIDEBAR     250,288 B  0xAFC3</text>
+  <text x="550" y="136" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH337    265,264 B  0x1145</text>
+  <text x="550" y="151" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH308    221,632 B  0x035C</text>
+  <text x="550" y="166" fill="#38bdf8" font-family="Consolas, monospace" font-size="8.5">WATCH000    180,752 B  0xDC75 (S5)</text>
+  <text x="550" y="181" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH187    155,232 B  0x6324</text>
+  <text x="550" y="196" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH189    150,816 B  0xE619</text>
+  <text x="550" y="211" fill="#e2e8f0" font-family="Consolas, monospace" font-size="8.5">WATCH012    114,368 B  0xD096</text>
+  <text x="550" y="234" fill="#94a3b8" font-family="Segoe UI, Arial" font-size="8.2">17 .sty RTOS Bindings: ZERO native</text>
+  <text x="550" y="246" fill="#94a3b8" font-family="Segoe UI, Arial" font-size="8.2">mg/dL var -> BFM Server re-bake</text>
+</svg>
+<figcaption>Figure: VEE Model 5010 Slot 5 (/WATCH000) vs. Slot 6 (/WATCH129) Custom Dial Engine &amp; 9-File NOR Flash Layout</figcaption>
+</figure>
+<h3>Key Empirical Milestones in <code>charlie.00.01.0021</code></h3>
+<table><thead><tr><th>Subsystem</th><th>Verified Implementation in <code>charlie.00.01.0021</code></th><th>Verification Evidence</th></tr></thead><tbody>
+<tr><td><strong>9-File VEE NOR Flash ROM Dump</strong></td><td>Extracted all 9 files over live WebBLE RCSP (<code>0000AE00</code>) from VEE Model 5010 (<code>240x284</code>, <code>W002</code>): <code>KONE</code> (<code>4,058,592 B</code>), <code>FONT</code> (<code>2,089,984 B</code>), <code>SIDEBAR</code> (<code>250,288 B</code>), and 6 stock dials (<code>WATCH000</code>, <code>WATCH012</code>, <code>WATCH187</code>, <code>WATCH189</code>, <code>WATCH308</code>, <code>WATCH337</code>).</td><td>100% hardware CRC-16 match (<code>0x1BEA</code>, <code>0x6E4D</code>, <code>0xAFC3</code>, <code>0xDC75</code>, <code>0x1145</code>).</td></tr>
+<tr><td><strong>Slot 5 vs. Slot 6 Dial Architecture</strong></td><td>Explicit separation between <strong>Slot 5</strong> (<code>/WATCH000</code> photo overlay via <code>/BGP_W000</code> <code>172x200</code> + <code>/BGP_W001</code> <code>240x284</code>) and <strong>Slot 6</strong> (<code>/WATCH129</code> standalone <code>.watch</code> binary replacing the dynamic custom slot without overwriting factory Slots 1–5).</td><td>Live WebBLE &amp; PC Bleak (<code>upload_custom_watch</code>) verified on physical VEE watch.</td></tr>
+<tr><td><strong>Official BFM Watchface Collection</strong></td><td>Seeded <strong><code>BFM1</code></strong> (<code>BFM1 Clinical Digital HH:MM:SS</code>, dual-layer analog hand suppression, <code>10,599 B</code>), <strong><code>BFM2</code></strong> (<code>Unified Chronometer Dark</code>, active hands <code>(120,142)</code> + live <code>HH:MM</code>/HR/Steps, <code>41,331 B</code>), and <strong><code>BFM3</code></strong> (<code>Unified Chronometer Inverted Clinical White</code>, <code>42,214 B</code>).</td><td><code>7/7</code> outer CRCs + <code>85/85</code> <code>.res</code> CRCs + live SQLite hydration.</td></tr>
+<tr><td><strong>Real-Time <code>mg/dL</code> Binding Proof</strong></td><td>Exhaustive parser audit of all 6 ROM <code>.sty</code> files proves only 17 native firmware variables exist (<code>ampm</code>, <code>bat</code>, <code>bat_pre</code>, <code>ble</code>, <code>btn_hr</code>, <code>btn_spt</code>, <code>cal</code>, <code>dist</code>, <code>heart</code>, <code>none</code>, <code>rtc</code>, <code>sprg</code>, <code>step</code>, <code>u_weath</code>, <code>wea_map</code>, <code>weather</code>, <code>week</code>). Zero native glucose variable exists in the closed Veepoo RTOS; therefore BFM pushes live glucose via sub-second re-bake + RCSP flash.</td><td>Deterministic <code>.sty</code> binary parse in <a href="../research/watch_re_facts.json">`watch_re_facts.json`</a>.</td></tr>
+<tr><td><strong>Universal Watch, Family &amp; Walk Mode</strong></td><td>Added <code>0xA7</code> Pkgs 1–5 analyzer for Model 5010 &amp; <code>H8 (5115)</code> with strict <code>0xA1</code> RX ACK gating, Multi-User Family isolation (<code>TRIAD</code>, <code>WATCH_ONLY</code>, <code>PHONE_ONLY</code>), and <code>0xD4</code> 60/hr 1-minute Walk Mode ingestion.</td><td><code>6/6</code> <code>strict_gate_charlie.py</code> + extended Playwright <code>0</code> console errors.</td></tr>
+<tr><td><strong>112-Page Watchface Manual</strong></td><td>Authored comprehensive 112-page <a href="VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.pdf">`VEEPOO_Watchface_Development_Manual.pdf`</a> with 16 inline vector SVGs and Appendix A <code>BFM1</code> step-by-step build lab.</td><td>Verified PDF (<code>2.79 MB</code>, 112 pages).</td></tr>
+</tbody></table>
+<figure class="svg-figure">
+<svg viewBox="0 0 760 220" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+  <rect x="0" y="0" width="760" height="32" fill="#0f172a"/>
+  <text x="16" y="21" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="12" font-weight="700">CHARLIE ISOLATION &amp; MULTI-USER TELEMETRY TOPOLOGY (PORT 8999 vs. IMMUTABLE BETA 8899)</text>
+  <rect x="20" y="50" width="215" height="148" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="20" y="50" width="215" height="22" rx="5" fill="#334155"/>
+  <text x="127" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">PRODUCTION BETA (:8899)</text>
+  <text x="32" y="90" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9">Branch: main / beta-1.0</text>
+  <text x="32" y="106" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9">Directory: D:eepoo</text>
+  <text x="32" y="124" fill="#15803d" font-family="Consolas" font-size="8.5" font-weight="700">108/108 SHA-256 IMMUTABLE</text>
+  <text x="32" y="142" fill="#475569" font-family="Segoe UI" font-size="8.5">Zero Charlie bleed; verified</text>
+  <text x="32" y="156" fill="#475569" font-family="Segoe UI" font-size="8.5">before &amp; after every Charlie commit</text>
+  <text x="32" y="176" fill="#0369a1" font-family="Consolas" font-size="8">Remote: origin + github/main</text>
+
+  <rect x="260" y="50" width="245" height="148" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <rect x="260" y="50" width="245" height="22" rx="5" fill="#0284c7"/>
+  <text x="382" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">CHARLIE R&amp;D (:8999 • charlie.00.01.0021)</text>
+  <text x="272" y="90" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9">Branch: charlie (D:eepoo\Charlie)</text>
+  <text x="272" y="106" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-1: Shape-50 Dial Engine + BFM1/2/3</text>
+  <text x="272" y="121" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-2: H8 (5115) 0xA7 + Family Modes</text>
+  <text x="272" y="136" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-3: 0xD4 Walk Mode (60/hr 1-min)</text>
+  <text x="272" y="151" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-4: 9-File ROM Dump &amp; 112p Manual</text>
+  <text x="272" y="176" fill="#0369a1" font-family="Consolas" font-size="8">Remote: origin + github/charlie</text>
+
+  <rect x="530" y="50" width="210" height="148" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="530" y="50" width="210" height="22" rx="5" fill="#0f172a"/>
+  <text x="635" y="65" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="10" font-weight="700">MULTI-USER FAMILY ISOLATION</text>
+  <text x="542" y="90" fill="#0f172a" font-family="Consolas" font-size="8.5">TRIAD: Watch + Cell + PC</text>
+  <text x="542" y="107" fill="#0f172a" font-family="Consolas" font-size="8.5">WATCH_ONLY: Auto-sync Watch</text>
+  <text x="542" y="124" fill="#0f172a" font-family="Consolas" font-size="8.5">PHONE_ONLY: Fitness Non-Diabetic</text>
+  <text x="542" y="144" fill="#475569" font-family="Segoe UI" font-size="8.4">Pure Zero-Data Reality: zero fake</text>
+  <text x="542" y="158" fill="#475569" font-family="Segoe UI" font-size="8.4">meals, meds, MRN, or sine data.</text>
+  <text x="542" y="176" fill="#15803d" font-family="Consolas" font-size="8">6/6 strict_gate_charlie PASS</text>
+</svg>
+<figcaption>Figure: Isolated Charlie R&amp;D Workstation Architecture (Port 8999) vs. Immutable Beta Production (Port 8899)</figcaption>
+</figure>
+</body>
+</html>

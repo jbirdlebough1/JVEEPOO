@@ -726,11 +726,34 @@
 
 > And with that, we conclude our presentation with London's classic platform reminder: Mind the Gap! Because bridging the clinical gap between quarterly blood tests, meals, walks, medications, sleep, and all five doctors is everything the BFM Biometric Function Monitor stands for. Built with Google Gemini, our open-source toolkit ensures others may survive successfully diabetes. Mind the gap, and thank you, mate!
 
-## Slide 91: BFM Charlie R&D — Shape-50 Dial Engine, H8 (5115), Family Modes & 0xD4 Walk Telemetry
+## Slide 91: BFM Charlie: Shape-50 Dial Engine, H8 (5115), Family Modes & 0xD4 Walk Telemetry
 
-- **Section:** Charlie R&D Track (`charlie.00.01.0001`)
-- **Visual:** `images/charlie_11watch_dials.png` (`CHARLIE 11-WATCH • 0xA7 ANALYZE WATCH + SHAPE-50 DIAL LIBRARY`)
-- **Key Takeaway:** <span style="color:#0066cc;">Charlie delivers isolated Shape-50 dual watch-face uploaders (PC Bleak RCSP + signed OEM Android APK), universal Veepoo/H8 `0xA7` analysis, family/non-diabetic hardware modes, and 60 samples/hour `0xD4` workout telemetry while keeping production Beta immutable.</span>
+- **Section:** Charlie R&D Track • charlie.00.01.0021
+- **Visual:** `images/charlie_11watch_dials.png` (`CHARLIE 11-WATCH • 0xA7 ANALYZE WATCH + 12 HARDWARE CHANNELS`)
+- **Key Takeaway:** Production Beta (:8899, main/beta-1.0) remains 100% immutable (108/108 SHA-256) while Charlie advances hardware R&D on branch charlie.
 
-> Welcome to the BFM Charlie R&D briefing shown on the left inside Tab 11 on isolated Port 8999. While production Beta stays untouched on Port 8899, Charlie unlocks unlimited 240 by 284 Shape-50 photo and live-glucose dials plus 165 cloud themes through both a PC Bleak RCSP prober and our signed Android OEM dial bridge APK. It also adds live 0xA7 capability auditing for Veepoo 5010 and H8 Model 5115 hardware, isolated multi-user family and phone-only fitness profiles, and 60-sample-per-hour Walk Mode telemetry synced cleanly into Hour Expand.
+> Welcome to the BFM Charlie R and D briefing inside Tab 11 on isolated Port 8999. While production Beta stays completely immutable on Port 8899, Charlie unlocks unlimited 240 by 284 Shape-50 watch faces, live 0xA7 hardware capability auditing for Veepoo 5010 and H8 Model 5115 watches with strict 0xA1 RX verification, multi-user household profiles separating Triad, Watch-Only, and Phone-Only fitness members, and 60-sample-per-hour Walk Mode workout blocks streamed straight into Hour Expand.
 
+## Slide 92: 9-File VEE ROM Dump, Slot 5 vs. Slot 6 & Real-Time Glucose Binding Proof
+
+- **Section:** Charlie R&D • NOR Flash ROM Dump & Dial Architecture
+- **Visual:** `images/charlie_official_collection.png` (`CHARLIE DIAL COMPOSER • BFM1/2/3 COLLECTION & 9-FILE ROM DUMP`)
+- **Key Takeaway:** Separating Slot 5 photo overlays from Slot 6 standalone .watch binaries prevents overwriting factory slots while answering the closed-RTOS glucose question with binary proof.
+
+> Slide 92 details our complete hardware reverse engineering of the VEE Model 5010 JieLi AC701N watch. Using RCSP opcodes over WebBLE, Charlie dumped all nine flash files including KONE, FONT, SIDEBAR, and six factory watch dials with one hundred percent CRC-16 verification. Crucially, Charlie strictly separates Slot 5 photo overlays under slash WATCH000 from Slot 6 standalone custom watch binaries under slash WATCH129. And by decoding every single widget inside all six ROM style trees, we proved that the closed Veepoo firmware only exposes seventeen native variables such as time, heart rate, steps, and battery—never native glucose—meaning BFM re-baking and flashing over RCSP is the exact deterministic engineering solution.
+
+## Slide 93: Official BFM1, BFM2 & BFM3 Watchfaces & Unified Perimeter Chronometer
+
+- **Section:** Charlie R&D • Official Watchface Collection
+- **Visual:** `images/charlie_chronometer_live.png` (`UNIFIED PERIMETER GLUCOSE RING CHRONOMETER • LIVE CANVAS`)
+- **Key Takeaway:** BFM1, BFM2, and BFM3 transform raw clinical metrics into glare-proof, high-contrast wrist displays validated with 7/7 outer and 85/85 .res CRCs.
+
+> Slide 93 showcases the Official BFM Watchface Collection plus our live Unified Perimeter Glucose Ring Chronometer. BFM1 delivers a crisp Digital Clinical clock with live seconds, battery, Bluetooth signal, blood pressure, heart rate, glucose, and steps, with analog hands suppressed cleanly at both the CSS and pivot layers. BFM2 introduces the Dark Unified Perimeter Chronometer where an outer glucose ring sweeps smoothly around live physical hands and dedicated heart rate and step pods. And BFM3 provides an Inverted Clinical White high-contrast outdoor edition—every template honoring Pure Zero-Data honesty until real sensors sync.
+
+## Slide 94: 112-Page Watchface Manual, Unified 13-PDF Doc Suite & GitHub Charlie Release
+
+- **Section:** Charlie R&D • 112p Manual, Doc Suite & GitHub Release
+- **Visual:** `images/charlie_11watch_dials.png` (`BFM CHARLIE RELEASE charlie.00.01.0021 • PORT 8999 VERIFIED`)
+- **Key Takeaway:** Complete documentation parity, clean GitHub charlie branch publishing, and zero impact to Production Beta establish an auditable foundation for continued wearable R&D.
+
+> And finally on Slide 94, Charlie consolidates all hardware, protocol, and clinical discoveries into an institutional-grade engineering library. At its centerpiece is our 112-page VEEPOO Watchface Development Manual featuring 16 crisp vector diagrams and an end-to-end Appendix A lab for building BFM1 from raw pixels. Every companion specification—twelve manuals, requirements docs, BLE references, and clinician monographs—now renders in the exact same clinical typography alongside updated Charlie and Root READMEs. Full trajectory logs and Charlie commits are now synced across both local origin and Internet GitHub while Beta stays 108 of 108 files untouched.
