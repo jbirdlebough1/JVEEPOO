@@ -12,6 +12,7 @@ import asyncio
 import base64
 import json
 import os
+import re
 import ssl
 import struct
 import time
@@ -299,6 +300,20 @@ def load_cloud_catalog():
     return []
 
 
+def extract_watch_container_stem(watch_bytes: bytes, fallback: str = "WATCH009") -> str:
+    """Extract canonical uppercased watch stem (e.g. 'WATCH129') from JieLi res container header entries."""
+    if not watch_bytes or len(watch_bytes) < 64:
+        return fallback
+    max_entries = min(12, len(watch_bytes) // 32)
+    for idx in range(1, max_entries):
+        entry = watch_bytes[idx * 32:(idx + 1) * 32]
+        raw_name = entry[16:32].split(b"\x00", 1)[0].decode("ascii", errors="ignore")
+        m = re.match(r"^(watch[0-9a-z_]+)\.(?:sty|json|res)$", raw_name, re.I)
+        if m:
+            return m.group(1).upper()
+    return fallback
+
+
 def ensure_cloud_dial_downloaded(name):
     """Download .watch binary + preview into Charlie/dials_library/cloud_shape50/."""
     catalog = load_cloud_catalog()
@@ -394,7 +409,7 @@ def save_custom_dial(title, big_png_b64, thumb_png_b64=None, widget_cfg=None, gl
         "rgb565_file": rgb_fn,
         "big_size": len(big_png),
         "thumb_size": len(thumb_png),
-        "widget_cfg": widget_cfg or {"time_pos": 1, "up_widget": 5, "down_widget": 3, "color_rgb888": 0x38BDF8},
+        "widget_cfg": widget_cfg or {"time_pos": 1, "up_widget": 0, "down_widget": 0, "color_rgb888": 0x38BDF8},
         "glucose_mgdl": glucose_mgdl,
         "shape": 50,
         "resolution": "240x284",
@@ -613,7 +628,7 @@ def encode_br28_bmp_to_res(rgba: bytes, width: int, height: int) -> bytes:
 # ---------------------------------------------------------------------------
 # Path 1A: Veepoo 0x50 Layout Builder + PC Bleak JieLi RCSP Direct Uploader
 # ---------------------------------------------------------------------------
-def build_veepoo_custom_ui_cmd(time_pos=1, up_widget=5, down_widget=3, color_rgb888=0x38BDF8, is_default=False):
+def build_veepoo_custom_ui_cmd(time_pos=1, up_widget=0, down_widget=0, color_rgb888=0x38BDF8, is_default=False):
     """Build Veepoo vp_dc.java 0x50 0x03 0x02 20-byte custom widget layout command."""
     cmd = bytearray(20)
     cmd[0] = 0x50
@@ -1040,11 +1055,11 @@ class JieLiBleDialUploader:
                         self._log(f"Verify post-flash: cur_watch={post_cur!r}, custom_bg={bg_info!r}")
 
                     if has_f008:
-                        eff_cfg = widget_cfg or (entry.get("widget_cfg") if entry else None) or {"time_pos": 1, "up_widget": 5, "down_widget": 3, "color_rgb888": 0x38BDF8}
+                        eff_cfg = widget_cfg or (entry.get("widget_cfg") if entry else None) or {"time_pos": 1, "up_widget": 0, "down_widget": 0, "color_rgb888": 0x38BDF8}
                         layout_pkt = build_veepoo_custom_ui_cmd(
                             time_pos=eff_cfg.get("time_pos", 1),
-                            up_widget=eff_cfg.get("up_widget", 5),
-                            down_widget=eff_cfg.get("down_widget", 3),
+                            up_widget=eff_cfg.get("up_widget", 0),
+                            down_widget=eff_cfg.get("down_widget", 0),
                             color_rgb888=eff_cfg.get("color_rgb888", 0x38BDF8),
                             is_default=False,
                         )
@@ -1074,10 +1089,11 @@ class JieLiBleDialUploader:
                         watch_path = dl_info["watch_path"] if isinstance(dl_info, dict) else dl_info
                     watch_bytes = open(watch_path, "rb").read()
                     if service_dial_path:
-                        remote_name = os.path.basename(service_dial_path).upper()
+                        fallback_name = os.path.basename(service_dial_path).upper()
                     else:
                         free_idx = next((i for i in range(6, 100) if f"/WATCH{i:03d}" not in occupied_slots), 9)
-                        remote_name = f"WATCH{free_idx:03d}"
+                        fallback_name = f"WATCH{free_idx:03d}"
+                    remote_name = extract_watch_container_stem(watch_bytes, fallback=fallback_name)
                     await self._rcsp_transfer_file(client, remote_name, watch_bytes)
                     await asyncio.sleep(0.2)
                     st_act, act_pl = await self._rcsp_cmd(client, 0x1A, b"\x03\x01/" + remote_name.encode("ascii"))

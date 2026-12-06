@@ -786,8 +786,8 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                 entry = next((d for d in manifest if d.get("id") == dial_id), None)
                 widget_cfg = (entry.get("widget_cfg") if entry else None) or {
                     "time_pos": 1,
-                    "up_widget": 5,
-                    "down_widget": 3,
+                    "up_widget": 0,
+                    "down_widget": 0,
                     "color_rgb888": 0x38BDF8,
                 }
                 big_path = os.path.join(jde.CUSTOM_DIR, entry["big_file"]) if (entry and entry.get("big_file")) else os.path.join(jde.CUSTOM_DIR, f"{dial_id}_bgp_w001.png")
@@ -826,13 +826,14 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                     raise FileNotFoundError(f"Cloud dial not found: {dial_id}")
                 with open(watch_path, "rb") as f:
                     dial_bytes = f.read()
+                canonical_name = jde.extract_watch_container_stem(dial_bytes, fallback="WATCH009")
                 files.append({
-                    "name": "WATCH_CLOUD",
+                    "name": canonical_name,
                     "b64": base64.b64encode(dial_bytes).decode("ascii"),
                     "size": len(dial_bytes),
                     "crc16": jde.jl_crc16(dial_bytes),
                 })
-                activate_name = "/WATCH_CLOUD"
+                activate_name = f"/{canonical_name}"
                 activate_flag = 1
             handler.send_json_response({
                 "ok": True,
