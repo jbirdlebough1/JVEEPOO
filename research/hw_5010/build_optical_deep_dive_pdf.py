@@ -166,7 +166,7 @@ const pdfPath = process.argv[3];
       displayHeaderFooter: true,
       margin: { top: '0.72in', bottom: '0.72in', left: '0.6in', right: '0.6in' },
       headerTemplate: '<div style="font-size:7.5pt;color:#64748b;width:100%;padding:0 0.6in;font-family:Segoe UI,Arial,sans-serif;display:flex;justify-content:space-between;"><span>VEEPOO 5010 OPTICAL PPG SENSOR DEEP-DIVE &amp; DEV ECOSYSTEM</span><span>BFM BIOMETRIC FUNCTION MONITOR (CHARLIE)</span></div>',
-      footerTemplate: '<div style="font-size:7.5pt;color:#64748b;width:100%;padding:0 0.6in;font-family:Segoe UI,Arial,sans-serif;display:flex;justify-content:space-between;"><span>The Author &amp; Google Gemini AI &bull; Release charlie.00.01.0027</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>'
+      footerTemplate: '<div style="font-size:7.5pt;color:#64748b;width:100%;padding:0 0.6in;font-family:Segoe UI,Arial,sans-serif;display:flex;justify-content:space-between;"><span>The Author &amp; Google Gemini AI &bull; Release charlie.00.01.0028</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>'
     });
     const hdr = fs.readFileSync(pdfPath).slice(0, 5).toString();
     const sz = fs.statSync(pdfPath).size;
@@ -200,7 +200,7 @@ def main():
         "BFM-CHARLIE-OPT-5010",
         html_path,
     )
-    htxt = html_path.read_text(encoding="utf-8").replace("charlie.00.01.0021", "charlie.00.01.0027")
+    htxt = html_path.read_text(encoding="utf-8").replace("charlie.00.01.0021", "charlie.00.01.0028")
     html_path.write_text(htxt, encoding="utf-8")
 
     tf = tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8")

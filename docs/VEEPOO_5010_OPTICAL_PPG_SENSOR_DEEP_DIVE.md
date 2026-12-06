@@ -1,7 +1,7 @@
 # Veepoo Model 5010 Optical PPG Sensor Deep-Dive, Official Datasheets, Literature & Global Dev Groups
 
 > [!IMPORTANT]
-> **BFM Biometric Function Monitor — Executive Governance & Evidence Attribution:** The **BFM Biometric Function Monitor** (`JVEEPOO`, Charlie R&D Release `charlie.00.01.0027`) was conceived and architected by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), with Corporate and Technology Sponsor **Google** (powering solutions via **Google Gemini AI**). This monograph isolates and documents the **optical photoplethysmography (PPG) sensor subsystem** inside the Veepoo Model `5010` smartwatch ecosystem—identifying the true semiconductor designers, official datasheets, Beer-Lambert optical physics, peer-reviewed clinical literature (2007–2026), and all active global developer groups working on compatible wearable optical systems.
+> **BFM Biometric Function Monitor — Executive Governance & Evidence Attribution:** The **BFM Biometric Function Monitor** (`JVEEPOO`, Charlie R&D Release `charlie.00.01.0028`) was conceived and architected by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), with Corporate and Technology Sponsor **Google** (powering solutions via **Google Gemini AI**). This monograph isolates and documents the **optical photoplethysmography (PPG) sensor subsystem** inside the Veepoo Model `5010` smartwatch ecosystem—identifying the true semiconductor designers, official datasheets, Beer-Lambert optical physics, peer-reviewed clinical literature (2007–2026), and all active global developer groups working on compatible wearable optical systems.
 
 ---
 
@@ -202,7 +202,23 @@ All external links below were probed and logged in [`optical_sensor_sources_veri
 
 ### 8.4 Companion Project Documents
 
+- [`VEEPOO_5010_MARKET_REMARKETER_AND_CLINICAL_TRIALS_REPORT.pdf`](file:///D:/veepoo/Charlie/docs/VEEPOO_5010_MARKET_REMARKETER_AND_CLINICAL_TRIALS_REPORT.pdf)
 - [`VEEPOO_5010_HARDWARE_ARCHITECTURE_AND_PINOUT_MANUAL.pdf`](file:///D:/veepoo/Charlie/docs/VEEPOO_5010_HARDWARE_ARCHITECTURE_AND_PINOUT_MANUAL.pdf)
 - [`5010_STANDALONE_GLUCOSE_RE_REPORT.pdf`](file:///D:/veepoo/Charlie/docs/5010_STANDALONE_GLUCOSE_RE_REPORT.pdf)
 - [`5010_ORIGINAL_INVENTORS_PROVENANCE_REPORT.pdf`](file:///D:/veepoo/Charlie/docs/5010_ORIGINAL_INVENTORS_PROVENANCE_REPORT.pdf)
 - [`optical_sensor_sources_verified.json`](file:///D:/veepoo/Charlie/research/hw_5010/optical_sensor_sources_verified.json)
+
+---
+
+## 9. Parametric Silicon BOM & `JL701N` Host MCU/DSP Reference (`charlie.00.01.0028` Addendum)
+
+This addendum consolidates verified bare-part parametric specifications for the six semiconductor subsystems most frequently encountered across Model `5010`, `VP60A2` rugged OEMs (`KOSPET`/`Dido`), `HealthWear`, and Goodix-enabled Veepoo SKUs:
+
+| Silicon / Optical Part | Verified Core Specifications & Limits | System Integration & Design Notes |
+| :--- | :--- | :--- |
+| **Vcare / Weikexin `VP60A2`** *(Dual-PD OFE)* | Dual-photodetector (**Dual-PD**) array + multi-wavelength LEDs (**Green `~525–535 nm`**, **Red `~655–660 nm`**, **IR `~940–950 nm`**); Fresnel optical window + crosstalk baffle; hardware skin/liveness detection | Paired with `VC9201`/`VC9202` AFE (`I2C`/`UART` to MCU). Full bare-die optical curves remain NDA-restricted to Tier-1 ODMs. |
+| **ams-OSRAM `SFH 2703`** *(Broadband Si PIN PD)* | **`3.27 mm²`** radiant sensitive area (chip `~2.8 x 1.4 mm`); **`400–1100 nm`** (`10%` spectral band); **`940 nm`** peak sensitivity; **`0.1 nA`** typ / **`5 nA`** max dark current (`V_R = 5 V`, `25 C`); **`3.2 x 2.0 x 0.6 mm`** SMD ChipLED | Industry reference discrete photodiode; sub-nanoamp dark current preserves `0.2%–2.0%` AC perfusion SNR across darker skin tones. |
+| **Weikexin `VC9201`** *(PPG AFE)* | **`QFN-16` (`3 x 3 x 0.55 mm`)**; **`I2C 0x33`** (`400 kHz`); `3` LED drivers (`1.25–155 mA`); **`EPDN`** external PD; `128-B` FIFO; `10–1000 Hz`; `AVDD 3.0–3.6 V`, `VDDIO 1.8–3.6 V`; **`~10 uA @ 25 Hz`** | Dominant ultra-low-power wrist PPG front-end driving `VP60A2` dual-PD optical chambers via `INT` wakeups to `JL701N`. |
+| **Goodix `GH3220` / `GH3220T`** *(BOM Alias: `GH3320`)* | **4 synchronous PPG RX channels** (~75% LED on-time savings); up to **8 SE / 4 diff PD inputs**; **2 LED drivers** (muxed up to 8 LEDs, 8-bit, **200 mA**); **1 ECG channel** (`>2 GΩ`, `1.36 uVrms` RTI, RLD, YY-0885/IEC 60601-2-47 class); **`24-bit` ADCs**; **`>110 dB` SNR**; **`800 x 4-byte` FIFO**; **`~590 uA @ 500 SPS`**; `I2C 1 MHz` / `SPI 12 MHz`; **`WLCSP-42`** (`2.605 x 2.905 x 0.468 mm`) | Official Goodix part number is **`GH3220` / `GH3220T`**; third-party BOM shorthand sometimes prints **`GH3320`** as a variant/typo alias (no separate `GH3320` Goodix datasheet exists). |
+| **TYHX `HX3690` (`Q/S`)** *(PPG AFE)* | **`QFN-16` (`3.0 x 3.0 x 0.55 mm`)**; **`I2C`** + `64-sample` FIFO; **`21-bit` unipolar ADC**; **2-way TDM PD** across **4 dynamic conversion phases**; **3 LED drivers** (8-bit, **200 mA** peak, `8–1024 us` pulse); per-phase **`±64 uA` (6-bit) IDAC** DC cancel; `10 kΩ – 1 MΩ` TIA; **`100 dB` DR**; `TX_SUP 3.0–5.25 V`, `VDDA 2.7–3.6 V`; **`~20 uA` LED @ 25 Hz/32 us/25 mA**, `1.5 uA` sleep | Widely used in `HealthWear` (`Yucheng E400/E500/E600`) and mid-tier optical health watches for strong ambient sunlight DC rejection. |
+| **Zhuhai JieLi `JL701N / JL7012F`** *(`AC701N` / `BR28` Host SoC)* | **32-bit Dual-Core DSP (`Pi32V2`) up to `160 MHz`**; **`32 KB` ICache + `16 KB` DCache**; **IEEE 754 single-precision FPU** + math accel + MMU; **`640 KB` SRAM**; `2 MB` int + `7.49 MB` ext QSPI Flash *(5010 verified)*; **BT 5.3 + BR/EDR + BLE + LE Audio (BIS/CIS) + AoA/AoD**; dual 24-bit DAC (`>=98 dB`) & 4-ch 24-bit ADC (`>=95 dB`); *no 3D GPU on base AC701N* | Executes IIR bandpass, accelerometer motion cancellation, `SDNN`/`SpO2`/`g_glucose` (`0x89`/`0xF008`) estimation, and `GC9307` (`240x284`) QSPI DMA dial rendering (`JL7013A` adds 2D graphics engine). |
