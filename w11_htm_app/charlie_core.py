@@ -931,20 +931,35 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
         except Exception as e:
             print(f"[MIL-SPEC HANDLED FAULT] save_rom_dump custom_ref: {e}")
 
+        report_path = os.path.join(dump_dir, "comparison_report.json")
+        merged_dials = dials_report
+        merged_dir = directory
+        if payload.get("merge") and os.path.exists(report_path):
+            try:
+                prev = json.load(open(report_path, "r", encoding="utf-8"))
+                by_name = {d["name"]: d for d in prev.get("dials", []) if d.get("name")}
+                for d in dials_report:
+                    by_name[d["name"]] = d
+                merged_dials = list(by_name.values())
+                if not merged_dir:
+                    merged_dir = prev.get("directory") or []
+            except Exception as e:
+                print(f"[MIL-SPEC HANDLED FAULT] save_rom_dump merge: {e}")
+
         report = {
             "ok": True,
             "watch_name": watch_name,
             "watch_mac": watch_mac,
             "flash_info": flash_info,
             "dump_dir": dump_dir,
-            "saved_count": saved_count,
-            "directory": directory,
-            "dials": dials_report,
+            "saved_count": len(merged_dials),
+            "directory": merged_dir,
+            "dials": merged_dials,
             "cloud_ref": cloud_ref,
             "custom_ref": custom_ref,
             "saved_at": datetime.datetime.now().isoformat(),
         }
-        with open(os.path.join(dump_dir, "comparison_report.json"), "w", encoding="utf-8") as fp:
+        with open(report_path, "w", encoding="utf-8") as fp:
             json.dump(report, fp, indent=2)
         handler.send_json_response(report)
         return True
