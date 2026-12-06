@@ -640,6 +640,19 @@ def handle_charlie_get(handler, clean_path, qs, db_lock):
         handler.send_json_response({"error": "Dial file not found"}, 404)
         return True
 
+    if clean_path == "/api/dials/rom_dump_status":
+        dump_dir = os.path.join(jde.DIALS_ROOT, "vee_rom_dump")
+        report_path = os.path.join(dump_dir, "comparison_report.json")
+        if os.path.exists(report_path):
+            try:
+                handler.send_json_response(json.load(open(report_path, "r", encoding="utf-8")))
+            except Exception as e:
+                print(f"[MIL-SPEC HANDLED FAULT] rom_dump_status: {e}")
+                handler.send_json_response({"ok": False, "dials": [], "error": str(e)})
+        else:
+            handler.send_json_response({"ok": True, "dials": []})
+        return True
+
     if clean_path == "/api/family/profiles":
         with db_lock:
             conn = sqlite3.connect(DB_PATH)
@@ -846,6 +859,20 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
         handler.send_json_response({"ok": True})
         return True
 
+    if clean_path == "/api/dials/rom_dump_log":
+        dump_dir = os.path.join(jde.DIALS_ROOT, "vee_rom_dump")
+        os.makedirs(dump_dir, exist_ok=True)
+        log_path = os.path.join(dump_dir, "rom_dump_log.txt")
+        mode = "w" if payload.get("reset") else "a"
+        txt = payload.get("text")
+        if txt is None:
+            txt = payload.get("line") or ""
+        with open(log_path, mode, encoding="utf-8") as fp:
+            if txt:
+                fp.write(txt.rstrip("\n") + "\n")
+        handler.send_json_response({"ok": True, "log_path": log_path})
+        return True
+
     if clean_path == "/api/dials/save_rom_dump":
         import re as _re
         dump_dir = os.path.join(jde.DIALS_ROOT, "vee_rom_dump")
@@ -872,7 +899,7 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
                 o = m.start()
                 if o + 0x50 <= len(raw_bytes):
                     hdr = raw_bytes[o:o + 0x50]
-                    w, h = struct.unpack_from("<HH", hdr, 0x42)
+                    w, h = struct.unpack_from("<HH", hdr, 0x44)
                     ru30_list.append({"offset": o, "width": w, "height": h, "hdr_hex": hdr.hex(" ")})
                 if len(ru30_list) >= 3:
                     break
@@ -885,21 +912,25 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
             safe_name = "".join(c for c in raw_name if c.isalnum() or c in ("_", "-")) or "UNKNOWN"
             b64_data = item.get("b64") or ""
             raw = base64.b64decode(b64_data) if b64_data else b""
-            out_path = os.path.join(dump_dir, f"{safe_name}.watch")
+            ext = ".watch" if safe_name.upper().startswith("WATCH") else ".bin"
+            out_path = os.path.join(dump_dir, f"{safe_name}{ext}")
             with open(out_path, "wb") as fp:
                 fp.write(raw)
             saved_count += 1
+            reported_size = int(item.get("size") or len(raw))
             reported_crc = int(item.get("crc16") or 0)
             calc_crc = jde.jl_crc16(raw)
+            crc_ok = (reported_crc == 0 or calc_crc == reported_crc)
             entries, ru30_list = _parse_container_summary(raw)
             dials_report.append({
                 "name": safe_name,
                 "saved_path": out_path,
                 "size": len(raw),
-                "reported_size": int(item.get("size") or len(raw)),
+                "reported_size": reported_size,
                 "crc16": f"0x{reported_crc:04X}",
                 "calc_crc16": f"0x{calc_crc:04X}",
                 "crc_match": (calc_crc == reported_crc),
+                "is_complete": (len(raw) == reported_size and crc_ok),
                 "ver": item.get("ver") or "",
                 "bg": item.get("bg") or "",
                 "entries": entries,

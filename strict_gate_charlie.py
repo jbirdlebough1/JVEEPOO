@@ -137,7 +137,7 @@ def check_3_workstream1_dials_and_apk():
     # Clean up test custom dial
     http_json(f"{BASE_URL}/api/dials/custom/delete", method="POST", body={"id": did})
 
-    # Verify /api/dials/save_rom_dump with tiny synthetic container & clean up
+    # Verify /api/dials/save_rom_dump, /api/dials/rom_dump_status & /api/dials/rom_dump_log
     synth_rom = b"\x00" * 12 + b"\x03\xff\x00\x00res\x00" + b"\xff" * 12 + b"RU30" + b"\x00" * 0x50
     _, dump_res = http_json(f"{BASE_URL}/api/dials/save_rom_dump", method="POST", body={
         "watch_name": "Vee", "watch_mac": "8B:DE:40:83:F6:16",
@@ -145,8 +145,17 @@ def check_3_workstream1_dials_and_apk():
         "directory": [{"name": "TEST_ROM", "size": len(synth_rom)}],
         "files": [{"name": "TEST_ROM", "size": len(synth_rom), "crc16": jde.jl_crc16(synth_rom), "b64": _b64.b64encode(synth_rom).decode("ascii")}],
     })
-    assert dump_res.get("ok") is True and dump_res["dials"][0]["crc_match"] is True, f"save_rom_dump failed: {dump_res}"
-    for tmp_f in (CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "TEST_ROM.watch", CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "comparison_report.json"):
+    assert dump_res.get("ok") is True and dump_res["dials"][0]["crc_match"] is True and dump_res["dials"][0]["is_complete"] is True, f"save_rom_dump failed: {dump_res}"
+    _, st_res = http_json(f"{BASE_URL}/api/dials/rom_dump_status")
+    assert st_res.get("ok") is True and len(st_res.get("dials", [])) >= 1, f"rom_dump_status failed: {st_res}"
+    _, lg_res = http_json(f"{BASE_URL}/api/dials/rom_dump_log", method="POST", body={"reset": True, "text": "gate_check"})
+    assert lg_res.get("ok") is True, f"rom_dump_log failed: {lg_res}"
+    for tmp_f in (
+        CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "TEST_ROM.watch",
+        CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "TEST_ROM.bin",
+        CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "comparison_report.json",
+        CHARLIE_DIR / "dials_library" / "vee_rom_dump" / "rom_dump_log.txt",
+    ):
         if tmp_f.exists():
             tmp_f.unlink()
 

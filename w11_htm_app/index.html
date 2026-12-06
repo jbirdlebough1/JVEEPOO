@@ -7954,7 +7954,7 @@
                 <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">JieLi RCSP (0000AE00/AE01/AE02) • 240x284 bgp_w001 + 172x200 bgp_w000 Thumbnail • Unlimited Server Library</div>
               </div>
               <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-                <button class="lcars-btn btn-lilac" style="font-size: 0.76rem; padding: 5px 12px;" onclick="dumpCharlieWatchRomDials()">⬇ DUMP WATCH ROM DIALS</button>
+                <button class="lcars-btn btn-lilac" style="font-size: 0.76rem; padding: 5px 12px;" onclick="dumpCharlieWatchRomDials()">⬇ DUMP ALL 9 WATCH FLASH FILES</button>
                 <button class="lcars-btn btn-blue" style="font-size: 0.76rem; padding: 5px 12px;" onclick="syncCharlieCloudShape50()">☁ SYNC CLOUD SHAPE-50 (165)</button>
               </div>
             </div>
@@ -7986,7 +7986,14 @@
                   </div>
                   <div id="charlieCustomDialsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 10px;"></div>
                   <div id="charlieCloudDialsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; max-height: 240px; overflow-y: auto;"></div>
-                  <pre id="dialUploaderReportLog" style="margin-top: 10px; background: #0f172a; color: #38bdf8; font-family: var(--lcars-mono); font-size: 0.74rem; padding: 8px 10px; border-radius: 6px; max-height: 110px; overflow-y: auto; white-space: pre-wrap;">[CHARLIE DIAL ENGINE] BFM Server Dial Uploader Ready (Active WebBLE 0000AE00 + PC Python Bleak Fallback). Cell is strictly a data collector.</pre>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px;">
+                    <span style="font-size: 0.72rem; font-weight: 800; color: #0369a1;">ROM DUMP / DIAL UPLOADER LOG (SELECTABLE &amp; SAVED TO VEE_ROM_DUMP/ROM_DUMP_LOG.TXT)</span>
+                    <div style="display: flex; gap: 6px;">
+                      <button type="button" id="btnCopyCharlieDialLog" class="lcars-btn btn-ice" style="font-size: 0.7rem; padding: 3px 10px;" onclick="copyCharlieDialLog()">📋 COPY LOG</button>
+                      <button type="button" class="lcars-btn btn-butterscotch" style="font-size: 0.7rem; padding: 3px 10px;" onclick="const el=document.getElementById('dialUploaderReportLog'); if(el) el.textContent='[CHARLIE DIAL ENGINE] Log cleared.';">CLEAR</button>
+                    </div>
+                  </div>
+                  <pre id="dialUploaderReportLog" style="margin-top: 4px; background: #0f172a; color: #38bdf8; font-family: var(--lcars-mono); font-size: 0.74rem; padding: 8px 10px; border-radius: 6px; max-height: 180px; overflow-y: auto; white-space: pre-wrap; user-select: text; -webkit-user-select: text; cursor: text;">[CHARLIE DIAL ENGINE] BFM Server Dial Uploader Ready (Active WebBLE 0000AE00 + PC Python Bleak Fallback). Cell is strictly a data collector.</pre>
                 </div>
               </div>
             </div>
@@ -30224,9 +30231,49 @@ You logged: Entire Box (3.5 Servings / 99g)
       return finalRes;
     }
 
-    async function dumpCharlieWatchRomDials() {
+    async function copyCharlieDialLog() {
       const logEl = document.getElementById('dialUploaderReportLog');
+      const btn = document.getElementById('btnCopyCharlieDialLog');
+      if (!logEl) return;
+      const txt = logEl.textContent || '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed'; ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ COPIED!';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] copyCharlieDialLog:', e);
+      }
+    }
+
+    async function dumpCharlieWatchRomDials() {
+      const apiBaseHdr = _charlieApiBase();
+      const logEl = document.getElementById('dialUploaderReportLog');
+      const persistBuf = [];
+      const flushDiskLog = async (resetFlag = false) => {
+        if (!resetFlag && persistBuf.length === 0) return;
+        const batch = persistBuf.splice(0, persistBuf.length).join('\n');
+        try {
+          await fetch(`${apiBaseHdr}/api/dials/rom_dump_log`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reset: resetFlag, text: batch })
+          });
+        } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] rom_dump_log:', e); }
+      };
       const appendLog = (msg) => {
+        persistBuf.push(msg);
         if (logEl) {
           logEl.textContent += `\n${msg}`;
           logEl.scrollTop = logEl.scrollHeight;
@@ -30235,12 +30282,14 @@ You logged: Entire Box (3.5 Servings / 99g)
       const targetMac = (document.getElementById('selDialTargetWatchMac')?.value || '8B:DE:40:83:F6:16').trim();
       const watchName = (typeof bluetoothDevice !== 'undefined' && bluetoothDevice && bluetoothDevice.name) ? bluetoothDevice.name : 'Vee';
       appendLog(`[ROM_DUMP] Connecting RCSP session to ${watchName} (${targetMac})...`);
+      await flushDiskLog(true);
 
       let sess;
       try {
         sess = await _openJlRcspWebBleSession((m) => appendLog(`[ROM_DUMP] ${m}`));
       } catch (e) {
         appendLog(`[ROM_DUMP ERROR] ${e.message || e} (Click CONNECT WATCH and select VEE first.)`);
+        await flushDiskLog(false);
         return null;
       }
 
@@ -30269,12 +30318,18 @@ You logged: Entire Box (3.5 Servings / 99g)
 
         const dirEntries = await browseFlashFiles();
         appendLog(`[ROM_DUMP] Flash files (${dirEntries.length}): ${dirEntries.map((d) => d.name).join(', ')}`);
+        await sleep(250);
+        st.frameQ = [];
 
-        // Query 0x1A op=11 (size+crc16), op=3,3 (ver+uuid), op=3,5 (bg)
+        // Query 0x1A op=11 (size+crc16), op=3,3 (ver+uuid), op=3,5 (bg) with 3500ms timeout + 1 retry
         for (const d of dirEntries) {
           const pb = _jlAsciiBytes('/' + d.name);
           const mCmd = new Uint8Array(2 + pb.length); mCmd[0] = 0x0b; mCmd[1] = 0x00; mCmd.set(pb, 2);
-          const mr = await rcspCmd(0x1a, mCmd, 2000).catch(() => ({ status: -1, data: new Uint8Array(0) }));
+          let mr = await rcspCmd(0x1a, mCmd, 3500).catch(() => null);
+          if (!mr || mr.status !== 0) {
+            await sleep(120);
+            mr = await rcspCmd(0x1a, mCmd, 3500).catch(() => ({ status: -1, data: new Uint8Array(0) }));
+          }
           if (mr.status === 0 && mr.data.length >= 7 && mr.data[0] === 0) {
             const mdv = new DataView(mr.data.buffer, mr.data.byteOffset, mr.data.byteLength);
             d.size = mdv.getUint32(1, false);
@@ -30282,101 +30337,181 @@ You logged: Entire Box (3.5 Servings / 99g)
           } else {
             d.size = 0; d.crc16 = 0;
           }
-          const vCmd = new Uint8Array(2 + pb.length); vCmd[0] = 0x03; vCmd[1] = 0x03; vCmd.set(pb, 2);
-          const vr = await rcspCmd(0x1a, vCmd, 2000).catch(() => ({ status: -1, data: new Uint8Array(0) }));
-          d.ver = (vr.status === 0 && vr.data.length >= 2 && vr.data[0] === 0)
-            ? Array.from(vr.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/\x00+/g, '')
-            : '';
-          const bCmd = new Uint8Array(2 + pb.length); bCmd[0] = 0x03; bCmd[1] = 0x05; bCmd.set(pb, 2);
-          const br = await rcspCmd(0x1a, bCmd, 2000).catch(() => ({ status: -1, data: new Uint8Array(0) }));
-          d.bg = (br.status === 0 && br.data.length >= 2)
-            ? Array.from(br.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/\x00+/g, '')
-            : '';
+          if (/^WATCH/i.test(d.name)) {
+            const vCmd = new Uint8Array(2 + pb.length); vCmd[0] = 0x03; vCmd[1] = 0x03; vCmd.set(pb, 2);
+            const vr = await rcspCmd(0x1a, vCmd, 3000).catch(() => ({ status: -1, data: new Uint8Array(0) }));
+            d.ver = (vr.status === 0 && vr.data.length >= 2 && vr.data[0] === 0)
+              ? Array.from(vr.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/\x00+/g, '')
+              : '';
+            const bCmd = new Uint8Array(2 + pb.length); bCmd[0] = 0x03; bCmd[1] = 0x05; bCmd.set(pb, 2);
+            const br = await rcspCmd(0x1a, bCmd, 3000).catch(() => ({ status: -1, data: new Uint8Array(0) }));
+            d.bg = (br.status === 0 && br.data.length >= 2)
+              ? Array.from(br.data.slice(1)).map((b) => String.fromCharCode(b)).join('').replace(/\x00+/g, '')
+              : '';
+          } else {
+            d.ver = ''; d.bg = '';
+          }
+          appendLog(`[ROM_DUMP]   META ${d.name}: reported_size=${d.size} B crc16=0x${(d.crc16 || 0).toString(16).toUpperCase().padStart(4, '0')} ${d.ver ? 'ver=' + d.ver : ''}`);
         }
+        await flushDiskLog(false);
 
-        // Download all WATCH* and BGP* dial files via 0x24 ReadFileFromDeviceCmd with live % + incremental save
-        const targets = dirEntries.filter((d) => /^(WATCH|BGP)/i.test(d.name) && d.size > 0);
+        // Check existing already-complete files on disk for clean resume
+        const completedMap = new Set();
+        try {
+          const stResp = await _bfmFetchTimed(`${apiBase}/api/dials/rom_dump_status`, { cache: 'no-store' }, 5000);
+          const stJson = await stResp.json();
+          for (const prev of (stJson.dials || [])) {
+            if (prev.is_complete || (prev.crc_match && prev.size === prev.reported_size && prev.size > 0)) {
+              completedMap.add(prev.name.toUpperCase());
+            }
+          }
+        } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] rom_dump_status:', e); }
+
+        // Queue ALL 9 flash files: WATCH* dials first, then SIDEBAR, then FONT, then KONE
+        const weightOf = (nm) => {
+          const u = nm.toUpperCase();
+          if (u.startsWith('WATCH')) return 1;
+          if (u.startsWith('BGP')) return 2;
+          if (u === 'SIDEBAR') return 3;
+          if (u === 'FONT') return 4;
+          if (u === 'KONE') return 5;
+          return 6;
+        };
+        const targets = [...dirEntries].sort((a, b) => weightOf(a.name) - weightOf(b.name) || (a.size - b.size));
+
         let lastSaveRes = null;
         for (let fileIdx = 0; fileIdx < targets.length; fileIdx++) {
           const t = targets[fileIdx];
-          st.dataQ = [];
-          const nb = _jlAsciiBytes(t.name);
-          const rCmd = new Uint8Array(10 + nb.length);
-          rCmd[0] = 2; rCmd[1] = 0; rCmd[2] = 0; rCmd[3] = 0; rCmd[4] = 3; // op=2 devHandler=3 offset=0
-          rCmd[9] = nb.length & 0xff;
-          rCmd.set(nb, 10);
-          appendLog(`[ROM_DUMP] [${fileIdx + 1}/${targets.length}] Reading ${t.name} (${t.size} B, crc16=0x${t.crc16.toString(16).toUpperCase().padStart(4, '0')})...`);
-          const sr = await rcspCmd(0x24, rCmd, 5000);
-          if (sr.status !== 0) {
-            appendLog(`[ROM_DUMP] Skip ${t.name}: st=${sr.status} data=${_jlToHex(sr.data)}`);
+          if (completedMap.has(t.name.toUpperCase())) {
+            appendLog(`[ROM_DUMP] [${fileIdx + 1}/${targets.length}] [SKIP ALREADY COMPLETE] ${t.name} (${t.size} B)`);
+            await flushDiskLog(false);
             continue;
           }
-          const sdv = new DataView(sr.data.buffer, sr.data.byteOffset, sr.data.byteLength);
-          const repSz = sr.data.length >= 5 ? sdv.getUint32(1, false) : t.size;
-          const outBuf = new Uint8Array(repSz);
+
+          const nb = _jlAsciiBytes(t.name);
+          let outBuf = t.size > 0 ? new Uint8Array(t.size) : null;
+          let expectedTotal = t.size || 0;
           let rxEnd = 0;
-          let badPktCrc = 0;
+          let resumeAttempt = 0;
+          const fileStartTs = Date.now();
           let lastPct = -1;
-          const dlDeadline = Date.now() + 90000;
-          while (Date.now() < dlDeadline && rxEnd < repSz) {
+          let lastMilestoneKb = 0;
+
+          while (resumeAttempt < 4) {
+            st.dataQ = [];
+            const rCmd = new Uint8Array(10 + nb.length);
+            rCmd[0] = 2;
+            rCmd[1] = 0; rCmd[2] = 0; rCmd[3] = 0; rCmd[4] = 3; // devHandler=3
+            rCmd[5] = (rxEnd >>> 24) & 0xff; rCmd[6] = (rxEnd >>> 16) & 0xff;
+            rCmd[7] = (rxEnd >>> 8) & 0xff; rCmd[8] = rxEnd & 0xff;
+            rCmd[9] = nb.length & 0xff;
+            rCmd.set(nb, 10);
+
+            appendLog(`[ROM_DUMP] [${fileIdx + 1}/${targets.length}] Reading ${t.name} from offset=${rxEnd} (reported=${t.size} B, crc16=0x${t.crc16.toString(16).toUpperCase().padStart(4, '0')})...`);
+            const sr = await rcspCmd(0x24, rCmd, 5000).catch((e) => ({ status: -1, data: new Uint8Array(0), err: e.message }));
+            if (sr.status !== 0) {
+              appendLog(`[ROM_DUMP WARN]   ${t.name} 0x24 start failed st=${sr.status} err=${sr.err || ''}`);
+              break;
+            }
+            const sdv = new DataView(sr.data.buffer, sr.data.byteOffset, sr.data.byteLength);
+            const repSz = sr.data.length >= 5 ? sdv.getUint32(1, false) : 0;
+            if (expectedTotal === 0) expectedTotal = (rxEnd + repSz) || repSz;
+            if (!outBuf || outBuf.length < expectedTotal) {
+              const bigger = new Uint8Array(Math.max(expectedTotal, rxEnd + repSz));
+              if (outBuf && rxEnd > 0) bigger.set(outBuf.subarray(0, rxEnd), 0);
+              outBuf = bigger;
+              expectedTotal = outBuf.length;
+            }
+
+            let baseOff = null;
+            let loggedFirst = false;
+            // Stream until expectedTotal using 10s per-packet idle watchdog (zero total wall-clock cap!)
+            while (rxEnd < expectedTotal) {
+              while (st.frameQ.length > 0) {
+                const f = st.frameQ.shift();
+                if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
+                  await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0));
+                }
+              }
+              const dp = await popQueue(st.dataQ, st.dataWaiters, 10000, `0x24 Idle(${t.name})`).catch(() => null);
+              if (!dp) break;
+              if (dp.length < 8 || dp[1] !== 0x24) continue;
+              const pdv = new DataView(dp.buffer, dp.byteOffset, dp.byteLength);
+              const pktOff = pdv.getUint32(2, false);
+              const chunk = dp.subarray(8);
+              if (!loggedFirst) {
+                loggedFirst = true;
+                baseOff = (rxEnd > 0 && pktOff === 0) ? rxEnd : 0;
+                appendLog(`[ROM_DUMP]   ${t.name} p0 pktOff=${pktOff} baseOff=${baseOff} hdr=${_jlToHex(dp.subarray(0, 16))}`);
+              }
+              const absOff = baseOff + pktOff;
+              const end = Math.min(expectedTotal, absOff + chunk.length);
+              if (absOff < expectedTotal) {
+                outBuf.set(chunk.subarray(0, end - absOff), absOff);
+                if (end > rxEnd) rxEnd = end;
+              }
+              const pct = Math.min(100, Math.floor((rxEnd * 100) / Math.max(1, expectedTotal)));
+              const curKb = Math.floor(rxEnd / 102400);
+              if (pct >= lastPct + 10 || curKb > lastMilestoneKb || pct === 100) {
+                lastPct = pct;
+                lastMilestoneKb = curKb;
+                const kbps = ((rxEnd / 1024) / Math.max(0.1, (Date.now() - fileStartTs) / 1000)).toFixed(1);
+                appendLog(`[ROM_DUMP]   ${t.name}: ${pct}% (${rxEnd}/${expectedTotal} B, ${kbps} KB/s)`);
+              }
+            }
+
+            if (rxEnd >= expectedTotal && expectedTotal > 0) break;
+            resumeAttempt += 1;
+            appendLog(`[ROM_DUMP]   ${t.name} idle pause at ${rxEnd}/${expectedTotal} B; resume attempt ${resumeAttempt}/3...`);
+            await rcspCmd(0x24, new Uint8Array([0x81, 0x00]), 2000).catch(() => null);
+            await sleep(300);
+          }
+
+          // Wait up to 1500ms for device's 0x24 op=0x80 Stop frame & ACK cleanly
+          const stopWaitDeadline = Date.now() + 1500;
+          let stopAcked = false;
+          while (Date.now() < stopWaitDeadline && !stopAcked) {
             while (st.frameQ.length > 0) {
               const f = st.frameQ.shift();
               if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
                 await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0));
+                if (f.pl.length > 1 && (f.pl[1] === 0x80 || f.pl[1] === 0x81)) stopAcked = true;
               }
             }
-            const dp = await popQueue(st.dataQ, st.dataWaiters, 5000, `0x24 Read(${t.name})`).catch(() => null);
-            if (!dp) break;
-            if (dp.length < 8 || dp[1] !== 0x24) continue;
-            const pdv = new DataView(dp.buffer, dp.byteOffset, dp.byteLength);
-            const off = pdv.getUint32(2, false);
-            const pktCrc = pdv.getUint16(6, false);
-            const chunk = dp.subarray(8);
-            if (jlCrc16(chunk) !== pktCrc) badPktCrc += 1;
-            const end = Math.min(repSz, off + chunk.length);
-            if (off < repSz) {
-              outBuf.set(chunk.subarray(0, end - off), off);
-              if (end > rxEnd) rxEnd = end;
-            }
-            const pct = Math.min(100, Math.floor((rxEnd * 100) / Math.max(1, repSz)));
-            if (pct >= lastPct + 25 || pct === 100) {
-              lastPct = pct;
-              appendLog(`[ROM_DUMP]   ${t.name}: ${pct}% (${rxEnd}/${repSz} B)`);
-            }
+            if (!stopAcked) await sleep(120);
           }
-          if (rxEnd === 0) {
-            appendLog(`[ROM_DUMP WARN]   ${t.name} 0 bytes received (sr.data=${_jlToHex(sr.data)})`);
+          if (rxEnd < expectedTotal && !stopAcked) {
+            await rcspCmd(0x24, new Uint8Array([0x81, 0x00]), 2000).catch(() => null);
           }
-          await sleep(150);
-          while (st.frameQ.length > 0) {
-            const f = st.frameQ.shift();
-            if ((f.flags & 0x80) !== 0 && f.op === 0x24) {
-              await writeAe01(packRcspResponse(0x24, 0, f.pl.length > 0 ? f.pl[0] : 0));
-            }
-          }
-          const finalBytes = outBuf.subarray(0, rxEnd);
+          await sleep(350);
+
+          const finalBytes = outBuf ? outBuf.subarray(0, rxEnd) : new Uint8Array(0);
           const calcCrc = jlCrc16(finalBytes);
-          appendLog(`[ROM_DUMP]   ${t.name} DONE: ${rxEnd}/${repSz} B | crc=0x${calcCrc.toString(16).toUpperCase().padStart(4, '0')} match=${calcCrc === t.crc16} badPktCrc=${badPktCrc}`);
+          const crcOk = (t.crc16 === 0 || calcCrc === t.crc16);
+          appendLog(`[ROM_DUMP]   ${t.name} DONE: ${rxEnd}/${expectedTotal} B | crc=0x${calcCrc.toString(16).toUpperCase().padStart(4, '0')} expected=0x${t.crc16.toString(16).toUpperCase().padStart(4, '0')} match=${crcOk}`);
 
           const saveResp = await _bfmFetchTimed(`${apiBase}/api/dials/save_rom_dump`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              watch_name: watchName, watch_mac: targetMac, merge: (fileIdx > 0),
+              watch_name: watchName, watch_mac: targetMac, merge: true,
               flash_info: flashInfo, directory: dirEntries,
               files: [{
-                name: t.name, size: t.size, crc16: t.crc16, ver: t.ver, bg: t.bg,
+                name: t.name, size: expectedTotal || t.size, crc16: t.crc16, ver: t.ver, bg: t.bg,
                 b64: _jlBytesToB64(finalBytes)
               }]
             })
-          }, 30000);
+          }, 60000);
           lastSaveRes = await saveResp.json();
+          await flushDiskLog(false);
         }
 
-        appendLog(`[ROM_DUMP SAVED] ${JSON.stringify(lastSaveRes)}`);
+        appendLog(`[ROM_DUMP ALL DONE] Saved count=${lastSaveRes?.saved_count ?? '?'} -> D:\\veepoo\\Charlie\\dials_library\\vee_rom_dump\\`);
+        await flushDiskLog(false);
         return lastSaveRes;
       } catch (err) {
         console.warn('[MIL-SPEC HANDLED FAULT] dumpCharlieWatchRomDials:', err);
         appendLog(`[ROM_DUMP ERROR] ${err.message || err}`);
+        await flushDiskLog(false);
         return { ok: false, error: err.message || String(err) };
       } finally {
         close();
