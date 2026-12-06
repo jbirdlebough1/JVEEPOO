@@ -10930,6 +10930,57 @@ function switchTab(tabId) {
       }
     }
 
+    async function selectActiveWatchOnServer(watchId, watchName = '', watchMac = '') {
+      const apiBase = (typeof getBfmApiBase === 'function')
+        ? getBfmApiBase()
+        : (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+      window._connectedWatchId = watchId || 'VEE_5010';
+      if (watchName) window._connectedWatchName = watchName;
+      try {
+        localStorage.setItem('bfm_connected_watch_id', window._connectedWatchId);
+        if (watchName) localStorage.setItem('bfm_connected_watch_name', watchName);
+      } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+      // Flush stale chart caches from any previous watch immediately
+      if (typeof cached2DayTimeline !== 'undefined') cached2DayTimeline = null;
+      window.lastSubReportData = null;
+      window.lastLorenzData = null;
+      try {
+        const resp = await _bfmFetchTimed(`${apiBase}/api/watches/select`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ watch_id: window._connectedWatchId, watch_name: watchName || '', watch_mac: watchMac || '' })
+        }, 2500);
+        if (resp && resp.ok) {
+          return await resp.json();
+        }
+      } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] selectActiveWatchOnServer:', e); }
+      return null;
+    }
+
+    async function syncActiveWatchFromServer() {
+      const apiBase = (typeof getBfmApiBase === 'function')
+        ? getBfmApiBase()
+        : (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+      try {
+        const resp = await _bfmFetchTimed(`${apiBase}/api/watches/active?_t=${Date.now()}`, { cache: 'no-store' }, 2000);
+        if (resp && resp.ok) {
+          const data = await resp.json();
+          if (data && data.watch_id) {
+            window._connectedWatchId = data.watch_id;
+            if (data.watch_name) window._connectedWatchName = data.watch_name;
+            try {
+              localStorage.setItem('bfm_connected_watch_id', data.watch_id);
+              if (data.watch_name) localStorage.setItem('bfm_connected_watch_name', data.watch_name);
+            } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+            const elDev = document.getElementById('ribbonDevice');
+            if (elDev && (!bluetoothDevice || !gattServer || !gattServer.connected) && data.watch_name) {
+              elDev.textContent = data.watch_name;
+            }
+          }
+        }
+      } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] syncActiveWatchFromServer:', e); }
+    }
+
     async function proceedWithGattConnection() {
       if (!bluetoothDevice) return;
       // 1. Force Python daemon to release radio before Chrome opens GATT link
@@ -10943,12 +10994,7 @@ function switchTab(tabId) {
       const isH8 = upDev.includes('H8') || upDev.includes('VX001') || upDev.includes('VX01');
       const watchId = isH8 ? 'VEE_5115' : 'VEE_5010';
       const dName = isH8 ? `VEEPOO H8 (${rawDevName})` : (rawDevName || 'VEEPOO 5010 (VEE)');
-      window._connectedWatchId = watchId;
-      window._connectedWatchName = dName;
-      try {
-        localStorage.setItem('bfm_connected_watch_id', watchId);
-        localStorage.setItem('bfm_connected_watch_name', dName);
-      } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+      await selectActiveWatchOnServer(watchId, dName);
       document.getElementById('ribbonDevice').textContent = dName;
       document.getElementById('ribbonComm').textContent = 'LINKING...';
       document.getElementById('ribbonComm').style.color = 'var(--lcars-banana)';
@@ -11506,8 +11552,12 @@ function switchTab(tabId) {
         const version = `${bytes[6]}.${bytes[7]}.${bytes[8]}.${bytes[9]}`;
         if (devNum > 0) {
           const derivedId = `VEE_${devNum}`;
+          const prevId = window._connectedWatchId;
           window._connectedWatchId = derivedId;
           try { localStorage.setItem('bfm_connected_watch_id', derivedId); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+          if (prevId !== derivedId && typeof selectActiveWatchOnServer === 'function') {
+            selectActiveWatchOnServer(derivedId, window._connectedWatchName || derivedId);
+          }
         }
         document.getElementById("ribbonFw").textContent = `MODEL ${devNum} / v${version}`;
         logLCARS(`[★] SENSORS AUTHENTICATED: Model ${devNum} | Firmware v${version}`, "rx");
@@ -18014,8 +18064,9 @@ function switchTab(tabId) {
       if (typeof init3DMultiChannelViewer === 'function') init3DMultiChannelViewer();
       switchTab('fullscan');
 
-      // 1. Immediately hydrate telemetry from SQLite database into LCARS without waiting
+      // 1. Align active watch DB selection and immediately hydrate telemetry from SQLite into LCARS
       try {
+        await syncActiveWatchFromServer();
         await fetchTelemetryLatest();
         await fetchTelemetryTimeline();
         renderReportsView();

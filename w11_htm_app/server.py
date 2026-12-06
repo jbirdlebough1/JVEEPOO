@@ -108,6 +108,57 @@ def get_local_wifi_ip():
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOG_FILE = os.path.join(BASE_DIR, "packet_log.txt")
 DB_PATH = os.path.join(BASE_DIR, "telemetry.db")
+WATCH_DBS_DIR = os.path.join(BASE_DIR, "watch_dbs")
+ACTIVE_WATCH_STATE_PATH = os.path.join(WATCH_DBS_DIR, "active_watch.json")
+
+ACTIVE_WATCH_STATE = {
+    "watch_id": "VEE_5010",
+    "watch_name": "VEE",
+    "watch_mac": "",
+}
+
+
+def _normalize_watch_id(watch_id=None):
+    raw = str(watch_id or "").strip()
+    up = raw.upper()
+    if not up or up in ("VEE", "VEE_5010", "VEEPOO_5010", "5010"):
+        return "VEE_5010"
+    if up in ("H8", "VX01", "VX001", "VEE_5115", "H8_5115", "5115"):
+        return "VEE_5115"
+    clean = re.sub(r"[^A-Za-z0-9_-]", "_", raw).strip("_")
+    return clean or "VEE_5010"
+
+
+def get_watch_db_path(watch_id=None):
+    wid = _normalize_watch_id(watch_id or ACTIVE_WATCH_STATE.get("watch_id"))
+    if wid == "VEE_5010":
+        return DB_PATH
+    os.makedirs(WATCH_DBS_DIR, exist_ok=True)
+    return os.path.join(WATCH_DBS_DIR, f"telemetry_{wid}.db")
+
+
+def _load_active_watch_state():
+    if os.path.exists(ACTIVE_WATCH_STATE_PATH):
+        try:
+            data = json.loads(open(ACTIVE_WATCH_STATE_PATH, "r", encoding="utf-8").read())
+            if isinstance(data, dict) and data.get("watch_id"):
+                ACTIVE_WATCH_STATE["watch_id"] = _normalize_watch_id(data.get("watch_id"))
+                ACTIVE_WATCH_STATE["watch_name"] = str(data.get("watch_name") or ACTIVE_WATCH_STATE["watch_id"])
+                ACTIVE_WATCH_STATE["watch_mac"] = str(data.get("watch_mac") or "")
+        except Exception as e:
+            print(f"[MIL-SPEC HANDLED FAULT] load active_watch.json: {e}")
+
+
+def _save_active_watch_state():
+    try:
+        os.makedirs(WATCH_DBS_DIR, exist_ok=True)
+        with open(ACTIVE_WATCH_STATE_PATH, "w", encoding="utf-8") as f:
+            json.dump(ACTIVE_WATCH_STATE, f, indent=2)
+    except Exception as e:
+        print(f"[MIL-SPEC HANDLED FAULT] save active_watch.json: {e}")
+
+
+_load_active_watch_state()
 
 def ensure_qr_svg():
     try:
@@ -157,15 +208,89 @@ ble_state = {
 }
 
 
-def get_db():
-    conn = sqlite3.connect(DB_PATH, timeout=10.0, check_same_thread=False)
+def get_db(db_file_path=None):
+    conn = sqlite3.connect(db_file_path or DB_PATH, timeout=10.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
 
-def init_database():
+def get_watch_db(watch_id=None):
+    return get_db(get_watch_db_path(watch_id))
+
+
+def list_available_watch_dbs():
+    items = [
+        {
+            "watch_id": "VEE_5010",
+            "db_name": "telemetry.db",
+            "db_path": DB_PATH,
+            "is_active": ACTIVE_WATCH_STATE.get("watch_id") == "VEE_5010",
+        }
+    ]
+    if os.path.isdir(WATCH_DBS_DIR):
+        for fname in sorted(os.listdir(WATCH_DBS_DIR)):
+            if fname.startswith("telemetry_") and fname.endswith(".db"):
+                wid = fname[len("telemetry_"):-len(".db")]
+                fpath = os.path.join(WATCH_DBS_DIR, fname)
+                items.append({
+                    "watch_id": wid,
+                    "db_name": fname,
+                    "db_path": fpath,
+                    "is_active": ACTIVE_WATCH_STATE.get("watch_id") == wid,
+                })
+    return items
+
+
+def ensure_watch_db_initialized(watch_id):
+    wid = _normalize_watch_id(watch_id)
+    wpath = get_watch_db_path(wid)
+    if wpath != DB_PATH:
+        init_database(wpath)
+    if CHARLIE_CORE_AVAILABLE:
+        charlie_core.set_active_watch_db(get_watch_db_path())
+    return wpath
+
+
+def set_active_watch(watch_id, watch_name="", watch_mac=""):
+    wid = _normalize_watch_id(watch_id)
+    wpath = ensure_watch_db_initialized(wid)
+    ACTIVE_WATCH_STATE["watch_id"] = wid
+    if watch_name:
+        ACTIVE_WATCH_STATE["watch_name"] = str(watch_name).strip()
+    elif wid == "VEE_5115":
+        ACTIVE_WATCH_STATE["watch_name"] = "H8 (5115)"
+    else:
+        ACTIVE_WATCH_STATE["watch_name"] = "VEE (5010)"
+    if watch_mac is not None:
+        ACTIVE_WATCH_STATE["watch_mac"] = str(watch_mac).strip().upper()
+    _save_active_watch_state()
+    if CHARLIE_CORE_AVAILABLE:
+        charlie_core.set_active_watch_db(wpath)
+    ble_state["device_name"] = ACTIVE_WATCH_STATE["watch_name"]
+    ble_state["device_mac"] = ACTIVE_WATCH_STATE["watch_mac"]
+    try:
+        with db_lock:
+            wc = get_watch_db(wid)
+            cnt = wc.cursor().execute("SELECT COUNT(*) FROM vital_records").fetchone()[0]
+            wc.close()
+        ble_state["total_records"] = int(cnt or 0)
+    except Exception as e:
+        print(f"[MIL-SPEC HANDLED FAULT] set_active_watch count failed: {e}")
+    return {
+        "ok": True,
+        "watch_id": wid,
+        "watch_name": ACTIVE_WATCH_STATE["watch_name"],
+        "watch_mac": ACTIVE_WATCH_STATE["watch_mac"],
+        "db_name": os.path.basename(wpath),
+        "db_path": wpath,
+        "total_records": ble_state["total_records"],
+    }
+
+
+def init_database(target_db_path=None):
+    db_file = target_db_path or DB_PATH
     with db_lock:
-        conn = get_db()
+        conn = get_db(db_file)
         cur = conn.cursor()
         cur.execute("""
             CREATE TABLE IF NOT EXISTS meal_entries (
@@ -219,16 +344,18 @@ def init_database():
                 status TEXT,
                 mode TEXT,
                 raw_hex TEXT,
+                user_uid TEXT DEFAULT 'USR-9482-01',
                 device_id TEXT DEFAULT 'VEE_5010',
-                UNIQUE(timestamp, metric, mode)
+                UNIQUE(user_uid, device_id, timestamp, metric, mode)
             )
         """)
-        try:
-            cur.execute("ALTER TABLE vital_records ADD COLUMN device_id TEXT DEFAULT 'VEE_5010'")
-            conn.commit()
-        except sqlite3.OperationalError as e:
-            if "duplicate column" not in str(e).lower():
-                print(f"[MIL-SPEC HANDLED FAULT] Schema migration device_id failed: {e}")
+        for _col_name, _col_def in (("device_id", "TEXT DEFAULT 'VEE_5010'"), ("user_uid", "TEXT DEFAULT 'USR-9482-01'")):
+            try:
+                cur.execute(f"ALTER TABLE vital_records ADD COLUMN {_col_name} {_col_def}")
+                conn.commit()
+            except sqlite3.OperationalError as e:
+                if "duplicate column" not in str(e).lower():
+                    print(f"[MIL-SPEC HANDLED FAULT] Schema migration {_col_name} failed: {e}")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_vital_ts ON vital_records(timestamp)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_vital_metric ON vital_records(metric)")
         # De-duplication unique index across timestamp and metric
@@ -348,25 +475,27 @@ def init_database():
         cur.execute("SELECT COUNT(*) FROM vital_records")
         ble_state["total_records"] = cur.fetchone()[0]
 
-        # Seed Cell 1 for John (Model 5010 watch, telemetry.db) if not present
-        cur.execute("SELECT COUNT(*) FROM registered_cells WHERE cell_id = 'Cell 1'")
-        if cur.fetchone()[0] == 0:
-            now_cell_iso = datetime.datetime.now().isoformat()
-            cur.execute("""
-                INSERT OR REPLACE INTO user_profiles
-                (user_uid, user_callsign, assigned_registry, baseline_a1c, database_filename, created_at, status)
-                VALUES ('USR-JOHN-01', 'John', 'BFM-5010-01', 6.5, 'telemetry.db', ?, 'ACTIVE')
-            """, (now_cell_iso,))
-            cur.execute("""
-                INSERT OR REPLACE INTO registered_cells
-                (cell_id, registry_number, user_uid, user_callsign, linked_watch_mac, phone_name, phone_esn, pairing_token, registered_at, status)
-                VALUES ('Cell 1', 'BFM-5010-01', 'USR-JOHN-01', 'John', 'ba:74:a4:b5:dc:75', 'John Mobile Phone', 'ESN-JOHN-01', 'token-john-5010-01', ?, 'ACTIVE')
-            """, (now_cell_iso,))
-            conn.commit()
+        # Seed Cell 1 for John (Model 5010 watch, telemetry.db) only in main workstation DB
+        if os.path.abspath(db_file) == os.path.abspath(DB_PATH):
+            cur.execute("SELECT COUNT(*) FROM registered_cells WHERE cell_id = 'Cell 1'")
+            if cur.fetchone()[0] == 0:
+                now_cell_iso = datetime.datetime.now().isoformat()
+                cur.execute("""
+                    INSERT OR REPLACE INTO user_profiles
+                    (user_uid, user_callsign, assigned_registry, baseline_a1c, database_filename, created_at, status)
+                    VALUES ('USR-JOHN-01', 'John', 'BFM-5010-01', 6.5, 'telemetry.db', ?, 'ACTIVE')
+                """, (now_cell_iso,))
+                cur.execute("""
+                    INSERT OR REPLACE INTO registered_cells
+                    (cell_id, registry_number, user_uid, user_callsign, linked_watch_mac, phone_name, phone_esn, pairing_token, registered_at, status)
+                    VALUES ('Cell 1', 'BFM-5010-01', 'USR-JOHN-01', 'John', 'ba:74:a4:b5:dc:75', 'John Mobile Phone', 'ESN-JOHN-01', 'token-john-5010-01', ?, 'ACTIVE')
+                """, (now_cell_iso,))
+                conn.commit()
 
         conn.close()
     if CHARLIE_CORE_AVAILABLE:
-        charlie_core.init_charlie_schema(DB_PATH, db_lock)
+        charlie_core.init_charlie_schema(db_file, db_lock)
+        charlie_core.set_active_watch_db(get_watch_db_path())
 
 
 
@@ -3768,7 +3897,9 @@ def _resolve_uid_for_device(cur, device_id, explicit_uid=None):
     if explicit_uid:
         return str(explicit_uid).strip()
     try:
-        row = cur.execute("SELECT assigned_user_uid FROM registered_watches WHERE watch_id = ? LIMIT 1", (device_id,)).fetchone()
+        uc = sqlite3.connect(DB_PATH, timeout=5.0)
+        row = uc.cursor().execute("SELECT assigned_user_uid FROM registered_watches WHERE watch_id = ? LIMIT 1", (device_id,)).fetchone()
+        uc.close()
         if row and row[0]:
             return str(row[0])
     except Exception as e:
@@ -3776,11 +3907,11 @@ def _resolve_uid_for_device(cur, device_id, explicit_uid=None):
     return "USR-9482-01"
 
 
-def insert_vital_record(metric, value1, value2, unit, progress, status, mode, raw_hex, custom_ts=None, device_id="VEE_5010", user_uid=None):
+def insert_vital_record(metric, value1, value2, unit, progress, status, mode, raw_hex, custom_ts=None, device_id=None, user_uid=None):
     ts = custom_ts or datetime.datetime.now().isoformat()
-    dev_id = str(device_id or "VEE_5010").strip()
+    dev_id = _normalize_watch_id(device_id or ACTIVE_WATCH_STATE.get("watch_id"))
     with db_lock:
-        conn = get_db()
+        conn = get_watch_db(dev_id)
         cur = conn.cursor()
         try:
             uid = _resolve_uid_for_device(cur, dev_id, user_uid)
@@ -3811,7 +3942,7 @@ def update_sync_state(status_str, records_added=0):
     ble_state["status"] = status_str
     ble_state["records_synced"] += records_added
     with db_lock:
-        conn = get_db()
+        conn = get_watch_db()
         cur = conn.cursor()
         try:
             cur.execute("INSERT OR REPLACE INTO sync_state (key, value) VALUES ('last_sync_timestamp', ?)", (now_iso,))
@@ -3824,7 +3955,8 @@ def update_sync_state(status_str, records_added=0):
 
 
 # Protocol Packet Decoder
-def parse_and_store_packet(data: bytearray, custom_ts=None):
+def parse_and_store_packet(data: bytearray, custom_ts=None, device_id=None):
+    dev_id = _normalize_watch_id(device_id or ACTIVE_WATCH_STATE.get("watch_id"))
     if len(data) == 0:
         return None
     hex_str = " ".join(f"{b:02X}" for b in data)
@@ -3837,7 +3969,7 @@ def parse_and_store_packet(data: bytearray, custom_ts=None):
     if header == 0xA1 and len(data) >= 10:
         dev_num = (data[4] << 8) | data[5]
         version = f"{data[6]}.{data[7]}.{data[8]}.{data[9]}"
-        insert_vital_record("AUTH", dev_num, float(f"{data[6]}.{data[7]}"), "version", 100, "VERIFIED", "AUTH", hex_str, custom_ts=custom_ts)
+        insert_vital_record("AUTH", dev_num, float(f"{data[6]}.{data[7]}"), "version", 100, "VERIFIED", "AUTH", hex_str, custom_ts=custom_ts, device_id=dev_id)
         return "AUTH"
 
     # 0xA0: Battery
@@ -3845,14 +3977,14 @@ def parse_and_store_packet(data: bytearray, custom_ts=None):
         bars = data[4]
         pct = data[6] if data[5] == 1 else (bars * 25)
         charging = "CHARGING" if data[3] == 1 else "DISCHARGING"
-        insert_vital_record("BATTERY", pct, bars, "%", 100, charging, "SYSTEM", hex_str, custom_ts=custom_ts)
+        insert_vital_record("BATTERY", pct, bars, "%", 100, charging, "SYSTEM", hex_str, custom_ts=custom_ts, device_id=dev_id)
         return "BATTERY"
 
     # 0xA8: 32-bit Steps & Accelerometer
     elif header in (0x07, 0xA8) and len(data) >= 5:
         steps = (data[1] << 24) | (data[2] << 16) | (data[3] << 8) | data[4]
         kcal = round(steps * 0.04, 1)
-        insert_vital_record("PEDOMETER", steps, kcal, "steps", 100, "ACTIVE", "32BIT_REG", hex_str, custom_ts=custom_ts)
+        insert_vital_record("PEDOMETER", steps, kcal, "steps", 100, "ACTIVE", "32BIT_REG", hex_str, custom_ts=custom_ts, device_id=dev_id)
         return "PEDOMETER"
 
     # 0x87: Dual Temperature
@@ -3864,7 +3996,7 @@ def parse_and_store_packet(data: bytearray, custom_ts=None):
         if len(data) >= 9:
             raw_skin = (data[8] << 8) | data[7]
             skin_f = round(((raw_skin / 10.0) * 1.8) + 32.0, 1)
-        insert_vital_record("TEMPERATURE", body_f, skin_f, "°F", progress, "NOMINAL", "DUAL_SENSOR", hex_str, custom_ts=custom_ts)
+        insert_vital_record("TEMPERATURE", body_f, skin_f, "°F", progress, "NOMINAL", "DUAL_SENSOR", hex_str, custom_ts=custom_ts, device_id=dev_id)
         return "TEMPERATURE"
 
     # 0x89: Blood Glucose
@@ -3876,14 +4008,14 @@ def parse_and_store_packet(data: bytearray, custom_ts=None):
             glucose_mmol = (raw_word & 0x1FFF) / 100.0
             glucose_mgdl = round(glucose_mmol * 18.0182)
             ea1c = round((glucose_mgdl + 46.7) / 28.7, 1)
-            insert_vital_record("GLUCOSE", glucose_mgdl, ea1c, "mg/dL", progress, "NOMINAL", "OPTICAL_PPG", hex_str, custom_ts=custom_ts)
+            insert_vital_record("GLUCOSE", glucose_mgdl, ea1c, "mg/dL", progress, "NOMINAL", "OPTICAL_PPG", hex_str, custom_ts=custom_ts, device_id=dev_id)
             return "GLUCOSE"
         elif sub == 0x02 and len(data) >= 6:
             raw_val = (data[5] << 8) | data[4]
             cal_mgdl = round((raw_val / 100.0) * 18.0182)
             is_open = data[6] if len(data) > 6 else 1
             mode_str = "PRIVATE CALIBRATED" if is_open == 1 else "PUBLIC DEFAULT"
-            insert_vital_record("CALIBRATION", cal_mgdl, is_open, "mg/dL", 100, mode_str, "REGISTRY", hex_str, custom_ts=custom_ts)
+            insert_vital_record("CALIBRATION", cal_mgdl, is_open, "mg/dL", 100, mode_str, "REGISTRY", hex_str, custom_ts=custom_ts, device_id=dev_id)
             return "CALIBRATION"
 
     # 0x90: Blood Pressure
@@ -3891,7 +4023,7 @@ def parse_and_store_packet(data: bytearray, custom_ts=None):
         sys_bp = data[1]
         dia_bp = data[2]
         progress = data[3]
-        insert_vital_record("BLOOD_PRESSURE", sys_bp, dia_bp, "mmHg", progress, "AMBULATORY", "OPTICAL_PPG", hex_str, custom_ts=custom_ts)
+        insert_vital_record("BLOOD_PRESSURE", sys_bp, dia_bp, "mmHg", progress, "AMBULATORY", "OPTICAL_PPG", hex_str, custom_ts=custom_ts, device_id=dev_id)
         return "BLOOD_PRESSURE"
 
     # 0x80: SpO2
@@ -3899,13 +4031,13 @@ def parse_and_store_packet(data: bytearray, custom_ts=None):
         spo2_val = data[3]
         progress = data[5] if len(data) > 5 else 100
         resp_rate = data[7] if len(data) >= 8 and data[6] == 6 else 0
-        insert_vital_record("SPO2", spo2_val, resp_rate, "%", progress, "NOMINAL", "PULSE_OX", hex_str, custom_ts=custom_ts)
+        insert_vital_record("SPO2", spo2_val, resp_rate, "%", progress, "NOMINAL", "PULSE_OX", hex_str, custom_ts=custom_ts, device_id=dev_id)
         return "SPO2"
 
     # 0xD0: Heart Rate
     elif header == 0xD0 and len(data) >= 2:
         bpm = data[1]
-        insert_vital_record("HEART_RATE", bpm, 0, "BPM", 100, "OPTICAL_PPG", "CARDIO", hex_str, custom_ts=custom_ts)
+        insert_vital_record("HEART_RATE", bpm, 0, "BPM", 100, "OPTICAL_PPG", "CARDIO", hex_str, custom_ts=custom_ts, device_id=dev_id)
         return "HEART_RATE"
 
     return "UNKNOWN"
@@ -3939,29 +4071,26 @@ async def run_ble_auto_sync_loop():
             ble_state["status"] = "SCANNING_PROXIMITY"
             ble_state["contention_warning"] = False
 
-            # Universal Veepoo / FITAOS / H8 / VX01 Discovery (Service UUIDs, Mfg 0xF8F8, or Registered MACs)
+            # Single-Watch Proximity Filter: ONLY match currently active watch (never mix H8 & VEE!)
+            active_wid = _normalize_watch_id(ACTIVE_WATCH_STATE.get("watch_id"))
+            active_mac = str(ACTIVE_WATCH_STATE.get("watch_mac") or "").upper()
             target_device = None
-            reg_macs = set()
-            try:
-                with db_lock:
-                    c_reg = sqlite3.connect(DB_PATH)
-                    reg_macs = {str(r[0]).upper() for r in c_reg.execute("SELECT watch_mac FROM registered_watches WHERE status='ACTIVE'").fetchall() if r[0]}
-                    c_reg.close()
-            except Exception as reg_e:
-                print(f"[MIL-SPEC HANDLED FAULT] registered_watches scan lookup: {reg_e}")
             devices_adv = await BleakScanner.discover(timeout=4.0, return_adv=True)
             for d, adv in devices_adv.values():
                 d_name = (d.name or "").lower()
                 d_address = (d.address or "").upper()
-                adv_uuids = [u.lower() for u in (adv.service_uuids or [])]
-                mfg = adv.manufacturer_data or {}
-                if (
-                    any(k in d_name for k in ["vee", "fitaos", "fit", "h8", "vx01", "vx001"])
-                    or (TARGET_MAC and d_address == TARGET_MAC.upper())
-                    or d_address in reg_macs
-                    or any("f0080001" in u or "fee7" in u for u in adv_uuids)
-                    or (63736 in mfg)
-                ):
+                is_h8_dev = any(k in d_name for k in ("h8", "vx01", "vx001"))
+                is_vee_dev = any(k in d_name for k in ("vee", "fitaos")) and not is_h8_dev
+                if active_mac and d_address == active_mac:
+                    target_device = d
+                    break
+                if active_wid == "VEE_5115" and is_h8_dev:
+                    target_device = d
+                    break
+                if active_wid == "VEE_5010" and is_vee_dev:
+                    target_device = d
+                    break
+                if active_wid not in ("VEE_5010", "VEE_5115") and active_wid.lower() in d_name:
                     target_device = d
                     break
 
@@ -3981,7 +4110,7 @@ async def run_ble_auto_sync_loop():
                             rx_count = 0
                             def on_notification(sender, data):
                                 nonlocal rx_count
-                                ptype = parse_and_store_packet(data)
+                                ptype = parse_and_store_packet(data, device_id=active_wid)
                                 if ptype:
                                     rx_count += 1
 
@@ -4077,7 +4206,7 @@ async def run_ble_auto_sync_loop():
                                     if df_buffer:
                                         parsed_df = _parse_df_origin_blocks(df_buffer, day_offset=df_day)
                                         if parsed_df:
-                                            df_stats = ingest_df_origin_records(parsed_df)
+                                            df_stats = ingest_df_origin_records(parsed_df, device_id=active_wid)
                                             rx_count += df_stats.get("inserted", 0)
                                             print(f"[✔] 0xDF Day {df_day} Origin Sync ({df_reason}): {len(parsed_df)} blocks, +{df_stats.get('inserted', 0)} records")
                                 except Exception as df_err:
@@ -4121,7 +4250,7 @@ async def run_ble_auto_sync_loop():
                                     if temp_buffer:
                                         parsed_88 = _parse_88_temp_packets(temp_buffer, day_offset=temp_day)
                                         if parsed_88:
-                                            t88_stats = ingest_temp_history_records(parsed_88)
+                                            t88_stats = ingest_temp_history_records(parsed_88, device_id=active_wid)
                                             rx_count += t88_stats.get("inserted", 0)
                                             print(f"[✔] 0x88 Day {temp_day} Temp History Sync ({t_reason}): {len(parsed_88)} points, +{t88_stats.get('inserted', 0)} records")
                                 except Exception as t88_err:
@@ -4189,7 +4318,7 @@ async def run_ble_auto_sync_loop():
                                             }
                                             slp_ts = f"{t_dt.isoformat()}T23:55:00" if sleep_day > 0 else datetime.datetime.now().isoformat()
                                             with db_lock:
-                                                c_s = get_db()
+                                                c_s = get_watch_db(active_wid)
                                                 c_s.execute(
                                                     "DELETE FROM vital_records WHERE metric = 'SLEEP' AND substr(timestamp, 1, 10) = ?",
                                                     (t_dt.isoformat(),)
@@ -4197,8 +4326,8 @@ async def run_ble_auto_sync_loop():
                                                 c_s.execute(
                                                     """INSERT INTO vital_records
                                                        (timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex, device_id)
-                                                       VALUES (?, 'SLEEP', ?, ?, 'hours', 100, 'OK', ?, '', 'VEE_5010')""",
-                                                    (slp_ts, round(tot_m / 60.0, 2), round(deep_m / 60.0, 2), json.dumps(summary_obj))
+                                                       VALUES (?, 'SLEEP', ?, ?, 'hours', 100, 'OK', ?, '', ?)""",
+                                                    (slp_ts, round(tot_m / 60.0, 2), round(deep_m / 60.0, 2), json.dumps(summary_obj), active_wid)
                                                 )
                                                 c_s.commit()
                                                 c_s.close()
@@ -4258,7 +4387,7 @@ async def run_ble_auto_sync_loop():
                                         existing_ecg_ids = set()
                                         try:
                                             with db_lock:
-                                                c_e = get_db()
+                                                c_e = get_watch_db(active_wid)
                                                 for (m_s,) in c_e.cursor().execute("SELECT mode FROM vital_records WHERE metric = 'ECG_QTC'").fetchall():
                                                     if m_s and m_s.strip().startswith("{"):
                                                         try:
@@ -4316,7 +4445,7 @@ async def run_ble_auto_sync_loop():
                                                 if rec:
                                                     ecg_records.append(rec)
                                         if ecg_records:
-                                            ecg_stats = ingest_ecg_records(ecg_records)
+                                            ecg_stats = ingest_ecg_records(ecg_records, device_id=active_wid)
                                             rx_count += ecg_stats.get("inserted", 0)
                                             print(f"[✔] 0x97 ECG Sync(type={ecg_type}): {len(ecg_records)} parsed, +{ecg_stats.get('inserted', 0)} records")
                                 except Exception as ecg_err:
@@ -4355,7 +4484,7 @@ async def run_ble_auto_sync_loop():
                                     existing_bia_ids = set()
                                     try:
                                         with db_lock:
-                                            c_b = get_db()
+                                            c_b = get_watch_db(active_wid)
                                             for (m_b,) in c_b.cursor().execute("SELECT mode FROM vital_records WHERE metric = 'BODY_COMP'").fetchall():
                                                 if m_b and m_b.strip().startswith("{"):
                                                     try:
@@ -4404,7 +4533,7 @@ async def run_ble_auto_sync_loop():
                                             if brec:
                                                 bia_records.append(brec)
                                     if bia_records:
-                                        bia_stats = ingest_bodycomp_records(bia_records)
+                                        bia_stats = ingest_bodycomp_records(bia_records, device_id=active_wid)
                                         rx_count += bia_stats.get("inserted", 0)
                                         print(f"[✔] 0x93 BIA Sync: {len(bia_records)} parsed, +{bia_stats.get('inserted', 0)} records")
                             except Exception as bia_err:
@@ -4669,32 +4798,33 @@ def _parse_df_origin_blocks(packets, day_offset=0):
     return parsed_records
 
 
-def ingest_df_origin_records(records, device_id="VEE_5010", user_uid=None):
-    """Idempotently stores parsed 0xDF 5-minute telemetry blocks into vital_records."""
+def ingest_df_origin_records(records, device_id=None, user_uid=None):
+    """Idempotently stores parsed 0xDF 5-minute telemetry blocks into active watch DB."""
     if not records:
         return {"inserted": 0, "steps_5min_total": 0, "rr_epochs": 0}
 
+    dev_id = _normalize_watch_id(device_id or ACTIVE_WATCH_STATE.get("watch_id"))
     inserted = 0
     steps_sum = 0
     rr_count = 0
 
     with db_lock:
-        conn = get_db()
+        conn = get_watch_db(dev_id)
         cur = conn.cursor()
         try:
-            uid = _resolve_uid_for_device(cur, device_id, user_uid)
+            uid = _resolve_uid_for_device(cur, dev_id, user_uid)
             for rec in records:
                 ts = rec["timestamp"]
 
                 def _upsert(metric, v1, v2, unit, mode="0xDF_5MIN"):
                     nonlocal inserted
-                    cur.execute("SELECT id FROM vital_records WHERE timestamp = ? AND metric = ? AND COALESCE(user_uid,'USR-9482-01') = ? AND COALESCE(device_id,'VEE_5010') = ? LIMIT 1", (ts, metric, uid, device_id))
+                    cur.execute("SELECT id FROM vital_records WHERE timestamp = ? AND metric = ? AND COALESCE(user_uid,'USR-9482-01') = ? AND COALESCE(device_id,'VEE_5010') = ? LIMIT 1", (ts, metric, uid, dev_id))
                     if cur.fetchone():
                         return
                     cur.execute("""
                         INSERT INTO vital_records (timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex, user_uid, device_id)
                         VALUES (?, ?, ?, ?, ?, 100, 'NOMINAL', ?, '', ?, ?)
-                    """, (ts, metric, v1, v2, unit, mode, uid, device_id))
+                    """, (ts, metric, v1, v2, unit, mode, uid, dev_id))
                     inserted += 1
 
                 if "step" in rec and rec["step"] > 0:
@@ -4725,8 +4855,19 @@ def ingest_df_origin_records(records, device_id="VEE_5010", user_uid=None):
                     rr_count += len(rr_list)
                     mean_rr = round(sum(rr_list) / len(rr_list), 1)
                     _upsert("LORENZ_RR", len(rr_list), mean_rr, "ms", mode=json.dumps(rr_list))
-                if rec.get("off_wrist"):
-                    _upsert("WATCH_OFF_WRIST", rec.get("wear", 6), 0, "state", mode="0xDF_OFF_WRIST")
+                has_worn_vitals = any(k in rec for k in ("hr", "glucose", "spo2"))
+                if has_worn_vitals:
+                    cur.execute(
+                        "DELETE FROM vital_records WHERE timestamp = ? AND metric = 'WATCH_OFF_WRIST' AND COALESCE(user_uid,'USR-9482-01') = ? AND COALESCE(device_id,'VEE_5010') = ?",
+                        (ts, uid, dev_id),
+                    )
+                elif rec.get("off_wrist"):
+                    cur.execute(
+                        "SELECT id FROM vital_records WHERE timestamp = ? AND metric = 'HEART_RATE' AND value1 > 0 AND COALESCE(user_uid,'USR-9482-01') = ? AND COALESCE(device_id,'VEE_5010') = ? LIMIT 1",
+                        (ts, uid, dev_id),
+                    )
+                    if not cur.fetchone():
+                        _upsert("WATCH_OFF_WRIST", rec.get("wear", 6), 0, "state", mode="0xDF_OFF_WRIST")
 
             conn.commit()
             cur.execute("SELECT COUNT(*) FROM vital_records")
@@ -4923,13 +5064,14 @@ def _parse_97_ecg_payload(data_pkts, ecg_type=2, ecg_id=0):
     }
 
 
-def ingest_ecg_records(records, device_id="VEEPOO_5010"):
-    """Idempotently stores decoded 0x97 ECG_QTC summaries into vital_records."""
+def ingest_ecg_records(records, device_id=None):
+    """Idempotently stores decoded 0x97 ECG_QTC summaries into active watch DB."""
     if not records:
         return {"inserted": 0}
+    dev_id = _normalize_watch_id(device_id or ACTIVE_WATCH_STATE.get("watch_id"))
     inserted = 0
     with db_lock:
-        conn = get_db()
+        conn = get_watch_db(dev_id)
         cur = conn.cursor()
         try:
             for r in records:
@@ -4941,7 +5083,7 @@ def ingest_ecg_records(records, device_id="VEEPOO_5010"):
                 cur.execute("""
                     INSERT INTO vital_records (timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex, device_id)
                     VALUES (?, 'ECG_QTC', ?, ?, 'ms', 100, 'NOMINAL', ?, '', ?)
-                """, (ts, float(r["qt"]), float(lf_hf), json.dumps(r), device_id))
+                """, (ts, float(r["qt"]), float(lf_hf), json.dumps(r), dev_id))
                 inserted += 1
             conn.commit()
             cur.execute("SELECT COUNT(*) FROM vital_records")
@@ -5009,13 +5151,14 @@ def _parse_93_bodycomp_payload(bia_pkts, bia_id=0):
     return rec
 
 
-def ingest_bodycomp_records(records, device_id="VEEPOO_5010"):
-    """Idempotently stores decoded 0x93 BODY_COMP records into vital_records."""
+def ingest_bodycomp_records(records, device_id=None):
+    """Idempotently stores decoded 0x93 BODY_COMP records into active watch DB."""
     if not records:
         return {"inserted": 0}
+    dev_id = _normalize_watch_id(device_id or ACTIVE_WATCH_STATE.get("watch_id"))
     inserted = 0
     with db_lock:
-        conn = get_db()
+        conn = get_watch_db(dev_id)
         cur = conn.cursor()
         try:
             for r in records:
@@ -5028,7 +5171,7 @@ def ingest_bodycomp_records(records, device_id="VEEPOO_5010"):
                 cur.execute("""
                     INSERT INTO vital_records (timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex, device_id)
                     VALUES (?, 'BODY_COMP', ?, ?, '%', 100, 'NOMINAL', ?, '', ?)
-                """, (ts, float(skel), float(fat), json.dumps(r), device_id))
+                """, (ts, float(skel), float(fat), json.dumps(r), dev_id))
                 inserted += 1
             conn.commit()
             cur.execute("SELECT COUNT(*) FROM vital_records")
@@ -5114,25 +5257,26 @@ def _parse_88_temp_packets(packets, day_offset=0):
     return [parsed[k] for k in sorted(parsed.keys())]
 
 
-def ingest_temp_history_records(records, device_id="VEE_5010", user_uid=None):
-    """Idempotently inserts decoded 0x88 temperature history points into vital_records."""
+def ingest_temp_history_records(records, device_id=None, user_uid=None):
+    """Idempotently inserts decoded 0x88 temperature history points into active watch DB."""
     if not records:
         return {"inserted": 0}
+    dev_id = _normalize_watch_id(device_id or ACTIVE_WATCH_STATE.get("watch_id"))
     inserted = 0
     with db_lock:
-        conn = get_db()
+        conn = get_watch_db(dev_id)
         cur = conn.cursor()
         try:
-            uid = _resolve_uid_for_device(cur, device_id, user_uid)
+            uid = _resolve_uid_for_device(cur, dev_id, user_uid)
             for rec in records:
                 ts = rec["timestamp"]
-                cur.execute("SELECT id FROM vital_records WHERE timestamp = ? AND metric = 'TEMPERATURE' AND COALESCE(user_uid,'USR-9482-01') = ? AND COALESCE(device_id,'VEE_5010') = ? LIMIT 1", (ts, uid, device_id))
+                cur.execute("SELECT id FROM vital_records WHERE timestamp = ? AND metric = 'TEMPERATURE' AND COALESCE(user_uid,'USR-9482-01') = ? AND COALESCE(device_id,'VEE_5010') = ? LIMIT 1", (ts, uid, dev_id))
                 if cur.fetchone():
                     continue
                 cur.execute("""
                     INSERT INTO vital_records (timestamp, metric, value1, value2, unit, progress, status, mode, raw_hex, user_uid, device_id)
                     VALUES (?, 'TEMPERATURE', ?, ?, '°F', 100, 'NOMINAL', '0x88_TEMP_HIST', '', ?, ?)
-                """, (ts, rec["core_f"], rec["skin_f"], uid, device_id))
+                """, (ts, rec["core_f"], rec["skin_f"], uid, dev_id))
                 inserted += 1
             conn.commit()
             cur.execute("SELECT COUNT(*) FROM vital_records")
@@ -5179,7 +5323,7 @@ def get_today_lorenz_rr():
     today_date = datetime.date.today()
     start_iso = f"{today_date - datetime.timedelta(days=1)}T00:00:00"
     with db_lock:
-        conn = get_db()
+        conn = get_watch_db()
         cur = conn.cursor()
         cur.execute("""
             SELECT timestamp, mode
@@ -5244,12 +5388,12 @@ def get_today_subreports():
     start_iso = f"{today_date - datetime.timedelta(days=1)}T00:00:00"
     metrics_wanted = ("MET_5MIN", "BLOOD_COMP", "BREATH_RATE", "ECG_QTC", "BODY_COMP")
     with db_lock:
-        conn = get_db()
+        conn = get_watch_db()
         cur = conn.cursor()
         cur.execute("""
             SELECT timestamp, metric, value1, value2, mode
             FROM vital_records
-            WHERE metric IN ('MET_5MIN', 'BLOOD_COMP', 'BREATH_RATE', 'ECG_QTC', 'BODY_COMP', 'WATCH_OFF_WRIST') AND timestamp >= ?
+            WHERE metric IN ('MET_5MIN', 'BLOOD_COMP', 'BREATH_RATE', 'ECG_QTC', 'BODY_COMP', 'WATCH_OFF_WRIST', 'HEART_RATE', 'GLUCOSE', 'BLOOD_OXYGEN', 'SPO2') AND timestamp >= ?
             ORDER BY timestamp ASC
         """, (start_iso,))
         rows = cur.fetchall()
@@ -5258,13 +5402,19 @@ def get_today_subreports():
     out = {k: [] for k in metrics_wanted}
     cum_met_hrs = 0.0
     off_wrist_mins = set()
+    worn_mins = set()
     for ts_str, met, v1, v2, mode_str in rows:
         dt = _parse_to_local_dt(ts_str)
         if not dt or dt.date() != today_date:
             continue
+        m_epoch = dt.hour * 60 + dt.minute
+        if met in ("HEART_RATE", "GLUCOSE", "BLOOD_OXYGEN", "SPO2"):
+            if float(v1 or 0) > 0:
+                worn_mins.add(m_epoch)
+            continue
         if met == "WATCH_OFF_WRIST":
             if float(v1 or 0) > 0:
-                off_wrist_mins.add(dt.hour * 60 + dt.minute)
+                off_wrist_mins.add(m_epoch)
             continue
         hm = f"{dt.hour:02d}:{dt.minute:02d}"
         if met == "MET_5MIN" and v1 and v1 > 0:
@@ -5291,6 +5441,8 @@ def get_today_subreports():
             else:
                 out[met].append({"label": hm, "val": round(float(v1), 1), "core": round(float(v1), 1), "skin": round(float(v2 or 0), 2), **meta})
 
+    # Never report WATCH_OFF_WRIST at any timestamp with genuine worn optical vitals
+    off_wrist_mins = {m for m in off_wrist_mins if m not in worn_mins}
     off_wrist_intervals = []
     for m_val in sorted(off_wrist_mins):
         if off_wrist_intervals and (m_val - off_wrist_intervals[-1]["_end_epoch"]) <= 10:
@@ -5334,7 +5486,7 @@ def get_historical_reports(timeframe="weekly"):
     )
     placeholders = ",".join(["?"] * len(wanted))
     with db_lock:
-        conn = get_db()
+        conn = get_watch_db()
         cur = conn.cursor()
         cur.execute(
             f"SELECT timestamp, metric, value1, value2, mode FROM vital_records WHERE metric IN ({placeholders}) AND timestamp >= ? ORDER BY timestamp ASC",
@@ -5638,7 +5790,7 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
     try:
         day_iso = target_date_obj.isoformat()
         with db_lock:
-            conn = get_db()
+            conn = get_watch_db()
             cur = conn.cursor()
             cur.execute("""
                 SELECT timestamp, metric, value1
@@ -5672,6 +5824,7 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
         if metric == "HEART_RATE" and v1 is not None and 35 <= float(v1) <= 180:
             val = float(v1)
             slot["hr"] = val
+            slot["off"] = False
             if 0 <= dt.hour < 7:
                 noct_hrs.append(val)
             elif 8 <= dt.hour < 22:
@@ -5686,7 +5839,8 @@ def _detect_biometric_daytime_naps(target_date_obj, existing_sessions=None):
             if 0 <= dt.hour < 7:
                 noct_brs.append(val)
         elif metric == "WATCH_OFF_WRIST":
-            slot["off"] = True
+            if slot["hr"] is None:
+                slot["off"] = True
 
     for sm, sdata in by_slot.items():
         if 540 <= sm < 1290 and not sdata["off"] and sdata["hr"] is not None:
@@ -5854,7 +6008,7 @@ def get_today_sleep_summary(target_date_obj=None):
     # 1. Check structured SLEEP row for target local date in vital_records
     try:
         with db_lock:
-            conn = get_db()
+            conn = get_watch_db()
             cur = conn.cursor()
             cur.execute("""
                 SELECT timestamp, mode FROM vital_records
@@ -5873,8 +6027,8 @@ def get_today_sleep_summary(target_date_obj=None):
     except Exception as e:
         print(f"[MIL-SPEC HANDLED FAULT] sleep DB JSON lookup: {e}")
 
-    # 2. Fallback: decode latest 0xE0 burst from packet_log.txt (tail 600 KB) for Day 0
-    if base_summary is None and target_date_obj == datetime.date.today():
+    # 2. Fallback: decode latest 0xE0 burst from packet_log.txt (only when active watch is VEE_5010)
+    if base_summary is None and target_date_obj == datetime.date.today() and _normalize_watch_id(ACTIVE_WATCH_STATE.get("watch_id")) == "VEE_5010":
         pkt_log_path = os.path.join(BASE_DIR, "packet_log.txt")
         if os.path.exists(pkt_log_path):
             try:
@@ -5947,23 +6101,27 @@ def get_two_day_timeline(user_uid=None):
     uid = str(user_uid).strip() if user_uid else None
 
     with db_lock:
-        conn = get_db()
-        cur = conn.cursor()
+        w_conn = get_watch_db()
+        w_cur = w_conn.cursor()
         if uid:
-            cur.execute("""
+            w_cur.execute("""
                 SELECT timestamp, metric, value1, value2, mode
                 FROM vital_records
                 WHERE timestamp >= ? AND COALESCE(user_uid, 'USR-9482-01') = ?
                 ORDER BY timestamp ASC
             """, (start_iso, uid))
         else:
-            cur.execute("""
+            w_cur.execute("""
                 SELECT timestamp, metric, value1, value2, mode
                 FROM vital_records
                 WHERE timestamp >= ?
                 ORDER BY timestamp ASC
             """, (start_iso,))
-        db_records = cur.fetchall()
+        db_records = w_cur.fetchall()
+        w_conn.close()
+
+        conn = get_db()
+        cur = conn.cursor()
 
         if uid:
             cur.execute("""
@@ -6389,23 +6547,47 @@ def get_hour_zoom_timeline(center_str=None, user_uid=None):
     uid = str(user_uid).strip() if user_uid else None
 
     with db_lock:
-        conn = get_db()
-        cur = conn.cursor()
+        w_conn = get_watch_db()
+        w_cur = w_conn.cursor()
         if uid:
-            cur.execute("""
+            w_cur.execute("""
                 SELECT timestamp, metric, value1, value2, mode
                 FROM vital_records
                 WHERE timestamp >= ? AND timestamp <= ? AND COALESCE(user_uid, 'USR-9482-01') = ?
                 ORDER BY timestamp ASC
             """, (day_start_iso, day_end_iso, uid))
         else:
-            cur.execute("""
+            w_cur.execute("""
                 SELECT timestamp, metric, value1, value2, mode
                 FROM vital_records
                 WHERE timestamp >= ? AND timestamp <= ?
                 ORDER BY timestamp ASC
             """, (day_start_iso, day_end_iso))
-        db_records = cur.fetchall()
+        db_records = w_cur.fetchall()
+
+        workout_rows = []
+        try:
+            if uid:
+                w_cur.execute("""
+                    SELECT ws.timestamp, ws.hr_bpm, ws.steps_min, ws.distance_m, ws.kcal_min, w.sport_name
+                    FROM workout_samples ws JOIN workout_sessions w ON ws.session_id = w.id
+                    WHERE ws.timestamp >= ? AND ws.timestamp <= ? AND COALESCE(ws.user_uid, 'USR-9482-01') = ?
+                    ORDER BY ws.timestamp ASC
+                """, (f"{target_date}T00:00:00", f"{target_date}T23:59:59", uid))
+            else:
+                w_cur.execute("""
+                    SELECT ws.timestamp, ws.hr_bpm, ws.steps_min, ws.distance_m, ws.kcal_min, w.sport_name
+                    FROM workout_samples ws JOIN workout_sessions w ON ws.session_id = w.id
+                    WHERE ws.timestamp >= ? AND ws.timestamp <= ?
+                    ORDER BY ws.timestamp ASC
+                """, (f"{target_date}T00:00:00", f"{target_date}T23:59:59"))
+            workout_rows = w_cur.fetchall()
+        except Exception as w_err:
+            print(f"[MIL-SPEC HANDLED FAULT] hour zoom workout_samples query: {w_err}")
+        w_conn.close()
+
+        conn = get_db()
+        cur = conn.cursor()
 
         if uid:
             cur.execute("""
@@ -6442,26 +6624,6 @@ def get_hour_zoom_timeline(center_str=None, user_uid=None):
             feeling_rows = cur.fetchall()
         except Exception as fe_err:
             print(f"[MIL-SPEC HANDLED FAULT] hour zoom feeling_entries query: {fe_err}")
-
-        workout_rows = []
-        try:
-            if uid:
-                cur.execute("""
-                    SELECT ws.timestamp, ws.hr_bpm, ws.steps_min, ws.distance_m, ws.kcal_min, w.sport_name
-                    FROM workout_samples ws JOIN workout_sessions w ON ws.session_id = w.id
-                    WHERE ws.timestamp >= ? AND ws.timestamp <= ? AND COALESCE(ws.user_uid, 'USR-9482-01') = ?
-                    ORDER BY ws.timestamp ASC
-                """, (f"{target_date}T00:00:00", f"{target_date}T23:59:59", uid))
-            else:
-                cur.execute("""
-                    SELECT ws.timestamp, ws.hr_bpm, ws.steps_min, ws.distance_m, ws.kcal_min, w.sport_name
-                    FROM workout_samples ws JOIN workout_sessions w ON ws.session_id = w.id
-                    WHERE ws.timestamp >= ? AND ws.timestamp <= ?
-                    ORDER BY ws.timestamp ASC
-                """, (f"{target_date}T00:00:00", f"{target_date}T23:59:59"))
-            workout_rows = cur.fetchall()
-        except Exception as w_err:
-            print(f"[MIL-SPEC HANDLED FAULT] hour zoom workout_samples query: {w_err}")
 
         med_adherence_rows = []
         med_change_rows = []
@@ -6795,6 +6957,19 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/watches/active":
+            wpath = get_watch_db_path()
+            self.send_json_response({
+                "ok": True,
+                "watch_id": ACTIVE_WATCH_STATE["watch_id"],
+                "watch_name": ACTIVE_WATCH_STATE["watch_name"],
+                "watch_mac": ACTIVE_WATCH_STATE["watch_mac"],
+                "db_name": os.path.basename(wpath),
+                "db_path": wpath,
+                "available_watches": list_available_watch_dbs(),
+            })
+            return
+
         if CHARLIE_CORE_AVAILABLE:
             _parsed_g = urllib.parse.urlparse(self.path)
             _qs_g = urllib.parse.parse_qs(_parsed_g.query)
@@ -7355,7 +7530,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 where_args.extend([like_pat, like_pat, like_pat, like_pat, like_pat])
             where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
             with db_lock:
-                conn = sqlite3.connect(DB_PATH)
+                conn = get_watch_db()
                 cur = conn.cursor()
                 cur.execute("SELECT COUNT(*), MIN(timestamp), MAX(timestamp) FROM vital_records")
                 tot_row = cur.fetchone()
@@ -7788,6 +7963,21 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
+        if self.path.split("?")[0] == "/api/watches/select":
+            try:
+                _cl = int(self.headers.get("Content-Length", 0) or 0)
+                _rb = self.rfile.read(_cl).decode("utf-8", errors="ignore") if _cl > 0 else "{}"
+                _pl = json.loads(_rb) if _rb.strip() else {}
+                res = set_active_watch(
+                    _pl.get("watch_id") or _pl.get("device_id") or "VEE_5010",
+                    watch_name=_pl.get("watch_name") or _pl.get("ble_name") or "",
+                    watch_mac=_pl.get("watch_mac") or "",
+                )
+                self.send_json_response(res)
+            except Exception as sel_err:
+                self.send_json_response({"ok": False, "error": str(sel_err)}, 400)
+            return
+
         if CHARLIE_CORE_AVAILABLE:
             _clean_p = self.path.split("?")[0]
             _charlie_post_routes = (
@@ -7842,13 +8032,13 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                     dt_loc = _parse_to_local_dt(ts)
                     if dt_loc:
                         ts = dt_loc.isoformat()
-                dev_id = payload.get("device_id") or "VEE_5010"
+                dev_id = _normalize_watch_id(payload.get("device_id") or ACTIVE_WATCH_STATE.get("watch_id"))
                 uid_p = payload.get("user_uid")
                 if metric == "PEDOMETER" and float(val1 or 0) <= 0:
                     today_loc = datetime.date.today()
                     has_pos = False
                     with db_lock:
-                        conn = get_db()
+                        conn = get_watch_db(dev_id)
                         cur = conn.cursor()
                         cur.execute("""
                             SELECT timestamp, value1 FROM vital_records
@@ -7868,7 +8058,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                     slp_dt = _parse_to_local_dt(ts) if ts else datetime.datetime.now()
                     slp_day_iso = (slp_dt.date() if slp_dt else datetime.date.today()).isoformat()
                     with db_lock:
-                        c_del = get_db()
+                        c_del = get_watch_db(dev_id)
                         c_del.execute("DELETE FROM vital_records WHERE metric = 'SLEEP' AND substr(timestamp, 1, 10) = ? AND COALESCE(device_id, 'VEE_5010') = ?", (slp_day_iso, dev_id))
                         c_del.commit()
                         c_del.close()
@@ -8640,7 +8830,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 payload = json.loads(body)
                 packets = payload.get("packets", [])
                 day_off = int(payload.get("day_offset", 0))
-                dev_id = payload.get("device_id") or "VEE_5010"
+                dev_id = _normalize_watch_id(payload.get("device_id") or ACTIVE_WATCH_STATE.get("watch_id"))
                 uid_o = payload.get("user_uid")
                 records = _parse_df_origin_blocks(packets, day_offset=day_off)
                 stats = ingest_df_origin_records(records, device_id=dev_id, user_uid=uid_o)
@@ -8657,7 +8847,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 payload = json.loads(body)
                 packets = payload.get("packets", [])
                 day_off = int(payload.get("day_offset", 0))
-                dev_id = payload.get("device_id") or "VEE_5010"
+                dev_id = _normalize_watch_id(payload.get("device_id") or ACTIVE_WATCH_STATE.get("watch_id"))
                 uid_t = payload.get("user_uid")
                 records = _parse_88_temp_packets(packets, day_offset=day_off)
                 stats = ingest_temp_history_records(records, device_id=dev_id, user_uid=uid_t)
@@ -8691,21 +8881,26 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def get_latest_telemetry_snapshot(self, target_device=None, user_uid=None):
+        eff_dev = _normalize_watch_id(target_device or ACTIVE_WATCH_STATE.get("watch_id"))
+        wpath = get_watch_db_path(eff_dev)
         snapshot = {
             "db_version": ble_state.get("records_synced", 0) + ble_state.get("total_records", 0),
             "last_sync": ble_state.get("last_sync"),
             "status": ble_state.get("status", "STANDBY"),
             "active_connection": ble_state.get("active_connection", False),
+            "watch_id": ACTIVE_WATCH_STATE["watch_id"],
+            "watch_name": ACTIVE_WATCH_STATE["watch_name"],
+            "db_name": os.path.basename(wpath),
             "ble": {
                 "rssi": -62,
                 "connected": ble_state.get("active_connection", False),
                 "battery_pct": 0.0,
-                "mac": TARGET_MAC
+                "mac": ACTIVE_WATCH_STATE.get("watch_mac") or TARGET_MAC
             },
             "vitals": {}
         }
         with db_lock:
-            conn = get_db()
+            conn = get_watch_db(eff_dev)
             cur = conn.cursor()
             if user_uid:
                 cur.execute("SELECT COALESCE(MAX(id), 0) FROM vital_records WHERE COALESCE(user_uid, 'USR-9482-01') = ?", (user_uid,))
@@ -8808,7 +9003,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
     def generate_metabolic_report(self):
         # Generates structured daily, monthly, and yearly correlations directly from SQLite
         with db_lock:
-            conn = get_db()
+            conn = get_watch_db()
             cur = conn.cursor()
             cur.execute("""
                 SELECT timestamp, value1, mode 

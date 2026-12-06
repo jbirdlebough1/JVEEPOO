@@ -61,6 +61,16 @@ CHARLIE_DEFECT_UPDATES = [
         "resolution": "Resolved in charlie.00.01.0020: restored zero-data defaults before telemetry sync, fixed _latestTelemetry.BATTERY fallback, and applied #0f172a/#b45309 contrast on BFM3 inverted white dial.",
         "comments": "Verified via Playwright and seeded Official BFM1/BFM2/BFM3 Collection.",
     },
+    {
+        "key": "[CHR-PER-WATCH-DB-OFFWRIST]",
+        "build_number": "charlie.00.01.0023",
+        "title": "[CHR-PER-WATCH-DB-OFFWRIST] Isolate per-watch SQLite DBs, enforce single-watch Connect/BLE selection, and eliminate false WATCH_OFF_WRIST overlays",
+        "status": "RESOLVED",
+        "component": "Database Isolation & Watch Telemetry",
+        "affected_files": "w11_htm_app/server.py, w11_htm_app/charlie_core.py, w11_htm_app/index.html, .gitignore",
+        "resolution": "Resolved in charlie.00.01.0023: separated VEE_5010 (telemetry.db) and H8/other watches (watch_dbs/telemetry_<id>.db), enforced single-watch BLE matching and Connect-time chart cache flush, suppressed WATCH_OFF_WRIST whenever worn vitals exist, and cleaned 804 contradictory H8 overlap rows.",
+        "comments": "Verified via /api/watches/select isolation check, /api/subreports/today, Playwright visual check (only genuine 10:40-12:00 gap shown), and strict_gate_charlie.py 7/7 PASS.",
+    },
 ]
 
 OPEN_CHARLIE_DEFECTS = []

@@ -27,6 +27,14 @@ import jieli_dial_engine as jde
 
 W11_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(W11_DIR, "telemetry.db")
+WATCH_DB_PATH = DB_PATH
+
+
+def set_active_watch_db(db_path: str):
+    """Switch active watch telemetry SQLite DB (used for workouts/vitals isolation)."""
+    global WATCH_DB_PATH
+    if db_path:
+        WATCH_DB_PATH = db_path
 
 ESPORT_TYPE_NAMES = {
     0: "None", 1: "Outdoor Running", 2: "Outdoor Walk", 3: "Indoor Running",
@@ -676,7 +684,7 @@ def handle_charlie_get(handler, clean_path, qs, db_lock):
     if clean_path == "/api/workouts":
         uid = qs.get("user_uid", [None])[0]
         with db_lock:
-            conn = sqlite3.connect(DB_PATH)
+            conn = sqlite3.connect(WATCH_DB_PATH)
             conn.row_factory = sqlite3.Row
             if uid:
                 sess = [dict(r) for r in conn.execute("SELECT * FROM workout_sessions WHERE user_uid=? ORDER BY start_time DESC LIMIT 30", (uid,)).fetchall()]
@@ -1145,7 +1153,7 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
         else:
             handler.send_json_response({"ok": False, "error": "Missing frames_hex or session"}, 400)
             return True
-        sid = save_workout_session(DB_PATH, db_lock, sess, user_uid=uid, device_id=dev_id, raw_hex=raw_hex)
+        sid = save_workout_session(WATCH_DB_PATH, db_lock, sess, user_uid=uid, device_id=dev_id, raw_hex=raw_hex)
         handler.send_json_response({"ok": True, "session_id": sid, "session": sess})
         return True
 
