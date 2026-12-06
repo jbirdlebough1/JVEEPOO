@@ -1,0 +1,435 @@
+{
+  "flash_geometry": {
+    "internal_flash_bank_a_bytes": 1556480,
+    "internal_flash_bank_b_bytes": 1552384,
+    "key_mac_offset_hex": "0x200000_alias_0x1ff000",
+    "estimated_internal_sip_flash": "2 MB (16 Mbit) Dual-Bank NOR",
+    "external_fatfs_used_bytes": 7486928,
+    "external_fatfs_files_count": 9,
+    "external_fatfs_files": [
+      {
+        "type": 15,
+        "cluster": 2,
+        "index": 1,
+        "name": "KONE",
+        "size": 4058592,
+        "crc16": 7146,
+        "ver": "",
+        "bg": ""
+      },
+      {
+        "type": 15,
+        "cluster": 993,
+        "index": 2,
+        "name": "SIDEBAR",
+        "size": 250288,
+        "crc16": 44995,
+        "ver": "",
+        "bg": ""
+      },
+      {
+        "type": 15,
+        "cluster": 1055,
+        "index": 3,
+        "name": "WATCH308",
+        "size": 221632,
+        "crc16": 860,
+        "ver": "W002,00000000-0000-0000-0000-000000000000",
+        "bg": "null"
+      },
+      {
+        "type": 15,
+        "cluster": 1110,
+        "index": 4,
+        "name": "WATCH012",
+        "size": 114368,
+        "crc16": 53398,
+        "ver": "W002,00000000-0000-0000-0000-000000000000",
+        "bg": "null"
+      },
+      {
+        "type": 15,
+        "cluster": 1138,
+        "index": 5,
+        "name": "WATCH337",
+        "size": 265264,
+        "crc16": 4421,
+        "ver": "W002,00000000-0000-0000-0000-000000000000",
+        "bg": "null"
+      },
+      {
+        "type": 15,
+        "cluster": 1203,
+        "index": 6,
+        "name": "WATCH189",
+        "size": 150816,
+        "crc16": 58905,
+        "ver": "W002,00000000-0000-0000-0000-000000000000",
+        "bg": "null"
+      },
+      {
+        "type": 15,
+        "cluster": 1240,
+        "index": 7,
+        "name": "WATCH187",
+        "size": 155232,
+        "crc16": 25380,
+        "ver": "W002,00000000-0000-0000-0000-000000000000",
+        "bg": "null"
+      },
+      {
+        "type": 15,
+        "cluster": 1278,
+        "index": 8,
+        "name": "WATCH000",
+        "size": 180752,
+        "crc16": 56437,
+        "ver": "W002,11111111-1111-1111-1111-111111111111",
+        "bg": "null"
+      },
+      {
+        "type": 15,
+        "cluster": 1323,
+        "index": 9,
+        "name": "FONT",
+        "size": 2089984,
+        "crc16": 28237,
+        "ver": "",
+        "bg": ""
+      }
+    ]
+  },
+  "isd_config_tlv": [
+    {
+      "key": "SPI",
+      "len_hint": 7,
+      "value": "4_3_0_0"
+    },
+    {
+      "key": "UTTX",
+      "len_hint": 4,
+      "value": "PA04"
+    },
+    {
+      "key": "UTBD",
+      "len_hint": 4,
+      "value": "1000000 (0x40420f00)"
+    },
+    {
+      "key": "SDK_UP_TO",
+      "len_hint": 4,
+      "value": "5000 (0x88130000)"
+    },
+    {
+      "key": "EX_FLASH",
+      "len_hint": 12,
+      "value": "PC03_1A_PC08"
+    },
+    {
+      "key": "EX_FLASH_IO",
+      "len_hint": 26,
+      "value": "4_PC01_PC02_PC04_PC05_PC00"
+    },
+    {
+      "key": "SPECIAL_OPT",
+      "len_hint": 4,
+      "value": "0x00000000"
+    },
+    {
+      "key": "FORCE_4K_ALIGN",
+      "len_hint": 3,
+      "value": "YES"
+    }
+  ],
+  "gc9307_init_sequence": [
+    {
+      "cmd_hex": "0xFF",
+      "reg_name": "INTER_REG_EN",
+      "description": "Vendor Inner Register Enable (5A A5 FF 78)",
+      "params_hex": "5A A5 FF 78",
+      "param_count": 4
+    },
+    {
+      "cmd_hex": "0x11",
+      "reg_name": "SLPOUT",
+      "description": "Exit Sleep Mode",
+      "params_hex": "",
+      "param_count": 0
+    },
+    {
+      "cmd_hex": "0xFF",
+      "reg_name": "INTER_REG_EN",
+      "description": "Vendor Inner Register Enable (5A A5 FF 78)",
+      "params_hex": "5A A5 FF 78",
+      "param_count": 4
+    },
+    {
+      "cmd_hex": "0x36",
+      "reg_name": "MADCTL",
+      "description": "Memory Data Access Control (Orientation/BGR)",
+      "params_hex": "00",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0x3A",
+      "reg_name": "COLMOD",
+      "description": "Pixel Format Set (0x05 = 16-bit RGB565)",
+      "params_hex": "05",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0xB2",
+      "reg_name": "PORCTRL",
+      "description": "Porch Setting (Front/Back Porch Clocks)",
+      "params_hex": "0C 0C 00 33 33",
+      "param_count": 5
+    },
+    {
+      "cmd_hex": "0xB7",
+      "reg_name": "GCTRL",
+      "description": "Gate Control (VGH / VGL Levels)",
+      "params_hex": "05",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0xBB",
+      "reg_name": "VCOMS",
+      "description": "VCOM Voltage Setting",
+      "params_hex": "21",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0xC0",
+      "reg_name": "LCMCTRL",
+      "description": "LCM Control (XOR RGB/BGR/GS/SM)",
+      "params_hex": "2C",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0xC2",
+      "reg_name": "VDVVRHEN",
+      "description": "VDV and VRH Command Enable",
+      "params_hex": "01",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0xC3",
+      "reg_name": "VRHS",
+      "description": "VRH Set (GVDD / Analog Gamma Ref)",
+      "params_hex": "15",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0xC6",
+      "reg_name": "FRCTRL2",
+      "description": "Frame Rate Control in Normal Mode (0x0F = 60 Hz)",
+      "params_hex": "0F",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0xD0",
+      "reg_name": "PWCTRL1",
+      "description": "Power Control 1 (AVDD/AVCL/VDS)",
+      "params_hex": "A7",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0xD0",
+      "reg_name": "PWCTRL1",
+      "description": "Power Control 1 (AVDD/AVCL/VDS)",
+      "params_hex": "A4 A1",
+      "param_count": 2
+    },
+    {
+      "cmd_hex": "0xD6",
+      "reg_name": "GATE_SCAN_OPT",
+      "description": "Panel Gate Timing / Scan Option",
+      "params_hex": "A1",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0xE0",
+      "reg_name": "PVGAMCTRL",
+      "description": "Positive Voltage Gamma Control (14-Point Curve)",
+      "params_hex": "F0 05 0E 08 0A 17 39 54 4E 37 12 12 31 37",
+      "param_count": 14
+    },
+    {
+      "cmd_hex": "0xE1",
+      "reg_name": "NVGAMCTRL",
+      "description": "Negative Voltage Gamma Control (14-Point Curve)",
+      "params_hex": "F0 10 14 0D 0B 05 39 44 4D 38 14 14 2E 35",
+      "param_count": 14
+    },
+    {
+      "cmd_hex": "0xE4",
+      "reg_name": "GATECTRL",
+      "description": "Gate Line / Scan Count Control",
+      "params_hex": "23 00 00",
+      "param_count": 3
+    },
+    {
+      "cmd_hex": "0x35",
+      "reg_name": "TEON",
+      "description": "Tearing Effect Line On (V-Blank Sync)",
+      "params_hex": "00",
+      "param_count": 1
+    },
+    {
+      "cmd_hex": "0x21",
+      "reg_name": "INVON",
+      "description": "Display Inversion On (IPS Black/Contrast)",
+      "params_hex": "",
+      "param_count": 0
+    },
+    {
+      "cmd_hex": "0x29",
+      "reg_name": "DISPON",
+      "description": "Display On",
+      "params_hex": "",
+      "param_count": 0
+    },
+    {
+      "cmd_hex": "0x2C",
+      "reg_name": "RAMWR",
+      "description": "Memory Write (GRAM Stream)",
+      "params_hex": "",
+      "param_count": 0
+    }
+  ],
+  "mmio_and_lcd": {
+    "mmio_port_bases": [
+      {
+        "port": "JL_PORTA",
+        "mmio_base_hex": "0x00FD5000"
+      },
+      {
+        "port": "JL_PORTB",
+        "mmio_base_hex": "0x00FD5100"
+      },
+      {
+        "port": "JL_PORTC",
+        "mmio_base_hex": "0x00FD5200"
+      },
+      {
+        "port": "JL_PORTD",
+        "mmio_base_hex": "0x00FD5300"
+      },
+      {
+        "port": "JL_PORTE",
+        "mmio_base_hex": "0x00FD5400"
+      },
+      {
+        "port": "JL_PORTG",
+        "mmio_base_hex": "0x00FD5500"
+      },
+      {
+        "port": "JL_PORTP",
+        "mmio_base_hex": "0x00FD5700"
+      }
+    ],
+    "lcd_imd_param": {
+      "lcd_width": 240,
+      "lcd_height": 284,
+      "bpp_bytes": 2,
+      "dma_line_buffer_bytes": 19200,
+      "target_fps": 60,
+      "drive_clock_or_div_param": 39
+    },
+    "lcd_driver_struct": {
+      "name": "gc9307",
+      "name_ptr": "0x1742ca",
+      "init_cmd_ptr": "0x174480",
+      "imd_param_ptr": "0x174df0",
+      "init_fn_ptr": "0x172d34",
+      "power_ctrl_fn_ptr": "0x172d78"
+    },
+    "imd_spi_table_0x4580": {
+      "raw_u32": [
+        2,
+        6,
+        5,
+        26,
+        26,
+        3
+      ],
+      "hex_u32": [
+        "0x2",
+        "0x6",
+        "0x5",
+        "0x1a",
+        "0x1a",
+        "0x3"
+      ]
+    },
+    "veepoo_drv_candidate_pin_indices_note": {
+      "0x4828_low_byte_0x28_40": "PC08",
+      "0x4030_low_byte_0x30_48": "PD00",
+      "0x4031_low_byte_0x31_49": "PD01",
+      "0x4039_low_byte_0x39_57": "PD09",
+      "0x483c_low_byte_0x3c_60": "PD12",
+      "0x4829_low_byte_0x29_41": "PC09"
+    }
+  },
+  "live_ble_0xA7_profile": {
+    "watch_id": "VEE_5010",
+    "ble_name": "VEE",
+    "model_number": 5010,
+    "firmware_version": "00.16.16.00",
+    "soc_platform": "JieLi (cpuType=1, RCSP AE00)",
+    "capabilities": {
+      "model_number": 5010,
+      "firmware_version": "00.16.16.00",
+      "watch_data_day": 3,
+      "sport_model_day": 3,
+      "origin_protocol_version": 5,
+      "blood_glucose_tag": 4,
+      "cpu_type": 1,
+      "soc_platform": "JieLi (cpuType=1, RCSP AE00)",
+      "dial_server_slots": 1,
+      "dial_custom_slots": 1,
+      "dial_builtin_styles": 5,
+      "ecg_type": 6,
+      "temp_type": 4,
+      "spo2_type": 1,
+      "hrv_type": 1,
+      "precision_sleep": true,
+      "sport_model_type": 3,
+      "blood_comp": true,
+      "body_comp": true,
+      "met_support": false,
+      "stress_support": false,
+      "dial_shape": 0,
+      "max_dial_bytes": 0,
+      "flash_addr": 0,
+      "active_dial_slot": 0,
+      "glucose_cal_mode": 0,
+      "sport_crc_count": 0,
+      "has_ae00_jieli": true,
+      "has_f003_nordic": true,
+      "has_f008_veepoo": true,
+      "services": [
+        "0000fee7-0000-1000-8000-00805f9b34fb",
+        "0000fee7-0000-1000-8000-00805f9b34fb",
+        "f0080001-0451-4000-b000-000000000000",
+        "f0080001-0451-4000-b000-000000000000",
+        "f0020001-0451-4000-b000-000000000000",
+        "f0020001-0451-4000-b000-000000000000",
+        "0000ae40-0000-1000-8000-00805f9b34fb",
+        "0000ae40-0000-1000-8000-00805f9b34fb",
+        "0000ae00-0000-1000-8000-00805f9b34fb",
+        "0000ae00-0000-1000-8000-00805f9b34fb",
+        "f0030001-0451-4000-b000-000000000000",
+        "f0030001-0451-4000-b000-000000000000"
+      ],
+      "big_data_tran_type": 2,
+      "mini_checkup": false,
+      "bp_support": true,
+      "hr_continuous": true,
+      "breath_support": false,
+      "compatibility_tier": "TIER 1 FULL CLINICAL (0xDF + Optical Glucose + Sleep)",
+      "watch_mac": "",
+      "ble_name": "VEE"
+    }
+  }
+}

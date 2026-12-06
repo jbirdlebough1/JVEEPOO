@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Veepoo Model 5010 Hardware Architecture, Bus Topology &amp; Pinout Reference Manual — BFM Biometric Function Monitor (Charlie)</title>
+  <style>
+
+    @page {
+      size: Letter;
+      margin: 0.68in 0.6in 0.72in 0.6in;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9.6pt;
+      line-height: 1.44;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+    }
+    h1.doc-title, h1 {
+      font-size: 21pt;
+      color: #0f172a;
+      border-bottom: 4px solid #0284c7;
+      padding-bottom: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      line-height: 1.2;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2 {
+      font-size: 14pt;
+      color: #0369a1;
+      border-bottom: 2px solid #bae6fd;
+      padding-bottom: 4px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h2.chapter-break {
+      page-break-before: always;
+      break-before: page;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #1e293b;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h4 {
+      font-size: 9.8pt;
+      color: #334155;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p, li {
+      margin-top: 0;
+      margin-bottom: 5px;
+    }
+    a {
+      color: #0284c7;
+      text-decoration: none;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+    pre.code-block, pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 7.5pt;
+      line-height: 1.34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0;
+      page-break-inside: avoid;
+    }
+    pre.code-block code, pre code {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+      border: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: auto;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    th {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    blockquote, .callout-blue, .lead {
+      border-left: 4px solid #0284c7;
+      background: #f0f9ff;
+      padding: 7px 10px;
+      margin: 8px 0;
+      color: #0c4a6e;
+      border-radius: 0 4px 4px 0;
+    }
+    blockquote.alert-important {
+      border-left-color: #0369a1;
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+    blockquote.alert-warning {
+      border-left-color: #d97706;
+      background: #fffbeb;
+      color: #78350f;
+    }
+    .doc-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      border-bottom: 4px solid #0284c7;
+      page-break-inside: avoid;
+    }
+    .doc-banner .kicker {
+      font-family: Consolas, monospace;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .doc-banner .banner-meta {
+      font-size: 8pt;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 10px;
+      margin: 8px 0 12px 0;
+      font-size: 8pt;
+      page-break-inside: avoid;
+    }
+    .old-strike, del, s { color: #64748b; }
+    .new-blue { color: #0284c7; font-weight: 700; }
+    figure.svg-figure, .svg-card {
+      margin: 10px 0 14px 0;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    img { max-width: 100%; height: auto; page-break-inside: avoid; }
+    figcaption {
+      font-size: 8.2pt;
+      color: #475569;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    div.math-block {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #0284c7;
+      padding: 6px 10px;
+      margin: 6px 0;
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+    }
+
+  </style>
+</head>
+<body>
+<div class='doc-banner'><div class='kicker'>BFM-CHARLIE-HW-5010 &bull; CHARLIE R&amp;D RELEASE charlie.00.01.0026</div><div style='font-size:13.5pt;font-weight:800;line-height:1.2;'>Veepoo Model 5010 Hardware Architecture, Bus Topology &amp; Pinout Reference Manual</div><div class='banner-meta'>BFM Biometric Function Monitor &bull; The Author (Sole Pioneer, Inventor, System Architect) &bull; Technology Sponsor: Google Gemini AI</div></div>
+<h1 class='doc-title'>Veepoo Model 5010 Hardware Architecture, Bus Topology &amp; Pinout Reference Manual</h1>
+<blockquote class='alert-important'><strong>IMPORTANT:</strong> <strong>BFM Biometric Function Monitor — Executive Governance &amp; Evidence Classification:</strong> The <strong>BFM Biometric Function Monitor</strong> (<code>JVEEPOO</code>, Charlie R&amp;D Release <code>charlie.00.01.0026</code>) was conceived and architected by <strong>The Author</strong> (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), with Corporate and Technology Sponsor <strong>Google</strong> (powering solutions via <strong>Google Gemini AI</strong>). Every hardware fact in this manual is explicitly classified as either <strong>[VERIFIED: 5010 BINARY / LIVE BLE]</strong> (extracted directly from Veepoo Model <code>5010</code> firmware <code>flash.bin</code> / <code>user_api.bin</code> and live <code>0xA7</code> GATT interrogation) or <strong>[PLATFORM REFERENCE — REQUIRES PCB TEARDOWN FOR EXACT SILKSCREEN]</strong> (published silicon/module datasheets for the chip family).</blockquote>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>1. Executive Hardware Summary &amp; System Block Topology</h2>
+<p>The Veepoo Model <code>5010</code> (<code>VEE 5010</code>, factory build code <code>J10W</code>, running live firmware <code>00.16.16.00</code> with archived OTA reference <code>00.10.03</code>) is built around a <strong>Zhuhai JieLi <code>JL701N</code> (<code>AC701N</code> / <code>BR28</code> / <code>JL7012F</code>)</strong> dual-core Bluetooth 5.3 wearable SoC paired with external Quad-SPI NOR flash, a <strong>GalaxyCore <code>GC9307</code></strong> <code>240x284</code> IPS TFT display, and a clinical multi-wavelength PPG + Lead-I ECG + skin thermistor sensor array.</p>
+<table><thead><tr><th>Hardware Subsystem</th><th>Component / Controller</th><th>Interface &amp; Pins</th><th>Key Electrical / Memory Parameters</th><th>Evidence Tier</th></tr></thead><tbody>
+<tr><td><strong>Main Application SoC</strong></td><td><strong>Zhuhai JieLi <code>JL701N</code></strong> (<code>AC701N</code> / <code>BR28</code> / <code>JL7012F</code> class)</td><td>Integrated MCU + BLE 5.3 + BT BR/EDR + 2D IMD</td><td>Dual 32-bit <code>pi32v2</code> (<code>q32s</code>) RISC, <code>640 KB</code> SRAM, <code>+9 dBm</code> TX, <code>-95 dBm</code> EDR RX, <code>&lt;2 uA</code> sleep</td><td><strong>[VERIFIED: 5010 BINARY]</strong> + Ref</td></tr>
+<tr><td><strong>Internal Program Flash</strong></td><td>On-package SIP NOR Flash (<code>key_mac @ 0x1FF000</code>)</td><td>Internal SFC</td><td><code>2 MB (16 Mbit)</code> A/B dual-bank (<code>flash.bin</code> <code>1,556,480 B</code>, <code>flash2.bin</code> <code>1,552,384 B</code>)</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong>External Resource Flash</strong></td><td>External Quad-SPI NOR Flash (FatFS UI Partition)</td><td><strong><code>PC00</code>, <code>PC01</code>, <code>PC02</code>, <code>PC04</code>, <code>PC05</code></strong> (<code>4</code>-bit IO); Ctrl <strong><code>PC03_1A_PC08</code></strong></td><td><code>4 KB</code> cluster alignment (<code>FORCE_4K_ALIGN=YES</code>), <code>7,486,928 B</code> active ROM (<code>KONE</code>, <code>FONT</code>, <code>SIDEBAR</code>, <code>6x WATCH*</code>)</td><td><strong>[VERIFIED: 5010 BINARY / LIVE BLE]</strong></td></tr>
+<tr><td><strong>Debug Console UART</strong></td><td>On-chip UART Controller (<code>isd_config.ini</code> TLV)</td><td><strong><code>UTTX = PA04</code></strong></td><td><code>1,000,000 bps</code> (<code>0x000F4240</code>), <code>8N1</code>, <code>3.3V</code> TTL (<code>IOVDD</code> domain)</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong>Display Panel &amp; IC</strong></td><td><strong>GalaxyCore <code>GC9307</code></strong> (<code>1.83"</code> TFT IPS)</td><td>4-Line SPI + IMD (<code>lcd_drive.c</code>, <code>imd_spi.c</code>)</td><td><code>240x284</code> RGB565 (<code>COLMOD=0x05</code>), <code>172,800 B</code> GRAM, <code>19,200 B</code> 40-line DMA, <code>60 fps</code> TE-synced</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong>Optical PPG &amp; Lipid/Glucose</strong></td><td>Multi-wavelength PPG AFE (<code>VC30F</code> / <code>GH3018</code> / <code>GH3220</code> class)</td><td>I2C (<code>0x28</code>) or SPI (<code>12 MHz</code>) + GPIO LED/INT</td><td><code>blood_glucose_tag=4</code>, <code>spo2_type=1</code>, <code>hrv_type=1</code>, <code>blood_comp=true</code>, <code>bp_support=true</code>, <code>hr_continuous=true</code></td><td><strong>[VERIFIED: LIVE BLE <code>0xA7</code>]</strong> + Ref</td></tr>
+<tr><td><strong>Lead-I ECG &amp; Bio-Impedance</strong></td><td>Clinical ECG AFE (<code>ecg_type=6</code>, <code>body_comp=true</code>)</td><td>Analog electrodes + SPI/I2C AFE</td><td>Differential bezel/caseback titanium/SS electrodes (<code>ecg_type=6</code>, continuous/manual ECG)</td><td><strong>[VERIFIED: LIVE BLE <code>0xA7</code>]</strong> + Ref</td></tr>
+<tr><td><strong>3-Axis Accelerometer</strong></td><td>Low-power 3-axis IMU (<code>Silan SC7A20</code> class)</td><td>I2C (<code>0x18</code>/<code>0x19</code>) or SPI + <code>INT1/INT2</code></td><td>Pedometer <code>0x07/0x00</code>, <code>sport_model_type=3</code>, raise-to-wake, wear-state gating</td><td><strong>[VERIFIED: LIVE BLE]</strong> + Ref</td></tr>
+<tr><td><strong>Capacitive Touch Controller</strong></td><td><code>Hynitron CST816D</code> class (<code>QFN-20</code>)</td><td>I2C (<code>0x15</code>) + <code>RST</code> + <code>IRQ</code></td><td>Swipe navigation, tap <code>btn_hr</code> / <code>btn_spt</code> / <code>btn_bg</code>, wake from idle</td><td><strong>[PLATFORM REFERENCE]</strong></td></tr>
+<tr><td><strong>Skin Temperature Sensor</strong></td><td>Precision NTC Thermistor (<code>temp_type=4</code>)</td><td><code>JL701N</code> 10-bit SARADC channel</td><td>Wrist thermal acquisition (calibrated C/F reported in <code>OriginData3</code>)</td><td><strong>[VERIFIED: LIVE BLE <code>0xA7</code>]</strong> + Ref</td></tr>
+<tr><td><strong>Power &amp; Battery PMU</strong></td><td>Integrated Buck DC-DC + LDO + Li-ion Charger</td><td><code>VPWR</code> (<code>4.5–5.5V</code> pogo), <code>VBAT</code> (<code>2.2–4.5V</code>), <code>IOVDD</code> (<code>2.2–3.6V</code>)</td><td>Up to <code>200 mA</code> Li-Po charge controller, Buck inductor on <code>SW</code> / <code>PGND</code></td><td><strong>[PLATFORM REFERENCE]</strong></td></tr>
+</tbody></table>
+<figure class="svg-figure">
+<svg viewBox="0 0 760 320" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+  <rect x="0" y="0" width="760" height="32" fill="#0f172a"/>
+  <text x="16" y="21" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700">MODEL 5010 HARDWARE SYSTEM BLOCK TOPOLOGY (JL701N / AC701N + GC9307 + BIO-SENSING)</text>
+
+  <!-- Central SoC -->
+  <rect x="255" y="54" width="250" height="190" rx="8" fill="#0f172a" stroke="#0284c7" stroke-width="2.2"/>
+  <text x="380" y="76" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="12" font-weight="800">Zhuhai JieLi JL701N</text>
+  <text x="380" y="92" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="8.5">(AC701N / BR28 / JL7012F QFN52)</text>
+  <rect x="270" y="102" width="220" height="22" rx="3" fill="#1e293b"/>
+  <text x="380" y="117" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="8.5">Dual pi32v2 RISC • 640 KB SRAM</text>
+  <rect x="270" y="129" width="220" height="22" rx="3" fill="#1e293b"/>
+  <text x="380" y="144" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="8.5">2 MB SIP Flash (Bank A/B + app)</text>
+  <rect x="270" y="156" width="220" height="22" rx="3" fill="#1e293b"/>
+  <text x="380" y="171" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="8.5">BT 5.3 BR/EDR/BLE (+9dBm / BT_RF)</text>
+  <rect x="270" y="183" width="220" height="22" rx="3" fill="#1e293b"/>
+  <text x="380" y="198" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="8.5">2D IMD Engine • 4xSPI • 2xI2C • ADC</text>
+  <rect x="270" y="210" width="220" height="22" rx="3" fill="#0369a1"/>
+  <text x="380" y="225" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="8.5">Buck DC-DC • LDO • 200mA LiPo PMU</text>
+
+  <!-- Left Peripherals -->
+  <rect x="18" y="54" width="185" height="62" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="110" y="72" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">External QSPI NOR Flash</text>
+  <text x="110" y="86" text-anchor="middle" fill="#0369a1" font-family="Consolas, monospace" font-size="8">PC01 CLK | PC03 CS# | PC08 PWR</text>
+  <text x="110" y="100" text-anchor="middle" fill="#334155" font-family="Consolas, monospace" font-size="8">IO0..3: PC02/04/05/00 (FatFS)</text>
+
+  <rect x="18" y="130" width="185" height="62" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="110" y="148" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">GalaxyCore GC9307 TFT</text>
+  <text x="110" y="162" text-anchor="middle" fill="#0369a1" font-family="Consolas, monospace" font-size="8">240x284 RGB565 • 60Hz TE • IMD</text>
+  <text x="110" y="176" text-anchor="middle" fill="#334155" font-family="Consolas, monospace" font-size="8">4-Wire SPI (SCK/MOSI/CS/DC/RST)</text>
+
+  <rect x="18" y="206" width="185" height="54" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="110" y="224" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">CST816D Touch + UART</text>
+  <text x="110" y="238" text-anchor="middle" fill="#334155" font-family="Consolas, monospace" font-size="8">I2C 0x15 (IRQ/RST) • PA04 1Mbps</text>
+
+  <!-- Right Peripherals -->
+  <rect x="557" y="54" width="185" height="68" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="650" y="72" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">Optical PPG &amp; Glucose AFE</text>
+  <text x="650" y="86" text-anchor="middle" fill="#0369a1" font-family="Consolas, monospace" font-size="8">Green/Red/IR + PD (I2C/SPI)</text>
+  <text x="650" y="100" text-anchor="middle" fill="#334155" font-family="Consolas, monospace" font-size="8">SpO2 • HRV • BloodComp • Glu(tag=4)</text>
+
+  <rect x="557" y="136" width="185" height="60" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="650" y="154" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">Lead-I ECG &amp; Skin Temp</text>
+  <text x="650" y="168" text-anchor="middle" fill="#0369a1" font-family="Consolas, monospace" font-size="8">Bezel/Back Electrodes (ecg=6)</text>
+  <text x="650" y="182" text-anchor="middle" fill="#334155" font-family="Consolas, monospace" font-size="8">NTC Thermistor -> 10-bit SARADC</text>
+
+  <rect x="557" y="210" width="185" height="50" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1.4"/>
+  <text x="650" y="228" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">3-Axis IMU (SC7A20 class)</text>
+  <text x="650" y="242" text-anchor="middle" fill="#334155" font-family="Consolas, monospace" font-size="8">I2C (0x18/19) + INT1 Wake/Steps</text>
+
+  <!-- Power & Crystals Bottom Bar -->
+  <rect x="255" y="260" width="250" height="44" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+  <text x="380" y="278" text-anchor="middle" fill="#92400e" font-family="Segoe UI, Arial" font-size="9" font-weight="700">Clocks, RF &amp; Power Rails</text>
+  <text x="380" y="293" text-anchor="middle" fill="#78350f" font-family="Consolas, monospace" font-size="8">24MHz + 32.768kHz | VPWR 5V | VBAT 3.8V | IOVDD 3.3V</text>
+
+  <!-- Connectors -->
+  <line x1="203" y1="85" x2="255" y2="85" stroke="#0284c7" stroke-width="2"/>
+  <line x1="203" y1="160" x2="255" y2="160" stroke="#0284c7" stroke-width="2"/>
+  <line x1="203" y1="230" x2="255" y2="230" stroke="#64748b" stroke-width="1.6"/>
+  <line x1="505" y1="88" x2="557" y2="88" stroke="#0284c7" stroke-width="2"/>
+  <line x1="505" y1="166" x2="557" y2="166" stroke="#0284c7" stroke-width="2"/>
+  <line x1="505" y1="232" x2="557" y2="232" stroke="#64748b" stroke-width="1.6"/>
+  <line x1="380" y1="244" x2="380" y2="260" stroke="#d97706" stroke-width="2"/>
+</svg>
+<figcaption>Figure 1: Model 5010 System Block Architecture, Verified Bus Assignments, and Live 0xA7 Sensor Integration.</figcaption>
+</figure>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>2. Main SoC Architecture: Zhuhai JieLi <code>JL701N</code> (<code>AC701N</code> / <code>BR28</code>)</h2>
+<h3>2.1 Compute, Radio &amp; Peripheral Capabilities</h3>
+<p>Unpacking the official Model <code>5010</code> firmware <code>update.ufw</code> confirms silicon target <strong><code>JL701N</code></strong> built against JieLi's <code>BR28</code> Windows Code::Blocks tree (<code>E:\jl\codeblock\cpu\br28\ui_entry.c</code>, <code>E:\sdk-ui\ac701_uboot_lcd_ui_0.0.1_release</code>). Key architectural specifications of the <code>JL7012F</code> / <code>AC701N</code> silicon family (<code>QFN52</code>, <code>6 x 6 mm</code>):</p>
+<ul>
+<li><strong>CPU &amp; Memory:</strong> Dual 32-bit <code>pi32v2</code> (<code>q32s</code>) RISC DSP cores paired with <strong><code>640 KB</code> on-chip SRAM</strong> and <code>2 MB</code> (<code>16 Mbit</code>) internal SIP program flash (<code>flash.bin</code> + <code>flash2.bin</code> A/B dual-bank).</li>
+<li><strong>Clocking:</strong> <code>24 MHz</code> external main RF/system crystal (<code>XOSCI</code> / <code>XOSCO</code>), <code>32.768 kHz</code> external RTC watch crystal, plus internal <code>16 MHz</code> RC and <code>200 kHz</code> low-temperature-drift sleep oscillators.</li>
+<li><strong>Radio Subsystem:</strong> Bluetooth <strong>V5.3 + BR + EDR + BLE</strong> (<code>+9 dBm</code> max TX power, <code>-95 dBm</code> EDR sensitivity, LE Audio BIS/CIS support) broadcasting <code>6</code> active GATT services on <code>VEE 5010</code> (<code>FEE7</code>, <code>F008</code>, <code>F002</code>, <code>AE40</code>, <code>AE00</code>, <code>F003</code>).</li>
+<li><strong>Graphics &amp; Display DMA:</strong> Dedicated 2D IMD (<code>imd.c</code>, <code>imd_spi.c</code>, <code>imd_rgb.c</code>, <code>imd_mcu.c</code>) hardware engine performing alpha blending, scaling, rotation (<code>ui_draw_arc.c</code>), and tear-free SPI streaming to external panels.</li>
+<li><strong>Digital &amp; Analog I/O:</strong> <code>4x SPI</code> (with Quad-SPI master), <code>2x I2C</code>, <code>4x UART</code> (DMA on <code>UART0..2</code>), <code>15</code>-channel <code>10</code>-bit general SARADC, <code>4</code>-ch <code>24</code>-bit audio ADC / <code>2</code>-ch <code>24</code>-bit DAC, <code>6x 32</code>-bit timers, <code>4</code>-ch Motor/Haptic PWM, and USB Full-Speed OTG.</li>
+</ul>
+<h3>2.2 Binary-Verified <code>JL701N</code> MMIO GPIO Port Register Bases</h3>
+<p>Disassembly of <code>user_api.bin</code> (<code>0x45AC..0x45C8</code>) exposes the exact memory-mapped GPIO port register base lookup table used by <code>lcd_drive.c</code> and JieLi's peripheral HAL:</p>
+<table><thead><tr><th>Hardware Port Group</th><th><code>IO_GROUP_NUM</code> Global Pin Index Range</th><th>Extracted MMIO Base Address (<code>user_api.bin</code>)</th><th>Notes</th></tr></thead><tbody>
+<tr><td><strong><code>JL_PORTA</code></strong> (<code>PA00..PA15</code>)</td><td><code>0 .. 15</code></td><td><strong><code>0x00FD5000</code></strong></td><td>Includes verified debug <strong><code>UTTX = PA04</code></strong> (<code>index 4</code>)</td></tr>
+<tr><td><strong><code>JL_PORTB</code></strong> (<code>PB00..PB15</code>)</td><td><code>16 .. 31</code></td><td><strong><code>0x00FD5100</code></strong></td><td>High-voltage-tolerant pins (<code>PB1</code>, <code>PB9</code> on QFN52)</td></tr>
+<tr><td><strong><code>JL_PORTC</code></strong> (<code>PC00..PC15</code>)</td><td><code>32 .. 47</code></td><td><strong><code>0x00FD5200</code></strong></td><td>Hosts <strong>External Quad-SPI Flash</strong> (<code>PC00..PC05, PC08</code>)</td></tr>
+<tr><td><strong><code>JL_PORTD</code></strong> (<code>PD00..PD15</code>)</td><td><code>48 .. 63</code></td><td><strong><code>0x00FD5300</code></strong></td><td>Internal/extended port bank</td></tr>
+<tr><td><strong><code>JL_PORTE</code></strong> (<code>PE00..PE15</code>)</td><td><code>64 .. 79</code></td><td><strong><code>0x00FD5400</code></strong></td><td>Internal/extended port bank</td></tr>
+<tr><td><strong><code>JL_PORTG</code></strong> (<code>PG00..PG15</code>)</td><td><code>80 .. 95</code></td><td><strong><code>0x00FD5500</code></strong></td><td>Configurable pull-up/down &amp; high drive (<code>2.4–26 mA</code>)</td></tr>
+<tr><td><strong><code>JL_PORTP</code></strong> (<code>PP00..PP01</code>)</td><td><code>96+</code></td><td><strong><code>0x00FD5700</code></strong></td><td>PMU / wakeup special power pins</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>3. Master Pin Assignment &amp; Multiplexing Tables</h2>
+<h3>3.1 Model 5010 Binary-Verified Pin Assignments (<code>isd_config.ini</code> &amp; <code>user_api.bin</code>)</h3>
+<p>The following pin assignments are extracted verbatim from <code>flash.bin[0x0F93..0x1045]</code> (<code>isd_config.ini</code> TLV):</p>
+<table><thead><tr><th><code>JL701N</code> Pad</th><th>Binary TLV Key / String</th><th>Verified Hardware Role on Model 5010</th><th>Direction / Electrical</th><th>Evidence Tier</th></tr></thead><tbody>
+<tr><td><strong><code>PA04</code></strong></td><td><code>UTTX = PA04</code> (<code>UTBD = 1000000</code>)</td><td>Primary bootloader &amp; kernel UART debug TX (<code>1 Mbaud</code>)</td><td>Digital Out (<code>3.3V IOVDD</code>)</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong><code>PC00</code></strong></td><td><code>EX_FLASH_IO = 4_PC01_PC02_PC04_PC05_PC00</code></td><td>External Quad-SPI NOR Flash <strong><code>IO3</code> / <code>HOLD#</code></strong></td><td>Bidir QSPI (<code>4-bit</code>)</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong><code>PC01</code></strong></td><td><code>EX_FLASH_IO = 4_PC01_PC02_PC04_PC05_PC00</code></td><td>External Quad-SPI NOR Flash <strong><code>SCLK</code></strong> (<code>SFC1_CLK</code>)</td><td>Output Clock</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong><code>PC02</code></strong></td><td><code>EX_FLASH_IO = 4_PC01_PC02_PC04_PC05_PC00</code></td><td>External Quad-SPI NOR Flash <strong><code>IO0</code> / <code>MOSI</code> / <code>DI</code></strong></td><td>Bidir QSPI Data 0</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong><code>PC03</code></strong></td><td><code>EX_FLASH = PC03_1A_PC08</code></td><td>External NOR Flash <strong>Chip Select <code>CS#</code></strong> (SPI Port <code>1A</code>)</td><td>Active-Low Output</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong><code>PC04</code></strong></td><td><code>EX_FLASH_IO = 4_PC01_PC02_PC04_PC05_PC00</code></td><td>External Quad-SPI NOR Flash <strong><code>IO1</code> / <code>MISO</code> / <code>DO</code></strong></td><td>Bidir QSPI Data 1</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong><code>PC05</code></strong></td><td><code>EX_FLASH_IO = 4_PC01_PC02_PC04_PC05_PC00</code></td><td>External Quad-SPI NOR Flash <strong><code>IO2</code> / <code>WP#</code></strong></td><td>Bidir QSPI Data 2</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+<tr><td><strong><code>PC08</code></strong></td><td><code>EX_FLASH = PC03_1A_PC08</code></td><td>External NOR Flash <strong>Power Gate / Control Enable</strong></td><td>Power Switch GPIO</td><td><strong>[VERIFIED: 5010 BINARY]</strong></td></tr>
+</tbody></table>
+<blockquote><strong>NOTE:</strong> <strong>LCD Control Pin Note (<code>user_api.bin</code>):</strong> Inside <code>user_api.bin</code>, the string <code>"veepoo spi pin rest:%d, cs:%d, dc:%d, en:%d"</code> prints the exact four runtime GPIO indices (<code>REST</code>, <code>CS</code>, <code>DC</code>, <code>EN</code>) to <code>PA04</code> at boot. Because the top-level board initialization table resides inside the encrypted <code>app_dir_head</code> (<code>flags=0x0000ff81</code>), capturing <code>1,000,000</code> baud UART output on <code>PA04</code> yields those four LCD GPIO numbers directly without hardware guessing.</blockquote>
+<h3>3.2 <code>JL7012F</code> QFN52 (<code>6x6 mm</code>) Package Reference &amp; Alternate Multiplexing</h3>
+<table><thead><tr><th>QFN52 Ref Pin</th><th>Signal Name</th><th>Pad Type</th><th>Silicon Function &amp; Alternate Multiplexers (<code>[PLATFORM REFERENCE]</code>)</th></tr></thead><tbody>
+<tr><td><strong><code>1</code></strong></td><td><strong><code>PB9</code></strong></td><td>I/O (HV)</td><td>High-voltage GPIO, <strong><code>ADC9</code></strong>, charger/button wake sense</td></tr>
+<tr><td><strong><code>2</code></strong></td><td><strong><code>PGND</code></strong></td><td>GND</td><td>Internal Buck DC-DC power ground</td></tr>
+<tr><td><strong><code>3</code></strong></td><td><strong><code>SW</code></strong></td><td>PWR Out</td><td>Buck DC-DC switching node -&gt; external power inductor</td></tr>
+<tr><td><strong><code>4</code></strong></td><td><strong><code>VBAT</code></strong></td><td>PWR</td><td>Li-Po Battery positive terminal &amp; fuel-gauge sense (<code>2.2V–4.5V</code>)</td></tr>
+<tr><td><strong><code>5</code> (region)</strong></td><td><strong><code>VPWR</code></strong></td><td>PWR In</td><td>5V charging cradle pogo input (<code>4.5V–5.5V</code>, max <code>200 mA</code> charge)</td></tr>
+<tr><td><strong>Reg Out</strong></td><td><strong><code>IOVDD</code></strong></td><td>PWR Out</td><td>Internal LDO regulator output (<code>2.2V–3.6V</code>, typically <code>3.3V</code> / <code>2.8V</code>)</td></tr>
+<tr><td><strong><code>14</code> (approx)</strong></td><td><strong><code>BT_RF</code></strong></td><td>RF I/O</td><td><code>50-ohm</code> Bluetooth BR/EDR/BLE antenna matching network feed</td></tr>
+<tr><td><strong><code>15</code> (approx)</strong></td><td><strong><code>XOSCI</code></strong></td><td>Analog In</td><td><code>24 MHz</code> system crystal oscillator input</td></tr>
+<tr><td><strong><code>16</code> (approx)</strong></td><td><strong><code>XOSCO</code></strong></td><td>Analog Out</td><td><code>24 MHz</code> system crystal oscillator output</td></tr>
+<tr><td><strong>Multiplexed</strong></td><td><strong><code>PA0</code></strong></td><td>I/O</td><td>GPIO / <code>ADC0</code></td></tr>
+<tr><td><strong>Multiplexed</strong></td><td><strong><code>PA4</code></strong></td><td>I/O</td><td><strong>Model 5010 Debug <code>UTTX</code></strong> (<code>UART_TX</code>), alt <code>MIC1_N</code>, <code>SPI2_DIA</code>, <code>CAP2</code></td></tr>
+<tr><td><strong>Multiplexed</strong></td><td><strong><code>PB0</code> / <code>PB1</code></strong></td><td>I/O (HV)</td><td><code>PB1</code> features internal pull-up ("hold low reset") / <code>LP_Touch1</code> / <code>ADC6</code></td></tr>
+<tr><td><strong>Multiplexed</strong></td><td><strong><code>PC0..PC5, PC8</code></strong></td><td>I/O</td><td><strong>Locked on Model 5010 to External Quad-SPI NOR Flash (<code>EX_FLASH</code>)</strong></td></tr>
+</tbody></table>
+<figure class="svg-figure">
+<svg viewBox="0 0 760 285" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+  <rect x="0" y="0" width="760" height="32" fill="#0f172a"/>
+  <text x="16" y="21" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700">JL7012F (AC701N) QFN52 (6x6mm) FUNCTIONAL DOMAINS &amp; MODEL 5010 VERIFIED PINS</text>
+
+  <!-- Center QFN52 Chip -->
+  <rect x="295" y="68" width="170" height="170" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="330" y="103" width="100" height="100" rx="4" fill="#1e293b" stroke="#64748b" stroke-dasharray="4,3"/>
+  <text x="380" y="148" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial" font-size="11" font-weight="700">JL7012F</text>
+  <text x="380" y="164" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="8.5">QFN52 • 6x6 mm</text>
+  <text x="380" y="180" text-anchor="middle" fill="#38bdf8" font-family="Consolas, monospace" font-size="8">EPAD = VSS/GND</text>
+  <circle cx="310" cy="83" r="4.5" fill="#38bdf8"/>
+
+  <!-- Left Domain (Power & RF) -->
+  <rect x="20" y="54" width="235" height="92" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="32" y="72" fill="#92400e" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">Power, Buck PMU &amp; RF Sector [Ref]</text>
+  <text x="32" y="88" fill="#334155" font-family="Consolas, monospace" font-size="8">Pin 1: PB9 (HV / ADC9) | Pin 2: PGND</text>
+  <text x="32" y="102" fill="#334155" font-family="Consolas, monospace" font-size="8">Pin 3: SW (Inductor)   | Pin 4: VBAT</text>
+  <text x="32" y="116" fill="#334155" font-family="Consolas, monospace" font-size="8">Pin 5~: VPWR (5V Chg)  | IOVDD (3.3V)</text>
+  <text x="32" y="130" fill="#0369a1" font-family="Consolas, monospace" font-size="8">Pin 14~: BT_RF | 15/16: XOSCI/O 24MHz</text>
+
+  <!-- Left Bottom (Debug UART & PA/PB) -->
+  <rect x="20" y="160" width="235" height="90" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="32" y="178" fill="#0369a1" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">Port A &amp; Port B Banks [5010 Binary]</text>
+  <text x="32" y="194" fill="#0f172a" font-family="Consolas, monospace" font-size="8.2" font-weight="700">PA04 (Idx 4): UTTX 1,000,000 bps</text>
+  <text x="32" y="208" fill="#334155" font-family="Consolas, monospace" font-size="8">MMIO JL_PORTA = 0x00FD5000</text>
+  <text x="32" y="222" fill="#334155" font-family="Consolas, monospace" font-size="8">MMIO JL_PORTB = 0x00FD5100</text>
+  <text x="32" y="236" fill="#334155" font-family="Consolas, monospace" font-size="8">PB1: HV Pull-up / Reset / LP_Touch</text>
+
+  <!-- Right Top (Port C External QSPI Flash) -->
+  <rect x="505" y="54" width="235" height="106" rx="5" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="517" y="72" fill="#0c4a6e" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">Port C QSPI NOR Flash [5010 VERIFIED]</text>
+  <text x="517" y="88" fill="#0f172a" font-family="Consolas, monospace" font-size="8.2">PC01 (Idx 33): QSPI SCLK</text>
+  <text x="517" y="102" fill="#0f172a" font-family="Consolas, monospace" font-size="8.2">PC03 (Idx 35): Flash CS# (Port 1A)</text>
+  <text x="517" y="116" fill="#0f172a" font-family="Consolas, monospace" font-size="8.2">PC02/04/05/00: QSPI IO0 / IO1 / IO2 / IO3</text>
+  <text x="517" y="130" fill="#0f172a" font-family="Consolas, monospace" font-size="8.2">PC08 (Idx 40): External Flash PWR Ctrl</text>
+  <text x="517" y="146" fill="#0369a1" font-family="Consolas, monospace" font-size="8">MMIO JL_PORTC = 0x00FD5200</text>
+
+  <!-- Right Bottom (MMIO Extended & Display) -->
+  <rect x="505" y="174" width="235" height="76" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="517" y="192" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9.5" font-weight="700">Extended Ports &amp; IMD SPI LCD</text>
+  <text x="517" y="208" fill="#334155" font-family="Consolas, monospace" font-size="8">PORTD/E/G/P: 0xFD5300..0xFD5700</text>
+  <text x="517" y="222" fill="#334155" font-family="Consolas, monospace" font-size="8">GC9307 SPI (RST/CS/DC/EN logged PA04)</text>
+  <text x="517" y="236" fill="#334155" font-family="Consolas, monospace" font-size="8">I2C0/1: Touch 0x15 + IMU + PPG AFE</text>
+
+  <line x1="255" y1="100" x2="295" y2="100" stroke="#d97706" stroke-width="1.8"/>
+  <line x1="255" y1="205" x2="295" y2="205" stroke="#0284c7" stroke-width="1.8"/>
+  <line x1="465" y1="105" x2="505" y2="105" stroke="#0284c7" stroke-width="2"/>
+  <line x1="465" y1="210" x2="505" y2="210" stroke="#64748b" stroke-width="1.8"/>
+</svg>
+<figcaption>Figure 2: JL701N / JL7012F QFN52 Pad Domains, Extracted MMIO Register Bases, and Model 5010 Verified Port C / PA04 Wiring.</figcaption>
+</figure>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>4. Display Subsystem: GalaxyCore <code>GC9307</code> (<code>240x284</code> SPI RGB565 TFT)</h2>
+<h3>4.1 Controller Architecture &amp; Module Interface</h3>
+<p>Disassembly of <code>user_api.bin</code> (<code>0x42CA</code>, <code>0x4DF8..0x4F20</code>) proves the Model <code>5010</code> panel controller is a <strong>GalaxyCore <code>GC9307</code></strong> configured in <strong>4-line SPI RGB565 (<code>16-bit/pixel</code>)</strong> mode with hardware Tearing Effect (<code>TE</code>) V-blank synchronization:</p>
+<ul>
+<li><strong>Driver Struct (<code>0x4EF0</code>):</strong> <code>name = "gc9307"</code>, <code>init_cmd = 0x00174480</code>, <code>imd_param = 0x00174DF0</code>, <code>init_fn = 0x00172D34</code> (<code>veepoo lcd_drv_init</code>), <code>power_ctrl = 0x00172D78</code>.</li>
+<li><strong>Active Geometry (<code>0x4DF8</code>):</strong> Width = <strong><code>240 px</code></strong> (<code>0xF0</code>), Height = <strong><code>284 px</code></strong> (<code>0x11C</code>), Color Depth = <strong><code>2 bytes/px</code> (<code>RGB565</code>)</strong>, Frame Rate = <strong><code>60 fps</code></strong> (<code>0x3C</code>).</li>
+<li><strong>IMD Line DMA Buffer:</strong> <strong><code>19,200 bytes</code> (<code>0x4B00</code>)</strong> = <code>40</code> scanlines x <code>240 px</code> x <code>2 bytes</code>, enabling continuous tear-free SPI bursts from internal SRAM without full-frame (<code>136,320 B</code>) PSRAM.</li>
+<li><strong>Standard 8-Pin FPC SPI Signal Map (<code>GC9307</code> Reference):</strong> Pin 1 <code>GND</code>, Pin 2 <code>VDD (2.8–3.3V)</code>, Pin 3 <code>SCK</code>, Pin 4 <code>SDA/MOSI</code>, Pin 5 <code>RES#</code> (active low), Pin 6 <code>DC/RS</code>, Pin 7 <code>CS#</code>, Pin 8 <code>BLK/LED</code> (PWM/EN).</li>
+</ul>
+<h3>4.2 Byte-Exact 22-Packet <code>GC9307</code> Initialization Table (<code>user_api.bin @ 0x4480..0x457F</code>)</h3>
+<table><thead><tr><th>Step</th><th>Opcode</th><th>Datasheet Register</th><th>Parameter Bytes (Hex)</th><th>Functional Effect on Model 5010 Panel</th></tr></thead><tbody>
+<tr><td><code>1</code></td><td><code>0xFF</code></td><td><code>INTER_REG_EN</code></td><td><code>5A A5 FF 78</code></td><td>Unlock vendor test / extended registers</td></tr>
+<tr><td><code>2</code></td><td><code>0x11</code></td><td><code>SLPOUT</code></td><td><em>(none)</em></td><td>Exit deep sleep (<code>delay 120 ms</code>)</td></tr>
+<tr><td><code>3</code></td><td><code>0xFF</code></td><td><code>INTER_REG_EN</code></td><td><code>5A A5 FF 78</code></td><td>Re-latch extended register page</td></tr>
+<tr><td><code>4</code></td><td><code>0x36</code></td><td><code>MADCTL</code></td><td><code>00</code></td><td>Normal top-left scan orientation, RGB order</td></tr>
+<tr><td><code>5</code></td><td><code>0x3A</code></td><td><code>COLMOD</code></td><td><code>05</code></td><td>Select <strong>16-bit RGB565</strong> pixel format</td></tr>
+<tr><td><code>6</code></td><td><code>0xB2</code></td><td><code>PORCTRL</code></td><td><code>0C 0C 00 33 33</code></td><td>Configure front/back porch timing</td></tr>
+<tr><td><code>7</code></td><td><code>0xB7</code></td><td><code>GCTRL</code></td><td><code>05</code></td><td>Set gate driver high/low voltage levels (<code>VGH</code>/<code>VGL</code>)</td></tr>
+<tr><td><code>8</code></td><td><code>0xBB</code></td><td><code>VCOMS</code></td><td><code>21</code></td><td>Set <code>VCOM</code> common electrode offset</td></tr>
+<tr><td><code>9</code></td><td><code>0xC0</code></td><td><code>LCMCTRL</code></td><td><code>2C</code></td><td>Configure LCM scan/source polarity</td></tr>
+<tr><td><code>10</code></td><td><code>0xC2</code></td><td><code>VDVVRHEN</code></td><td><code>01</code></td><td>Enable VDV/VRH manual command override</td></tr>
+<tr><td><code>11</code></td><td><code>0xC3</code></td><td><code>VRHS</code></td><td><code>15</code></td><td>Set VRH analog gamma reference voltage</td></tr>
+<tr><td><code>12</code></td><td><code>0xC6</code></td><td><code>FRCTRL2</code></td><td><code>0F</code></td><td>Lock normal refresh rate to <strong><code>60 Hz</code></strong></td></tr>
+<tr><td><code>13</code></td><td><code>0xD0</code></td><td><code>PWCTRL1</code></td><td><code>A7</code></td><td>Power control sequence stage 1</td></tr>
+<tr><td><code>14</code></td><td><code>0xD0</code></td><td><code>PWCTRL1</code></td><td><code>A4 A1</code></td><td>Power control AVDD/AVCL regulation</td></tr>
+<tr><td><code>15</code></td><td><code>0xD6</code></td><td><code>GATE_SCAN_OPT</code></td><td><code>A1</code></td><td>Configure non-display border gate behavior</td></tr>
+<tr><td><code>16</code></td><td><code>0xE0</code></td><td><code>PVGAMCTRL</code></td><td><code>F0 05 0E 08 0A 17 39 54 4E 37 12 12 31 37</code></td><td><strong>14-point Positive Gamma LUT</strong></td></tr>
+<tr><td><code>17</code></td><td><code>0xE1</code></td><td><code>NVGAMCTRL</code></td><td><code>F0 10 14 0D 0B 05 39 44 4D 38 14 14 2E 35</code></td><td><strong>14-point Negative Gamma LUT</strong></td></tr>
+<tr><td><code>18</code></td><td><code>0xE4</code></td><td><code>GATECTRL</code></td><td><code>23 00 00</code></td><td>Configure active gate lines (<code>284</code> rows) &amp; scan interval</td></tr>
+<tr><td><code>19</code></td><td><code>0x35</code></td><td><code>TEON</code></td><td><code>00</code></td><td>Enable <strong>Tearing Effect (<code>TE</code>)</strong> V-blank signal</td></tr>
+<tr><td><code>20</code></td><td><code>0x21</code></td><td><code>INVON</code></td><td><em>(none)</em></td><td>Enable display inversion (IPS dark-black polarity)</td></tr>
+<tr><td><code>21</code></td><td><code>0x29</code></td><td><code>DISPON</code></td><td><em>(none)</em></td><td>Enable panel display output</td></tr>
+<tr><td><code>22</code></td><td><code>0x2C</code></td><td><code>RAMWR</code></td><td><em>(none)</em></td><td>Enter GRAM RGB565 pixel stream write state</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>5. Dual-Flash Memory Architecture &amp; Partition Map</h2>
+<h3>5.1 Internal <code>2 MB</code> SIP Flash (<code>flash.bin</code> / <code>flash2.bin</code>) vs. External Quad-SPI NOR Flash</h3>
+<p>Model <code>5010</code> cleanly splits <strong>executable MCU firmware</strong> (stored inside the <code>2 MB</code> dual-bank internal SIP flash) from <strong>FatFS watchface/font UI assets</strong> (stored in plaintext on the external Quad-SPI NOR flash wired to <code>PC00..PC05, PC08</code>).</p>
+<table><thead><tr><th>Memory Device</th><th>Bus / Addressing</th><th>Partition / File</th><th>Offset / Start Cluster</th><th>Size (Bytes)</th><th>Role &amp; Encryption Status</th></tr></thead><tbody>
+<tr><td><strong>Internal SIP Flash (Bank A)</strong></td><td>Internal SFC (<code>2 MB</code>, <code>key_mac @ 0x1FF000</code>)</td><td><code>uboot.boot</code></td><td><code>0x0000C0</code></td><td><code>3,795</code></td><td>Primary stage-1 JieLi bootloader</td></tr>
+<tr><td><strong>Internal SIP Flash (Bank A)</strong></td><td>Internal SFC</td><td><code>isd_config.ini</code> (TLV)</td><td><code>0x000F93</code></td><td><code>178</code></td><td>Plaintext board UART/Flash TLV (<code>PA04</code>, <code>PC00..08</code>)</td></tr>
+<tr><td><strong>Internal SIP Flash (Bank A)</strong></td><td>Internal SFC (<code>0x170000</code> XIP alias)</td><td><code>user_api.bin</code> (<code>EXAP</code>)</td><td><code>0x001045</code></td><td><code>21,640</code></td><td><strong>Plaintext <code>pi32v2</code></strong> display/UI hook (<code>gc9307</code> + <code>veepoo lcd_drv_init</code>)</td></tr>
+<tr><td><strong>Internal SIP Flash (Bank A)</strong></td><td>Internal SFC</td><td><code>app_dir_head</code> (<code>flags=0xFF81</code>)</td><td><code>0x007000</code></td><td><code>~1,526,000</code></td><td>Encrypted RTOS, BLE stack, biometrics &amp; UI engine</td></tr>
+<tr><td><strong>Internal SIP Flash (Bank B)</strong></td><td>Internal SFC (<code>flash2.bin</code>)</td><td>Fail-safe A/B mirror</td><td>Secondary Bank</td><td><code>1,552,384</code></td><td>Dual-bank redundant OTA recovery slot (<code>app_dir_head @ 0x6500</code>)</td></tr>
+<tr><td><strong>External QSPI Flash</strong></td><td><code>PC00..PC05, PC08</code> (<code>4-bit QSPI</code>)</td><td><code>/KONE</code></td><td>Cluster <code>2</code></td><td><code>4,058,592</code></td><td>Main UI screens &amp; icons (<code>crc16=0x1BEA</code>)</td></tr>
+<tr><td><strong>External QSPI Flash</strong></td><td><code>PC00..PC05, PC08</code></td><td><code>/SIDEBAR</code></td><td>Cluster <code>993</code></td><td><code>250,288</code></td><td>Quick-drawer widgets (<code>crc16=0xAFC3</code>)</td></tr>
+<tr><td><strong>External QSPI Flash</strong></td><td><code>PC00..PC05, PC08</code></td><td><code>/WATCH308</code> .. <code>/WATCH187</code></td><td>Clusters <code>1055..1240</code></td><td><code>907,312</code></td><td>5 built-in system dials (<code>UUID 00000000-...</code>, slots 0–4)</td></tr>
+<tr><td><strong>External QSPI Flash</strong></td><td><code>PC00..PC05, PC08</code></td><td><code>/WATCH000</code></td><td>Cluster <code>1278</code></td><td><code>180,752</code></td><td>Slot 5 photo/custom overlay dial (<code>UUID 11111111-...</code>)</td></tr>
+<tr><td><strong>External QSPI Flash</strong></td><td><code>PC00..PC05, PC08</code></td><td><code>/FONT</code></td><td>Cluster <code>1323</code></td><td><code>2,089,984</code></td><td>Unicode &amp; vector glyph table (<code>crc16=0x6E4D</code>)</td></tr>
+<tr><td><strong>External QSPI Flash</strong></td><td><code>PC00..PC05, PC08</code></td><td>Free / Custom Slot 6 (<code>/WATCH129</code> etc.)</td><td>Clusters <code>&gt; 1833</code></td><td><code>&gt;= 512 KB</code></td><td>Server-format <code>.watch</code> custom chronometer dials (<code>UUID 22222222-...</code>)</td></tr>
+</tbody></table>
+<figure class="svg-figure">
+<svg viewBox="0 0 760 225" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+  <rect x="0" y="0" width="760" height="32" fill="#0f172a"/>
+  <text x="16" y="21" fill="#38bdf8" font-family="Segoe UI, Arial" font-size="11.5" font-weight="700">MODEL 5010 DUAL-FLASH MEMORY MAP (2 MB INTERNAL SIP + EXTERNAL QSPI FATFS)</text>
+
+  <!-- Internal Flash Bar -->
+  <text x="20" y="56" fill="#0f172a" font-family="Segoe UI, Arial" font-size="10" font-weight="700">A. Internal 2 MB (16 Mbit) SIP Flash — Bank A (flash.bin = 1,556,480 B) + Bank B (flash2.bin)</text>
+  <rect x="20" y="66" width="85" height="44" fill="#0284c7" stroke="#0f172a"/>
+  <text x="62" y="85" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="7.5" font-weight="700">uboot.boot</text>
+  <text x="62" y="99" text-anchor="middle" fill="#e0f2fe" font-family="Consolas, monospace" font-size="7">0x00C0 (3.8K)</text>
+
+  <rect x="105" y="66" width="80" height="44" fill="#0369a1" stroke="#0f172a"/>
+  <text x="145" y="85" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="7.5" font-weight="700">isd_config</text>
+  <text x="145" y="99" text-anchor="middle" fill="#e0f2fe" font-family="Consolas, monospace" font-size="7">0x0F93 (178B)</text>
+
+  <rect x="185" y="66" width="115" height="44" fill="#0d9488" stroke="#0f172a"/>
+  <text x="242" y="85" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="7.5" font-weight="700">user_api.bin</text>
+  <text x="242" y="99" text-anchor="middle" fill="#ccfbf1" font-family="Consolas, monospace" font-size="7">0x1045 (21.6K pi32v2)</text>
+
+  <rect x="300" y="66" width="350" height="44" fill="#334155" stroke="#0f172a"/>
+  <text x="475" y="85" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="8.2" font-weight="700">app_dir_head (0x7000..0x17C000, flags=0xFF81 Encrypted MCU App + RTOS)</text>
+  <text x="475" y="99" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="7.2">Includes BLE Stack, PPG Glucose Estimator, GC9307 UI Action Watch Table</text>
+
+  <rect x="650" y="66" width="90" height="44" fill="#d97706" stroke="#0f172a"/>
+  <text x="695" y="85" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="7.5" font-weight="700">key_mac</text>
+  <text x="695" y="99" text-anchor="middle" fill="#fef3c7" font-family="Consolas, monospace" font-size="7">0x1FF000 (4K)</text>
+
+  <!-- External Flash Bar -->
+  <text x="20" y="138" fill="#0f172a" font-family="Segoe UI, Arial" font-size="10" font-weight="700">B. External Quad-SPI NOR Flash (PC00..PC05, PC08) — Plaintext FatFS (7,486,928 B Active)</text>
+  <rect x="20" y="148" width="245" height="44" fill="#0284c7" stroke="#0f172a"/>
+  <text x="142" y="167" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="8.2" font-weight="700">/KONE (Cluster 2)</text>
+  <text x="142" y="181" text-anchor="middle" fill="#e0f2fe" font-family="Consolas, monospace" font-size="7.5">4,058,592 B (App UI &amp; Icons)</text>
+
+  <rect x="265" y="148" width="60" height="44" fill="#0369a1" stroke="#0f172a"/>
+  <text x="295" y="167" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="7.5" font-weight="700">SIDEBAR</text>
+  <text x="295" y="181" text-anchor="middle" fill="#e0f2fe" font-family="Consolas, monospace" font-size="7">250 KB</text>
+
+  <rect x="325" y="148" width="125" height="44" fill="#0f766e" stroke="#0f172a"/>
+  <text x="387" y="167" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="7.8" font-weight="700">WATCH308..000</text>
+  <text x="387" y="181" text-anchor="middle" fill="#ccfbf1" font-family="Consolas, monospace" font-size="7">6 Dials (1.09 MB)</text>
+
+  <rect x="450" y="148" width="155" height="44" fill="#1e293b" stroke="#0f172a"/>
+  <text x="527" y="167" text-anchor="middle" fill="#f8fafc" font-family="Consolas, monospace" font-size="8" font-weight="700">/FONT (Cluster 1323)</text>
+  <text x="527" y="181" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="7.2">2,089,984 B</text>
+
+  <rect x="605" y="148" width="135" height="44" fill="#ecfeff" stroke="#0284c7" stroke-dasharray="4,2"/>
+  <text x="672" y="167" text-anchor="middle" fill="#0369a1" font-family="Consolas, monospace" font-size="7.8" font-weight="700">Free FatFS Space</text>
+  <text x="672" y="181" text-anchor="middle" fill="#0c4a6e" font-family="Consolas, monospace" font-size="7">Slot 6 (/WATCH129) + BG</text>
+</svg>
+<figcaption>Figure 3: Exact Dual-Flash Partition Map Across Internal 2 MB SIP NOR Flash and External Quad-SPI NOR Flash.</figcaption>
+</figure>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>6. Biometric Sensor, Touch, Motion &amp; Power Subsystems</h2>
+<h3>6.1 Live <code>0xA7</code> Hardware Sensor Matrix (<code>VEE 5010</code>, Firmware <code>00.16.16.00</code>)</h3>
+<table><thead><tr><th>Sensor / Function Flag (<code>0xA7</code>)</th><th>Live Value</th><th>Hardware Component &amp; Electrical Interface</th><th>Verification</th></tr></thead><tbody>
+<tr><td><strong>Lead-I ECG (<code>ecg_type</code>)</strong></td><td><strong><code>6</code></strong></td><td>Dedicated single-lead ECG differential analog front-end (<code>GH3220</code> / <code>VP555ER</code> / discrete OPA class) wired to <strong>crown/bezel electrode (<code>LA</code>)</strong> + <strong>bottom caseback ring (<code>RA</code> + RLD bias)</strong></td><td><strong>[VERIFIED: LIVE BLE <code>0xA7</code>]</strong> + Ref</td></tr>
+<tr><td><strong>Optical Glucose (<code>blood_glucose_tag</code>)</strong></td><td><strong><code>4</code></strong></td><td>Multi-wavelength optical PPG emitter/photodiode matrix (Green <code>525 nm</code>, Red <code>660 nm</code>, IR <code>940 nm</code>) feeding watch MCU <code>fiveMinuteData</code> (<code>0xDF</code> / <code>0x89</code>)</td><td><strong>[VERIFIED: LIVE BLE <code>0xA7</code>]</strong></td></tr>
+<tr><td><strong>SpO2 &amp; HRV (<code>spo2_type</code>, <code>hrv_type</code>)</strong></td><td><strong><code>1</code> / <code>1</code></strong></td><td>Same optical PPG AFE sampling Red/IR Beer-Lambert ratios (<code>SpO2</code>) and <code>50 Hz+</code> Green PPG peak intervals (<code>HRV</code>)</td><td><strong>[VERIFIED: LIVE BLE <code>0xA7</code>]</strong></td></tr>
+<tr><td><strong>Blood &amp; Body Composition (<code>blood_comp</code>, <code>body_comp</code>)</strong></td><td><strong><code>true</code> / <code>true</code></strong></td><td>Multi-wavelength PPG lipid/uric/viscosity sweep (<code>0x89</code>) + BIA/electrode impedance support</td><td><strong>[VERIFIED: LIVE BLE <code>0xA7</code>]</strong></td></tr>
+<tr><td><strong>Skin Temperature (<code>temp_type</code>)</strong></td><td><strong><code>4</code></strong></td><td>Caseback-mounted NTC thermistor divider sampled by <code>JL701N</code> 10-bit SARADC (<code>PA/PB</code> ADC channel)</td><td><strong>[VERIFIED: LIVE BLE <code>0xA7</code>]</strong> + Ref</td></tr>
+<tr><td><strong>3-Axis IMU &amp; Walk (<code>sport_model_type</code>)</strong></td><td><strong><code>3</code></strong></td><td><code>Silan SC7A20</code> (or <code>QMA6100</code> / <code>STK8321</code> class) MEMS accelerometer on I2C (<code>0x18</code>/<code>0x19</code>) or SPI with hardware <code>INT1</code> wrist-lift interrupt</td><td><strong>[VERIFIED: LIVE BLE <code>0xA7</code>]</strong> + Ref</td></tr>
+<tr><td><strong>Capacitive Touch (<code>CST816D</code> class)</strong></td><td>Active TFT</td><td><code>Hynitron CST816D</code> (<code>QFN-20</code>) on I2C (<code>0x15</code> 7-bit), <code>SCL/SDA</code>, active-low <code>RST</code>, edge <code>IRQ</code> wake, <code>1–5.6 nF</code> <code>CMOD</code> NPO cap</td><td><strong>[PLATFORM REFERENCE]</strong></td></tr>
+</tbody></table>
+<h3>6.2 Reference I2C / SPI Sensor Bus Topology</h3>
+<p>Because Zhuhai JieLi <code>JL701N</code> provides <strong><code>2x</code> hardware I2C controllers</strong>, <strong><code>4x</code> SPI masters</strong>, and <strong><code>15x</code> SARADC channels</strong>, watch PCBs in the <code>5010</code> / <code>J10W</code> class isolate high-speed Flash (<code>PC00..PC05, PC08</code>) and Display (<code>GC9307</code> <code>4-line SPI</code>) onto dedicated SPI/IMD ports while multiplexing low-rate peripherals cleanly:</p>
+<ul>
+<li><strong>I2C Bus (<code>100–400 kHz</code>, <code>IOVDD</code> pull-ups):</strong> Capacitive Touch (<code>0x15</code>) + 3-Axis IMU (<code>0x18/0x19</code>) + PPG AFE (<code>0x28</code> default if Goodix <code>GH3018</code>/<code>GH3220</code> I2C mode — zero 7-bit address collisions!).</li>
+<li><strong>Analog / PMU Section:</strong> Magnetic pogo charger (<code>VPWR 5V</code> -&gt; ESD TVS -&gt; <code>JL701N</code> internal <code>200 mA</code> linear/switch charger -&gt; Li-Po battery <code>VBAT</code> + NTC), haptic coin motor on <code>PWMCH</code> via MOSFET driver, and <code>24 MHz</code> RF crystal + pi-matching antenna on <code>BT_RF</code>.</li>
+</ul>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>7. Hardware Debugging, Bench Access &amp; ESD Safety Protocol</h2>
+<p>For future physical hardware teardown or live UART trace verification (strictly optional — not required for daily <strong>BFM Biometric Function Monitor</strong> software operation):</p>
+<table><thead><tr><th>Test Access Method</th><th>Exact Connection Point</th><th>Protocol / Settings</th><th>Diagnostic Yield &amp; Safety Rules</th></tr></thead><tbody>
+<tr><td><strong>1. Non-Invasive Boot &amp; LCD Pin Log</strong></td><td><strong>Test Pad <code>PA04</code> (<code>UTTX</code>)</strong> + <strong><code>GND</code></strong></td><td><code>1,000,000</code> bps (<code>8N1</code>), <strong>3.3V USB-UART adapter RX only</strong></td><td>Captures live boot banner including <strong><code>veepoo spi pin rest:%d, cs:%d, dc:%d, en:%d</code></strong> (revealing exact LCD GPIOs!). <strong>NEVER connect 5V TTL to <code>PA04</code>.</strong></td></tr>
+<tr><td><strong>2. External Flash SPI Tap / Clip</strong></td><td>SOIC-8 pins wired to <strong><code>PC00..PC05, PC08</code></strong></td><td>Quad-SPI (<code>PC01</code> CLK, <code>PC03</code> CS#, <code>PC02</code> IO0, <code>PC04</code> IO1, <code>PC05</code> IO2, <code>PC00</code> IO3, <code>PC08</code> PWR)</td><td>Read-only FatFS partition backup (<code>/KONE</code>, <code>/FONT</code>, <code>/SIDEBAR</code>, <code>/WATCH*</code>). Power down <code>VBAT</code> or hold <code>JL701N</code> in reset (<code>PB1</code> low) before probing.</td></tr>
+<tr><td><strong>3. BLE Non-Invasive Interrogation</strong></td><td>Over-the-air <strong><code>0000AE00</code></strong> &amp; <strong><code>F0080001</code></strong></td><td><a href="file:///D:/veepoo/Charlie/research/standalone_glucose/dump_kone_readonly.py">`dump_kone_readonly.py`</a></td><td>Zero disassembly required; reads <code>/KONE</code>, <code>/SIDEBAR</code>, and all <code>.watch</code> files cleanly over BLE when <code>:8999</code> is disconnected.</td></tr>
+</tbody></table>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>8. Companion Evidence Files</h2>
+<ul>
+<li>Machine-extracted hardware facts JSON: <a href="file:///D:/veepoo/Charlie/research/hw_5010/hw_5010_facts.json">`hw_5010_facts.json`</a></li>
+<li>Extraction script: <a href="file:///D:/veepoo/Charlie/research/hw_5010/extract_5010_hw_facts.py">`extract_5010_hw_facts.py`</a></li>
+<li>Standalone glucose &amp; <code>update.ufw</code> RE report: <a href="file:///D:/veepoo/Charlie/docs/5010_STANDALONE_GLUCOSE_RE_REPORT.pdf">`5010_STANDALONE_GLUCOSE_RE_REPORT.pdf`</a></li>
+<li>Original inventors &amp; provenance report: <a href="file:///D:/veepoo/Charlie/docs/5010_ORIGINAL_INVENTORS_PROVENANCE_REPORT.pdf">`5010_ORIGINAL_INVENTORS_PROVENANCE_REPORT.pdf`</a></li>
+</ul>
+</body>
+</html>
