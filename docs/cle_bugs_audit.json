@@ -1,9 +1,9 @@
 {
   "project": "JVEEPOO_CHARLIE",
-  "latest_build": "charlie.00.01.0030",
-  "synced_at": "2026-12-06T16:01:31",
-  "total_bugs": 34,
-  "total_resolved": 34,
+  "latest_build": "charlie.00.01.0031",
+  "synced_at": "2026-12-06T19:49:21",
+  "total_bugs": 35,
+  "total_resolved": 35,
   "total_open": 0,
   "bugs": [
     {
@@ -290,7 +290,7 @@
       "resolution": "Resolved in charlie.00.01.0018\u20130019: added explicit Slot 5 vs. Slot 6 selector, WebBLE/Bleak /WATCH129 upload routing, and dual-layer hand suppression for BFM1.",
       "comments": "Verified on physical VEE 5010 (8B:DE:40:83:F6:16).",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 16:01:31"
+      "resolved_at": "2026-12-06 19:49:19"
     },
     {
       "code": "CHR-023",
@@ -303,7 +303,7 @@
       "resolution": "Resolved in charlie.00.01.0018: aligned 7-entry outer CRCs + .res PackBits RU30 blocks and suppressed stock hands via CSS bounds (12000,12000) and off-screen pivots (1000,1000).",
       "comments": "User verified physical watch face perfect on VEE 5010.",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 16:01:31"
+      "resolved_at": "2026-12-06 19:49:19"
     },
     {
       "code": "CHR-024",
@@ -316,7 +316,7 @@
       "resolution": "Resolved in charlie.00.01.0020: restored zero-data defaults before telemetry sync, fixed _latestTelemetry.BATTERY fallback, and applied #0f172a/#b45309 contrast on BFM3 inverted white dial.",
       "comments": "Verified via Playwright and seeded Official BFM1/BFM2/BFM3 Collection.",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 16:01:31"
+      "resolved_at": "2026-12-06 19:49:19"
     },
     {
       "code": "CHR-025",
@@ -342,7 +342,7 @@
       "resolution": "Resolved in charlie.00.01.0023: separated VEE_5010 (telemetry.db) and H8/other watches (watch_dbs/telemetry_<id>.db), enforced single-watch BLE matching and Connect-time chart cache flush, suppressed WATCH_OFF_WRIST whenever worn vitals exist, and cleaned 804 contradictory H8 overlap rows.",
       "comments": "Verified via /api/watches/select isolation check, /api/subreports/today, Playwright visual check (only genuine 10:40-12:00 gap shown), and strict_gate_charlie.py 7/7 PASS.",
       "created_at": "2026-12-05 22:41:07",
-      "resolved_at": "2026-12-06 16:01:31"
+      "resolved_at": "2026-12-06 19:49:19"
     },
     {
       "code": "CHR-027",
@@ -447,6 +447,19 @@
       "comments": "Synced from git tag charlie.00.01.0030",
       "created_at": "2026-12-06 16:01:29",
       "resolved_at": "2026-12-06 16:01:29"
+    },
+    {
+      "code": "CHR-035",
+      "project": "JVEEPOO_CHARLIE",
+      "build": "charlie.00.01.0031",
+      "title": "[charlie.00.01.0031] fix(meal): USDA SR Legacy staples, OFF non-Latin/carb guards, beverage fluid_oz, 10s upload dedup, and file:/// parity (charlie.00.01.0031)",
+      "status": "RESOLVED",
+      "component": "meal",
+      "affected_files": "charlie_app_lock_manifest.json, session_logs/transcript.jsonl, session_logs/transcript_full.jsonl, w11_htm_app/index.html, w11_htm_app/server.py",
+      "resolution": "Git commit 8651e3e (2026-12-06 19:49:16): fix(meal): USDA SR Legacy staples, OFF non-Latin/carb guards, beverage fluid_oz, 10s upload dedup, and file:/// parity (charlie.00.01.0031)",
+      "comments": "Synced from git tag charlie.00.01.0031",
+      "created_at": "2026-12-06 19:49:16",
+      "resolved_at": "2026-12-06 19:49:16"
     }
   ]
 }
