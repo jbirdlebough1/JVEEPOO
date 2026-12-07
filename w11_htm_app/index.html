@@ -16133,7 +16133,8 @@ function switchTab(tabId) {
       closeEditPopularMealModal();
 
       try {
-        await fetch('/api/meals/popular', {
+        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+        await fetch(apiBase + '/api/meals/popular', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: key, ...mealObj })
@@ -16153,7 +16154,8 @@ function switchTab(tabId) {
         savePopularMealsToStorage();
 
         try {
-          await fetch('/api/meals/popular/delete', {
+          const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+          await fetch(apiBase + '/api/meals/popular/delete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: key })
@@ -16213,7 +16215,8 @@ function switchTab(tabId) {
       savePopularMealsToStorage();
 
       try {
-        await fetch('/api/meals/popular', {
+        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+        await fetch(apiBase + '/api/meals/popular', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: key, ...POPULAR_MEALS[key] })
@@ -16225,81 +16228,127 @@ function switchTab(tabId) {
     }
 
     async function submitActualMealAndMonitorMetrics() {
+      if (window._mealSubmitInFlight) return;
+      window._mealSubmitInFlight = true;
+      const consumeBtn = document.querySelector('button[onclick="submitActualMealAndMonitorMetrics()"]');
+      const origConsumeText = consumeBtn ? consumeBtn.innerHTML : '';
+      if (consumeBtn) {
+        consumeBtn.disabled = true;
+        consumeBtn.innerHTML = '⏳ LOGGING MEAL...';
+      }
       if (typeof soundButtonPress === 'function') soundButtonPress();
       const input = document.getElementById('txtMealBuilderInput');
       const mealDesc = input ? input.value.trim() : "Custom Gemini Meal";
-      const netCarbs = currentAnalyzedMealData?.netCarbs || parseInt(document.getElementById('chipNetCarbs')?.textContent || "33");
-      const calories = parseInt(currentAnalyzedMealData?.calories || document.getElementById('chipCalories')?.textContent || "540");
+      const analyzedMatchesInput = Boolean(
+        currentAnalyzedMealData && (
+          (currentAnalyzedMealData.desc || '').trim().toLowerCase() === mealDesc.toLowerCase() ||
+          (currentAnalyzedMealData.title || '').trim().toLowerCase() === mealDesc.toLowerCase()
+        )
+      );
+      const netCarbs = (analyzedMatchesInput && currentAnalyzedMealData.netCarbs !== undefined)
+        ? Number(currentAnalyzedMealData.netCarbs)
+        : (parseFloat(document.getElementById('chipNetCarbs')?.textContent || "0") || 0);
+      const calories = (analyzedMatchesInput && currentAnalyzedMealData.calories !== undefined)
+        ? parseInt(currentAnalyzedMealData.calories, 10)
+        : (parseInt(document.getElementById('chipCalories')?.textContent || "0", 10) || 0);
+      const fluidOzVal = (analyzedMatchesInput && currentAnalyzedMealData.fluidOz > 0)
+        ? Number(currentAnalyzedMealData.fluidOz)
+        : (parseFloat(document.getElementById('inpMealFluidOz')?.value) || 8.0);
+      const uUidPost = window.activeUserUid || localStorage.getItem('bfm_active_user_uid') || 'USR-9482-01';
 
       try {
-        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
-        await fetch(apiBase + '/api/meal/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            meal_name: currentAnalyzedMealData?.title || mealDesc,
+        try {
+          const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+          const uploadPayload = {
+            meal_name: (analyzedMatchesInput && currentAnalyzedMealData.title) ? currentAnalyzedMealData.title : mealDesc,
             description: mealDesc,
             source: "DESKTOP_LCARS_CONSOLE",
-            fluid_oz: currentAnalyzedMealData?.fluidOz || parseFloat(document.getElementById('inpMealFluidOz')?.value) || 8.0
-          })
-        });
-      } catch (err) {
-        console.warn("Could not post meal to server:", err);
-      }
-
-      const nowMealLocal = formatLocalTimestamp(new Date());
-      const newMeal = {
-        id: Date.now(),
-        ts: nowMealLocal.slice(0, 16),
-        timestamp: nowMealLocal,
-        localTz: true,
-        type: "meal",
-        meal_name: currentAnalyzedMealData?.title || mealDesc,
-        desc: currentAnalyzedMealData?.title || mealDesc,
-        fluid_oz: currentAnalyzedMealData?.fluidOz || parseFloat(document.getElementById('inpMealFluidOz')?.value) || 8.0,
-        carbs: netCarbs,
-        protein: currentAnalyzedMealData?.protein || 28,
-        cal: calories,
-        glucose: (typeof lastGlucoseMg !== 'undefined' && lastGlucoseMg > 0) ? lastGlucoseMg : 110,
-        context: "Gemini Meal Builder"
-      };
-      if (typeof mealJournal !== 'undefined') {
-        mealJournal.unshift(newMeal);
-        try { localStorage.setItem('veepoo_meal_journal', JSON.stringify(mealJournal)); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
-      }
-
-      if (typeof activeTallDataset !== 'undefined' && activeTallDataset && activeTallDataset.length > 5) {
-        const pt = activeTallDataset.find(d => d.time === "13:30") || activeTallDataset[5];
-        if (pt) {
-          pt.meal = {
-            type: currentAnalyzedMealData?.title || "Actual Meal",
-            carbs: netCarbs,
-            cal: calories,
-            desc: mealDesc
+            fluid_oz: fluidOzVal,
+            user_uid: uUidPost
           };
-          pt.ex = {
-            type: "GLUT4 Kinetic Walk",
-            dur: netCarbs > 45 ? 40 : 15,
-            steps: netCarbs > 45 ? 2400 : 850,
-            impact: netCarbs > 45 ? -45 : -28
-          };
+          if (analyzedMatchesInput) {
+            uploadPayload.calories = calories;
+            uploadPayload.net_carbs = netCarbs;
+            uploadPayload.total_carbs = currentAnalyzedMealData.totalCarbs !== undefined ? currentAnalyzedMealData.totalCarbs : netCarbs;
+            uploadPayload.fiber = currentAnalyzedMealData.fiber !== undefined ? currentAnalyzedMealData.fiber : 0;
+            uploadPayload.protein = currentAnalyzedMealData.protein !== undefined ? currentAnalyzedMealData.protein : 0;
+            uploadPayload.fat = currentAnalyzedMealData.fat !== undefined ? currentAnalyzedMealData.fat : 0;
+            uploadPayload.glycemic_load = currentAnalyzedMealData.gl || "";
+            uploadPayload.meets_goal = currentAnalyzedMealData.meetsGoal !== undefined ? currentAnalyzedMealData.meetsGoal : (netCarbs <= 45);
+            uploadPayload.vendor_matched = currentAnalyzedMealData.vendor_matched || "Home Recipe";
+            uploadPayload.gemini_notes = currentAnalyzedMealData.gemini_notes || (currentAnalyzedMealData.tips || []).join(" ");
+            uploadPayload.identified_items = currentAnalyzedMealData.identified_items || [];
+            uploadPayload.bom = currentAnalyzedMealData.bom || [];
+          }
+          await fetch(apiBase + '/api/meal/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(uploadPayload)
+          });
+        } catch (err) {
+          console.warn("Could not post meal to server:", err);
+        }
+
+        const nowMealLocal = formatLocalTimestamp(new Date());
+        const newMeal = {
+          id: Date.now(),
+          ts: nowMealLocal.slice(0, 16),
+          timestamp: nowMealLocal,
+          localTz: true,
+          type: "meal",
+          meal_name: (analyzedMatchesInput && currentAnalyzedMealData.title) ? currentAnalyzedMealData.title : mealDesc,
+          desc: (analyzedMatchesInput && currentAnalyzedMealData.title) ? currentAnalyzedMealData.title : mealDesc,
+          fluid_oz: fluidOzVal,
+          carbs: netCarbs,
+          protein: (analyzedMatchesInput && currentAnalyzedMealData.protein !== undefined) ? currentAnalyzedMealData.protein : 0,
+          cal: calories,
+          glucose: (typeof lastGlucoseMg !== 'undefined' && lastGlucoseMg > 0) ? lastGlucoseMg : 110,
+          context: "Gemini Meal Builder"
+        };
+        if (typeof mealJournal !== 'undefined') {
+          mealJournal.unshift(newMeal);
+          try { localStorage.setItem('veepoo_meal_journal', JSON.stringify(mealJournal)); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+        }
+
+        if (typeof activeTallDataset !== 'undefined' && activeTallDataset && activeTallDataset.length > 5) {
+          const pt = activeTallDataset.find(d => d.time === "13:30") || activeTallDataset[5];
+          if (pt) {
+            pt.meal = {
+              type: (analyzedMatchesInput && currentAnalyzedMealData.title) ? currentAnalyzedMealData.title : "Actual Meal",
+              carbs: netCarbs,
+              cal: calories,
+              desc: mealDesc
+            };
+            pt.ex = {
+              type: "GLUT4 Kinetic Walk",
+              dur: netCarbs > 45 ? 40 : 15,
+              steps: netCarbs > 45 ? 2400 : 850,
+              impact: netCarbs > 45 ? -45 : -28
+            };
+          }
+        }
+
+        if (typeof renderTallSynchronizedChart === 'function') {
+          renderTallSynchronizedChart(currentTallChartTimeframe || 'daily');
+        }
+
+        renderLongitudinalView();
+        if (typeof renderDietHistory === 'function') renderDietHistory();
+        if (typeof loadGoalsComplianceReport === 'function') loadGoalsComplianceReport();
+
+        const scrollTarget = document.getElementById('cardDoctorPatientLongitudinal');
+        if (scrollTarget) {
+          scrollTarget.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        alert(`🚀 ACTUAL MEAL COMMITTED TO CLINICAL TELEMETRY!\n\nMeal: "${mealDesc}"\nNet Carbs: ${netCarbs}g (${netCarbs <= 45 ? '✅ Safe Target Band' : '⚠️ Excursion Warning'})\nCalories: ${calories} kcal\n\nDoctor & Patient Longitudinal Telemetry active! Tracking real-time postprandial glucose trajectory, GLUT4 walk damping, and eA1C impact below.`);
+      } finally {
+        window._mealSubmitInFlight = false;
+        if (consumeBtn) {
+          consumeBtn.disabled = false;
+          consumeBtn.innerHTML = origConsumeText || '🚀 CONSUME NOW (LOG TO MEAL LOG)';
         }
       }
-
-      if (typeof renderTallSynchronizedChart === 'function') {
-        renderTallSynchronizedChart(currentTallChartTimeframe || 'daily');
-      }
-
-      renderLongitudinalView();
-      if (typeof renderDietHistory === 'function') renderDietHistory();
-      if (typeof loadGoalsComplianceReport === 'function') loadGoalsComplianceReport();
-
-      const scrollTarget = document.getElementById('cardDoctorPatientLongitudinal');
-      if (scrollTarget) {
-        scrollTarget.scrollIntoView({ behavior: 'smooth' });
-      }
-
-      alert(`🚀 ACTUAL MEAL COMMITTED TO CLINICAL TELEMETRY!\n\nMeal: "${mealDesc}"\nNet Carbs: ${netCarbs}g (${netCarbs <= 45 ? '✅ Safe Target Band' : '⚠️ Excursion Warning'})\nCalories: ${calories} kcal\n\nDoctor & Patient Longitudinal Telemetry active! Tracking real-time postprandial glucose trajectory, GLUT4 walk damping, and eA1C impact below.`);
     }
 
     function selectMealBuilderPreset(presetKey) {
@@ -17083,6 +17132,13 @@ function switchTab(tabId) {
           if (res && (res.status === "SUCCESS" || res.status === "ANALYSIS_PREVIEW" || res.analysis || res.meal_name || res.calories !== undefined)) {
             const a = res.analysis || res;
             window._latestMealAnalysis = a;
+            const parsedFluid = (a.fluid_oz && Number(a.fluid_oz) > 0)
+              ? Number(a.fluid_oz)
+              : (parseFloat(document.getElementById('inpMealFluidOz')?.value) || 8.0);
+            const flEl = document.getElementById('inpMealFluidOz');
+            if (flEl && a.fluid_oz && Number(a.fluid_oz) > 0) {
+              flEl.value = parsedFluid;
+            }
             data = {
               title: a.meal_name || rawText,
               desc: rawText,
@@ -17092,11 +17148,14 @@ function switchTab(tabId) {
               fiber: (a.fiber !== undefined) ? a.fiber : 0,
               protein: (a.protein !== undefined) ? a.protein : 0,
               fat: (a.fat !== undefined) ? a.fat : 0,
+              fluidOz: parsedFluid,
               gl: a.glycemic_load || "0 (Zero Data)",
               tradeAlternatives: a.trade_alternatives || [],
               meetsGoal: a.meets_goal !== undefined ? a.meets_goal : ((a.net_carbs || 0) <= goals.maxCarbsMeal),
               bom: a.bom || [],
               identified_items: a.identified_items || [],
+              vendor_matched: a.vendor_matched || "",
+              gemini_notes: a.gemini_notes || "",
               is_safe_option_search: a.is_safe_option_search,
               store_complete_items: a.store_complete_items,
               safe_recipes: a.safe_recipes,
@@ -19695,7 +19754,8 @@ Patient`;
 
       // Synchronously post to server SQLite repository
       try {
-        await fetch('/api/meal/upload', {
+        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+        await fetch(apiBase + '/api/meal/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -20067,13 +20127,14 @@ Patient`;
     async function deleteMealEntry(id) {
       if (typeof soundButtonPress === 'function') soundButtonPress();
       try {
-        const resp = await fetch('/api/meal/delete?id=' + encodeURIComponent(id), {
+        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+        const resp = await fetch(apiBase + '/api/meal/delete?id=' + encodeURIComponent(id), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: id })
         });
         if (!resp.ok) {
-          await fetch('/api/meal/delete?id=' + encodeURIComponent(id));
+          await fetch(apiBase + '/api/meal/delete?id=' + encodeURIComponent(id));
         }
       } catch (e) {
         console.warn("Could not delete from remote server:", e);
@@ -20970,7 +21031,8 @@ Patient`;
     // Load recent meals for Tab 06 Clinical Learning Component 03 & 05
     async function loadLearningMealsData() {
       try {
-        const resp = await fetch(`/api/meal/recent?limit=25&_t=${Date.now()}`);
+        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+        const resp = await fetch(apiBase + `/api/meal/recent?limit=25&_t=${Date.now()}`);
         if (!resp.ok) return;
         const res = await resp.json();
         const meals = (res && Array.isArray(res.meals)) ? res.meals : [];
@@ -28209,7 +28271,9 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
       } else if (occasion === 'Meal' && title.startsWith('[Snack] ')) {
         title = title.replace('[Snack] ', '');
       }
-      const mealId = "custom_" + Date.now();
+      const normTitle = title.trim().toLowerCase();
+      const existingKey = Object.keys(POPULAR_MEALS || {}).find(k => ((POPULAR_MEALS[k]?.title || '').trim().toLowerCase() === normTitle));
+      const mealId = existingKey || ("custom_" + Date.now());
 
       const payload = {
         id: mealId,
@@ -28229,7 +28293,8 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
       };
 
       try {
-        await fetch('/api/meals/popular', {
+        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+        await fetch(apiBase + '/api/meals/popular', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -28238,7 +28303,7 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
         console.warn("Could not save to server pantry:", err);
       }
 
-      // Add to local popular meals & listbox
+      // Add or update local popular meals & listbox
       POPULAR_MEALS[mealId] = {
         id: mealId.toUpperCase(),
         title: title,
@@ -28259,11 +28324,15 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
 
       const listbox = document.getElementById('listboxPopularMeals');
       if (listbox) {
-        const opt = document.createElement('option');
-        opt.value = mealId;
         const icon = occasion === 'Snack' ? '🍵' : '🥣';
-        opt.textContent = `${icon} [${occasion}] ${title} (${data.netCarbs}g Net Carbs • ${fluidOz} oz • ${data.calories} kcal)`;
-        listbox.insertBefore(opt, listbox.firstChild);
+        const optText = `${icon} [${occasion}] ${title} (${data.netCarbs}g Net Carbs • ${fluidOz} oz • ${data.calories} kcal)`;
+        let opt = Array.from(listbox.options).find(o => o.value === mealId);
+        if (!opt) {
+          opt = document.createElement('option');
+          opt.value = mealId;
+          listbox.insertBefore(opt, listbox.firstChild);
+        }
+        opt.textContent = optText;
         listbox.value = mealId;
       }
 
@@ -28388,7 +28457,8 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
           meets_goal: true
         };
         try {
-          await fetch('/api/meal/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+          await fetch(apiBase + '/api/meal/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
 
         alert(`🏆 HABIT RESET CONFIRMED!
@@ -28502,7 +28572,8 @@ You logged: Entire Box (3.5 Servings / 99g)
       };
 
       try {
-        await fetch('/api/meal/analyze', {
+        const apiBase = (window.location.protocol === 'file:' ? 'http://127.0.0.1:8999' : '');
+        await fetch(apiBase + '/api/meal/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)

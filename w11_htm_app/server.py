@@ -1014,8 +1014,9 @@ def _normalize_food_typos_py(text):
     t = str(text or "")
     t = re.sub(r"^\s*\[(?:snack|breakfast|lunch|dinner|meal)[^\]]*\]\s*", "", t, flags=re.I)
     t = re.sub(r"^\s*(?:(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+)?(?:breakfast|lunch|dinner|supper|brunch|snack|meal)(?:\s+weekly)?\s*#?\s*\d+\s*(?:[:.\-])?\s*", "", t, flags=re.I)
-    t = re.sub(r"^\s*(?:breakfast|lunch|dinner|supper|brunch|snack)\s*(?:[:\-]+\s*|\b(?=(?:cottage|chicken|beef|turkey|vegetable|tomato|garden|caesar|green|mixed|fresh|1/2|\d)))", "", t, flags=re.I)
+    t = re.sub(r"^\s*(?:breakfast|lunch|dinner|supper|brunch|snack)\s*(?:[:\-]+\s*|\b(?!(?:rolls?|sausage|burrito|sandwich|meat|box|plate|special|platter|taco|bowl|bar|mix|pack|crackers?|cake)\b))", "", t, flags=re.I)
     for pat, repl in (
+        (r"\bsausage\s+bit\b", "sausage bits"),
         (r"\bbagles?\b", "bagel"),
         (r"\bwhear\b|\bwhet\b|\bweat\b", "wheat"),
         (r"\bbuter\b|\bbuttr\b", "butter"),
@@ -1178,6 +1179,10 @@ _USDA_SR_LEGACY_STAPLES = (
     ({"whole wheat bun", "hamburger bun", "wheat bun"}, "Whole Wheat Hamburger Bun (USDA FNDDS)", "1 bun (43g)", 43.0, 130, 24.0, 3.0, 5.0, 2.0, False),
     ({"mustard", "yellow mustard"}, "Yellow Mustard (USDA SR Legacy #172235)", "1 tsp (5g)", 5.0, 5, 0.3, 0.2, 0.2, 0.2, False),
     ({"cottage cheese", "low-fat cottage cheese"}, "Low-Fat Cottage Cheese (USDA SR Legacy #173417)", "1 oz (28.35g)", 28.35, 24, 0.9, 0.0, 3.4, 0.7, True),
+    ({"brown rice", "cooked brown rice", "steamed brown rice", "brown rice cooked"}, "Brown Rice, Cooked (USDA SR Legacy #168875)", "1/2 cup cooked (98g)", 98.0, 110, 23.0, 1.8, 2.3, 0.8, False),
+    ({"white rice", "cooked white rice", "steamed rice", "rice"}, "White Rice, Cooked (USDA SR Legacy #168878)", "1/2 cup cooked (79g)", 79.0, 103, 22.3, 0.3, 2.1, 0.2, False),
+    ({"sausage bits", "sausage bit", "crumbled sausage", "sausage crumbles", "sausage", "pork sausage", "sausage link", "sausage links", "sausage patty"}, "Pork Sausage, Cooked (USDA SR Legacy #173871)", "1 oz cooked (28g)", 28.35, 92, 0.4, 0.0, 5.3, 7.7, False),
+    ({"roll", "dinner roll", "bread roll", "white roll", "wheat roll", "soft roll", "yeast roll", "rolls", "dinner rolls"}, "Dinner Roll, Plain (USDA SR Legacy #172751)", "1 oz roll (28g)", 28.35, 85, 14.3, 0.8, 2.4, 2.1, False),
 )
 
 
@@ -1229,14 +1234,28 @@ def _is_thermodynamically_valid_food_py(kcal, carbs, pro, fat, grams):
 def _product_matches_query_py(product_name, query_text):
     if not query_text:
         return True
-    p_low = str(product_name or "").lower()
-    stop = {"the", "and", "with", "for", "one", "two", "whole", "plain", "fresh", "organic", "natural", "original", "style", "low", "free", "unsalted", "salted"}
+    p_str = str(product_name or "")
+    if str(query_text).isascii() and re.search(r"[\u3040-\u30ff\u4e00-\u9fff\u0400-\u04ff\u0600-\u06ff\uac00-\ud7af]", p_str):
+        return False
+    p_low = p_str.lower()
+    stop = {
+        "the", "and", "with", "for", "one", "two", "whole", "plain", "fresh", "organic",
+        "natural", "original", "style", "low", "free", "unsalted", "salted",
+        "bits", "bit", "pieces", "piece", "chunks", "slice", "slices", "cup",
+        "bowl", "serving", "side", "mini", "small", "large", "dinner", "lunch",
+        "breakfast", "snack",
+    }
     tokens = [t for t in re.findall(r"[a-z]{3,}", query_text.lower()) if t not in stop]
     if not tokens:
         tokens = re.findall(r"[a-z]{3,}", query_text.lower())
     if not tokens:
         return True
-    return any(tok in p_low for tok in tokens)
+    hits = [tok for tok in tokens if tok in p_low]
+    if len(tokens) == 1:
+        return len(hits) == 1
+    if len(tokens) == 2:
+        return len(hits) == 2 or (tokens[-1] in p_low and len(hits) >= 1)
+    return len(hits) >= math.ceil(len(tokens) * 0.6)
 
 
 def _extract_off_nutriments_py(p, fallback_name, query_text=""):
@@ -1277,6 +1296,14 @@ def _extract_off_nutriments_py(p, fallback_name, query_text=""):
         if m_sq:
             sq = float(m_sq.group(1))
     valid_sq = sq if (sq is not None and 5.0 <= sq <= 450.0) else None
+
+    q_low_chk = str(query_text or "").lower()
+    is_meat_query = bool(re.search(r"\b(?:sausage|beef|pork|chicken|turkey|ham|bacon|steak|fish|salmon|tuna|shrimp|egg|eggs)\b", q_low_chk))
+    is_carb_dish = bool(re.search(r"\b(?:sandwich|burger|burrito|taco|pasta|pizza|pie|breaded|nugget|strip|roll|bun|rice|noodle|soup|stew|pot\s*pie|casserole|bowl|wrap|biscuit|chip|chips|cracker|crackers)\b", q_low_chk))
+    if is_meat_query and not is_carb_dish:
+        carbs_100_est = c_100 if c_100 is not None else ((c_srv / valid_sq * 100.0) if (c_srv is not None and valid_sq) else 0.0)
+        if carbs_100_est > 20.0:
+            return None
 
     if k_srv and k_srv > 0 and (c_srv is not None or p_srv is not None or ft_srv is not None):
         grams = valid_sq if valid_sq is not None else 100.0
@@ -1359,6 +1386,27 @@ def _search_openfoodfacts_component(query_text):
             print(f"[MIL-SPEC HANDLED FAULT] Open Food Facts lookup failed for '{query_text}': {e}")
     return None
 
+def _extract_beverage_fluid_oz_py(text):
+    """Extract explicit liquid volume (fl oz) from beverage phrases cleanly without matching solid food oz."""
+    bev_total = 0.0
+    for seg in re.split(r"[,;+]|(?<!\d)\.(?!\d)|\b(?:and|with|plus)\b", str(text or ""), flags=re.I):
+        s = seg.strip()
+        if not s or not re.search(r"\b(?:water|coffee|tea|coke|cola|soda|pepsi|sprite|root\s*beer|punch|lemonade|drink|milk|broth|juice|seltzer)\b", s, re.I):
+            continue
+        m_oz = re.search(r"(\d+(?:\.\d+)?)\s*(?:fl\.?\s*)?oz\b", s, re.I)
+        if m_oz:
+            v = float(m_oz.group(1))
+            if 0 < v <= 128:
+                bev_total += v
+            continue
+        m_cup = re.search(r"\b(1/2|\d+(?:\.\d+)?)\s*cups?\b", s, re.I)
+        if m_cup:
+            cv = 0.5 if m_cup.group(1) == "1/2" else float(m_cup.group(1))
+            if 0 < cv <= 16:
+                bev_total += cv * 8.0
+    return round(min(128.0, bev_total), 1)
+
+
 def call_public_usda_nutrition(meal_name, custom_notes=""):
     """Zero-account U.S. Gov USDA FoodData Central (+ Open Food Facts + SR Legacy fallback)."""
     global _USDA_SERVER_COOLDOWN_UNTIL
@@ -1382,6 +1430,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
     total_fiber = 0.0
     total_pro = 0.0
     total_fat = 0.0
+    detected_fluid_oz = 0.0
     matched_items = []
     notes_parts = []
     engines_used = []
@@ -1390,9 +1439,12 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         comp = cleaned["query"]
         p_scale = cleaned["portion_scale"]
         oz_v = cleaned.get("oz_val")
+        bev_fl = _extract_beverage_fluid_oz_py(raw_comp)
+        if bev_fl > 0:
+            detected_fluid_oz = round(min(128.0, detected_fluid_oz + bev_fl), 1)
         if cleaned["is_zero_drink"]:
             notes_parts.append(cleaned["note"])
-            matched_items.append({"name": comp, "portion": "1 beverage", "net_carbs": 0.0, "fiber": 0.0, "protein": 0.0, "fat": 0.0, "calories": 0})
+            matched_items.append({"name": comp, "portion": f"{bev_fl:g} fl oz" if bev_fl > 0 else "1 beverage", "net_carbs": 0.0, "fiber": 0.0, "protein": 0.0, "fat": 0.0, "calories": 0})
             continue
         found_row = _lookup_usda_staple_reference(comp, p_scale, oz_v)
         if not found_row and time.time() > _USDA_SERVER_COOLDOWN_UNTIL:
@@ -1574,6 +1626,7 @@ def call_public_usda_nutrition(meal_name, custom_notes=""):
         "identified_items": matched_items,
         "gemini_notes": prefix + "; ".join(notes_parts) + ".",
         "tips": [prefix + "; ".join(notes_parts) + "."],
+        "fluid_oz": detected_fluid_oz if detected_fluid_oz > 0 else 0.0,
         "trade_alternatives": swaps,
         "glut4_recommendation": "Mild 10-minute light walk after eating keeps glucose flat." if net_total <= 15 else f"Walk briskly for {walk_min} minutes starting 20 minutes after eating to clear glucose via GLUT4.",
     }
@@ -8175,6 +8228,8 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                     pro = float(payload.get("protein", 0.0))
                     fat = float(payload.get("fat", 0.0))
                     meets = bool(payload.get("meets_goal", net_c <= 45.0))
+                    parsed_fl = _extract_beverage_fluid_oz_py(f"{meal_name}, {desc}")
+                    req_fl = float(payload.get("fluid_oz") or payload.get("fluidOz") or 0.0)
                     analysis = {
                         "status": "SUCCESS",
                         "meal_name": meal_name,
@@ -8190,6 +8245,9 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                         "vendor_matched": payload.get("vendor_matched", "Mobile QR / Verified Ingestion"),
                         "gemini_notes": payload.get("gemini_notes") or f"Direct clinical ingestion: {net_c}g Net Carbs ({cals} kcal). " + ("Meets 45g ceiling." if meets else "⚠️ Exceeds 45g ceiling."),
                         "tips": payload.get("tips") or [f"Ingested from mobile device: {net_c}g Net Carbs."],
+                        "identified_items": payload.get("identified_items") or [],
+                        "bom": payload.get("bom") or [],
+                        "fluid_oz": parsed_fl if parsed_fl > 0 else req_fl,
                         "trade_alternatives": payload.get("trade_alternatives") or [],
                         "glut4_recommendation": payload.get("glut4_recommendation") or (f"<strong>{max(15, min(60, round(net_c*0.75)))}-Min GLUT4 Walk:</strong> Clears circulating glucose.")
                     }
@@ -8212,30 +8270,61 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 # Commit to SQLite DB if not analyze_only
                 analyze_only = payload.get("analyze_only", False) or (self.path == "/api/meal/analyze" and not payload.get("commit", False))
                 if not analyze_only:
-                    fluid_oz = float(payload.get("fluid_oz") or payload.get("fluidOz") or 8.0)
+                    req_fl_raw = payload.get("fluid_oz") if payload.get("fluid_oz") is not None else payload.get("fluidOz")
+                    req_fl_val = float(req_fl_raw) if req_fl_raw is not None else 8.0
+                    parsed_fl = float(analysis.get("fluid_oz") or 0.0) or _extract_beverage_fluid_oz_py(f"{meal_name}, {desc}")
+                    fluid_oz = parsed_fl if (parsed_fl > 0 and (req_fl_raw is None or req_fl_val in (8.0, 16.0))) else req_fl_val
                     uid_meal = str(payload.get("user_uid") or "USR-9482-01").strip() or "USR-9482-01"
-                    meal_id, ts = insert_meal_entry(
-                        meal_name=analysis["meal_name"],
-                        source=source,
-                        photo_filename=analysis.get("photo_filename", "meal_cell_photo.jpg"),
-                        calories=analysis["calories"],
-                        net_carbs=analysis["net_carbs"],
-                        total_carbs=analysis["total_carbs"],
-                        fiber=analysis["fiber"],
-                        protein=analysis["protein"],
-                        fat=analysis["fat"],
-                        glycemic_load=analysis["glycemic_load"],
-                        vendor_matched=analysis.get("vendor_matched", "Home Recipe"),
-                        gemini_notes=analysis["gemini_notes"],
-                        meets_goal=1 if analysis["meets_goal"] else 0,
-                        raw_json=json.dumps(analysis),
-                        fluid_oz=fluid_oz,
-                        user_uid=uid_meal,
-                    )
-                    analysis["meal_id"] = meal_id
-                    analysis["timestamp"] = ts
-                    analysis["status"] = "COMMITTED_TO_DB"
-                    print(f"[✔] Gemini Meal Analyzed & Committed to SQLite: ID #{meal_id} - '{analysis['meal_name']}' ({analysis['net_carbs']}g net carbs)")
+                    dedup_id = None
+                    dedup_ts = None
+                    try:
+                        with db_lock:
+                            dconn = sqlite3.connect(DB_PATH)
+                            dcur = dconn.cursor()
+                            dcur.execute(
+                                "SELECT id, timestamp FROM meal_entries WHERE COALESCE(user_uid, 'USR-9482-01') = ? AND LOWER(TRIM(meal_name)) = LOWER(TRIM(?)) ORDER BY id DESC LIMIT 1",
+                                (uid_meal, analysis["meal_name"])
+                            )
+                            drow = dcur.fetchone()
+                            dconn.close()
+                        if drow and drow[1]:
+                            prev_dt = datetime.datetime.strptime(str(drow[1])[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S")
+                            if abs((datetime.datetime.now() - prev_dt).total_seconds()) <= 10.0:
+                                dedup_id, dedup_ts = int(drow[0]), str(drow[1])
+                    except Exception as de:
+                        print(f"[MIL-SPEC HANDLED FAULT] Meal dedup guard check failed: {de}")
+
+                    if dedup_id is not None:
+                        analysis["meal_id"] = dedup_id
+                        analysis["timestamp"] = dedup_ts
+                        analysis["fluid_oz"] = fluid_oz
+                        analysis["deduplicated"] = True
+                        analysis["status"] = "COMMITTED_TO_DB"
+                        print(f"[MIL-SPEC DEDUP GUARD] Skipped duplicate meal insert within 10s: ID #{dedup_id} - '{analysis['meal_name']}'")
+                    else:
+                        meal_id, ts = insert_meal_entry(
+                            meal_name=analysis["meal_name"],
+                            source=source,
+                            photo_filename=analysis.get("photo_filename", "meal_cell_photo.jpg"),
+                            calories=analysis["calories"],
+                            net_carbs=analysis["net_carbs"],
+                            total_carbs=analysis["total_carbs"],
+                            fiber=analysis["fiber"],
+                            protein=analysis["protein"],
+                            fat=analysis["fat"],
+                            glycemic_load=analysis["glycemic_load"],
+                            vendor_matched=analysis.get("vendor_matched", "Home Recipe"),
+                            gemini_notes=analysis["gemini_notes"],
+                            meets_goal=1 if analysis["meets_goal"] else 0,
+                            raw_json=json.dumps(analysis),
+                            fluid_oz=fluid_oz,
+                            user_uid=uid_meal,
+                        )
+                        analysis["meal_id"] = meal_id
+                        analysis["timestamp"] = ts
+                        analysis["fluid_oz"] = fluid_oz
+                        analysis["status"] = "COMMITTED_TO_DB"
+                        print(f"[✔] Gemini Meal Analyzed & Committed to SQLite: ID #{meal_id} - '{analysis['meal_name']}' ({analysis['net_carbs']}g net carbs)")
                 else:
                     analysis["status"] = "ANALYSIS_PREVIEW"
 
