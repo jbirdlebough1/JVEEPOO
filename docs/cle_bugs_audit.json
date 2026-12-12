@@ -1,9 +1,9 @@
 {
   "project": "JVEEPOO_CHARLIE",
-  "latest_build": "charlie.00.01.0031",
-  "synced_at": "2026-12-06T19:49:21",
-  "total_bugs": 35,
-  "total_resolved": 35,
+  "latest_build": "charlie.00.01.0032",
+  "synced_at": "2026-12-12T15:57:20",
+  "total_bugs": 40,
+  "total_resolved": 40,
   "total_open": 0,
   "bugs": [
     {
@@ -290,7 +290,7 @@
       "resolution": "Resolved in charlie.00.01.0018\u20130019: added explicit Slot 5 vs. Slot 6 selector, WebBLE/Bleak /WATCH129 upload routing, and dual-layer hand suppression for BFM1.",
       "comments": "Verified on physical VEE 5010 (8B:DE:40:83:F6:16).",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 19:49:19"
+      "resolved_at": "2026-12-12 15:57:20"
     },
     {
       "code": "CHR-023",
@@ -303,7 +303,7 @@
       "resolution": "Resolved in charlie.00.01.0018: aligned 7-entry outer CRCs + .res PackBits RU30 blocks and suppressed stock hands via CSS bounds (12000,12000) and off-screen pivots (1000,1000).",
       "comments": "User verified physical watch face perfect on VEE 5010.",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 19:49:19"
+      "resolved_at": "2026-12-12 15:57:20"
     },
     {
       "code": "CHR-024",
@@ -316,7 +316,7 @@
       "resolution": "Resolved in charlie.00.01.0020: restored zero-data defaults before telemetry sync, fixed _latestTelemetry.BATTERY fallback, and applied #0f172a/#b45309 contrast on BFM3 inverted white dial.",
       "comments": "Verified via Playwright and seeded Official BFM1/BFM2/BFM3 Collection.",
       "created_at": "2026-12-05 22:28:51",
-      "resolved_at": "2026-12-06 19:49:19"
+      "resolved_at": "2026-12-12 15:57:20"
     },
     {
       "code": "CHR-025",
@@ -342,7 +342,7 @@
       "resolution": "Resolved in charlie.00.01.0023: separated VEE_5010 (telemetry.db) and H8/other watches (watch_dbs/telemetry_<id>.db), enforced single-watch BLE matching and Connect-time chart cache flush, suppressed WATCH_OFF_WRIST whenever worn vitals exist, and cleaned 804 contradictory H8 overlap rows.",
       "comments": "Verified via /api/watches/select isolation check, /api/subreports/today, Playwright visual check (only genuine 10:40-12:00 gap shown), and strict_gate_charlie.py 7/7 PASS.",
       "created_at": "2026-12-05 22:41:07",
-      "resolved_at": "2026-12-06 19:49:19"
+      "resolved_at": "2026-12-12 15:57:20"
     },
     {
       "code": "CHR-027",
@@ -460,6 +460,71 @@
       "comments": "Synced from git tag charlie.00.01.0031",
       "created_at": "2026-12-06 19:49:16",
       "resolved_at": "2026-12-06 19:49:16"
+    },
+    {
+      "code": "CHR-036",
+      "project": "JVEEPOO_CHARLIE",
+      "build": "charlie.00.01.0032",
+      "title": "[CHR-W11-STARTUP-INSTALLER] PC Installer must configure Windows 11 Startup for all BFM processes and initialize/verify SQLite3",
+      "status": "RESOLVED",
+      "component": "PC Installer & Launcher",
+      "affected_files": "tools/BFM_Installer.cs, tools/BFM_Launcher.cs, BFM_Installer.exe, BFM_Launcher.exe",
+      "resolution": "Resolved in charlie.00.01.0032: created Charlie-specific BFM_Launcher.cs (--startup headless port 8999 daemon) and BFM_Installer.cs (local-first install, SQLite3 init_database + PRAGMA integrity_check verification, and Windows 11 Startup BFM_Charlie_Server.lnk provisioning).",
+      "comments": "Verified via silent installer run + Startup shortcut creation + SQLite3 integrity_check=ok.",
+      "created_at": "2026-12-12 15:53:07",
+      "resolved_at": "2026-12-12 15:57:20"
+    },
+    {
+      "code": "CHR-037",
+      "project": "JVEEPOO_CHARLIE",
+      "build": "charlie.00.01.0032",
+      "title": "[CHR-CELL-DUP-AND-LAN-INSTALL] Cell install creates two entries instead of one and requires manual Files APK install instead of 1-click LAN install",
+      "status": "RESOLVED",
+      "component": "Cell APK & Onboarding",
+      "affected_files": "w11_htm_app/cell.html, w11_htm_app/server.py, w11_htm_app/index.html, tools/build_cell_apk.py",
+      "resolution": "Resolved in charlie.00.01.0032: removed Android PWA manifest/SW duplicate registration, switched /download/BFM-Cell*.apk to inline Content-Disposition and removed download attr on /install/cell, displayed clickable LAN install URL in modal, unified default Cell 1 naming, and deduplicated /api/shuttle/register by token/ESN/normalized cell_id.",
+      "comments": "Verified via /install/cell, inline APK download headers, cell.html manifest check, and register dedup test.",
+      "created_at": "2026-12-12 15:53:10",
+      "resolved_at": "2026-12-12 15:57:20"
+    },
+    {
+      "code": "CHR-038",
+      "project": "JVEEPOO_CHARLIE",
+      "build": "charlie.00.01.0032",
+      "title": "[CHR-CELL-OFFLINE-AUTOSYNC] Cell BFM offline caching, automatic Wi-Fi reconnect ping/upload, and BFM PC 'Cell sync completed' status",
+      "status": "RESOLVED",
+      "component": "Cell Shuttle Sync",
+      "affected_files": "tools/build_cell_apk.py, w11_htm_app/cell.html, w11_htm_app/server.py, w11_htm_app/index.html",
+      "resolution": "Resolved in charlie.00.01.0032: added Android ConnectivityManager.NetworkCallback TRANSPORT_WIFI watcher, serialized offline meal/feeling/med cache flush on /api/shuttle/ping reconnect, added /api/shuttle/sync_complete + cell_sync snapshot state, and added live 'Cell sync completed' indicator in BFM top ribbon and LCARS log.",
+      "comments": "Verified via /api/shuttle/ping, /api/shuttle/sync_complete, and /api/telemetry/latest cell_sync status.",
+      "created_at": "2026-12-12 15:53:10",
+      "resolved_at": "2026-12-12 15:57:20"
+    },
+    {
+      "code": "CHR-039",
+      "project": "JVEEPOO_CHARLIE",
+      "build": "charlie.00.01.0032",
+      "title": "[CHR-WATCH-FULL-DUMP-MARKERS] Watch data logs missing full dump of all watch data; wrap full dump with ------ full dump start ----- and ------ Full dump complete -----",
+      "status": "RESOLVED",
+      "component": "Watch BLE Dump Log",
+      "affected_files": "w11_htm_app/server.py, w11_htm_app/index.html",
+      "resolution": "Resolved in charlie.00.01.0032: captured all WebBLE and Bleak watch packets (including 0xDF, 0x88, 0xE0, 0x96/0x97, 0x93, 0xD3/0xD4) into thread-safe packet_log.txt blocks wrapped by '------ full dump start -----' and '------ Full dump complete -----', plus GET /api/log/full_dump and exportPacketLog inclusion.",
+      "comments": "Verified via append_full_watch_dump_to_log and GET /api/log/full_dump marker validation.",
+      "created_at": "2026-12-12 15:53:10",
+      "resolved_at": "2026-12-12 15:57:20"
+    },
+    {
+      "code": "CHR-040",
+      "project": "JVEEPOO_CHARLIE",
+      "build": "charlie.00.01.0032",
+      "title": "[charlie.00.01.0032] fix(charlie): W11 startup+SQLite3 installer, single Cell LAN 1-click install, offline Wi-Fi auto-sync, and full watch dump markers (charlie.",
+      "status": "RESOLVED",
+      "component": "charlie",
+      "affected_files": "tag charlie.00.01.0032, Tagger: J Cloudfather  K7BIT <122195140+jbirdlebough1@users.noreply.github.com>, charlie.00.01.0032: CHR-036..039 resolved, BFM_Installer.exe, BFM_Launcher.exe, charlie_app_lock_manifest.json, tools/BFM_Installer.cs,",
+      "resolution": "Git commit 3964ed2 (2026-12-12 15:57:18): fix(charlie): W11 startup+SQLite3 installer, single Cell LAN 1-click install, offline Wi-Fi auto-sync, and full watch dump markers (charlie.00.01.0032)",
+      "comments": "Synced from git tag charlie.00.01.0032",
+      "created_at": "2026-12-12 15:57:18",
+      "resolved_at": "2026-12-12 15:57:18"
     }
   ]
 }
