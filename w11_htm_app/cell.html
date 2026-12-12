@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <meta name="theme-color" content="#091428">
@@ -732,6 +731,7 @@
 
     async function syncDailyMedWithServer() {
       let st = loadDailyMedState();
+      let pushed = false;
       try {
         if (st.synced === false) {
           const resp = await fetch('/api/meds/daily_status', {
@@ -749,7 +749,9 @@
           if (resp.ok) {
             st.synced = true;
             saveDailyMedState(st);
+            pushed = true;
           }
+          return { synced: resp.ok, pushed };
         } else {
           const resp = await fetch(`/api/meds/daily_status?date_key=${encodeURIComponent(st.dateKey)}&user_uid=${encodeURIComponent(getCellActiveUserUid())}`, { cache: 'no-store' });
           if (resp.ok) {
@@ -767,9 +769,11 @@
               renderDailyMedButton();
             }
           }
+          return { synced: resp.ok, pushed: false };
         }
       } catch (e) {
         console.warn('[MIL-SPEC HANDLED FAULT] syncDailyMedWithServer offline/deferred:', e);
+        return { synced: false, pushed: false };
       }
     }
 
@@ -2315,9 +2319,9 @@
     let _isSyncingStagedMeals = false;
 
     async function syncAllStagedMeals() {
-      if (_isSyncingStagedMeals) return;
       const queue = getStagedQueue();
-      if (queue.length === 0) return;
+      if (queue.length === 0) return { synced: 0, remaining: 0 };
+      if (_isSyncingStagedMeals) return { synced: 0, remaining: queue.length };
       _isSyncingStagedMeals = true;
 
       const btn = document.getElementById('btnSyncAllStaged');
@@ -2386,10 +2390,10 @@
           const succ = document.getElementById('lblSubmitSuccess');
           if (succ) {
             succ.style.display = 'block';
-            succ.innerHTML = `🎉 <strong>HOMECOMING DOCK SUCCESS:</strong> ${dres.docked_records} field meal(s) synchronized with BFM System!`;
+            succ.innerHTML = `🎉 <strong>CELL SYNC COMPLETED:</strong> ${dres.docked_records} field meal(s) uploaded to BFM!`;
           }
           renderStagedQueue();
-          return;
+          return { synced: Number(dres.docked_records || queue.length), remaining: 0 };
         } catch (dockErr) {
           dockErrMsg = (dockErr && dockErr.message) ? dockErr.message : String(dockErr);
           console.warn("[MIL-SPEC HANDLED FAULT] Direct dock endpoint failed, attempting 1-by-1 fallback:", dockErr);
@@ -2461,6 +2465,7 @@
           statusBox.textContent = `⚠️ Sync deferred (${remaining.length} remaining): ${dockErrMsg || 'Host unreachable'} -> ${targetHost}`;
         }
         renderStagedQueue();
+        return { synced: uploadedCount, remaining: remaining.length };
       } finally {
         _isSyncingStagedMeals = false;
         if (btn) {
@@ -2556,31 +2561,93 @@
       }
     }
 
-    // Automatic Host Connection & Auto-Sync Detector
-    async function checkHostConnection() {
+    // Automatic Host Connection & Auto-Sync Detector (Ping + Offline Cache Flush + Cell Sync Complete)
+    let _isAutoSyncRunning = false;
+    let _wasOfflineSinceLastSync = false;
+
+    async function runAutoCellUploadPipeline(forceSync = false) {
+      if (_isAutoSyncRunning) return;
+      _isAutoSyncRunning = true;
+      try {
+        const mealRes = await syncAllStagedMeals();
+        const feelingRes = await syncStagedFeelingsWithServer();
+        const medRes = await syncDailyMedWithServer();
+
+        const mealsSynced = Number((mealRes && mealRes.synced) || 0);
+        const mealsRem = Number((mealRes && mealRes.remaining) || 0);
+        const feelingsSynced = Number((feelingRes && feelingRes.synced) || 0);
+        const feelingsRem = Number((feelingRes && feelingRes.remaining) || 0);
+        const medsSynced = (medRes && medRes.pushed) ? 1 : 0;
+        const totalSynced = mealsSynced + feelingsSynced + medsSynced;
+
+        if (mealsRem === 0 && feelingsRem === 0 && (totalSynced > 0 || _wasOfflineSinceLastSync || forceSync)) {
+          const { esn, cellId } = initMobileDeviceIdentity();
+          const compCtrl = new AbortController();
+          const compTid = setTimeout(() => compCtrl.abort(), 5000);
+          try {
+            const compResp = await fetch('/api/shuttle/sync_complete', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                cell_id: cellId,
+                phone_esn: esn,
+                user_uid: getCellActiveUserUid(),
+                meals_synced: mealsSynced,
+                feelings_synced: feelingsSynced,
+                meds_synced: medsSynced,
+                total_synced: totalSynced,
+                timestamp: _localSqlTimestampJS(new Date())
+              }),
+              signal: compCtrl.signal
+            });
+            if (compResp.ok) {
+              _wasOfflineSinceLastSync = false;
+              const text = document.getElementById('wifiStatusText');
+              if (text) {
+                text.textContent = totalSynced > 0
+                  ? `CELL SYNC COMPLETED (${totalSynced} UPLOADED)`
+                  : 'CONNECTED TO BFM SERVER';
+              }
+              if (totalSynced > 0 && typeof showAutoSetupToast === 'function') {
+                showAutoSetupToast(`✅ Cell sync completed — ${totalSynced} queued item(s) uploaded to BFM.`);
+              }
+            }
+          } finally {
+            clearTimeout(compTid);
+          }
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] runAutoCellUploadPipeline failed:', e);
+      } finally {
+        _isAutoSyncRunning = false;
+      }
+    }
+
+    async function checkHostConnection(forceSync = false) {
       const pill = document.getElementById('wifiStatusPill');
       const text = document.getElementById('wifiStatusText');
+      const { esn, cellId } = initMobileDeviceIdentity();
+      const pendingMeals = getStagedQueue().length;
+      const pendingFeelings = getStagedFeelings().length;
+      const pendingMeds = (loadDailyMedState().synced === false) ? 1 : 0;
+      const hasPending = (pendingMeals + pendingFeelings + pendingMeds) > 0;
+
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4000);
+      const timer = setTimeout(() => ctrl.abort(), 3500);
       try {
-        const resp = await fetch('/api/telemetry/latest', { cache: 'no-store', signal: ctrl.signal });
+        const pingUrl = `/api/shuttle/ping?cell_id=${encodeURIComponent(cellId)}&phone_esn=${encodeURIComponent(esn)}&pending_meals=${pendingMeals}&pending_feelings=${pendingFeelings}&pending_meds=${pendingMeds}&_t=${Date.now()}`;
+        const resp = await fetch(pingUrl, { cache: 'no-store', signal: ctrl.signal });
         clearTimeout(timer);
         if (resp.ok) {
           isConnectedToHost = true;
           pill.className = "wifi-pill";
           text.textContent = "CONNECTED TO BFM SERVER";
 
-          // Immediately upload locally queued field meals, feelings, and med adherence before secondary registration calls
-          const queue = getStagedQueue();
-          if (queue.length > 0) {
-            console.log(`Auto-uploading ${queue.length} staged meals now that PC is reachable...`);
-            syncAllStagedMeals().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] auto syncAllStagedMeals failed:', err));
+          if (hasPending || _wasOfflineSinceLastSync || forceSync) {
+            await runAutoCellUploadPipeline(forceSync);
+          } else {
+            syncDailyMedWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] syncDailyMed failed:', err));
           }
-          const feelingQueue = getStagedFeelings();
-          if (feelingQueue.length > 0) {
-            syncStagedFeelingsWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] auto syncStagedFeelings failed:', err));
-          }
-          syncDailyMedWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] auto syncDailyMed failed:', err));
 
           ensureCellRegisteredWithServer().catch(err => console.warn('[MIL-SPEC HANDLED FAULT] ensureCellRegisteredWithServer failed:', err));
           syncGeminiKeyWithServer().then(() => renderGeminiKeyButton()).catch(err => console.warn('[MIL-SPEC HANDLED FAULT] syncGeminiKeyWithServer failed:', err));
@@ -2595,10 +2662,22 @@
         console.warn('[MIL-SPEC HANDLED FAULT] Host server heartbeat unreachable (Field Mode):', e);
         clearTimeout(timer);
         isConnectedToHost = false;
+        _wasOfflineSinceLastSync = true;
+        const pendingTotal = getStagedQueue().length + getStagedFeelings().length + (loadDailyMedState().synced === false ? 1 : 0);
         pill.className = "wifi-pill offline";
-        text.textContent = "FIELD MODE (SAVING LOCALLY)";
+        text.textContent = pendingTotal > 0
+          ? `FIELD MODE (CACHING LOCALLY • ${pendingTotal} QUEUED)`
+          : "FIELD MODE (CACHING LOCALLY)";
       }
     }
+
+    window.onAndroidWifiConnected = function() {
+      _wasOfflineSinceLastSync = true;
+      checkHostConnection(true);
+    };
+    window.triggerAutoWifiSyncCheck = function() {
+      checkHostConnection(true);
+    };
 
     // =========================================================================
     // HDYF: "HOW DO YOU FEEL?" NATURAL LANGUAGE HANDLERS
@@ -2726,8 +2805,9 @@
 
     async function syncStagedFeelingsWithServer() {
       const queue = getStagedFeelings();
-      if (!queue || queue.length === 0) return;
+      if (!queue || queue.length === 0) return { synced: 0, remaining: 0 };
       const remaining = [];
+      let syncedCount = 0;
       for (const item of queue) {
         try {
           const resp = await fetch('/api/feeling/entry', {
@@ -2735,7 +2815,11 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(item)
           });
-          if (!resp.ok) remaining.push(item);
+          if (resp.ok) {
+            syncedCount++;
+          } else {
+            remaining.push(item);
+          }
         } catch (e) {
           console.warn('[MIL-SPEC HANDLED FAULT] Feeling sync deferred:', e);
           remaining.push(item);
@@ -2745,6 +2829,7 @@
       if (remaining.length === 0 && queue.length > 0) {
         console.log(`[✔] Synced ${queue.length} offline feelings with BFM.`);
       }
+      return { synced: syncedCount, remaining: remaining.length };
     }
     
     async function submitFeelingDirect() {
@@ -2835,7 +2920,8 @@
       checkHostConnection();
     });
     window.addEventListener('online', () => {
-      checkHostConnection();
+      _wasOfflineSinceLastSync = true;
+      checkHostConnection(true);
     });
     renderStagedQueue();
     renderStagedFeelingsBadge();
@@ -2846,10 +2932,11 @@
     setInterval(checkDailyMedMidnightReset, 30000);
 
     // =========================================================================
-    // PWA SERVICE WORKER & CELL APP LIST INSTALLATION ENGINE
+    // SINGLE-APP INSTALL ENGINE (NATIVE APK ON ANDROID; NO DUPLICATE PWA)
     // =========================================================================
     let deferredInstallPrompt = null;
-    if ('serviceWorker' in navigator && window.location.protocol !== 'file:' && !BFM_IS_NATIVE_APP) {
+    const BFM_IS_ANDROID_UA = /Android/i.test(navigator.userAgent);
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:' && !BFM_IS_NATIVE_APP && !BFM_IS_ANDROID_UA) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').then(reg => {
           console.log('[PWA] BFM Cell Service Worker registered:', reg.scope);
@@ -2857,16 +2944,18 @@
           console.warn('[PWA] SW registration failed:', err);
         });
       });
+    } else if ('serviceWorker' in navigator && (BFM_IS_NATIVE_APP || BFM_IS_ANDROID_UA)) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        for (const r of regs) { r.unregister(); }
+      }).catch(err => console.warn('[MIL-SPEC HANDLED FAULT] SW cleanup failed:', err));
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
-      if (BFM_IS_NATIVE_APP) {
-        const b = document.getElementById('pwaInstallBanner');
-        if (b) b.style.display = 'none';
+      if (BFM_IS_NATIVE_APP || BFM_IS_ANDROID_UA) {
         return;
       }
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const isMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (!isMobile) return;
       deferredInstallPrompt = e;
       const banner = document.getElementById('pwaInstallBanner');
@@ -2879,7 +2968,7 @@
         if (banner) banner.style.display = 'none';
         return;
       }
-      if (/Android/i.test(navigator.userAgent)) {
+      if (BFM_IS_ANDROID_UA) {
         window.location.href = '/download/BFM-Cell.apk';
         return;
       }
@@ -2893,7 +2982,7 @@
         }
         deferredInstallPrompt = null;
       } else {
-        alert("To install BFM Cell on iPhone Safari: Tap Share (⎋) -> 'Add to Home Screen'. On Android, open /install/cell to download BFM-Cell.apk.");
+        alert("To install BFM Cell on iPhone Safari: Tap Share (⎋) -> 'Add to Home Screen'. On Android, open /install/cell for 1-click APK install.");
       }
     }
     window.triggerPwaInstall = triggerPwaInstall;

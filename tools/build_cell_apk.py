@@ -138,8 +138,8 @@ def write_android_sources(lan_ip):
     manifest_xml = """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.bfm.cell.charlie"
-    android:versionCode="94"
-    android:versionName="0.1.94">
+    android:versionCode="95"
+    android:versionName="0.1.95">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -291,6 +291,10 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -327,6 +331,8 @@ public class MainActivity extends Activity {{
     private static final int REQ_SPEECH_INPUT = 1005;
     private static final int REQ_SPEECH_PERM = 1006;
     private WebView webView;
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback wifiCallback;
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingWebPermission;
     private Uri pendingCameraUri;
@@ -394,6 +400,26 @@ public class MainActivity extends Activity {{
                 return true;
             }} catch (Exception e) {{
                 Log.w("BFMRemote", "askGeminiApp failed", e);
+                return false;
+            }}
+        }}
+
+        @JavascriptInterface
+        public boolean isWifiConnected() {{
+            try {{
+                if (connectivityManager == null) {{
+                    connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                }}
+                if (connectivityManager == null) return false;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
+                    Network activeNet = connectivityManager.getActiveNetwork();
+                    if (activeNet == null) return false;
+                    NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(activeNet);
+                    return caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+                }}
+                return true;
+            }} catch (Exception e) {{
+                Log.w("BFMRemote", "isWifiConnected check failed", e);
                 return false;
             }}
         }}
@@ -579,6 +605,41 @@ public class MainActivity extends Activity {{
         }});
 
         webView.loadUrl("http://localhost:18999/cell.html?server=http://{lan_ip}:8999&native=1");
+
+        try {{
+            connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivityManager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {{
+                NetworkRequest wifiReq = new NetworkRequest.Builder()
+                    .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                    .build();
+                wifiCallback = new ConnectivityManager.NetworkCallback() {{
+                    @Override
+                    public void onAvailable(Network network) {{
+                        runOnUiThread(() -> {{
+                            if (webView != null) {{
+                                webView.evaluateJavascript(
+                                    "if (typeof window.onAndroidWifiConnected === 'function') window.onAndroidWifiConnected();", null);
+                            }}
+                        }});
+                    }}
+
+                    @Override
+                    public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) {{
+                        if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {{
+                            runOnUiThread(() -> {{
+                                if (webView != null) {{
+                                    webView.evaluateJavascript(
+                                        "if (typeof window.onAndroidWifiConnected === 'function') window.onAndroidWifiConnected();", null);
+                                }}
+                            }});
+                        }}
+                    }}
+                }};
+                connectivityManager.registerNetworkCallback(wifiReq, wifiCallback);
+            }}
+        }} catch (Exception netEx) {{
+            Log.w("BFMRemote", "Wi-Fi NetworkCallback registration failed", netEx);
+        }}
     }}
 
     @Override
@@ -586,8 +647,21 @@ public class MainActivity extends Activity {{
         super.onResume();
         if (webView != null) {{
             webView.post(() -> webView.evaluateJavascript(
-                "if (typeof checkHostConnection === 'function') checkHostConnection();", null));
+                "if (typeof window.triggerAutoWifiSyncCheck === 'function') window.triggerAutoWifiSyncCheck(); else if (typeof checkHostConnection === 'function') checkHostConnection(true);", null));
         }}
+    }}
+
+    @Override
+    protected void onDestroy() {{
+        try {{
+            if (connectivityManager != null && wifiCallback != null) {{
+                connectivityManager.unregisterNetworkCallback(wifiCallback);
+                wifiCallback = null;
+            }}
+        }} catch (Exception e) {{
+            Log.w("BFMRemote", "Wi-Fi NetworkCallback unregister failed", e);
+        }}
+        super.onDestroy();
     }}
 
     @Override

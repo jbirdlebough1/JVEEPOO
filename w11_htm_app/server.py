@@ -184,8 +184,47 @@ VEEPOO_WRITE_UUID   = "f0080003-0451-4000-b000-000000000000"
 
 # Thread-safe synchronization
 db_lock = threading.Lock()
+LOG_FILE_LOCK = threading.Lock()
 sync_trigger_event = threading.Event()
 last_browser_activity = 0
+
+cell_sync_state = {
+    "status": "IDLE",
+    "message": "",
+    "cell_id": "",
+    "phone_esn": "",
+    "docked_records": 0,
+    "meals_synced": 0,
+    "feelings_synced": 0,
+    "meds_synced": 0,
+    "completed_at": "",
+    "last_ping_at": "",
+}
+
+
+def append_full_watch_dump_to_log(device_id, dump_lines, summary_info="", source="BLE_AUTO_SYNC"):
+    """Write a complete watch dump block wrapped in exact start/complete markers."""
+    now_iso = datetime.datetime.now().isoformat(timespec="seconds")
+    lines = list(dump_lines or [])
+    header = f"[FULL DUMP META] Device={device_id} | Source={source} | Timestamp={now_iso} | Packets={len(lines)}"
+    footer = f"[FULL DUMP SUMMARY] {summary_info or 'Watch dump recorded'}"
+    block = "\n".join(
+        [
+            "------ full dump start -----",
+            header,
+            *lines,
+            footer,
+            "------ Full dump complete -----",
+        ]
+    ) + "\n"
+    try:
+        with LOG_FILE_LOCK:
+            with open(LOG_FILE, "a", encoding="utf-8") as f:
+                f.write(block)
+        return len(block)
+    except Exception as e:
+        print(f"[MIL-SPEC HANDLED FAULT] append_full_watch_dump_to_log failed: {e}")
+        return 0
 
 def record_browser_activity():
     global last_browser_activity
@@ -809,7 +848,7 @@ def _mask_gemini_key(k):
     return k[:4] + "..." + k[-4:]
 
 
-APK_VERSION = "0.1.93"
+APK_VERSION = "0.1.95"
 
 
 def _is_private_lan_ip(ip_str):
@@ -4159,10 +4198,22 @@ async def run_ble_auto_sync_loop():
                             ble_state["status"] = "SYNC_LINKED"
                             print("[*] GATT Link established! Executing Auto-Sync...")
 
-                            # Notification callback
+                            # Notification callback & full watch dump collector
                             rx_count = 0
+                            full_dump_lines = []
+
+                            def _rec_dump_pkt(direction, data_bytes):
+                                try:
+                                    ts_d = datetime.datetime.now().strftime("%H:%M:%S")
+                                    hex_s = " ".join(f"{b:02x}" for b in data_bytes)
+                                    full_dump_lines.append(f"[{ts_d}] [{direction}] {hex_s}")
+                                except Exception as dump_ex:
+                                    print(f"[MIL-SPEC HANDLED FAULT] _rec_dump_pkt failed: {dump_ex}")
+
                             def on_notification(sender, data):
                                 nonlocal rx_count
+                                if data:
+                                    _rec_dump_pkt("RX", data)
                                 ptype = parse_and_store_packet(data, device_id=active_wid)
                                 if ptype:
                                     rx_count += 1
@@ -4231,6 +4282,8 @@ async def run_ble_auto_sync_loop():
 
                                 def on_df_notify(sender, data, _buf=df_buffer, _evt=df_done_evt, _lr=df_last_rx):
                                     nonlocal rx_count
+                                    if data:
+                                        _rec_dump_pkt("RX_0xDF", data)
                                     if data and len(data) >= 4 and data[0] == 0xDF:
                                         _lr[0] = time.monotonic()
                                         _buf.append(bytes(data))
@@ -4273,6 +4326,8 @@ async def run_ble_auto_sync_loop():
 
                                 def on_temp_notify(sender, data, _tbuf=temp_buffer, _tevt=temp_done_evt, _lr=temp_last_rx):
                                     nonlocal rx_count
+                                    if data:
+                                        _rec_dump_pkt("RX_0x88", data)
                                     if data and len(data) >= 20 and data[0] == 0x88:
                                         _lr[0] = time.monotonic()
                                         _tbuf.append(bytes(data))
@@ -4318,6 +4373,8 @@ async def run_ble_auto_sync_loop():
 
                                 def on_sleep_notify(sender, data, _smap=sleep_pkts_map, _sevt=sleep_done_evt, _lr=sleep_last_rx, _emp=sleep_empty):
                                     nonlocal rx_count
+                                    if data:
+                                        _rec_dump_pkt("RX_0xE0", data)
                                     if data and len(data) >= 20 and data[0] == 0xE0:
                                         _lr[0] = time.monotonic()
                                         if all(b == 0 for b in data[1:]):
@@ -4398,6 +4455,8 @@ async def run_ble_auto_sync_loop():
 
                                     def on_ecg_id_notify(sender, data, et=ecg_type):
                                         nonlocal rx_count, id_no_data
+                                        if data:
+                                            _rec_dump_pkt("RX_0x96", data)
                                         if data and len(data) >= 4 and data[0] == 0x96 and data[1] == et:
                                             st = data[2]
                                             if st == 1:
@@ -4463,6 +4522,8 @@ async def run_ble_auto_sync_loop():
 
                                             def on_ecg_data_notify(sender, data, et=ecg_type, lpt=last_pkt_t):
                                                 nonlocal rx_count
+                                                if data:
+                                                    _rec_dump_pkt("RX_0x97", data)
                                                 if data and len(data) >= 5 and data[0] == 0x97 and data[1] == et:
                                                     st = data[2]
                                                     lpt[0] = time.monotonic()
@@ -4511,6 +4572,8 @@ async def run_ble_auto_sync_loop():
 
                                 def on_bia_id_notify(sender, data):
                                     nonlocal rx_count, bia_ids
+                                    if data:
+                                        _rec_dump_pkt("RX_0x93_ID", data)
                                     if data and len(data) >= 5 and data[0] == 0x93 and data[1] == 0x05:
                                         if data[2] != 0xA1:
                                             bia_ids = _parse_93_bodycomp_ids(bytes(data))
@@ -4559,6 +4622,8 @@ async def run_ble_auto_sync_loop():
 
                                         def on_bia_data_notify(sender, data):
                                             nonlocal rx_count
+                                            if data:
+                                                _rec_dump_pkt("RX_0x93_DATA", data)
                                             if data and len(data) >= 5 and data[0] == 0x93 and data[1] == 0x06:
                                                 bia_pkts.append(bytes(data))
                                                 if data[3] == data[4] and data[4] > 0:
@@ -4593,6 +4658,12 @@ async def run_ble_auto_sync_loop():
                                 print(f"[MIL-SPEC HANDLED FAULT] 0x93 BIA sync fault: {bia_err}")
 
                             await client.stop_notify(VEEPOO_NOTIFY_UUID)
+                            append_full_watch_dump_to_log(
+                                active_wid,
+                                full_dump_lines,
+                                summary_info=f"RecordsCommitted={rx_count} | Status=SYNC_SUCCESS",
+                                source="BLE_AUTO_SYNC",
+                            )
                             update_sync_state("SYNC_SUCCESS", rx_count)
                             print(f"[✔] Proximity Auto-Sync Completed. {rx_count} records committed to vault.")
 
@@ -7153,7 +7224,8 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
             apk_dl_name = f"BFM-Cell-v{APK_VERSION}.apk"
             self.send_response(200)
             self.send_header("Content-Type", "application/vnd.android.package-archive")
-            self.send_header("Content-Disposition", f'attachment; filename="{apk_dl_name}"')
+            self.send_header("Content-Disposition", f'inline; filename="{apk_dl_name}"')
+            self.send_header("Accept-Ranges", "bytes")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
@@ -7162,12 +7234,13 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(data)
             return
 
-        # 0. Mobile QR Landing / 1-Tap Gesture APK Installer Page
+        # 0. Mobile QR Landing / 1-Tap LAN APK Installer Page
         if req_path_only in ["/install/cell", "/install/cell/"]:
             ip = get_local_wifi_ip()
             key_armed = bool(get_gemini_api_key())
             apk_href = f"/download/BFM-Cell-v{APK_VERSION}.apk"
             apk_dl_label = f"BFM-Cell-v{APK_VERSION}.apk"
+            lan_install_url = f"http://{ip}:{PORT}/install/cell"
             key_badge = (
                 '<div style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:12px;background:#dcfce7;color:#15803d;font-weight:800;font-size:0.74rem;border:1px solid #16a34a;">Zero-Account Ready &bull; Live USDA + Gemini AI Armed</div>'
                 if key_armed else
@@ -7186,7 +7259,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
     h1 {{ font-size:1.25rem; color:#0284c7; margin:0 0 6px; font-weight:900; }}
     .sub {{ font-size:0.84rem; color:#475569; margin-bottom:16px; line-height:1.4; }}
     .dl-btn {{ display:block; width:100%; box-sizing:border-box; padding:16px 16px; background:#16a34a; color:#ffffff; text-decoration:none; font-weight:900; font-size:1.05rem; border-radius:12px; margin-bottom:10px; box-shadow:0 4px 12px rgba(22,163,74,0.35); }}
-    .live-btn {{ display:block; width:100%; box-sizing:border-box; padding:13px 16px; background:#0284c7; color:#ffffff; text-decoration:none; font-weight:800; font-size:0.95rem; border-radius:10px; margin-bottom:14px; }}
+    .live-btn {{ display:block; width:100%; box-sizing:border-box; padding:11px 14px; background:#e2e8f0; color:#334155; text-decoration:none; font-weight:700; font-size:0.84rem; border-radius:10px; margin-bottom:14px; }}
     .steps {{ text-align:left; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:8px; padding:12px 14px; font-size:0.83rem; color:#0c4a6e; line-height:1.55; }}
     .note {{ margin-top:12px; font-size:0.74rem; color:#64748b; font-family:monospace; }}
   </style>
@@ -7194,18 +7267,22 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
 <body>
   <div class="card">
     <img class="icon" src="/icon-192.png" alt="BFM Remote Icon">
-    <h1>BFM Remote Charlie (Data Collector)</h1>
-    <div class="sub">Portable Meal, Feelings &amp; Daily Meds Data Collector<br>(Home Wi-Fi Server: <strong>{ip}:{PORT}</strong> &bull; No Watch BLE)<br>{key_badge}</div>
-    <a id="dlLink" class="dl-btn" href="{apk_href}" download="{apk_dl_label}">⬇️ TAP TO DOWNLOAD &amp; INSTALL v{APK_VERSION}</a>
-    <a id="btnOpenLiveCell" class="live-btn" href="/cell.html">⚡ OPEN LIVE CELL APP NOW (NO INSTALL)</a>
+    <h1>BFM Remote Charlie (Single App Install)</h1>
+    <div class="sub">LAN Address: <strong>{lan_install_url}</strong><br>Portable Meal, Feelings &amp; Daily Meds Collector (No Watch BLE)<br>{key_badge}</div>
+    <a id="dlLink" class="dl-btn" href="{apk_href}">⬇️ 1-CLICK INSTALL BFM REMOTE v{APK_VERSION}</a>
+    <a id="btnOpenLiveCell" class="live-btn" href="/cell.html">Browser-Only Mode (No Android Icon)</a>
     <div class="steps">
-      <strong>1-Tap Gesture Install (Android Chrome / Lens):</strong><br>
-      1. Tap the green button above (real tap triggers Chrome&rsquo;s immediate <strong>Open</strong> bar).<br>
-      2. Tap <strong>Open &rarr; Install</strong> when Android prompts (Android requires 1 OS confirmation tap for security).<br>
-      3. Or tap the blue button above to use <strong>BFM Remote</strong> immediately with zero install.
+      <strong>1-Click LAN Install (Single App Icon):</strong><br>
+      1. Tap the green button above (streams <code>{apk_dl_label}</code> inline directly to Android&rsquo;s installer).<br>
+      2. Confirm <strong>Install</strong> when Android prompts (no manual search in Files app, and no duplicate web icon).
     </div>
-    <div class="note">Hardened Signed APK v{APK_VERSION} &bull; Offline Field Queue &bull; Auto Home Wi-Fi Sync (Zero Watch BLE)</div>
+    <div class="note">Hardened Signed APK v{APK_VERSION} &bull; Offline Field Queue &bull; Auto Home Wi-Fi Sync</div>
   </div>
+  <script>
+    if (new URLSearchParams(window.location.search).get('auto') === '1') {{
+      setTimeout(function() {{ window.location.href = "{apk_href}"; }}, 250);
+    }}
+  </script>
 </body>
 </html>"""
             data = install_html.encode("utf-8")
@@ -7261,6 +7338,63 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(data)
                 return
+
+        # BFM Shuttlecraft: Cell Wi-Fi Reconnect Ping
+        if self.path.startswith("/api/shuttle/ping"):
+            qs_p = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            c_id = str((qs_p.get("cell_id") or ["Cell 1"])[0]).strip()
+            p_esn = str((qs_p.get("phone_esn") or [""])[0]).strip()
+            now_iso = datetime.datetime.utcnow().isoformat() + "Z"
+            with db_lock:
+                cell_sync_state["last_ping_at"] = now_iso
+                try:
+                    conn = sqlite3.connect(DB_PATH)
+                    cur = conn.cursor()
+                    cur.execute(
+                        "UPDATE registered_cells SET status = 'ACTIVE' WHERE cell_id = ? OR (? != '' AND phone_esn = ?)",
+                        (c_id, p_esn, p_esn),
+                    )
+                    conn.commit()
+                    conn.close()
+                except Exception as ping_err:
+                    print(f"[MIL-SPEC HANDLED FAULT] /api/shuttle/ping DB update failed: {ping_err}")
+            self.send_json_response({
+                "status": "OK",
+                "server": "BFM_CHARLIE",
+                "upload_ready": True,
+                "server_time": now_iso,
+                "cell_id": c_id,
+            })
+            return
+
+        # Latest Full Watch Dump Block (wrapped in ------ full dump start ----- ... ------ Full dump complete -----)
+        if self.path.startswith("/api/log/full_dump"):
+            start_marker = "------ full dump start -----"
+            end_marker = "------ Full dump complete -----"
+            found_block = ""
+            total_sz = 0
+            try:
+                with LOG_FILE_LOCK:
+                    if os.path.exists(LOG_FILE):
+                        total_sz = os.path.getsize(LOG_FILE)
+                        with open(LOG_FILE, "r", encoding="utf-8", errors="replace") as f:
+                            content = f.read()
+                        s_idx = content.rfind(start_marker)
+                        if s_idx != -1:
+                            e_idx = content.find(end_marker, s_idx)
+                            if e_idx != -1:
+                                found_block = content[s_idx : e_idx + len(end_marker)]
+                            else:
+                                found_block = content[s_idx:]
+            except Exception as dump_read_err:
+                print(f"[MIL-SPEC HANDLED FAULT] /api/log/full_dump read error: {dump_read_err}")
+            self.send_json_response({
+                "found": bool(found_block),
+                "full_dump": found_block,
+                "bytes": len(found_block.encode("utf-8")),
+                "total_log_bytes": total_sz,
+            })
+            return
 
         # BFM Shuttlecraft & Multi-Tenant Family Cells Roster
         if self.path.startswith("/api/shuttle/roster"):
@@ -8377,8 +8511,9 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
             record_browser_activity()
             content_length = int(self.headers.get("Content-Length", 0))
             body = self.rfile.read(content_length).decode("utf-8", errors="ignore")
-            with open(LOG_FILE, "a", encoding="utf-8") as f:
-                f.write(body + "\n")
+            with LOG_FILE_LOCK:
+                with open(LOG_FILE, "a", encoding="utf-8") as f:
+                    f.write(body + "\n")
             self.send_response(200)
             self.send_header("Content-Type", "text/plain")
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -8467,11 +8602,26 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 with db_lock:
                     conn = sqlite3.connect(DB_PATH)
                     cur = conn.cursor()
+                    norm_cid = re.sub(r"[^a-z0-9]", "", str(cell_id or "").lower())
+                    row = None
                     if pairing_token:
                         cur.execute("SELECT cell_id, user_uid, user_callsign, registry_number FROM registered_cells WHERE pairing_token = ?", (pairing_token,))
-                    else:
+                        row = cur.fetchone()
+                    if not row and phone_esn:
+                        cur.execute("SELECT cell_id, user_uid, user_callsign, registry_number FROM registered_cells WHERE phone_esn = ? ORDER BY registered_at DESC LIMIT 1", (phone_esn,))
+                        row = cur.fetchone()
+                    if not row and cell_id:
                         cur.execute("SELECT cell_id, user_uid, user_callsign, registry_number FROM registered_cells WHERE cell_id = ?", (cell_id,))
-                    row = cur.fetchone()
+                        row = cur.fetchone()
+                    if not row and norm_cid:
+                        cur.execute("SELECT cell_id, user_uid, user_callsign, registry_number FROM registered_cells")
+                        for cand in cur.fetchall():
+                            if re.sub(r"[^a-z0-9]", "", str(cand[0] or "").lower()) == norm_cid:
+                                row = cand
+                                break
+                    if not row and payload.get("auto_register") is True:
+                        cur.execute("SELECT cell_id, user_uid, user_callsign, registry_number FROM registered_cells WHERE status = 'PENDING_HANDSHAKE' ORDER BY registered_at DESC LIMIT 1")
+                        row = cur.fetchone()
                     if not row:
                         if payload.get("auto_register") is True:
                             matched_cell_id = cell_id or "Cell 1"
@@ -8480,7 +8630,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                                 "SELECT user_uid, user_callsign FROM user_profiles ORDER BY user_uid LIMIT 1"
                             )
                             prof = cur.fetchone()
-                            user_uid = prof[0] if prof else "USR-JOHN-01"
+                            user_uid = prof[0] if prof else "USR-9482-01"
                             callsign = prof[1] if prof else "John"
                             reg_num = "BFM-5010-01"
                             cur.execute("""
@@ -8516,6 +8666,11 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                         SET phone_name = ?, phone_esn = ?, status = 'ACTIVE', registered_at = ?
                         WHERE cell_id = ?
                     """, (phone_name, phone_esn, now_iso, matched_cell_id))
+                    if phone_esn:
+                        cur.execute(
+                            "DELETE FROM registered_cells WHERE phone_esn = ? AND cell_id != ?",
+                            (phone_esn, matched_cell_id),
+                        )
                     conn.commit()
                     conn.close()
 
@@ -8855,15 +9010,73 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                         except Exception as item_err:
                             print(f"[MIL-SPEC HANDLED FAULT] Shuttle dock item skipped (idx={idx_i}): {item_err}")
 
-                    cur.execute("UPDATE registered_cells SET last_docked_at = ? WHERE cell_id = ? OR phone_esn = ?", (now_iso, cell_id, phone_esn))
+                    cur.execute("UPDATE registered_cells SET last_docked_at = ?, status = 'ACTIVE' WHERE cell_id = ? OR phone_esn = ?", (now_iso, cell_id, phone_esn))
                     conn.commit()
                     conn.close()
+                    cell_sync_state.update({
+                        "status": "CELL_SYNC_COMPLETED",
+                        "message": "Cell sync completed",
+                        "cell_id": cell_id,
+                        "phone_esn": phone_esn,
+                        "docked_records": docked_count,
+                        "meals_synced": docked_count,
+                        "completed_at": now_iso,
+                    })
+                    ble_state["records_synced"] = int(ble_state.get("records_synced", 0)) + 1
 
                 self.send_json_response({
                     "status": "DOCK_SUCCESS",
+                    "message": "Cell sync completed",
                     "cell_id": cell_id,
                     "docked_records": docked_count,
                     "last_docked_at": now_iso
+                })
+            except Exception as e:
+                self.send_json_response({"status": "ERROR", "error": str(e)}, 400)
+
+        # BFM Shuttlecraft: Explicit Cell Sync Complete Handshake (after offline queue flush)
+        elif self.path == "/api/shuttle/sync_complete":
+            content_length = int(self.headers.get("Content-Length", 0) or 0)
+            body = self.rfile.read(content_length).decode("utf-8", errors="ignore") if content_length > 0 else "{}"
+            try:
+                payload = json.loads(body) if body.strip() else {}
+                c_id = str(payload.get("cell_id") or "Cell 1").strip()
+                p_esn = str(payload.get("phone_esn") or "").strip()
+                meals_s = int(payload.get("meals_synced", 0) or 0)
+                feelings_s = int(payload.get("feelings_synced", 0) or 0)
+                meds_s = int(payload.get("meds_synced", 0) or 0)
+                total_s = int(payload.get("total_synced", meals_s + feelings_s + meds_s) or 0)
+                now_iso = datetime.datetime.utcnow().isoformat() + "Z"
+
+                with db_lock:
+                    conn = sqlite3.connect(DB_PATH)
+                    cur = conn.cursor()
+                    cur.execute(
+                        "UPDATE registered_cells SET last_docked_at = ?, status = 'ACTIVE' WHERE cell_id = ? OR (? != '' AND phone_esn = ?)",
+                        (now_iso, c_id, p_esn, p_esn),
+                    )
+                    conn.commit()
+                    conn.close()
+                    cell_sync_state.update({
+                        "status": "CELL_SYNC_COMPLETED",
+                        "message": "Cell sync completed",
+                        "cell_id": c_id,
+                        "phone_esn": p_esn,
+                        "docked_records": total_s,
+                        "meals_synced": meals_s,
+                        "feelings_synced": feelings_s,
+                        "meds_synced": meds_s,
+                        "completed_at": now_iso,
+                    })
+                    ble_state["records_synced"] = int(ble_state.get("records_synced", 0)) + 1
+
+                print(f"[✔ CELL SYNC] Cell sync completed ({c_id}: meals={meals_s}, feelings={feelings_s}, meds={meds_s})")
+                self.send_json_response({
+                    "status": "CELL_SYNC_COMPLETED",
+                    "message": "Cell sync completed",
+                    "cell_id": c_id,
+                    "docked_records": total_s,
+                    "completed_at": now_iso,
                 })
             except Exception as e:
                 self.send_json_response({"status": "ERROR", "error": str(e)}, 400)
@@ -8986,9 +9199,24 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 "battery_pct": 0.0,
                 "mac": ACTIVE_WATCH_STATE.get("watch_mac") or TARGET_MAC
             },
+            "cell_sync": dict(cell_sync_state),
             "vitals": {}
         }
         with db_lock:
+            if not snapshot["cell_sync"].get("completed_at"):
+                try:
+                    c_cs = sqlite3.connect(DB_PATH)
+                    cs_row = c_cs.execute(
+                        "SELECT cell_id, last_docked_at FROM registered_cells WHERE COALESCE(last_docked_at, '') != '' ORDER BY last_docked_at DESC LIMIT 1"
+                    ).fetchone()
+                    c_cs.close()
+                    if cs_row and cs_row[1]:
+                        snapshot["cell_sync"]["cell_id"] = cs_row[0]
+                        snapshot["cell_sync"]["completed_at"] = cs_row[1]
+                        snapshot["cell_sync"]["status"] = "CELL_SYNC_COMPLETED"
+                        snapshot["cell_sync"]["message"] = "Cell sync completed"
+                except Exception as cs_err:
+                    print(f"[MIL-SPEC HANDLED FAULT] cell_sync snapshot check failed: {cs_err}")
             conn = get_watch_db(eff_dev)
             cur = conn.cursor()
             if user_uid:
@@ -8997,7 +9225,7 @@ class VeepooHandler(http.server.SimpleHTTPRequestHandler):
                 cur.execute("SELECT COALESCE(MAX(id), 0) FROM vital_records")
             max_id_row = cur.fetchone()
             if max_id_row and max_id_row[0]:
-                snapshot["db_version"] = int(max_id_row[0])
+                snapshot["db_version"] = int(max_id_row[0]) + int(ble_state.get("records_synced", 0))
             metrics = [
                 "GLUCOSE", "BLOOD_PRESSURE", "HEART_RATE", "SPO2", "BLOOD_OXYGEN",
                 "TEMPERATURE", "PEDOMETER", "BATTERY", "HRV_STRESS", "HRV",

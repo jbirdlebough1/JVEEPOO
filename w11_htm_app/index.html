@@ -1894,6 +1894,10 @@
           <div class="ribbon-label">VAULT SYNC STATUS (CLICK TO SYNC)</div>
           <div class="ribbon-value" id="ribbonSyncStatus" style="color: #64748b;">● NOT SYNCED</div>
         </div>
+        <div class="ribbon-item blue" id="ribbonCellSyncItem" style="cursor: pointer;" onclick="if (typeof switchTab==='function') switchTab('tabConfig')" title="Remote Cell Auto-Sync Status">
+          <div class="ribbon-label">CELL SYNC STATUS</div>
+          <div class="ribbon-value" id="ribbonCellSyncStatus" style="color: #64748b;">[NO CELL SYNC YET]</div>
+        </div>
       </div>
 
 
@@ -11126,70 +11130,96 @@ function switchTab(tabId) {
         }
         await new Promise(r => setTimeout(r, 250));
 
-        // Step 2: Battery & Hardware Revision (0x03)
-        const cmdBat = new Uint8Array(20); cmdBat[0] = 0x03;
-        await sendCommandBytes(cmdBat);
-        await new Promise(r => setTimeout(r, 300));
+        window._fullDumpCaptureActive = true;
+        window._fullDumpStartedIso = new Date().toISOString();
+        window._fullDumpLines = [];
+        logLCARS('------ full dump start -----', 'sys', 'Watch Full Dump Start');
 
-        // Step 3: Real Pedometer & Active Calories / Distance Registers (0x07)
-        if (typeof syncStepData === 'function') {
-          syncStepData(true);
-        } else {
-          const cmdPed = new Uint8Array(20); cmdPed[0] = 0x07; cmdPed[1] = 0x00;
-          await sendCommandBytes(cmdPed);
-        }
-        await new Promise(r => setTimeout(r, 350));
+        try {
+          // Step 2: Battery & Hardware Revision (0x03)
+          const cmdBat = new Uint8Array(20); cmdBat[0] = 0x03;
+          await sendCommandBytes(cmdBat);
+          await new Promise(r => setTimeout(r, 300));
 
-        // Step 4: 24-Hour Telemetry Health Dump (0xA7 0x00)
-        const cmdHealth = new Uint8Array(20); cmdHealth[0] = 0xA7; cmdHealth[1] = 0x00;
-        await sendCommandBytes(cmdHealth);
-        await new Promise(r => setTimeout(r, 350));
-
-        // Step 5: Optical Glucose Calibration Baseline (0x87 0x01)
-        if (typeof readWatchGlucoseCalibration === 'function') {
-          readWatchGlucoseCalibration();
-        } else {
-          const cmdG = new Uint8Array(20); cmdG[0] = 0x87; cmdG[1] = 0x01;
-          await sendCommandBytes(cmdG);
-        }
-        await new Promise(r => setTimeout(r, 350));
-
-        // Step 6: Nocturnal Sleep & Daytime Nap Architecture (0xE0 Day 0, Day 1, and Day 2 — full history harvest)
-        if (typeof querySleepData === 'function') {
-          for (const sDay of [0, 1, 2]) {
-            const sleepWait = _waitForBleStream('_sleepDayResolve', sDay === 0 ? 12000 : 10000, 2200);
-            querySleepData(sDay, true);
-            await sleepWait;
+          // Step 3: Real Pedometer & Active Calories / Distance Registers (0x07)
+          if (typeof syncStepData === 'function') {
+            syncStepData(true);
+          } else {
+            const cmdPed = new Uint8Array(20); cmdPed[0] = 0x07; cmdPed[1] = 0x00;
+            await sendCommandBytes(cmdPed);
           }
-        }
+          await new Promise(r => setTimeout(r, 350));
 
-        // Step 7: 5-Minute OriginV3 History Sync for Day 0 (Today), Day 1 (Yesterday), and Day 2 — activity-reset idle tail
-        if (typeof queryOriginHistoryData === 'function') {
-          for (const dfDay of [0, 1, 2]) {
-            const dfWait = _waitForBleStream('_dfDayResolve', dfDay === 0 ? 35000 : 22000, 2200);
-            queryOriginHistoryData(dfDay, true, true);
-            await dfWait;
-            if (window._dfOriginBuffer && window._dfOriginBuffer.length > 0 && typeof flushDfOriginBuffer === 'function') {
-              await flushDfOriginBuffer();
+          // Step 4: 24-Hour Telemetry Health Dump (0xA7 0x00)
+          const cmdHealth = new Uint8Array(20); cmdHealth[0] = 0xA7; cmdHealth[1] = 0x00;
+          await sendCommandBytes(cmdHealth);
+          await new Promise(r => setTimeout(r, 350));
+
+          // Step 5: Optical Glucose Calibration Baseline (0x87 0x01)
+          if (typeof readWatchGlucoseCalibration === 'function') {
+            readWatchGlucoseCalibration();
+          } else {
+            const cmdG = new Uint8Array(20); cmdG[0] = 0x87; cmdG[1] = 0x01;
+            await sendCommandBytes(cmdG);
+          }
+          await new Promise(r => setTimeout(r, 350));
+
+          // Step 6: Nocturnal Sleep & Daytime Nap Architecture (0xE0 Day 0, Day 1, and Day 2 — full history harvest)
+          if (typeof querySleepData === 'function') {
+            for (const sDay of [0, 1, 2]) {
+              const sleepWait = _waitForBleStream('_sleepDayResolve', sDay === 0 ? 12000 : 10000, 2200);
+              querySleepData(sDay, true);
+              await sleepWait;
             }
           }
-        }
 
-        // Step 7b: 5-Minute Temperature History Sync for Day 0 (Today), Day 1, and Day 2
-        if (typeof queryTempHistoryData === 'function') {
-          for (const tDay of [0, 1, 2]) {
-            const tempWait = _waitForBleStream('_tempDayResolve', 15000, 2000);
-            queryTempHistoryData(tDay, true, true);
-            await tempWait;
-            if (window._tempHistBuffer && window._tempHistBuffer.length > 0 && typeof flushTempHistoryBuffer === 'function') {
-              await flushTempHistoryBuffer();
+          // Step 7: 5-Minute OriginV3 History Sync for Day 0 (Today), Day 1 (Yesterday), and Day 2 — activity-reset idle tail
+          if (typeof queryOriginHistoryData === 'function') {
+            for (const dfDay of [0, 1, 2]) {
+              const dfWait = _waitForBleStream('_dfDayResolve', dfDay === 0 ? 35000 : 22000, 2200);
+              queryOriginHistoryData(dfDay, true, true);
+              await dfWait;
+              if (window._dfOriginBuffer && window._dfOriginBuffer.length > 0 && typeof flushDfOriginBuffer === 'function') {
+                await flushDfOriginBuffer();
+              }
             }
           }
-        }
 
-        // Step 7c: Workstream 3 — Workout / Walk Mode (0xD3 / 0xD4, 1 sample/min = 60/hr)
-        if (typeof syncWatchWorkouts0xD3D4 === 'function') {
-          try { await syncWatchWorkouts0xD3D4(true); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] workout sync:', e); }
+          // Step 7b: 5-Minute Temperature History Sync for Day 0 (Today), Day 1, and Day 2
+          if (typeof queryTempHistoryData === 'function') {
+            for (const tDay of [0, 1, 2]) {
+              const tempWait = _waitForBleStream('_tempDayResolve', 15000, 2000);
+              queryTempHistoryData(tDay, true, true);
+              await tempWait;
+              if (window._tempHistBuffer && window._tempHistBuffer.length > 0 && typeof flushTempHistoryBuffer === 'function') {
+                await flushTempHistoryBuffer();
+              }
+            }
+          }
+
+          // Step 7c: Workstream 3 — Workout / Walk Mode (0xD3 / 0xD4, 1 sample/min = 60/hr)
+          if (typeof syncWatchWorkouts0xD3D4 === 'function') {
+            try { await syncWatchWorkouts0xD3D4(true); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT] workout sync:', e); }
+          }
+        } finally {
+          window._fullDumpCaptureActive = false;
+          const dumpLines = Array.isArray(window._fullDumpLines) ? window._fullDumpLines : [];
+          const dumpSummary = `[FULL DUMP SUMMARY] Device=${dName} | Packets=${dumpLines.length} | Steps=${typeof lastSteps !== 'undefined' ? lastSteps : 0} | Glucose=${typeof lastGlucoseMg !== 'undefined' ? lastGlucoseMg : 0} | BP=${typeof lastSystolic !== 'undefined' ? lastSystolic : 0}/${typeof lastDiastolic !== 'undefined' ? lastDiastolic : 0} | HR=${typeof lastHR !== 'undefined' ? lastHR : 0} | SpO2=${typeof lastSpO2 !== 'undefined' ? lastSpO2 : 0} | Temp=${typeof lastBodyF !== 'undefined' ? lastBodyF : 0} | Battery=${typeof lastBattery !== 'undefined' ? lastBattery : 0}%`;
+          const fullDumpText = [
+            '------ full dump start -----',
+            `[FULL DUMP META] Device=${dName} | Source=WEBBLE | Started=${window._fullDumpStartedIso || new Date().toISOString()} | Packets=${dumpLines.length}`,
+            ...dumpLines,
+            dumpSummary,
+            '------ Full dump complete -----'
+          ].join('\n');
+          logLCARS(dumpSummary, 'sys', 'Watch Full Dump Summary');
+          logLCARS('------ Full dump complete -----', 'sys', 'Watch Full Dump Complete');
+          const apiBaseLog = (window.location.protocol === 'file:') ? 'http://127.0.0.1:8999' : '';
+          fetch(`${apiBaseLog}/api/log`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: fullDumpText
+          }).catch((err) => { console.warn('[MIL-SPEC ASYNC REJECTION] full dump /api/log post failed:', err); });
         }
 
         // Step 8: Trigger Server Sync & Telemetry Deduplication (bounded fast timeout)
@@ -14015,12 +14045,18 @@ function switchTab(tabId) {
       logBox.scrollTop = logBox.scrollHeight;
 
       const msgStr = String(msg || '');
+      const logLineFmt = `[${ts}] [${type.toUpperCase()}] ${msgStr} | ${englishDesc}`;
+      if (window._fullDumpCaptureActive === true && !msgStr.includes('------ full dump start -----') && !msgStr.includes('------ Full dump complete -----')) {
+        if (!Array.isArray(window._fullDumpLines)) window._fullDumpLines = [];
+        window._fullDumpLines.push(logLineFmt);
+      }
       const isRawFlood = msgStr.startsWith('RX [0000fea1]:') || /^RX \[[^\]]+\]: (?:df|88|e0) /i.test(msgStr);
       if (!isRawFlood) {
-        fetch("/api/log", {
+        const apiBaseLog = (window.location.protocol === 'file:') ? 'http://127.0.0.1:8999' : '';
+        fetch(`${apiBaseLog}/api/log`, {
           method: "POST",
           headers: { "Content-Type": "text/plain" },
-          body: `[${ts}] [${type.toUpperCase()}] ${msg} | ${englishDesc}`
+          body: logLineFmt
         }).catch((err) => { console.warn('[MIL-SPEC ASYNC REJECTION]', err); });
       }
     }
@@ -14031,14 +14067,26 @@ function switchTab(tabId) {
       logLCARS("Telemetry buffer purged by clinical operator.", "sys", "Diagnostic Log Buffer Purged");
     }
 
-    function exportPacketLog() {
+    async function exportPacketLog() {
       soundButtonPress();
-      const text = Array.from(document.querySelectorAll('#diagLog .log-line')).map(e => {
+      let text = Array.from(document.querySelectorAll('#diagLog .log-line')).map(e => {
         const ts = e.querySelector('.log-ts') ? e.querySelector('.log-ts').innerText : '';
         const raw = e.querySelector('.log-rx, .log-tx, .log-err, .log-sys') ? e.querySelector('.log-rx, .log-tx, .log-err, .log-sys').innerText : '';
         const desc = e.querySelector('.log-desc') ? e.querySelector('.log-desc').innerText : '';
         return `${ts} ${raw.padEnd(65, ' ')} | ${desc}`;
       }).join('\n');
+      try {
+        const apiBaseLog = (window.location.protocol === 'file:') ? 'http://127.0.0.1:8999' : '';
+        const resp = await fetch(`${apiBaseLog}/api/log/full_dump`, { cache: 'no-store' });
+        if (resp.ok) {
+          const d = await resp.json();
+          if (d && d.found && d.full_dump && !text.includes('------ full dump start -----')) {
+            text = `${text}\n\n${d.full_dump}\n`;
+          }
+        }
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] exportPacketLog full_dump fetch skipped:', e);
+      }
       const blob = new Blob([text], { type: 'text/plain' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -19348,6 +19396,11 @@ function switchTab(tabId) {
           badge.textContent = st.gemini_configured
             ? '✅ ZERO-ACCOUNT USDA + GEMINI AI ARMED — ZERO PHONE SETUP NEEDED'
             : '✅ ZERO-ACCOUNT READY — LIVE USDA NUTRITION & HOME WI-FI AUTO-SYNC (NO API KEY NEEDED)';
+        }
+        const lanLink = document.getElementById('provCellLanUrl');
+        if (lanLink && st && st.install_url) {
+          lanLink.href = st.install_url;
+          lanLink.textContent = st.install_url;
         }
       } catch (e) {
         console.warn('[MIL-SPEC HANDLED FAULT] runBfmAutoSetup deferred:', e);
@@ -25299,6 +25352,43 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
           elRibbonSync.style.color = '#10b981';
         }
 
+        // Synchronize Cell Auto-Sync Status in Status Ribbon Bay 5
+        const elCellSync = document.getElementById('ribbonCellSyncStatus');
+        const cs = data.cell_sync || {};
+        if (elCellSync) {
+          if (cs.status === 'CELL_SYNC_COMPLETED') {
+            const recCnt = Number(cs.docked_records || 0);
+            let timeStr = '';
+            if (cs.completed_at) {
+              try {
+                timeStr = new Date(cs.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              } catch (e) {
+                console.warn('[MIL-SPEC HANDLED FAULT] cell_sync time parse:', e);
+              }
+            }
+            const detail = recCnt > 0
+              ? ` (${recCnt} synced${timeStr ? ' • ' + timeStr : ''})`
+              : (timeStr ? ` (${timeStr})` : '');
+            elCellSync.textContent = `● Cell sync completed${detail}`;
+            elCellSync.style.color = '#10b981';
+            if (cs.completed_at && cs.completed_at !== window._lastSeenCellSyncAt) {
+              const firstLoad = (window._lastSeenCellSyncAt === undefined);
+              window._lastSeenCellSyncAt = cs.completed_at;
+              if (!firstLoad) {
+                if (typeof logLCARS === 'function') {
+                  logLCARS(`[✔ CELL SYNC] Cell sync completed (${cs.cell_id || 'Cell 1'}, ${recCnt} record(s))`, 'rx', 'Cell Sync Completed');
+                }
+                if (typeof loadFamilyCellsRoster === 'function') loadFamilyCellsRoster();
+                if (typeof loadTodayMealsFromServer === 'function') loadTodayMealsFromServer();
+                if (typeof loadDailyMedStatusFromServer === 'function') loadDailyMedStatusFromServer();
+              }
+            }
+          } else {
+            elCellSync.textContent = '[NO CELL SYNC YET]';
+            elCellSync.style.color = '#64748b';
+          }
+        }
+
         // Check if new records arrived OR forced update
         if (force || dbVer !== lastKnownDbVersion || lastKnownDbVersion === -1) {
           lastKnownDbVersion = dbVer;
@@ -28859,9 +28949,10 @@ You logged: Entire Box (3.5 Servings / 99g)
           </div>
         </div>
         <div style="font-size: 0.78rem; color: #cbd5e1; line-height: 1.45;">
-          1. Open <strong>Google Lens</strong> or <strong>Camera</strong> on your Android phone and scan above.<br>
-          2. Tap <strong>Open &rarr; Install &rarr; Open</strong> to install <strong>BFM Remote</strong>.<br>
-          3. Auto-connects to Home Wi-Fi with zero accounts &mdash; enter Lunch immediately!
+          1. Open <strong>Google Lens</strong> / <strong>Camera</strong> OR open the LAN install link directly:<br>
+          <a id="provCellLanUrl" href="/install/cell" target="_blank" style="display: inline-block; margin: 4px 0; color: #38bdf8; font-weight: 800; font-family: monospace; text-decoration: underline;">http://127.0.0.1:8999/install/cell</a><br>
+          2. Tap <strong>1-CLICK INSTALL BFM REMOTE</strong> &rarr; confirm <strong>Install</strong> (single app icon, no Files hunt).<br>
+          3. Auto-caches offline &amp; auto-uploads to BFM when back on Home Wi-Fi!
         </div>
         <div id="provZeroAccountBadge" style="margin-top: 8px; padding: 6px 10px; background: rgba(22, 163, 74, 0.18); border: 1px solid #4ade80; border-radius: 6px; color: #4ade80; font-size: 0.72rem; font-weight: 800;">
           ✅ ZERO-ACCOUNT READY — LIVE USDA NUTRITION &amp; HOME WI-FI AUTO-SYNC (NO API KEY NEEDED)
@@ -28873,7 +28964,7 @@ You logged: Entire Box (3.5 Servings / 99g)
         <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
           <div>
             <label style="font-size: 0.75rem; font-weight: bold; color: #94a3b8;">CELL DESIGNATION</label>
-            <input type="text" id="provCellId" class="setup-input" value="Cell-1" style="width: 100%; padding: 8px; background: #0f172a; border: 1px solid #334155; color: #f8fafc; border-radius: 4px; font-family: monospace;">
+            <input type="text" id="provCellId" class="setup-input" value="Cell 1" style="width: 100%; padding: 8px; background: #0f172a; border: 1px solid #334155; color: #f8fafc; border-radius: 4px; font-family: monospace;">
           </div>
           <div>
             <label style="font-size: 0.75rem; font-weight: bold; color: #94a3b8;">USER HANDLE / NAME</label>
@@ -29083,7 +29174,7 @@ You logged: Entire Box (3.5 Servings / 99g)
     // closeProvisionModal defined with watchdog cancellation above
 
     async function submitProvisionCell() {
-      const cellId = document.getElementById('provCellId').value.trim() || 'Cell-1';
+      const cellId = document.getElementById('provCellId').value.trim() || 'Cell 1';
       const handle = document.getElementById('provHandle').value.trim() || 'Primary User';
       const registry = document.getElementById('provRegistry').value.trim() || 'BFM-5010-01';
       const a1c = parseFloat(document.getElementById('provTargetA1c').value) || 6.5;
