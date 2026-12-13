@@ -1,6 +1,6 @@
 # BFM Delta Narration QA (96 Slides • `en-AU-NatashaNeural`)
 
-Every slide below is synchronized 1:1 across left UI screenshot, right bullet panel, and voice MP3.
+Every slide is synchronized 1:1 across left visual/SVG/screenshot, right bullet panel, and voice MP3.
 
 ### Slide 01 — Intro: Closing the Loop | Closing the Type 2 Diabetes Loop: One Shared View for User & Doctors
 
@@ -8,7 +8,7 @@ G'day, and welcome to the BFM Biometric Function Monitor presentation. The singl
 
 ### Slide 02 — Intro: Closing the Loop | The 360-Degree Closed-Loop Whole Picture: Cause, Effect & Shared Care
 
-Take a step back to see the full 360-degree closed-loop whole picture. At twelve o'clock you estimate carbs before eating; at two o'clock your prescribed medication timing aligns; at four o'clock a short walk triggers natural GLUT4 glucose clearance; at six o'clock your watch records twelve channels continuously; at eight o'clock your How Do You Feel voice note captures context; and at ten o'clock your primary care physician, diabetic pharmacist, dietitian, endocrinologist, and neurologist review that exact chain to guide tomorrow cleanly.
+Take a step back to see the full 360-degree closed-loop whole picture, starting at eight o'clock in the morning to match your daily medication schedule. At eight o'clock your prescribed morning medication timing aligns the day; at ten o'clock you estimate carbs before eating; at twelve o'clock a short walk triggers natural GLUT4 glucose clearance; at two o'clock your watch records twelve biometric channels continuously; at four o'clock your How Do You Feel voice note captures context; and at six o'clock your primary care physician, diabetic pharmacist, dietitian, endocrinologist, and neurologist review that exact chain to guide tomorrow cleanly.
 
 ### Slide 03 — Intro: Closing the Loop | The Data-Loss Crisis: Ad-Hoc Sampling vs Continuous Consolidation
 
@@ -24,7 +24,7 @@ Here is how all the hardware works together every day. You wear two simple colle
 
 ### Slide 06 — Intro: Closing the Loop | Inside the Model 5010 Watch: Multi-Wavelength Optical LEDs & Metallic Sensors
 
-Now let's look inside the hardware right on your wrist: the Model 5010 PPG smartwatch shown on the left. Beneath its curved sapphire window, multi-wavelength Green, Red, and Infrared LEDs shine gentle light pulses into skin capillaries to read optical glucose, blood pressure, oxygen, pulse, and HRV—while metallic back electrodes and the silver side bezel complete a quiet electrical circuit for Lead-I ECG and core body composition alongside continuous skin temperature.
+Now let's look inside the hardware right on your wrist: the Model 5010 smartwatch shown on the left. Beneath its curved sapphire window, multi-wavelength Green, Red, and Infrared LEDs shine gentle light pulses into skin capillaries to read optical glucose, blood pressure, oxygen, pulse, and HRV—while metallic back electrodes and the silver side bezel complete a quiet electrical circuit for Lead-I ECG and core body composition alongside continuous skin temperature.
 
 ### Slide 07 — Intro: Closing the Loop | Proactive Team Care: Patient & Five Specialists Catching Hidden Events Early
 
@@ -44,7 +44,7 @@ Look at the sleek top ribbon visible across every tab: Link State, Authorized Wa
 
 ### Slide 11 — Intro: Closing the Loop | Logical 12-Tab Delta Architecture: Usage-Ordered Clinical Flow (Tabs 01 to 12)
 
-Look along the left navigation sidebar to see how cleanly BFM Delta orders all twelve tabs by daily frequency: starting from 01 Full Scan into 02 Meals, 03 Medication, 04 Exercise, and 05 Reports, down through Clinical Goals, Operations, FAQ, Learning, unified 10 Config, unified 11 Data Log, and 12 Troubleshooting. Let's step through each module in order.
+Look along the left navigation sidebar to see how cleanly the Delta platform flows by daily use: starting from 01 Full Scan into 02 Meals, 03 Medication, 04 Exercise, and 05 Reports, right down through Clinical Goals, Operations, FAQ, Learning, unified 10 Config, unified 11 Data Log, and 12 Troubleshooting. Let's now step through every single tab in order.
 
 ### Slide 12 — Tab 01: 01-FULL SCAN | 01-FULL SCAN: Guided 6-Sensor Sequential Acquisition
 
@@ -56,23 +56,23 @@ Directly below the pipeline sits the Consolidated Biometric Audit Report. Notice
 
 ### Slide 14 — Tab 01: 01-FULL SCAN | Clinical Multi-Vector Synthesis: Whole-System Interpretation
 
-Scrolling down Tab 01 reveals Clinical Multi-Vector Synthesis—weaving glucose, temperature, blood pressure, and autonomic balance into clear plain English while automatically pushing those readings forward into Tab 04 Metabolic.
+Scrolling down Tab 01 reveals Clinical Multi-Vector Synthesis—weaving glucose, temperature, blood pressure, and autonomic balance into clear plain English while automatically pushing those readings forward into Tab 04 Exercise.
 
-### Slide 15 — Tab 04: 04-EXERCISE | 04-EXERCISE: Dedicated Exercise, GLUT4 Clearance & 0xD3/0xD4 Workout Bay
+### Slide 15 — Tab 04: 04-EXERCISE | 04-EXERCISE: Your Live Cardiometabolic & Movement Cockpit
 
-Now we examine Tab 04 Exercise. In Delta, all meal logs moved to Meals so Tab 04 focuses purely on movement: Section 01 pairs live vitals with active steps, distance, kinetic calories, GLUT4 clearance, and your Chronological Exercise Journal, while Section 02 captures 60-sample-per-hour Watch Workout Mode sessions directly below.
+Now we step directly into Tab 04 Exercise. Across nine crisp live cards you read current vitals—153 glucose, 127 over 85 blood pressure, 98 percent oxygen, 69 BPM—paired directly beside morning steps, miles walked, calories burned, and estimated GLUT4 clearance.
 
-### Slide 16 — Tab 02: 02-MEALS | GLUT4 Post-Meal Clearance & Daily Consumed Intake Balance
+### Slide 16 — Tab 02 Meals: 02-MEALS | GLUT4 Post-Meal Clearance & Daily Consumed Intake Balance
 
-Scrolling down inside Tab 02 Meals to Section 03 brings together all actual consumed meal metrics: four daily summary tiles alongside Breakfast, Lunch, Dinner, and Snack cards, daily macro budgets, and a live diabetic compliance indicator—all kept together inside the Meals tab.
+Just below the vitals grid, Tab 02 Meals connects movement directly to consumed nutrition. Gentle post-meal walks trigger natural GLUT4 muscle uptake without extra insulin—logged automatically from your watch steps—while the four summary cards right beside it show 53 grams net carbs, 98 grams protein, and 1,300 calories across breakfast, lunch, dinner, and snacks with a green compliance pass.
 
-### Slide 17 — Tab 02: 02-MEALS | 24-Hour Fluid Progression & Hemoconcentration Prevention
+### Slide 17 — Tab 02 Meals: 02-MEALS | 24-Hour Fluid Progression & Hemoconcentration Prevention
 
-Directly inside the Daily Intake Summary card in Tab 02 Meals sits the 24-Hour Fluid Progression chart targeting 64 fluid ounces daily. Honoring Pure Zero-Data honesty, the curve remains at zero until real beverages are logged.
+Just beneath the meal cards sits the 24-Hour Fluid Progression chart targeting 64 fluid ounces daily. Notice Pure Zero-Data honesty at 9 AM: until beverages are logged, the line stays faithfully at zero while prompting gentle hydration to protect blood volume.
 
-### Slide 18 — Tab 02: 02-MEALS | Chronological Nutrition & Meal Journal Inside 02-MEALS
+### Slide 18 — Tab 02 Meals: 02-MEALS | Chronological Nutrition Journal: Transparent Audit & Headroom
 
-At the bottom of Tab 02 Meals sits the Chronological Nutrition and Meal Journal, moved cleanly after the ADA Diabetes Plate Method. Now meal planning, pre-choice estimation, daily intake totals, fluid tracking, and your full meal history all live together inside Tab 02 Meals.
+At the bottom of Tab 02 Meals lies the full Chronological Meal Journal—listing every logged dish by time alongside clean delete buttons and showing clearly how much carbohydrate headroom remains before planning our next meal in Tab 03.
 
 ### Slide 19 — Tab 04: 02-MEALS | 02-MEALS: Dual-Pathway Saved Meal Pantry & Clean Multi-Modal Estimator
 
@@ -272,7 +272,7 @@ Right below watch settings sits our Automated Nightly USB Backup engine. Shown l
 
 ### Slide 68 — Tab 10: 10-CONFIG | Hospital EHR Setup & Shared-PC Multi-User Family Binding Roster
 
-At the top of Tab 10 Config sit Sections 01 and 02: Registered Family Cells followed by Multi-User Family Provisioning and Watch Assignment. Each family row provides live Select, Edit, and Delete buttons for in-place profile updates and safe cleanup, while switching to Config passively respects active host Bluetooth connections without popping unwanted Windows pairing dialogs.
+Scrolling further reaches Sections 11 and 12: optional Hospital EHR setup beside the Registered Family Cells Roster—now displaying Cell 1 active with our Android BFM Cell app so every family member's data stays cleanly separated.
 
 ### Slide 69 — Tab 10: 10-CONFIG | Cell Provisioning: QR Auto-Download of Signed BFM Remote App (v0.1.90)
 
@@ -286,15 +286,15 @@ And here is our verified Android device test result: the installed BFM Cell app 
 
 Closing Tab 10 is Section 13's complete Hardware Transducer Table—documenting physical light sensors, thermistors, ECG resolution bounds, and live streaming readiness before inspecting the watch hardware itself in Tab 10.
 
-### Slide 72 — Tab 10: 10-CONFIG (03. Watch Analyzer) | 10-CONFIG (03. Watch Analyzer): Live 12-Channel Watch Capability & Command Diagnostics
+### Slide 72 — Tab 10: 10-CONFIG (Watch Section) | 10-CONFIG (Watch Section): Live 12-Channel Watch Capability & Command Diagnostics
 
 Stepping into Tab 10 Watch opens the Hardware Capability Analyzer shown on your left. Notice live watch battery at 93 percent and 4.15 volts, and all twelve biometric channels synced with real readings and timestamps straight from your database—from optical glucose and blood pressure through Lead-I ECG, body composition, sleep, and daily steps.
 
-### Slide 73 — Tab 10: 10-CONFIG (03. Watch Analyzer) | Adaptive Watch Dial Studio & Smart Read-Only Hardware Boundaries
+### Slide 73 — Tab 10: 10-CONFIG (Watch Section) | Adaptive Watch Dial Studio & Smart Read-Only Hardware Boundaries
 
 Scrolling down Tab 10 displays watch face slot controls cleanly. When connected to a fixed-ROM watch that cannot overwrite factory dials, BFM automatically hides unsupported custom flash controls below this boundary so users never encounter frustrating failed uploads.
 
-### Slide 74 — Tab 10: 10-CONFIG (03. Watch Analyzer) | Why BFM Workstation Surpasses Proprietary Mobile Watch Apps
+### Slide 74 — Tab 10: 10-CONFIG (Watch Section) | Why BFM Workstation Surpasses Proprietary Mobile Watch Apps
 
 Why use BFM instead of the default phone app? You keep 100 percent of all 12 wearable sensors—while trading fragmented phone rings and overseas clouds for total home privacy, 13-lane cause-and-effect timelines, and direct Epic hospital exports.
 
@@ -306,19 +306,19 @@ Tab 10 Data Log gives immediate observability at two layers: at the top sits you
 
 Because every captured interval writes durably to local disk, brief PC restarts never wipe out recent history—preparing rock-solid verified data for hospital export next in Tab 10.
 
-### Slide 77 — Tab 10: 11-DATA LOG (01. Exports) | 11-DATA LOG (01. Exports): Consolidated Single-Bay Clinical Interoperability Center
+### Slide 77 — Tab 10: 11-DATA LOG (Exports) | 11-DATA LOG (Exports): Consolidated Single-Bay Clinical Interoperability Center
 
 Step into Tab 10 Export—the single consolidated home for sharing records with healthcare teams. Four clear cards put Epic FHIR bundles, Excel spreadsheets, doctor emails, and our Physician Handbook all in one effortless view.
 
-### Slide 78 — Tab 10: 11-DATA LOG (01. Exports) | 1-Click HL7 FHIR R4 Collection Bundles & Standardized LOINC Codes
+### Slide 78 — Tab 10: 11-DATA LOG (Exports) | 1-Click HL7 FHIR R4 Collection Bundles & Standardized LOINC Codes
 
 Clicking Card 1 generates an official HL7 FHIR R4 JSON bundle pre-mapped with standardized LOINC codes—2339-0 for glucose, 4548-4 for estimated A1C, 8480-6 for blood pressure, 8867-4 for heart rate, and 59408-5 for oxygen—ingesting straight into Epic or Cerner.
 
-### Slide 79 — Tab 10: 11-DATA LOG (01. Exports) | Card 2 Clinical CSV Spreadsheets & Card 3 Doctor Email Handoff
+### Slide 79 — Tab 10: 11-DATA LOG (Exports) | Card 2 Clinical CSV Spreadsheets & Card 3 Doctor Email Handoff
 
 Need a spreadsheet or quick clinic handoff? Card 2 downloads an Excel-ready clinical CSV, while Card 3 opens your own email client pre-addressed with step-by-step import instructions so you keep full control before sending.
 
-### Slide 80 — Tab 10: 11-DATA LOG (01. Exports) | Card 4: The 23-Page Physician Clinical Monograph & Vetted Citations
+### Slide 80 — Tab 10: 11-DATA LOG (Exports) | Card 4: The 23-Page Physician Clinical Monograph & Vetted Citations
 
 Finally, Card 4 opens the comprehensive 23-page Physician Clinical Reference Monograph—complete with clean graphical mathematical equations, five live sub-report chapters, LOINC mapping, and thirty hyperlinked peer-reviewed citations before finishing at Tab 10 Troubleshooting.
 
@@ -360,9 +360,9 @@ Welcome to our newest release slide highlighting beta 0.1.90. Across builds 85 t
 
 ### Slide 90 — Closing: Open Mission | Empowering Users, Physicians & Open Science — Mind the Gap
 
-And with that, we conclude our walkthrough with the classic reminder: Mind the Gap! Bridging the clinical gap between quarterly blood tests, meals, walks, medications, sleep, and all five doctors is everything the BFM Biometric Function Monitor stands for. As a sovereign, independent open-source Delta release, BFM helps individuals and clinicians work together so others may survive diabetes. Mind the gap, and thank you!
+And with that, we conclude our presentation with London's classic platform reminder: Mind the Gap! Because bridging the clinical gap between quarterly blood tests, meals, walks, medications, sleep, and all five doctors is everything the BFM Biometric Function Monitor stands for. Built with open-source metabolic tooling, our open-source toolkit ensures others may survive successfully diabetes. Mind the gap, and thank you, mate!
 
-### Slide 91 — Hardware R&D Track • Watch & Protocol | BFM Charlie: Shape-50 Dial Engine, H8 (5115), Family Modes & 0xD4 Walk Telemetry
+### Slide 91 — Charlie R&D Track • charlie.00.01.0021 | BFM Charlie: Shape-50 Dial Engine, H8 (5115), Family Modes & 0xD4 Walk Telemetry
 
 Welcome to the BFM Charlie R and D briefing inside Tab 10 on isolated Port 8999. While production Beta stays completely immutable on Port 8899, Charlie unlocks unlimited 240 by 284 Shape-50 watch faces, live 0xA7 hardware capability auditing for Model 5010 and H8 Model 5115 watches with strict 0xA1 RX verification, multi-user household profiles separating Triad, Watch-Only, and Phone-Only fitness members, and 60-sample-per-hour Walk Mode workout blocks streamed straight into Hour Expand.
 
@@ -374,7 +374,7 @@ Slide 92 details our complete hardware reverse engineering of the VEE Model 5010
 
 Slide 93 showcases the Official BFM Watchface Collection plus our live Unified Perimeter Glucose Ring Chronometer. BFM1 delivers a crisp Digital Clinical clock with live seconds, battery, Bluetooth signal, blood pressure, heart rate, glucose, and steps, with analog hands suppressed cleanly at both the CSS and pivot layers. BFM2 introduces the Dark Unified Perimeter Chronometer where an outer glucose ring sweeps smoothly around live physical hands and dedicated heart rate and step pods. And BFM3 provides an Inverted Clinical White high-contrast outdoor edition—every template honoring Pure Zero-Data honesty until real sensors sync.
 
-### Slide 94 — Engineering Library • 13 PDFs & Manuals | 112-Page Watchface Manual, Unified 13-PDF Doc Suite & GitHub Charlie Release
+### Slide 94 — Charlie R&D • 112p Manual, Doc Suite & GitHub Release | 112-Page Watchface Manual, Unified 13-PDF Doc Suite & GitHub Charlie Release
 
 And finally on Slide 94, Charlie consolidates all hardware, protocol, and clinical discoveries into an institutional-grade engineering library. At its centerpiece is our 112-page Model 5010 Watchface Development Manual featuring 16 crisp vector diagrams and an end-to-end Appendix A lab for building BFM1 from raw pixels. Every companion specification—twelve manuals, requirements docs, BLE references, and clinician monographs—now renders in the exact same clinical typography alongside updated Charlie and Root READMEs. Full trajectory logs and Charlie commits are now synced across both local origin and Internet GitHub while Beta stays 108 of 108 files untouched.
 
