@@ -1135,7 +1135,37 @@ def handle_charlie_post(handler, clean_path, payload, db_lock):
             """, (uid, callsign, reg, a1c, now_iso, pmode, hmode, cal_b, carb_b, pro_t, fl_t))
             conn.commit()
             conn.close()
-        handler.send_json_response({"ok": True, "user_uid": uid, "profile_mode": pmode, "hardware_mode": hmode})
+        handler.send_json_response({"ok": True, "user_uid": uid, "user_callsign": callsign, "profile_mode": pmode, "hardware_mode": hmode})
+        return True
+
+    if clean_path == "/api/family/profiles/delete":
+        uid = (payload.get("user_uid") or "").strip()
+        if not uid:
+            handler.send_json_response({"ok": False, "error": "Missing user_uid"}, 400)
+            return True
+        with db_lock:
+            conn = sqlite3.connect(DB_PATH)
+            cnt = conn.execute("SELECT COUNT(*) FROM user_profiles").fetchone()[0]
+            if cnt <= 1:
+                conn.close()
+                handler.send_json_response({"ok": False, "error": "Cannot delete the last remaining family profile."}, 400)
+                return True
+            cur = conn.execute("DELETE FROM user_profiles WHERE user_uid = ?", (uid,))
+            deleted = cur.rowcount
+            for stmt in (
+                "UPDATE watch_devices SET assigned_user_uid = NULL WHERE assigned_user_uid = ?",
+                "UPDATE registered_cells SET user_uid = '' WHERE user_uid = ?",
+            ):
+                try:
+                    conn.execute(stmt, (uid,))
+                except Exception as ex:
+                    print(f"[MIL-SPEC HANDLED FAULT] family delete cleanup: {ex}")
+            conn.commit()
+            conn.close()
+        if deleted == 0:
+            handler.send_json_response({"ok": False, "error": f"Profile {uid} not found"}, 404)
+            return True
+        handler.send_json_response({"ok": True, "deleted_user_uid": uid, "rows_affected": deleted})
         return True
 
     if clean_path == "/api/workouts/ingest":

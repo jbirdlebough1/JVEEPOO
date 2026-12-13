@@ -2407,7 +2407,7 @@
                 <span style="font-size: 0.8rem; color: var(--lcars-green); display: block;">SYNCHRONIZED SENSOR TELEMETRY &amp; NON-INSULIN GLUT4 ACTIVATION</span>
               </div>
               <div style="display: flex; gap: 8px;">
-                <button class="lcars-btn btn-banana" style="flex: none; padding: 4px 14px; font-size: 0.8rem;" onclick="switchTab('reports')">OPEN 360° SYNCHRONIZED TALL CHART (TAB 04)</button>
+                <button class="lcars-btn btn-banana" style="flex: none; padding: 4px 14px; font-size: 0.8rem;" onclick="switchTab('reports')">OPEN 360° SYNCHRONIZED TALL CHART (05-REPORTS)</button>
               </div>
             </div>
 
@@ -2530,7 +2530,7 @@
           <div class="card-box" id="boxMetabolicWorkouts" style="border-left: 6px solid #059669; margin-top: 12px;">
             <div class="box-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
               <div>
-                <span class="box-title" style="color: #059669;">🚶 EXERCISE &amp; WALK MODE SESSIONS (0xD3 / 0xD4 • 60 SAMPLES/HR)</span>
+                <span class="box-title" style="color: #059669;">02. 🚶 EXERCISE &amp; WALK MODE SESSIONS (0xD3 / 0xD4 • 60 SAMPLES/HR)</span>
                 <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">1-Minute Resolution Heart Rate, Steps/Min, Pace &amp; Metabolic Burn captured from Watch Workout Mode</div>
               </div>
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
@@ -4253,7 +4253,7 @@
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #334155; padding-bottom: 10px; margin-bottom: 14px;">
               <div>
                 <span style="color: #38bdf8; font-size: 1.18rem; font-weight: 800; letter-spacing: 0.5px;">
-                  12. REGISTERED FAMILY CELLS &amp; WEARABLE SENSOR ARRAY ROSTER
+                  01. REGISTERED FAMILY CELLS &amp; WEARABLE SENSOR ARRAY ROSTER
                 </span>
                 <span style="font-size: 0.78rem; color: #94a3b8; display: block; margin-top: 2px;">
                   BFM SYSTEM &bull; CELL DATA COLLECTOR FIELD DATA COLLECTOR &bull; BLE BINDINGS
@@ -4312,7 +4312,7 @@
 
           <div class="setup-section" id="boxCharlieFamilyProvisioner" style="border-left-color: #0284c7;">
             <div class="setup-section-title">
-              <span style="color: #0369a1;">00. MULTI-USER FAMILY, HARDWARE MODE &amp; WATCH ASSIGNMENT (CHARLIE)</span>
+              <span style="color: #0369a1;">02. MULTI-USER FAMILY, HARDWARE MODE &amp; WATCH ASSIGNMENT</span>
               <span style="font-size: 0.8rem; color: #0284c7;">TRIAD &bull; WATCH-ONLY &bull; PHONE-ONLY NON-DIABETIC</span>
             </div>
             <div class="setup-grid" style="margin-bottom: 12px;">
@@ -4344,7 +4344,9 @@
                 </div>
               </div>
               <div class="setup-field" style="grid-column: span 2; display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+                <input type="hidden" id="cfgFamEditUid" value="">
                 <button type="button" id="btnAddFamilyProfile" class="lcars-btn btn-blue" style="padding: 8px 16px; font-weight: bold;" onclick="createCharlieFamilyProfile()">➕ ADD / UPDATE FAMILY PROFILE</button>
+                <button type="button" id="btnCancelEditFamilyProfile" class="lcars-btn btn-orange" style="padding: 8px 12px; font-weight: bold; display: none;" onclick="cancelEditCharlieFamilyProfile()">✖ CANCEL EDIT</button>
                 <select id="cfgAssignWatchId" class="setup-select" style="max-width: 220px;"></select>
                 <button type="button" class="lcars-btn btn-green" style="padding: 8px 14px; font-weight: bold;" onclick="assignSelectedWatchToActiveUser()">⌚ ASSIGN WATCH TO ACTIVE USER</button>
               </div>
@@ -4383,7 +4385,7 @@
             <div class="box-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
                 <span class="box-title" style="color: var(--lcars-banana); font-size: 1.25rem; font-weight: 900;">
-                  ⚡ WATCH CAPABILITY &amp; PROTOCOL ANALYZER
+                  03. ⚡ WATCH CAPABILITY &amp; PROTOCOL ANALYZER
                 </span>
                 <div style="font-size: 0.85rem; color: #475569; margin-top: 2px; font-weight: 600;">
                   HARDWARE SENSOR INGESTION PROBE • 12 ACCESSIBLE DATA CHANNELS • 22 REMOTE COMMAND OPCODES • REGISTER 0xB8 BITFIELD MATRIX
@@ -5459,7 +5461,7 @@
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #334155; padding-bottom: 10px; margin-bottom: 14px;">
               <div>
                 <span style="color: #10b981; font-size: 1.18rem; font-weight: 800; letter-spacing: 0.5px;">
-                  13. VEEPOO MODEL 5010 HARDWARE TRANSDUCERS &amp; FUNCTION MAPPING
+                  04. VEEPOO MODEL 5010 HARDWARE TRANSDUCERS &amp; FUNCTION MAPPING
                 </span>
                 <span style="font-size: 0.78rem; color: #94a3b8; display: block; margin-top: 2px;">
                   CONNECTED DEVICE: <strong style="color: #38bdf8;">VEEPOO 5010 (ba:74:a4:b5:dc:75)</strong> &bull; ASSIGNED: <strong style="color: #fb923c;">CELL 1 (JOHN)</strong> &bull; VAULT: <strong style="color: #4ade80;">telemetry.db</strong>
@@ -5590,7 +5592,7 @@
           <div id="secDeltaConfigWatchParams" style="margin-top: 8px;">
           <div class="setup-section" style="border-left-color: var(--lcars-banana);">
             <div class="setup-section-title">
-              <span>01. USER BIOMETRIC PROFILE & PHYSICAL TARGETS</span>
+              <span>05. USER BIOMETRIC PROFILE & PHYSICAL TARGETS</span>
               <span style="font-size: 0.8rem; color: var(--lcars-banana);">CMD 0x61 / VEEPOO-PROFILE</span>
             </div>
             <div class="setup-grid">
@@ -5638,7 +5640,7 @@
 
           <div class="setup-section" style="border-left-color: var(--lcars-orange);">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-orange);">02. HEMODYNAMIC GLUCOSE CALIBRATION MATRIX</span>
+              <span style="color: var(--lcars-orange);">06. HEMODYNAMIC GLUCOSE CALIBRATION MATRIX</span>
               <span style="font-size: 0.8rem; color: var(--lcars-orange);">CMD 0x89 / OPTICAL PPG</span>
             </div>
             
@@ -5684,7 +5686,7 @@
 
           <div class="setup-section" style="border-left-color: #ff5566;">
             <div class="setup-section-title">
-              <span style="color: #ff5566;">03. CARDIOVASCULAR & BLOOD PRESSURE MATRIX</span>
+              <span style="color: #ff5566;">07. CARDIOVASCULAR & BLOOD PRESSURE MATRIX</span>
               <span style="font-size: 0.8rem; color: #ff5566;">CMD 0x91 / 0xAC / 0xB8</span>
             </div>
             <div class="setup-grid">
@@ -5751,7 +5753,7 @@
 
           <div class="setup-section" style="border-left-color: var(--lcars-blue);">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-blue);">04. DUAL-SENSOR TEMPERATURE & THERMAL MATRIX</span>
+              <span style="color: var(--lcars-blue);">08. DUAL-SENSOR TEMPERATURE & THERMAL MATRIX</span>
               <span style="font-size: 0.8rem; color: var(--lcars-blue);">CMD 0x87 / 0xB8 / NTC MATRIX</span>
             </div>
             <div class="setup-grid">
@@ -5794,7 +5796,7 @@
 
           <div class="setup-section" style="border-left-color: var(--lcars-green);">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-green);">05. RESPIRATORY, SPO2 & SLEEP APNEA SAFEGUARDS</span>
+              <span style="color: var(--lcars-green);">09. RESPIRATORY, SPO2 & SLEEP APNEA SAFEGUARDS</span>
               <span style="font-size: 0.8rem; color: var(--lcars-green);">CMD 0x86 / 0xB8 / SLEEP OXYGEN</span>
             </div>
             <div class="setup-grid">
@@ -5833,7 +5835,7 @@
 
           <div class="setup-section" style="border-left-color: var(--lcars-lilac);">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-lilac);">06. ADVANCED METABOLIC, CLINICAL & SENSORS</span>
+              <span style="color: var(--lcars-lilac);">10. ADVANCED METABOLIC, CLINICAL & SENSORS</span>
               <span style="font-size: 0.8rem; color: var(--lcars-lilac);">CMD 0xB8 / BIO-COMPONENTS</span>
             </div>
             <div class="setup-grid">
@@ -5899,7 +5901,7 @@
 
           <div class="setup-section" style="border-left-color: var(--lcars-peach);">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-peach);">07. INACTIVITY, SEDENTARY & ERGONOMIC SAFEGUARDS</span>
+              <span style="color: var(--lcars-peach);">11. INACTIVITY, SEDENTARY & ERGONOMIC SAFEGUARDS</span>
               <span style="font-size: 0.8rem; color: var(--lcars-peach);">CMD 0xE1 / 0xB8 / MOTION</span>
             </div>
             <div class="setup-grid">
@@ -5940,7 +5942,7 @@
 
           <div class="setup-section" style="border-left-color: var(--lcars-ice);">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-ice);">08. DISPLAY, GESTURES & DIAL CONTROLS</span>
+              <span style="color: var(--lcars-ice);">12. DISPLAY, GESTURES & DIAL CONTROLS</span>
               <span style="font-size: 0.8rem; color: var(--lcars-ice);">CMD 0xB1 / 0xAA / 0xB8</span>
             </div>
             <div class="setup-grid">
@@ -6090,7 +6092,7 @@
 
           <div class="setup-section" style="border-left-color: var(--lcars-banana);">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-banana);">09. SYSTEM, ALERTS, PERIPHERALS & HARDWARE NOTIFICATIONS</span>
+              <span style="color: var(--lcars-banana);">13. SYSTEM, ALERTS, PERIPHERALS & HARDWARE NOTIFICATIONS</span>
               <span style="font-size: 0.8rem; color: var(--lcars-banana);">CMD 0xB8 / 0xA1 / 0x07 / 0xAB</span>
             </div>
             <div class="setup-grid">
@@ -6176,7 +6178,7 @@
 
           <div class="setup-section" style="border-left-color: var(--lcars-lilac);">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-lilac);">10. PHYSIOLOGICAL CYCLE & WOMEN'S HEALTH</span>
+              <span style="color: var(--lcars-lilac);">14. PHYSIOLOGICAL CYCLE & WOMEN'S HEALTH</span>
               <span style="font-size: 0.8rem; color: var(--lcars-lilac);">CMD WomenSetting / HARDWARE</span>
             </div>
             <div class="setup-grid">
@@ -6221,7 +6223,7 @@
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
               <div>
                 <span style="color: #0369a1; font-size: 1.15rem; font-weight: 900; letter-spacing: 0.05em;">
-                  💾 AUTOMATED DAILY USB STICK BACKUP &amp; DEDUPLICATION ENGINE
+                  15. 💾 AUTOMATED DAILY USB STICK BACKUP &amp; DEDUPLICATION ENGINE
                 </span>
                 <span style="font-size: 0.8rem; color: #475569; display: block; margin-top: 2px;">
                   AIR-GAPPED VAULT PRESERVATION &bull; BACKGROUND DAEMON RUNS AT 01:00 DAILY &bull; SHA-256 CONTENT-ADDRESSABLE DEDUPING
@@ -6333,7 +6335,7 @@
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px;">
               <div>
                 <span style="color: #0284c7; font-size: 1.15rem; font-weight: 800;">
-                  11. PATIENT EHR SETUP (EPIC &bull; CERNER &bull; MYCHART)
+                  16. PATIENT EHR SETUP (EPIC &bull; CERNER &bull; MYCHART)
                 </span>
                 <span style="font-size: 0.78rem; color: #64748b; display: block; margin-top: 2px;">
                   CONFIGURE YOUR HEALTHCARE PROVIDER &amp; MEDICAL RECORD NUMBER FOR 1-CLICK EHR EXPORT
@@ -6390,7 +6392,7 @@
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px;">
               <div>
                 <span style="color: #0284c7; font-size: 1.08rem; font-weight: 800; letter-spacing: 0.4px;">
-                  11B. ZERO-CLOUD, ZERO-PHI NUTRITION ENGINE ($0 LOCAL &amp; DIRECT CELLULAR)
+                  17. ZERO-CLOUD, ZERO-PHI NUTRITION ENGINE ($0 LOCAL &amp; DIRECT CELLULAR)
                 </span>
                 <span style="font-size: 0.76rem; color: #64748b; display: block; margin-top: 2px;">
                   $0 LOCAL PC SERVER + BFM CELL APP &bull; STRICT ZERO-PHI FOOD SANITIZER &bull; EPIC EXCHANGE ONLY FOR PHI
@@ -6406,7 +6408,7 @@
           <div class="setup-section" style="border-left: 8px solid #2563eb; background: #ffffff !important; border: 2px solid #3b82f6; border-radius: 8px; padding: 18px 22px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);">
             <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px; margin-bottom: 14px;">
               <div>
-                <span style="color: #1e40af; font-weight: 900; font-size: 1.18rem; font-family: var(--lcars-mono);">🚀 BFM 11-STEP CHRONOLOGICAL SETUP &amp; ONBOARDING PROTOCOL</span>
+                <span style="color: #1e40af; font-weight: 900; font-size: 1.18rem; font-family: var(--lcars-mono);">18. 🚀 BFM 11-STEP CHRONOLOGICAL SETUP &amp; ONBOARDING PROTOCOL</span>
                 <div style="font-size: 0.8rem; color: #475569; margin-top: 2px;">Step-by-step master sequence for deploying the BFM Biometric Function Monitor and Cell Data Collector</div>
               </div>
               <span class="badge" style="background: #eff6ff; color: #1d4ed8; border: 1.5px solid #3b82f6; font-size: 0.76rem; font-weight: 800; padding: 4px 10px;">STANDARD OPERATING PROCEDURE</span>
@@ -6435,7 +6437,7 @@
               </div>
               <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 12px;">
                 <strong style="color: #0284c7; font-size: 0.92rem;">STEP 6: CLINICAL METABOLIC REVIEW</strong>
-                <p style="margin: 4px 0 0 0; color: #334155;">Open <strong>11-WATCH</strong> tab and review metabolic options with your doctor. Configure appropriate glycemic ceilings and baseline parameters together.</p>
+                <p style="margin: 4px 0 0 0; color: #334155;">Open <strong>10-CONFIG</strong> tab and review metabolic options with your doctor. Configure appropriate glycemic ceilings and baseline parameters together.</p>
               </div>
               <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 12px;">
                 <strong style="color: #15803d; font-size: 0.92rem;">STEP 7: CONCURRENT CLINICAL CALIBRATION</strong>
@@ -6443,7 +6445,7 @@
               </div>
               <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 12px;">
                 <strong style="color: #0284c7; font-size: 0.92rem;">STEP 8: STUDY LEARNING, OPERATIONS &amp; FAQ</strong>
-                <p style="margin: 4px 0 0 0; color: #334155;">Complete <strong>05-LEARNING</strong> (measurement definitions), review <strong>06-OPERATIONS</strong> (how to use and interpret readings), and consult <strong>07-FAQ</strong>.</p>
+                <p style="margin: 4px 0 0 0; color: #334155;">Complete <strong>09-LEARNING</strong> (measurement definitions), review <strong>07-OPERATIONS</strong> (how to use and interpret readings), and consult <strong>08-FAQ</strong>.</p>
               </div>
               <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 12px;">
                 <strong style="color: #0284c7; font-size: 0.92rem;">STEP 9: ENGAGE AMBULATORY WEAR</strong>
@@ -6498,7 +6500,7 @@
           <div class="box-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 12px; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
             <div>
               <span class="box-title" style="color: #0284c7; font-size: 1.25rem; font-weight: 800; letter-spacing: 1px;">
-                EHR &amp; CLINICAL DATA EXPORT (EPIC &bull; CERNER &bull; MYCHART)
+                01. EHR &amp; CLINICAL DATA EXPORT (EPIC &bull; CERNER &bull; MYCHART)
               </span>
               <div style="font-size: 0.82rem; color: #475569; margin-top: 3px;">
                 STANDARDIZED TELEMETRY FOR DIRECT INGESTION INTO ELECTRONIC HEALTH RECORDS &bull; PATIENT-DIRECTED DELIVERY
@@ -6636,7 +6638,7 @@
           <div id="dbWatchLogArchiveCard" style="flex-shrink: 0; background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 6px solid #0284c7; border-radius: 8px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.06);">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px;">
               <div>
-                <span style="font-size: 1.05rem; font-weight: 800; color: #0f172a; letter-spacing: 0.4px;">SQLITE WATCH TELEMETRY DATABASE ARCHIVE</span>
+                <span style="font-size: 1.05rem; font-weight: 800; color: #0f172a; letter-spacing: 0.4px;">02. SQLITE WATCH TELEMETRY DATABASE ARCHIVE</span>
                 <div style="font-size: 0.75rem; color: #475569; margin-top: 2px;">
                   SPAN: <span id="lblDbWatchDateSpan" style="font-family: var(--lcars-mono); font-weight: 700; color: #0369a1;">LOADING...</span>
                 </div>
@@ -6686,7 +6688,7 @@
           <!-- DELTA DATA LOG 3: LIVE BLUETOOTH DATA LOG & FULL DUMP -->
           <div class="log-page-header">
             <div>
-              <span class="log-page-title">BLUETOOTH BLE PROTOCOL PACKET LOG • CHANNEL F0080002/3</span>
+              <span class="log-page-title">03. BLUETOOTH BLE PROTOCOL PACKET LOG • CHANNEL F0080002/3</span>
               <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">REAL-TIME RAW GATT PACKET STREAM & HARDWARE TELEMETRY INSPECTOR</div>
             </div>
             <!-- Hardware commands relocated here for clean ergonomics -->
@@ -7190,7 +7192,7 @@
                ========================================================================= -->
           <div class="setup-section" style="border-left-color: var(--lcars-peach); margin-top: 25px;">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-peach);">SECTION 05: SPECIALIZED CARDIOMETABOLIC PROCEDURES & CLINICAL PROTOCOLS</span>
+              <span style="color: var(--lcars-peach);">05. SPECIALIZED CARDIOMETABOLIC PROCEDURES & CLINICAL PROTOCOLS</span>
               <span style="font-size: 0.8rem; color: var(--lcars-peach);">ACTIVE MEASUREMENT PROCEDURES, THORACIC CIRCUITS & AUTONOMOUS SENSOR DERIVATIONS</span>
             </div>
             
@@ -7812,7 +7814,7 @@
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
               <div>
                 <span style="color: #15803d; font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em;">
-                  🥗 MEAL &amp; SNACK PLANNER &bull; GEMINI PRE-CHOICE NUTRITION COACH
+                  01. 🥗 MEAL &amp; SNACK PLANNER &bull; GEMINI PRE-CHOICE NUTRITION COACH
                 </span>
                 <span style="font-size: 0.82rem; color: #475569; display: block; margin-top: 2px;">
                   PLAN MEAL/SNACK &bull; REUSE PANTRY &bull; GEMINI ESTIMATION &bull; CLINICAL TRADES &bull; CONSUME &amp; COMMIT
@@ -8468,7 +8470,7 @@
 <!-- Component 3: ADA Diabetes Plate Method Interactive Visualizer -->
           <div class="setup-section" style="border-left-color: var(--lcars-peach); margin-bottom: 22px;">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-peach);">03. ADA DIABETES PLATE METHOD • MACRONUTRIENT RATIOS</span>
+              <span style="color: var(--lcars-peach);">02. ADA DIABETES PLATE METHOD • MACRONUTRIENT RATIOS</span>
               <span style="font-size: 0.8rem; color: var(--lcars-peach);">CLINICALLY VALIDATED 50/25/25 MACRO DISTRIBUTION</span>
             </div>
 
@@ -8527,7 +8529,7 @@
           <!-- COMPONENT 3: DAILY NUTRITION MACROS & MEAL JOURNAL -->
           <div class="diet-form-card" id="secMetabolicDiet" style="border-left-color: var(--lcars-lilac); margin-bottom: 22px;">
             <div class="setup-section-title">
-              <span style="color: var(--lcars-lilac);">04. ACTUAL CONSUMED MEALS &amp; GLUCOSE SCRUBBER (DATE &amp; TIME TIMELINE)</span>
+              <span style="color: var(--lcars-lilac);">03. ACTUAL CONSUMED MEALS &amp; GLUCOSE SCRUBBER (DATE &amp; TIME TIMELINE)</span>
               <span style="font-size: 0.85rem; color: var(--lcars-green);" id="lblLinkedGlucose">AUTO-LINKED TO RECENT GLUCOSE: -- MG/DL</span>
             </div>
 
@@ -8671,7 +8673,7 @@
           <div id="cardDailyMedIntakeLog" class="diet-form-card" style="border-left: 6px solid #2563eb; background: #ffffff !important; color: #0f172a !important; margin-bottom: 14px;">
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px;">
               <div>
-                <span style="color: #0f172a; font-size: 1.12rem; font-weight: 800;">00. DAILY MEDICATION INTAKE LOG &amp; ADHERENCE REGISTRY</span>
+                <span style="color: #0f172a; font-size: 1.12rem; font-weight: 800;">01. DAILY MEDICATION INTAKE LOG &amp; ADHERENCE REGISTRY</span>
                 <span style="font-size: 0.80rem; color: #475569; display: block; margin-top: 2px;">REAL-TIME VERIFIED DOSE TIMESTAMPS FROM SQLITE &bull; SYNCED ACROSS CELL &amp; CONSOLE</span>
               </div>
               <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -8709,7 +8711,7 @@
           <div class="diet-form-card" style="border-left: 6px solid #d97706; background: #ffffff !important; color: #0f172a !important;">
             <div class="setup-section-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px;">
               <div>
-                <span style="color: #0f172a; font-size: 1.15rem; font-weight: 800;">01. ACTIVE PHARMACOLOGICAL REGIMEN &amp; INTAKE SCHEDULE</span>
+                <span style="color: #0f172a; font-size: 1.15rem; font-weight: 800;">02. ACTIVE PHARMACOLOGICAL REGIMEN &amp; INTAKE SCHEDULE</span>
                 <span style="font-size: 0.82rem; color: #475569; display: block; margin-top: 2px;">EXACTLY TWO DAILY INTAKES: MORNING (INTAKE 1) &amp; EVENING (INTAKE 2) • SCROLLABLE DOSAGE LISTS</span>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -8807,7 +8809,7 @@
           <div class="box-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
             <div>
               <span class="box-title" style="color: #15803d; font-size: 1.25rem; font-weight: 900; letter-spacing: 1px;">
-                08-CLINICAL DIABETIC GOALS &amp; PERSONALIZED AMBULATORY CARE PROTOCOL
+                06-CLINICAL DIABETIC GOALS &amp; PERSONALIZED AMBULATORY CARE PROTOCOL
               </span>
               <div style="font-size: 0.85rem; color: #475569; margin-top: 3px;">
                 COLLABORATIVE PHYSICIAN &amp; PATIENT TARGET SETUP • CLOSED-LOOP MULTI-LANE TELEMETRY AUDITING
@@ -10765,7 +10767,7 @@ function switchTab(tabId) {
           try { if (typeof loadStockDialInventory === 'function' && (!stockDialInventory || stockDialInventory.length === 0)) loadStockDialInventory(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           try { if (typeof veepooCatalog !== 'undefined' && veepooCatalog.length === 0 && typeof loadVeepooDialCatalog === 'function') loadVeepooDialCatalog(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           try { if (typeof syncWatchFaceWritableUI === 'function') syncWatchFaceWritableUI(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
-          try { queryCurrentWatchFace(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+          try { queryCurrentWatchFace(true); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
         } else if (tabId === 'log') {
           const btn = document.getElementById('navTabLog');
           const page = document.getElementById('pageLog');
@@ -26398,14 +26400,22 @@ OUTPUT FORMAT FOR EACH MEAL/PRODUCT:
     // =========================================================================
     let currentActiveFaceIndex = 0;
 
-    async function queryCurrentWatchFace() {
-      soundButtonPress();
+    async function queryCurrentWatchFace(passive = false) {
+      const hasWebBle = (typeof txCharacteristic !== 'undefined' && txCharacteristic && typeof bluetoothDevice !== 'undefined' && bluetoothDevice && bluetoothDevice.gatt && bluetoothDevice.gatt.connected);
+      if (passive && !hasWebBle) {
+        if (window._serverActiveConnection) {
+          logLCARS("[CONFIG] Watch already connected via host BLE service — skipping browser pairing dialog.", "sys");
+        }
+        return;
+      }
+      if (!passive) soundButtonPress();
+      if (!hasWebBle && window._serverActiveConnection) {
+        logLCARS("[CONFIG] Watch already linked via host BLE service — no browser BT re-pairing required.", "sys");
+        return;
+      }
       logLCARS("[*] Querying Watch Face Style Matrix (Opcode 0xC7)...", "tx");
-      // Opcode 0xC7, sub-cmd 0x02 = Read Screen Style
       const pkt = [0xC7, 0x02, 0x00, 0x00];
       await sendGattCommandBytes(pkt, "Read Screen Style (0xC7)");
-      
-      // Also query screen timeout (0xB4)
       setTimeout(async () => {
         await sendGattCommandBytes([0xB4, 0x02], "Read Screen Timeout (0xB4)");
       }, 300);
@@ -29696,12 +29706,56 @@ You logged: Entire Box (3.5 Servings / 99g)
           <td style="padding: 6px 8px;">${_escapeHtml(p.hardware_mode || 'TRIAD')}</td>
           <td style="padding: 6px 8px;">${p.calorie_budget || 2000} / ${p.carb_budget || 135}g / ${p.protein_target || 75}g / ${p.fluid_target_oz || 64}oz</td>
           <td style="padding: 6px 8px;">Watch: <strong>${_escapeHtml(uw)}</strong> • Cell: ${_escapeHtml(uc)}</td>
-          <td style="padding: 6px 8px;"><button class="lcars-btn btn-blue" style="padding: 2px 8px; font-size: 0.72rem;" onclick="onActiveFamilyUserChange('${_escapeHtml(p.user_uid)}'); loadCharlieFamilyProfiles();">SELECT</button></td>
+          <td style="padding: 6px 8px; white-space: nowrap;">
+            <div style="display: flex; gap: 4px; align-items: center;">
+              <button type="button" class="lcars-btn btn-blue" style="padding: 2px 8px; font-size: 0.72rem;" onclick="onActiveFamilyUserChange('${_escapeHtml(p.user_uid)}'); loadCharlieFamilyProfiles();">SELECT</button>
+              <button type="button" class="lcars-btn btn-banana" style="padding: 2px 8px; font-size: 0.72rem;" onclick="editCharlieFamilyProfile('${_escapeHtml(p.user_uid)}')">EDIT</button>
+              <button type="button" class="lcars-btn btn-orange" style="padding: 2px 8px; font-size: 0.72rem;" onclick="deleteCharlieFamilyProfile('${_escapeHtml(p.user_uid)}')">DELETE</button>
+            </div>
+          </td>
         </tr>`;
       }).join('');
     }
 
+    function editCharlieFamilyProfile(uid) {
+      const prof = (window._charlieFamilyState.profiles || []).find(p => p.user_uid === uid);
+      if (!prof) return;
+      const editEl = document.getElementById('cfgFamEditUid');
+      const csEl = document.getElementById('cfgFamCallsign');
+      const pmEl = document.getElementById('cfgFamProfileMode');
+      const hmEl = document.getElementById('cfgFamHardwareMode');
+      const calEl = document.getElementById('cfgFamCalBudget');
+      const carbEl = document.getElementById('cfgFamCarbBudget');
+      const proEl = document.getElementById('cfgFamProTarget');
+      const btnSave = document.getElementById('btnAddFamilyProfile');
+      const btnCancel = document.getElementById('btnCancelEditFamilyProfile');
+      if (editEl) editEl.value = prof.user_uid;
+      if (csEl) csEl.value = prof.user_callsign || '';
+      if (pmEl) pmEl.value = prof.profile_mode || 'CLINICAL_DIABETIC';
+      if (hmEl) hmEl.value = prof.hardware_mode || 'TRIAD';
+      if (calEl) calEl.value = prof.calorie_budget || 2000;
+      if (carbEl) carbEl.value = prof.carb_budget || 135;
+      if (proEl) proEl.value = prof.protein_target || 75;
+      if (btnSave) btnSave.textContent = `💾 SAVE PROFILE (${prof.user_uid})`;
+      if (btnCancel) btnCancel.style.display = 'inline-block';
+      if (csEl) csEl.focus();
+      logLCARS(`[FAMILY] Editing profile ${prof.user_callsign || prof.user_uid} (${prof.user_uid})`, 'sys');
+    }
+
+    function cancelEditCharlieFamilyProfile() {
+      const editEl = document.getElementById('cfgFamEditUid');
+      const csEl = document.getElementById('cfgFamCallsign');
+      const btnSave = document.getElementById('btnAddFamilyProfile');
+      const btnCancel = document.getElementById('btnCancelEditFamilyProfile');
+      if (editEl) editEl.value = '';
+      if (csEl) csEl.value = '';
+      if (btnSave) btnSave.textContent = '➕ ADD / UPDATE FAMILY PROFILE';
+      if (btnCancel) btnCancel.style.display = 'none';
+    }
+
     async function createCharlieFamilyProfile() {
+      const editUidEl = document.getElementById('cfgFamEditUid');
+      const editUid = editUidEl ? editUidEl.value.trim() : '';
       const callsignEl = document.getElementById('cfgFamCallsign');
       const callsign = callsignEl ? callsignEl.value.trim() : '';
       if (!callsign) { alert('Enter a family member name / callsign.'); return; }
@@ -29710,25 +29764,57 @@ You logged: Entire Box (3.5 Servings / 99g)
       const cal = parseInt(document.getElementById('cfgFamCalBudget')?.value || '2000', 10);
       const carb = parseInt(document.getElementById('cfgFamCarbBudget')?.value || '135', 10);
       const pro = parseInt(document.getElementById('cfgFamProTarget')?.value || '75', 10);
+      const bodyPayload = {
+        user_callsign: callsign, profile_mode: pmode, hardware_mode: hmode,
+        calorie_budget: cal, carb_budget: carb, protein_target: pro, fluid_target_oz: 64.0
+      };
+      if (editUid) bodyPayload.user_uid = editUid;
       try {
         const resp = await fetch(`${_charlieApiBase()}/api/family/profiles`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_callsign: callsign, profile_mode: pmode, hardware_mode: hmode,
-            calorie_budget: cal, carb_budget: carb, protein_target: pro, fluid_target_oz: 64.0
-          })
+          body: JSON.stringify(bodyPayload)
         });
         const res = await resp.json();
         if (res.ok && res.user_uid) {
-          if (callsignEl) callsignEl.value = '';
+          cancelEditCharlieFamilyProfile();
           window.activeUserUid = res.user_uid;
           try { localStorage.setItem('bfm_active_user_uid', res.user_uid); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           await loadCharlieFamilyProfiles();
-          logLCARS(`[CHARLIE FAMILY] Saved profile ${res.user_callsign} (${res.user_uid}) [${pmode} • ${hmode}]`, 'rx');
+          logLCARS(`[CHARLIE FAMILY] Saved profile ${res.user_callsign || callsign} (${res.user_uid}) [${pmode} • ${hmode}]`, 'rx');
         }
       } catch (e) {
         console.warn('[MIL-SPEC HANDLED FAULT] createCharlieFamilyProfile:', e);
+      }
+    }
+
+    async function deleteCharlieFamilyProfile(uid) {
+      const prof = (window._charlieFamilyState.profiles || []).find(p => p.user_uid === uid);
+      const label = prof ? `${prof.user_callsign || uid} (${uid})` : uid;
+      if (!confirm(`Delete family profile ${label}?`)) return;
+      try {
+        const resp = await fetch(`${_charlieApiBase()}/api/family/profiles/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_uid: uid })
+        });
+        const res = await resp.json();
+        if (!resp.ok || !res.ok) {
+          const msg = (res && res.error) ? res.error : `HTTP ${resp.status}`;
+          alert(`Could not delete family profile: ${msg}`);
+          console.warn('[MIL-SPEC HANDLED FAULT] deleteCharlieFamilyProfile:', msg);
+          return;
+        }
+        const editEl = document.getElementById('cfgFamEditUid');
+        if (editEl && editEl.value === uid) cancelEditCharlieFamilyProfile();
+        const wasActive = (window.activeUserUid === uid);
+        await loadCharlieFamilyProfiles();
+        if (wasActive && window._charlieFamilyState.profiles.length > 0) {
+          onActiveFamilyUserChange(window._charlieFamilyState.profiles[0].user_uid);
+        }
+        logLCARS(`[FAMILY] Deleted profile ${label}`, 'rx');
+      } catch (e) {
+        console.warn('[MIL-SPEC HANDLED FAULT] deleteCharlieFamilyProfile:', e);
       }
     }
 
