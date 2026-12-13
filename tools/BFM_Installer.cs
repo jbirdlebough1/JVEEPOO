@@ -14,7 +14,7 @@ namespace BfmInstaller
 {
     internal static class Program
     {
-        private const string RawBaseUrl = "https://raw.githubusercontent.com/jbirdlebough1/JVEEPOO/charlie/";
+        private const string RawBaseUrl = "https://raw.githubusercontent.com/jbirdlebough1/JVEEPOO/delta/";
         private const string PythonEmbedUrl = "https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip";
         private const string GetPipUrl = "https://bootstrap.pypa.io/get-pip.py";
 
@@ -181,7 +181,13 @@ namespace BfmInstaller
 
         private static void StopExistingInstalledServer(string installDir, Action<string> logLine)
         {
-            string targetScript = Path.GetFullPath(Path.Combine(installDir, @"w11_htm_app\server.py"));
+            string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string[] targetScripts =
+            {
+                Path.GetFullPath(Path.Combine(installDir, @"w11_htm_app\server.py")),
+                Path.GetFullPath(Path.Combine(localApp, @"BFM_Charlie\w11_htm_app\server.py")),
+                Path.GetFullPath(Path.Combine(localApp, @"BFM\w11_htm_app\server.py"))
+            };
             try
             {
                 string query = "SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'python.exe' OR Name = 'pythonw.exe'";
@@ -190,7 +196,16 @@ namespace BfmInstaller
                     foreach (ManagementObject mo in searcher.Get())
                     {
                         string cmd = Convert.ToString(mo["CommandLine"]) ?? string.Empty;
-                        if (cmd.IndexOf(targetScript, StringComparison.OrdinalIgnoreCase) >= 0)
+                        bool matchesInstalled = false;
+                        foreach (string ts in targetScripts)
+                        {
+                            if (cmd.IndexOf(ts, StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                matchesInstalled = true;
+                                break;
+                            }
+                        }
+                        if (matchesInstalled)
                         {
                             int pid = Convert.ToInt32(mo["ProcessId"]);
                             try
@@ -222,6 +237,25 @@ namespace BfmInstaller
             string dbPath = Path.Combine(w11Dir, "telemetry.db");
             try
             {
+                if (!File.Exists(dbPath) || new FileInfo(dbPath).Length == 0)
+                {
+                    string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                    string[] legacyDbs =
+                    {
+                        Path.Combine(localApp, @"BFM_Charlie\w11_htm_app\telemetry.db"),
+                        Path.Combine(localApp, @"BFM\w11_htm_app\telemetry.db")
+                    };
+                    foreach (string legacyDb in legacyDbs)
+                    {
+                        if (File.Exists(legacyDb) && new FileInfo(legacyDb).Length > 0)
+                        {
+                            if (!Directory.Exists(w11Dir)) Directory.CreateDirectory(w11Dir);
+                            File.Copy(legacyDb, dbPath, true);
+                            logLine("[OK] Migrated historical SQLite3 database from " + legacyDb);
+                            break;
+                        }
+                    }
+                }
                 if (File.Exists(dbPath))
                 {
                     var fi = new FileInfo(dbPath);
@@ -560,10 +594,100 @@ namespace BfmInstaller
             return false;
         }
 
+        private static bool IsBfmShortcutName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            return name.StartsWith("BFM", StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith("Biometric Function Monitor", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void CleanBfmItemsInFolder(string folderPath, Action<string> logLine)
+        {
+            if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath)) return;
+            try
+            {
+                foreach (string file in Directory.GetFiles(folderPath))
+                {
+                    string name = Path.GetFileName(file);
+                    string ext = Path.GetExtension(file);
+                    if (IsBfmShortcutName(name) &&
+                        (string.Equals(ext, ".lnk", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(ext, ".url", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        try
+                        {
+                            File.Delete(file);
+                            logLine("[CLEAN] Removed shortcut: " + file);
+                        }
+                        catch (Exception ex)
+                        {
+                            LogFault("CleanBfmFile_" + name, ex);
+                        }
+                    }
+                }
+                foreach (string dir in Directory.GetDirectories(folderPath))
+                {
+                    string dirName = Path.GetFileName(dir);
+                    if (IsBfmShortcutName(dirName))
+                    {
+                        try
+                        {
+                            Directory.Delete(dir, true);
+                            logLine("[CLEAN] Removed Start Menu folder: " + dir);
+                        }
+                        catch (Exception ex)
+                        {
+                            LogFault("CleanBfmDir_" + dirName, ex);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogFault("CleanBfmItemsInFolder_" + folderPath, ex);
+            }
+        }
+
+        private static void CleanAllLegacyBfmShortcuts(string desktopDir, string startDir, string startupDir, Action<string> logLine)
+        {
+            CleanBfmItemsInFolder(startDir, logLine);
+            CleanBfmItemsInFolder(desktopDir, logLine);
+            try
+            {
+                CleanBfmItemsInFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), logLine);
+                CleanBfmItemsInFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), logLine);
+            }
+            catch (Exception ex)
+            {
+                LogFault("CleanAllLegacyBfmShortcuts_Common", ex);
+            }
+
+            if (!string.IsNullOrEmpty(startupDir) && Directory.Exists(startupDir))
+            {
+                string[] startupBfmLinks = { "BFM_Charlie_Server.lnk", "BFM_Delta_Server.lnk", "BFM_Server.lnk" };
+                foreach (string lnkName in startupBfmLinks)
+                {
+                    string p = Path.Combine(startupDir, lnkName);
+                    if (File.Exists(p))
+                    {
+                        try
+                        {
+                            File.Delete(p);
+                            logLine("[CLEAN] Removed old Startup entry: " + p);
+                        }
+                        catch (Exception ex)
+                        {
+                            LogFault("CleanStartup_" + lnkName, ex);
+                        }
+                    }
+                }
+            }
+        }
+
         private static void EnsureFirewallRuleBestEffort(string installDir, Action<string> logLine)
         {
             string pythonExe = Path.Combine(installDir, @"tools\python\python.exe");
-            string ruleName = "BFM Charlie Server (TCP 8999)";
+            string ruleName = "BFM Delta Server (TCP 8999)";
             string stdout, stderr;
             int code;
             if (RunCapturedProcess("netsh", "advfirewall firewall show rule name=\"" + ruleName + "\"", installDir, 5000, out stdout, out stderr, out code))
@@ -645,25 +769,26 @@ namespace BfmInstaller
 
             EnsureFirewallRuleBestEffort(installDir, logLine);
 
-            reportProgress(92, "Creating Desktop, Start Menu, and Windows 11 Startup shortcuts...");
+            reportProgress(92, "Cleaning legacy shortcuts and creating Delta Desktop, Start Menu, and Startup entries...");
+            CleanAllLegacyBfmShortcuts(desktopDir, startDir, startupDir, logLine);
+
             string launcherExe = Path.Combine(installDir, "BFM_Launcher.exe");
             string iconPath = Path.Combine(installDir, @"w11_htm_app\bfm.ico") + ",0";
 
-            string desktopLink = Path.Combine(desktopDir, "BFM Biometric Monitor Charlie.lnk");
-            CreateShortcut(desktopLink, launcherExe, "", installDir, iconPath, "Launch BFM Biometric Function Monitor (Charlie)", 1);
+            string desktopLink = Path.Combine(desktopDir, "BFM Biometric Function Monitor (Delta).lnk");
+            CreateShortcut(desktopLink, launcherExe, "", installDir, iconPath, "Launch BFM Biometric Function Monitor (Delta — http://127.0.0.1:8999/)", 1);
             logLine("[OK] Desktop shortcut: " + desktopLink);
 
-            string startAppFolder = Path.Combine(startDir, "BFM Biometric Monitor Charlie");
-            string startLink = Path.Combine(startAppFolder, "BFM Biometric Monitor Charlie.lnk");
-            CreateShortcut(startLink, launcherExe, "", installDir, iconPath, "Launch BFM Biometric Function Monitor (Charlie)", 1);
-            logLine("[OK] Start Menu shortcut: " + startLink);
+            string startLink = Path.Combine(startDir, "BFM Biometric Function Monitor (Delta).lnk");
+            CreateShortcut(startLink, launcherExe, "", installDir, iconPath, "Launch BFM Biometric Function Monitor (Delta — http://127.0.0.1:8999/)", 1);
+            logLine("[OK] Start Menu shortcut (single Delta icon): " + startLink);
 
-            string w11StartupLink = Path.Combine(startupDir, "BFM_Charlie_Server.lnk");
-            CreateShortcut(w11StartupLink, launcherExe, "--startup", installDir, iconPath, "BFM Charlie Auto-Sync & SQLite3 Boot Daemon", 7);
+            string w11StartupLink = Path.Combine(startupDir, "BFM_Delta_Server.lnk");
+            CreateShortcut(w11StartupLink, launcherExe, "--startup", installDir, iconPath, "BFM Delta Auto-Sync & SQLite3 Boot Daemon", 7);
             logLine("[OK] Windows 11 Startup shortcut: " + w11StartupLink);
 
-            reportProgress(100, "BFM Charlie Installation Complete — Opening Browser!");
-            logLine("[COMPLETE] Standalone install complete in " + installDir + " (W11 Startup + SQLite3 verified).");
+            reportProgress(100, "BFM Delta Installation Complete — Opening http://127.0.0.1:8999/!");
+            logLine("[COMPLETE] Standalone install complete in " + installDir + " (Single Delta icon + W11 Startup + SQLite3 verified).");
 
             if (!noLaunch && File.Exists(launcherExe))
             {
@@ -682,7 +807,7 @@ namespace BfmInstaller
         private static int Main(string[] args)
         {
             string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string installDir = GetArgValue(args, "/installdir=") ?? Path.Combine(localApp, "BFM_Charlie");
+            string installDir = GetArgValue(args, "/installdir=") ?? Path.Combine(localApp, "BFM_Delta");
             string desktopDir = GetArgValue(args, "/desktopdir=") ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             string startDir = GetArgValue(args, "/startdir=") ?? Environment.GetFolderPath(Environment.SpecialFolder.Programs);
             string startupDir = GetArgValue(args, "/startupdir=") ?? Environment.GetFolderPath(Environment.SpecialFolder.Startup);
@@ -714,7 +839,7 @@ namespace BfmInstaller
 
             var form = new Form
             {
-                Text = "BFM Biometric Function Monitor Charlie — Standalone Setup",
+                Text = "BFM Biometric Function Monitor (Delta) — Standalone Setup",
                 Width = 650,
                 Height = 430,
                 StartPosition = FormStartPosition.CenterScreen,
@@ -734,7 +859,7 @@ namespace BfmInstaller
 
             var lblHeader = new Label
             {
-                Text = "Installing Standalone BFM Charlie (Python + SQLite3 + W11 Startup)...",
+                Text = "Installing Standalone BFM Delta (Python + SQLite3 + W11 Startup)...",
                 Font = new Font("Segoe UI", 11.2f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(2, 132, 199),
                 Location = new Point(20, 16),
@@ -832,12 +957,12 @@ namespace BfmInstaller
                             btnClose.Text = installSuccess ? "Done" : "Close";
                             if (installSuccess)
                             {
-                                lblHeader.Text = "BFM Charlie Installed & Launched!";
+                                lblHeader.Text = "BFM Delta Installed & Launched!";
                                 lblHeader.ForeColor = Color.FromArgb(21, 128, 61);
                             }
                             else
                             {
-                                lblHeader.Text = "BFM Charlie Installation Failed";
+                                lblHeader.Text = "BFM Delta Installation Failed";
                                 lblHeader.ForeColor = Color.FromArgb(185, 28, 28);
                             }
                         }));

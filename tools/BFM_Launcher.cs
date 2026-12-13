@@ -9,7 +9,7 @@ namespace BfmLauncher
     internal static class Program
     {
         private const int ServerPort = 8999;
-        private const string HostedLiveUrl = "https://jbirdlebough1.github.io/JVEEPOO/";
+        private const string LocalServerUrl = "http://127.0.0.1:8999/";
 
         private static string GetBaseDir()
         {
@@ -95,14 +95,25 @@ namespace BfmLauncher
             string workingRoot = baseDir;
             if (!File.Exists(serverScript))
             {
-                string installedRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BFM_Charlie");
-                string altScript = Path.Combine(installedRoot, @"w11_htm_app\server.py");
-                if (File.Exists(altScript))
+                string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string[] installedRoots =
                 {
-                    serverScript = altScript;
-                    workingRoot = installedRoot;
+                    Path.Combine(localApp, "BFM_Delta"),
+                    Path.Combine(localApp, "BFM_Charlie")
+                };
+                bool foundAlt = false;
+                foreach (string installedRoot in installedRoots)
+                {
+                    string altScript = Path.Combine(installedRoot, @"w11_htm_app\server.py");
+                    if (File.Exists(altScript))
+                    {
+                        serverScript = altScript;
+                        workingRoot = installedRoot;
+                        foundAlt = true;
+                        break;
+                    }
                 }
-                else
+                if (!foundAlt)
                 {
                     return false;
                 }
@@ -128,7 +139,7 @@ namespace BfmLauncher
                 };
                 psi.EnvironmentVariables["BFM_PORT"] = ServerPort.ToString();
                 Process.Start(psi);
-                for (int i = 0; i < 24; i++)
+                for (int i = 0; i < 40; i++)
                 {
                     if (IsServerListening("127.0.0.1", ServerPort, 150)) return true;
                     Thread.Sleep(150);
@@ -144,33 +155,7 @@ namespace BfmLauncher
 
         private static string ResolveLaunchUrl(string baseDir)
         {
-            string idxCharlie = Path.Combine(baseDir, @"w11_htm_app\index.html");
-            if (File.Exists(idxCharlie))
-            {
-                return new Uri(idxCharlie).AbsoluteUri;
-            }
-
-            string installedIdx = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                @"BFM_Charlie\w11_htm_app\index.html"
-            );
-            if (File.Exists(installedIdx))
-            {
-                return new Uri(installedIdx).AbsoluteUri;
-            }
-
-            string idxLocal = Path.Combine(baseDir, "index.html");
-            if (File.Exists(idxLocal))
-            {
-                return new Uri(idxLocal).AbsoluteUri;
-            }
-
-            if (IsServerListening("127.0.0.1", ServerPort, 180))
-            {
-                return "http://127.0.0.1:" + ServerPort + "/";
-            }
-
-            return HostedLiveUrl;
+            return LocalServerUrl;
         }
 
         private static string FindBrowserExecutable()
@@ -235,7 +220,7 @@ namespace BfmLauncher
         {
             try
             {
-                string faultLog = Path.Combine(Path.GetTempPath(), "bfm_charlie_launcher_fault.log");
+                string faultLog = Path.Combine(Path.GetTempPath(), "bfm_delta_launcher_fault.log");
                 string line = string.Format("[{0:yyyy-MM-dd HH:mm:ss}] [MIL-SPEC HANDLED FAULT] {1}: {2}{3}",
                     DateTime.Now, scope, ex, Environment.NewLine);
                 File.AppendAllText(faultLog, line);
