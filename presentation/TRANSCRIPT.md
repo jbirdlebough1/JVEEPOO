@@ -99,7 +99,7 @@
 - **Visual:** `images/bfm_t01_fullscan_top.png` (`01-FULL SCAN • 6-SENSOR WORKFLOW & AUDIT REPORT`)
 - **Key Takeaway:** Guided sequential scanning gives families hospital-grade multi-sensor readings from a single button click.
 
-> We begin on Tab 01 Full Scan. Clicking Start Full Scan sequences all six core sensors cleanly one after another—optical glucose, body temperature, blood pressure, oxygen saturation, heart rate, and HRV—eliminating sensor cross-talk while showing clear progress across all six cards.
+> We begin on Tab 01 Full Scan. Clicking Start Full Scan sequences all six core sensors cleanly one after another to 100 percent—showing 179 milligrams per deciliter optical glucose, 94.6 degrees body temperature, 129 over 86 blood pressure, 98 percent oxygen saturation, 79 beats per minute, and 41 milliseconds HRV—right beside the 164 milligram per deciliter Sync Watch Dial button.
 
 ## Slide 13: Consolidated Biometric Audit Report & Instant Status Badges
 
@@ -107,7 +107,7 @@
 - **Visual:** `images/bfm_t01_fullscan_top.png` (`01-FULL SCAN • 6-SENSOR WORKFLOW & AUDIT REPORT`)
 - **Key Takeaway:** Pairing every measurement with instant target context helps families recognize healthy stability immediately.
 
-> Directly below the pipeline sits the Consolidated Biometric Audit Report. Notice the exact six cards on screen: 153 milligrams per deciliter optical glucose inside safe range, 92.3 degrees core temperature with 80.1 degrees skin warmth, 127 over 85 blood pressure yielding a 42 millimeter pulse pressure and 99 Mean Arterial Pressure, 98 percent oxygen, 69 beats per minute, and 36 milliseconds HRV.
+> Directly below the pipeline sits the Consolidated Biometric Audit Report. Notice the exact six readings on screen: 179 milligrams per deciliter optical glucose inside safe range, 94.6 degrees core temperature with 81.7 degrees skin temperature, 129 over 86 blood pressure yielding a 43 millimeter pulse pressure and 100.3 Mean Arterial Pressure, 98 percent oxygen saturation, 79 beats per minute pulse, and 41 milliseconds HRV.
 
 ## Slide 14: Clinical Multi-Vector Synthesis: Whole-System Interpretation
 
@@ -115,51 +115,51 @@
 - **Visual:** `images/bfm_t01_fullscan_synthesis.png` (`01-FULL SCAN • MULTI-VECTOR SYNTHESIS SUMMARY`)
 - **Key Takeaway:** Multi-vector synthesis closes the gap between raw sensor digits and practical human understanding.
 
-> Scrolling down Tab 01 reveals Clinical Multi-Vector Synthesis—weaving glucose, temperature, blood pressure, and autonomic balance into clear plain English while automatically pushing those readings forward into Tab 04 Exercise.
+> Scrolling down Tab 01 reveals Clinical Multi-Vector Synthesis—weaving 168 milligrams per deciliter glucose, 96.1 degrees temperature, 124 over 82 blood pressure, 97 percent oxygen saturation, 79 BPM pulse, and 35 millisecond HRV with a stress score of 9 out of 100 into clear plain English while pushing scans forward into Tab 04 Exercise.
 
 ## Slide 15: 04-EXERCISE: Your Live Cardiometabolic & Movement Cockpit
 
 - **Section:** Tab 04: 04-EXERCISE
 - **Visual:** `images/bfm_t02_metabolic_exercise.png` (`04-EXERCISE • 9 LIVE TELEMETRY TILES & EXERCISE LOGGER`)
-- **Key Takeaway:** Placing live vitals right alongside daily walking output turns 04-EXERCISE into the core daily command station.
+- **Key Takeaway:** Placing live vitals right alongside daily walking output turns 04-EXERCISE into the core daily movement station.
 
-> Now we step directly into Tab 04 Exercise. Across nine crisp live cards you read current vitals—153 glucose, 127 over 85 blood pressure, 98 percent oxygen, 69 BPM—paired directly beside morning steps, miles walked, calories burned, and estimated GLUT4 clearance.
+> Now we step directly into Tab 04 Exercise. Across nine crisp live cards you read current vitals—179 glucose, 129 over 86 blood pressure, 98 percent oxygen, 79 BPM, and 94.6 degrees—paired directly beside 2,544 steps today at 127 percent of the 2,000-step goal, 1.11 miles walked, 102 kilocalories burned, and minus 33 milligrams per deciliter estimated GLUT4 clearance.
 
 ## Slide 16: GLUT4 Post-Meal Clearance & Daily Consumed Intake Balance
 
-- **Section:** Tab 02 Meals: 02-MEALS
+- **Section:** Tab 02: 02-MEALS
 - **Visual:** `images/bfm_t02_metabolic_diet_summary.png` (`02-MEALS • DAILY CONSUMED INTAKE & FLUID PROGRESSION`)
-- **Key Takeaway:** Pairing automatic post-meal GLUT4 walk logs with meal-window net carb totals proves how daily movement offsets food influx.
+- **Key Takeaway:** Pairing watch GLUT4 step clearance with exact window-by-window net carb totals proves how daily movement offsets food influx.
 
-> Just below the vitals grid, Tab 02 Meals connects movement directly to consumed nutrition. Gentle post-meal walks trigger natural GLUT4 muscle uptake without extra insulin—logged automatically from your watch steps—while the four summary cards right beside it show 53 grams net carbs, 98 grams protein, and 1,300 calories across breakfast, lunch, dinner, and snacks with a green compliance pass.
+> Inside Tab 02 Meals, the Daily Intake Summary connects directly with post-meal GLUT4 walking clearance. Notice today's exact windows on screen: Breakfast 0, Lunch 0, Snacks 0, and Dinner 1 item at 343 kilocalories and 25 grams net carbs out of 135 daily grams, alongside 19 grams protein, 17 grams fat, and 5 grams fiber—meeting diabetic targets cleanly.
 
 ## Slide 17: 24-Hour Fluid Progression & Hemoconcentration Prevention
 
-- **Section:** Tab 02 Meals: 02-MEALS
+- **Section:** Tab 02: 02-MEALS
 - **Visual:** `images/bfm_t02_metabolic_diet_summary.png` (`02-MEALS • DAILY CONSUMED INTAKE & FLUID PROGRESSION`)
 - **Key Takeaway:** Prompting steady daytime hydration early prevents dehydration-driven blood sugar concentration spikes.
 
-> Just beneath the meal cards sits the 24-Hour Fluid Progression chart targeting 64 fluid ounces daily. Notice Pure Zero-Data honesty at 9 AM: until beverages are logged, the line stays faithfully at zero while prompting gentle hydration to protect blood volume.
+> Just beneath the meal cards sits the 24-Hour Fluid Progression chart targeting 64 fluid ounces daily. Notice Pure Zero-Data honesty across the day: the line stays faithfully at zero until your logged 24 fluid ounces at dinner—38 percent of target, 710 milliliters—triggering a gentle Hydration Attention Needed flag while 40 ounces remain.
 
 ## Slide 18: Chronological Nutrition Journal: Transparent Audit & Headroom
 
-- **Section:** Tab 02 Meals: 02-MEALS
+- **Section:** Tab 02: 02-MEALS
 - **Visual:** `images/bfm_t02_metabolic_diet_journal.png` (`02-MEALS • CHRONOLOGICAL MEAL & NUTRITION LEDGER`)
-- **Key Takeaway:** Clean chronological intake logs paired with real-time remaining budgets set the stage for stress-free planning in Tab 03.
+- **Key Takeaway:** Clean chronological intake logs paired with 110g net carb remaining headroom make meal planning stress-free right inside Tab 02.
 
-> At the bottom of Tab 02 Meals lies the full Chronological Meal Journal—listing every logged dish by time alongside clean delete buttons and showing clearly how much carbohydrate headroom remains before planning our next meal in Tab 03.
+> At the bottom of Tab 02 Meals lies the Chronological Meal Journal—listing tonight's Steak, Baked Potato, Salad, and 24-ounce Water entry at 24.6 grams net carbs, 343 kilocalories, and Glycemic Load 13 alongside earlier logs like Sunday Breakfast at 40.5 grams net and 586 kilocalories—leaving 110 grams net carbs and 1,657 kilocalories of daily headroom.
 
 ## Slide 19: 02-MEALS: Dual-Pathway Saved Meal Pantry & Clean Multi-Modal Estimator
 
-- **Section:** Tab 04: 02-MEALS
+- **Section:** Tab 02: 02-MEALS
 - **Visual:** `images/bfm_t03_meal_pantry.png` (`02-MEALS • SAVED MEAL PANTRY & CLEAN TEXT, VOICE & PHOTO INPUT`)
-- **Key Takeaway:** Keeping 1-click saved favorites beside a zero-PHI local USDA/OpenFoodFacts estimator avoids repetitive entry and prevents cloud data leaks.
+- **Key Takeaway:** Keeping 24 one-click saved favorites beside a zero-PHI local USDA/OpenFoodFacts estimator avoids repetitive entry and prevents cloud data leaks.
 
-> Stepping into Tab 04 Meal Planner shifts focus from tracking past meals to planning upcoming choices cleanly before taking a single bite. Pathway A lets you reuse twenty-two grounded saved meal templates in one click with Edit and Delete controls, alongside a clean Pathway B box that breaks down ingredients locally using official USDA nutrition tables at zero cost and zero cloud exposure.
+> Section 01 of Tab 02 Meals shifts focus from past logs to planning upcoming choices cleanly before taking a single bite. Pathway A lets you reuse twenty-four USDA-grounded saved meal templates in one click with Edit and Delete controls, alongside Pathway B accepting text like Snack Strawberry Vanilla Granola, voice, or photo with sixteen fluid ounces of beverage before running an estimate.
 
 ## Slide 20: Pre-Choice Metabolic Evaluator: Seven Live Macros, Hydration & GLUT4 Rx
 
-- **Section:** Tab 04: 02-MEALS
+- **Section:** Tab 02: 02-MEALS
 - **Visual:** `images/bfm_t03_meal_estimator.png` (`02-MEALS • PRE-CHOICE METABOLIC EVALUATOR (466 KCAL / 34.7G NET • USDA SR LEGACY)`)
 - **Key Takeaway:** Reviewing all 7 USDA-grounded macro tiles, fluid attenuation, and GLUT4 walk timing BEFORE eating removes diabetes guesswork.
 
@@ -167,27 +167,27 @@
 
 ## Slide 21: Verified Geo-Located Restaurant Disclosures vs Zero-Guessing Honesty
 
-- **Section:** Tab 04: 02-MEALS
+- **Section:** Tab 02: 02-MEALS
 - **Visual:** `images/bfm_t03_meal_pantry.png` (`02-MEALS • SAVED MEAL PANTRY & CLEAN TEXT, VOICE & PHOTO INPUT`)
-- **Key Takeaway:** Pinning exact franchise facts while refusing fake guesses protects insulin-sensitive users at unfamiliar restaurants.
+- **Key Takeaway:** Flagging 75g net carb local restaurant orders while refusing fake guesses protects insulin-sensitive users everywhere they dine.
 
-> Generic apps often mis-estimate restaurant meals by forty grams or more. BFM verifies exact chain disclosures like Taco Time's 520-kilocalorie, 33-gram net carb Fiesta Platter and regional venues in zip code 98294—while strictly refusing to invent guesses for unknown dishes.
+> Look right inside Pathway A on screen to see geo-located restaurant precision in Sultan, Washington, zip 98294. Bubba's Restaurant Burger Dip with a 32-ounce Diet Coke is flagged clearly in amber at 75 grams net carbs alongside the 4-piece chicken strip basket, pairing local outlet facts and verified chain disclosures while keeping un-run boxes at honest dashes rather than guessing.
 
 ## Slide 22: Zero-Cost Metabolic Recipe Bill of Materials & 20-Mile Local Grocers
 
-- **Section:** Tab 04: 02-MEALS
+- **Section:** Tab 02: 02-MEALS
 - **Visual:** `images/bfm_t03_meal_bom_grocers.png` (`02-MEALS • ZERO-COST RECIPE BOM & LOCAL GROCERS`)
 - **Key Takeaway:** Linking home diabetic recipes directly to local store aisles saves time while keeping grocery baskets sugar-safe.
 
-> Here in the Recipe Bill of Materials, ingredients are organized straight by grocery aisle alongside their net carb impact—with zero price clutter—paired directly with three verified local grocers within 20 miles ready to print or copy.
+> Here in the Recipe Bill of Materials for zip code 98294, ingredients are organized straight by grocery aisle alongside diabetic and net carb impact—with zero price clutter—paired directly with Fred Meyer and QFC at 2.8 miles, Safeway and Albertsons at 4.1 miles, and Walmart and WinCo at 5.9 miles ready to print or copy.
 
 ## Slide 23: Step 2 Harm-Reduction Trades & Step 3 Pantry Save vs Consume Now
 
-- **Section:** Tab 04: 02-MEALS
+- **Section:** Tab 02: 02-MEALS
 - **Visual:** `images/bfm_t03_meal_bom_grocers.png` (`02-MEALS • ZERO-COST RECIPE BOM & LOCAL GROCERS`)
 - **Key Takeaway:** Smart swaps plus 1-click Pantry saving keep favorite meals one tap away while preventing premature calorie logging.
 
-> If an initial meal estimate lands above target, Step 2 suggests practical swaps saving 42 to 65 grams of sugar before Step 3 lets you save the recipe to your Meal or Snack Pantry, consume now, or view the 13-lane chart.
+> If a meal lands above target, Step 2 suggests swaps—trading Mexi-Fries for side salad saves 42 grams net carbs, or switching to unsweetened tea saves 65 grams sugar—before Step 3 lets you add to Pantry, consume now, or inspect the chart below showing 98.8 percent Time-In-Range and a flattened 168 milligram per deciliter peak versus 195 unmitigated.
 
 ## Slide 24: Doctor & Patient Longitudinal Meal-to-Metric Explorer
 
