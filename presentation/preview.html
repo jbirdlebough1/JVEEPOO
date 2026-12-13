@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BFM Biometric Function Monitor - 94-Slide User & Physician Overview (Charlie)</title>
+  <title>BFM Biometric Function Monitor - 96-Slide User & Physician Overview (Delta)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -130,11 +130,11 @@
 
   <!-- Top Player Header -->
   <div class="player-header">
-    <div class="player-title"><span>BFM BIOMETRIC FUNCTION MONITOR • ~~90-SLIDE~~ <span style="color:#0066cc;">94-SLIDE (CHARLIE)</span> OVERVIEW</span><span class="player-badge">USER &amp; PHYSICIAN EDITION</span></div>
+    <div class="player-title"><span>BFM BIOMETRIC FUNCTION MONITOR • ~~90-SLIDE~~ <span style="color:#0066cc;">96-SLIDE (DELTA)</span> OVERVIEW</span><span class="player-badge">USER &amp; PHYSICIAN EDITION</span></div>
     <div style="display: flex; align-items: center; gap: 12px;">
       <span id="lblScreenshotZone" style="font-family: monospace; font-size: 11px; background: #0284c7; color: #ffffff; padding: 2px 8px; border-radius: 3px; font-weight: bold;">📍 FOCUS: FULL OVERVIEW</span>
       <span style="font-size: 12px; color: #64748b; font-weight: 600;">VOICE: <strong style="color: #0284c7;">AUSTRALIAN FEMALE</strong></span>
-      <span id="lblSlideCounter" style="font-family: monospace; font-size: 12px; font-weight: 800; color: #0f172a;">01 / 94</span>
+      <span id="lblSlideCounter" style="font-family: monospace; font-size: 12px; font-weight: 800; color: #0f172a;">01 / 96</span>
     </div>
   </div>
 
@@ -5164,6 +5164,112 @@
       {
         "bullet": 2,
         "focus_desc": "Dual-Remote GitHub Check-in & 108/108 Beta Immutability",
+        "scroll_pct": 0.0
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "num": "95",
+    "module": "Delta Current Release • delta.00.01.0005",
+    "title": "BFM Delta Release: 12-Tab Consolidation, Meals/Exercise Separation & Config CRUD",
+    "desc": "~~14 tabs with split meal logs & unwanted BT popups~~ [[BLUE:consolidated into 12 usage-ordered tabs replacing Alpha, Beta, and Charlie.]]",
+    "narration": "Welcome to Slide 95 covering the BFM Delta Release, which replaces Alpha, Beta, and Charlie as our unified current release. Delta reorders navigation into twelve tabs prioritized by daily clinical workflow: Full Scan, Meals, Medication, Exercise, and Reports first, followed by Config and Data Log. All meal planning, consumed intake totals, fluid tracking, and chronological journals now live exclusively inside Tab 02 Meals, while Tab 04 Exercise focuses purely on physical exertion and workout sessions. Inside Tab 10 Config, Watch parameters and Family management are unified with working Select, Edit, and Delete controls, and a passive BLE guard eliminates unwanted Windows 11 Bluetooth pairing popups when switching to Config.",
+    "card_title": "DELTA UI & WORKFLOW CONSOLIDATION",
+    "bullets": [
+      [
+        "12 Usage-Ordered Tabs & Unified Meals / Exercise",
+        "[[BLUE:Moved all consumed meal records, 24-hr hydration, and food journal from Tab 04 into 02-MEALS and renamed Tab 04 to 04-EXERCISE (keeping Exercise Log & 0xD3/0xD4 sessions together).]]"
+      ],
+      [
+        "Unified 10-CONFIG, Family CRUD & Passive BLE Guard",
+        "[[BLUE:Consolidated Watch controls, Cell roster, Backup, and EHR sequentially (01-18); added SELECT/EDIT/DELETE on family profiles and suppressed spurious W11 BT pairing dialogs.]]"
+      ],
+      [
+        "Unified 11-DATA LOG & Clean Sequential Numbering",
+        "[[BLUE:Combined Exports (01), SQLite Telemetry Archive (02), and BLE Packet Log (03) into 11-DATA LOG while auditing sequential section numbers across every tab.]]"
+      ]
+    ],
+    "takeaway": "BFM Delta unifies daily patient workflows, full Household CRUD, and sequential clarity across all 12 tabs on http://127.0.0.1:8999/.",
+    "right_header": "CHARLIE TO DELTA CHANGE MATRIX",
+    "right_badge": "DELTA • PORT 8999",
+    "right_badge_col": "#0284c7",
+    "right_html": "<table style='width:100%;border-collapse:collapse;font-size:0.70rem;'><thead><tr style='background:#0f172a;color:#f8fafc;text-align:left;'><th style='padding:4px 6px;'>Area</th><th style='padding:4px 6px;'>Charlie</th><th style='padding:4px 6px;'>Delta (:8999)</th></tr></thead><tbody><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Navigation</td><td style='padding:4px 6px;'><del>14 tabs</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>12 usage-ordered tabs</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Meals &amp; Exercise</td><td style='padding:4px 6px;'><del>Split logs</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>02-MEALS / 04-EXERCISE</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Family &amp; BLE</td><td style='padding:4px 6px;'><del>Select only + BT popup</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>SELECT/EDIT/DELETE + Quiet Config</td></tr><tr><td style='padding:4px 6px;'>Exports &amp; Logs</td><td style='padding:4px 6px;'><del>2 tabs</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>11-DATA LOG (01-03)</td></tr></tbody></table>",
+    "tab_screenshot": "images/delta_10_config.png",
+    "tab_title": "DELTA 10-CONFIG • FAMILY EDIT/DELETE CRUD & SEQUENTIAL CONFIG",
+    "no_scroll": true,
+    "scroll_stops": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "step_focus": [
+      {
+        "bullet": 0,
+        "focus_desc": "12 Usage-Ordered Tabs & Unified Meals / Exercise",
+        "scroll_pct": 0.0
+      },
+      {
+        "bullet": 1,
+        "focus_desc": "Unified 10-CONFIG, Family CRUD & Passive BLE Guard",
+        "scroll_pct": 0.0
+      },
+      {
+        "bullet": 2,
+        "focus_desc": "Unified 11-DATA LOG & Clean Sequential Numbering",
+        "scroll_pct": 0.0
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "num": "96",
+    "module": "Delta Deployment • Single-Click W11 Installer",
+    "title": "1-Click Delta Installer, Clean Desktop/Start Icons & http://127.0.0.1:8999/",
+    "desc": "~~file:///C:/... HTML launch & 5 cluttered Start Menu shortcuts~~ [[BLUE:one-click BFM_Installer.exe setup opening http://127.0.0.1:8999/ directly.]]",
+    "narration": "On Slide 96, deploying or upgrading BFM Delta on any Windows 11 workstation takes a single click. Downloading and double-clicking BFM Installer from GitHub automatically provisions an independent Python 3.11 and SQLite3 runtime inside Local App Data BFM Delta, safely backs up and migrates existing telemetry databases across upgrades, purges all legacy Alpha, Beta, and Charlie Start Menu and Desktop shortcuts so only one clean Delta icon remains, registers boot persistence, and launches Chrome directly to HTTP 127.0.0.1 port 8999.",
+    "card_title": "STANDALONE DELTA INSTALLER WORKFLOW",
+    "bullets": [
+      [
+        "1-Click Download & Zero-Dependency Setup",
+        "[[BLUE:README links directly to raw/main/BFM_Installer.exe; installs embedded Python 3.11, SQLite3, Bleak, and QR libraries without manual dependencies.]]"
+      ],
+      [
+        "Clean Legacy Shortcut Purge & Data Migration",
+        "[[BLUE:Removes all old BFM folders and shortcuts from Start Menu, Desktop, and Startup on install or upgrade, leaving 1 Delta icon plus BFM_Delta_Server.lnk while migrating telemetry.db.]]"
+      ],
+      [
+        "Always Launches http://127.0.0.1:8999/",
+        "[[BLUE:BFM_Launcher.exe verifies the local Python telemetry daemon is listening on TCP 8999 and opens the live workstation URL cleanly—eliminating stale file:/// paths.]]"
+      ]
+    ],
+    "takeaway": "Download BFM_Installer.exe from github.com/jbirdlebough1/JVEEPOO main/delta, double-click to install or upgrade cleanly, and work live at http://127.0.0.1:8999/.",
+    "right_header": "DELTA INSTALLER & RELEASE VERIFICATION",
+    "right_badge": "DELTA.00.01.0005 • MAIN",
+    "right_badge_col": "#15803d",
+    "right_html": "<table style='width:100%;border-collapse:collapse;font-size:0.70rem;'><thead><tr style='background:#0f172a;color:#f8fafc;text-align:left;'><th style='padding:4px 6px;'>Component</th><th style='padding:4px 6px;'>Delta Target</th><th style='padding:4px 6px;'>Status</th></tr></thead><tbody><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Install Directory</td><td style='padding:4px 6px;'><code>%LOCALAPPDATA%\\BFM_Delta</code></td><td style='padding:4px 6px;color:#15803d;font-weight:700;'>DB Preserved</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Start / Desktop</td><td style='padding:4px 6px;'>Single Delta <code>.lnk</code></td><td style='padding:4px 6px;color:#15803d;font-weight:700;'>Legacy Purged</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Browser URL</td><td style='padding:4px 6px;'><code>http://127.0.0.1:8999/</code></td><td style='padding:4px 6px;color:#15803d;font-weight:700;'>Auto-Launch</td></tr><tr><td style='padding:4px 6px;'>GitHub Default</td><td style='padding:4px 6px;'><code>main</code> + <code>delta</code></td><td style='padding:4px 6px;color:#15803d;font-weight:700;'>13 PDFs • 96 Slides</td></tr></tbody></table>",
+    "tab_screenshot": "images/delta_01_fullscan.png",
+    "tab_title": "DELTA 01-FULL SCAN • http://127.0.0.1:8999/ LIVE ON BOOT",
+    "no_scroll": true,
+    "scroll_stops": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "step_focus": [
+      {
+        "bullet": 0,
+        "focus_desc": "1-Click Download & Zero-Dependency Setup",
+        "scroll_pct": 0.0
+      },
+      {
+        "bullet": 1,
+        "focus_desc": "Clean Legacy Shortcut Purge & Data Migration",
+        "scroll_pct": 0.0
+      },
+      {
+        "bullet": 2,
+        "focus_desc": "Always Launches http://127.0.0.1:8999/",
         "scroll_pct": 0.0
       }
     ]

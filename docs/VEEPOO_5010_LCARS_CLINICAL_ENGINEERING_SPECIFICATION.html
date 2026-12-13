@@ -383,7 +383,7 @@
   </style>
 </head>
 <body>
-  <div class="kicker">CLINICAL ENGINEERING SPECIFICATION &amp; PHYSICIAN REPORTING REFERENCE &bull; <span class="old-strike">REV 3.0.0</span> <span style="color:#ffffff;font-weight:900;"><span class="old-strike">BETA.00.01.0090</span> &rarr; CHARLIE.00.01.0021</span></div>
+  <div class="kicker">CLINICAL ENGINEERING SPECIFICATION &amp; PHYSICIAN REPORTING REFERENCE &bull; <span class="old-strike">REV 3.0.0</span> <span style="color:#ffffff;font-weight:900;"><span class="old-strike">BETA.00.01.0090</span> &rarr; DELTA.00.01.0005</span></div>
   <h1>VEEPOO MODEL 5010 BIOSENSING ARCHITECTURE &amp; CLINICAL TELEMETRY</h1>
   <p class="sub"><strong>BFM Biometric Function Monitor</strong> — Biophysical Transduction Mechanisms, BLE 5.0 GATT Frame Protocol &amp; Multi-Timeframe Ambulatory Reports (Conceived by The Author; Technology Sponsor: Google Gemini AI)</p>
 
@@ -504,7 +504,7 @@
 
 
 <!-- CHARLIE_0021_SECTION_START -->
-<h2 class="chapter-break">Charlie R&amp;D Release Update (charlie.00.01.0021)</h2>
+<h2 class="chapter-break">Charlie R&amp;D Release Update (delta.00.01.0005)</h2>
 <p>
   Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology sponsor <strong>Google Gemini AI</strong>), the isolated <strong>Charlie R&amp;D track</strong> (<code>D:\veepoo\Charlie\</code>, branch <code>charlie</code>, port <code>:8999</code>) extends hardware dial engineering, multi-vendor watch interoperability, and clinical workflow modularity while keeping Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256 verified) 100% untouched.
 </p>
@@ -565,7 +565,7 @@
   <thead>
     <tr>
       <th>Charlie Subsystem</th>
-      <th>Verified Implementation (<code>charlie.00.01.0021</code>)</th>
+      <th>Verified Implementation (<code>delta.00.01.0005</code>)</th>
       <th>Verification Evidence</th>
     </tr>
   </thead>
@@ -618,7 +618,7 @@
 
   <rect x="260" y="50" width="245" height="148" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
   <rect x="260" y="50" width="245" height="22" rx="5" fill="#0284c7"/>
-  <text x="382" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">CHARLIE R&amp;D (:8999 • charlie.00.01.0021)</text>
+  <text x="382" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">CHARLIE R&amp;D (:8999 • delta.00.01.0005)</text>
   <text x="272" y="90" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9">Branch: charlie (D:eepoo\Charlie)</text>
   <text x="272" y="106" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-1: Shape-50 Dial Engine + BFM1/2/3</text>
   <text x="272" y="121" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-2: H8 (5115) 0xA7 + Family Modes</text>
@@ -639,6 +639,21 @@
 <figcaption>Figure: Isolated Charlie R&amp;D Workstation Architecture (Port 8999) vs. Immutable Beta Production (Port 8899)</figcaption>
 </figure>
 <!-- CHARLIE_0021_SECTION_END -->
+
+
+<!-- DELTA_0005_SECTION_START -->
+<h2>Delta Current Release Update (<code>delta.00.01.0005</code>)</h2>
+<p>Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; Corporate &amp; Technology Sponsor <strong>Google Gemini AI</strong>), the <strong>Delta Current Release</strong> (<code>delta</code> &amp; <code>main</code> branches, port <code>:8999</code>) supersedes <strong>Alpha</strong>, <strong>Beta</strong>, and frozen <strong>Charlie</strong> (<code>charlie.00.01.0034</code>) as the unified operator and clinician release. Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256) and frozen Charlie (<code>D:\veepoo\Charlie\</code>) remain untouched historical baselines.</p>
+<h3>Summary of Charlie to Delta Changes (<code>delta.00.01.0005</code>)</h3>
+<table><thead><tr><th>Area</th><th>Frozen Charlie (<code>charlie.00.01.0034</code>)</th><th>Delta Current Release (<code>delta.00.01.0005</code>)</th></tr></thead><tbody>
+<tr><td><strong>Navigation Layout</strong></td><td>14 tabs (<code>WATCH</code> &amp; <code>EXPORT</code> separate)</td><td>12 usage-ordered tabs (<code>01-FULL SCAN</code> -&gt; <code>12-TROUBLESHOOTING</code>)</td></tr>
+<tr><td><strong>Meals &amp; Exercise Separation</strong></td><td>Meal records &amp; journal split inside <code>METABOLIC</code> and <code>MEAL PLANNER</code></td><td>All meal inputs, intake summary, 24-hr fluid chart &amp; meal journal unified in <code>02-MEALS</code>; <code>04-METABOLIC</code> renamed to <code>04-EXERCISE</code> (solely exercise &amp; <code>0xD3</code>/<code>0xD4</code> workouts)</td></tr>
+<tr><td><strong>Config Hub &amp; BLE Guard</strong></td><td>Separate <code>CONFIG</code>/<code>WATCH</code> tabs; <code>CONFIG</code> triggered W11 BT pairing popup; Family had <code>SELECT</code> only</td><td>Unified <code>10-CONFIG</code> (<code>01.</code>–<code>18.</code>): Cell -&gt; Family (<code>SELECT</code>/<code>EDIT</code>/<code>DELETE</code> CRUD) -&gt; Watch -&gt; Parameters -&gt; Backup/EHR; passive BLE guard prevents unwanted BT pairing popups</td></tr>
+<tr><td><strong>Data Log Consolidation</strong></td><td>Separate <code>DATA LOG</code> and <code>EXPORT</code> tabs</td><td>Unified <code>11-DATA LOG</code> (<code>01.</code> Exports -&gt; <code>02.</code> SQLite Archive -&gt; <code>03.</code> Live BLE Packet Log)</td></tr>
+<tr><td><strong>Section Numbering &amp; Banner</strong></td><td>Non-sequential IDs (<code>12.</code>, <code>00.</code>, <code>13.</code>, <code>11B.</code>, <code>08-</code>) and literal <code>CHARLIE R&amp;D &amp;BULL;</code> banner</td><td>Strictly sequential numbering across all 12 tabs; stale Charlie banner removed</td></tr>
+<tr><td><strong>1-Click W11 Installer &amp; Launcher</strong></td><td>Installed to <code>BFM_Charlie</code>, opened <code>file:///C:/...</code>, left 5 legacy icons</td><td>Installs/upgrades into <code>%LOCALAPPDATA%\BFM_Delta</code> (preserving <code>telemetry.db</code>), purges all legacy BFM icons leaving 1 Delta icon + <code>BFM_Delta_Server.lnk</code>, always opens <code>http://127.0.0.1:8999/</code></td></tr>
+</tbody></table>
+<!-- DELTA_0005_SECTION_END -->
 
 </body>
 </html>

@@ -757,3 +757,19 @@
 - **Key Takeaway:** Complete documentation parity, clean GitHub charlie branch publishing, and zero impact to Production Beta establish an auditable foundation for continued wearable R&D.
 
 > And finally on Slide 94, Charlie consolidates all hardware, protocol, and clinical discoveries into an institutional-grade engineering library. At its centerpiece is our 112-page VEEPOO Watchface Development Manual featuring 16 crisp vector diagrams and an end-to-end Appendix A lab for building BFM1 from raw pixels. Every companion specification—twelve manuals, requirements docs, BLE references, and clinician monographs—now renders in the exact same clinical typography alongside updated Charlie and Root READMEs. Full trajectory logs and Charlie commits are now synced across both local origin and Internet GitHub while Beta stays 108 of 108 files untouched.
+
+## Slide 95: BFM Delta Release: 12-Tab Consolidation, Meals/Exercise Separation & Config CRUD
+
+- **Section:** Delta Current Release • delta.00.01.0005
+- **Visual:** `images/delta_10_config.png` (`DELTA 10-CONFIG • FAMILY EDIT/DELETE CRUD & SEQUENTIAL CONFIG`)
+- **Key Takeaway:** BFM Delta unifies daily patient workflows, full Household CRUD, and sequential clarity across all 12 tabs on http://127.0.0.1:8999/.
+
+> Welcome to Slide 95 covering the BFM Delta Release, which replaces Alpha, Beta, and Charlie as our unified current release. Delta reorders navigation into twelve tabs prioritized by daily clinical workflow: Full Scan, Meals, Medication, Exercise, and Reports first, followed by Config and Data Log. All meal planning, consumed intake totals, fluid tracking, and chronological journals now live exclusively inside Tab 02 Meals, while Tab 04 Exercise focuses purely on physical exertion and workout sessions. Inside Tab 10 Config, Watch parameters and Family management are unified with working Select, Edit, and Delete controls, and a passive BLE guard eliminates unwanted Windows 11 Bluetooth pairing popups when switching to Config.
+
+## Slide 96: 1-Click Delta Installer, Clean Desktop/Start Icons & http://127.0.0.1:8999/
+
+- **Section:** Delta Deployment • Single-Click W11 Installer
+- **Visual:** `images/delta_01_fullscan.png` (`DELTA 01-FULL SCAN • http://127.0.0.1:8999/ LIVE ON BOOT`)
+- **Key Takeaway:** Download BFM_Installer.exe from github.com/jbirdlebough1/JVEEPOO main/delta, double-click to install or upgrade cleanly, and work live at http://127.0.0.1:8999/.
+
+> On Slide 96, deploying or upgrading BFM Delta on any Windows 11 workstation takes a single click. Downloading and double-clicking BFM Installer from GitHub automatically provisions an independent Python 3.11 and SQLite3 runtime inside Local App Data BFM Delta, safely backs up and migrates existing telemetry databases across upgrades, purges all legacy Alpha, Beta, and Charlie Start Menu and Desktop shortcuts so only one clean Delta icon remains, registers boot persistence, and launches Chrome directly to HTTP 127.0.0.1 port 8999.

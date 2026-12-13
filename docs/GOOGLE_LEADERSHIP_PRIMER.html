@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Executive Leadership Primer: BFM Console (Powered by Gemini) — BFM Biometric Function Monitor (Charlie)</title>
+  <title>Executive Leadership Primer: BFM Console (Powered by Gemini) — BFM Biometric Function Monitor (Delta)</title>
   <style>
 
     @page {
@@ -199,7 +199,7 @@
   </style>
 </head>
 <body>
-<div class='doc-banner'><div class='kicker'>EXEC-PRIMER-0021 &bull; CHARLIE R&amp;D RELEASE charlie.00.01.0021</div><div style='font-size:13.5pt;font-weight:800;line-height:1.2;'>Executive Leadership Primer: BFM Console (Powered by Gemini)</div><div class='banner-meta'>BFM Biometric Function Monitor &bull; The Author (Sole Pioneer, Inventor, System Architect) &bull; Technology Sponsor: Google Gemini AI</div></div>
+<div class='doc-banner'><div class='kicker'>EXEC-PRIMER-0005 &bull; DELTA CURRENT RELEASE delta.00.01.0005</div><div style='font-size:13.5pt;font-weight:800;line-height:1.2;'>Executive Leadership Primer: BFM Console (Powered by Gemini)</div><div class='banner-meta'>BFM Biometric Function Monitor &bull; The Author (Sole Pioneer, Inventor, System Architect) &bull; Technology Sponsor: Google Gemini AI</div></div>
 <h1 class='doc-title'>EXECUTIVE BRIEFING: BFM CONSOLE (POWERED BY GEMINI)</h1>
 <h2>Universal Open-Source Ambulatory Biofunction &amp; Metabolic Self-Help Platform</h2>
 <p><strong>Pioneer, Inventor &amp; Philosophical Leader:</strong> The Author (Creator, Chief Architect, and Inventor)</p>
@@ -321,7 +321,7 @@
 <tr><td><strong>General Availability</strong></td><td><code>release.01.00.00.0001</code></td><td>Commercial / community enterprise release for self-help &amp; physician deployment</td><td>Roadmap Phase 3</td></tr>
 </tbody></table>
 <hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
-<h2 class='chapter-break'>Charlie R&amp;D Release Update (<code>charlie.00.01.0021</code>)</h2>
+<h2 class='chapter-break'>Charlie R&amp;D Milestone Archive (<code>charlie.00.01.0021</code>)</h2>
 <p>Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology sponsor <strong>Google Gemini AI</strong>), the <strong>Charlie R&amp;D track</strong> (<code>D:\veepoo\Charlie\</code>, branch <code>charlie</code>, port <code>:8999</code>) operates with strict filesystem, database, and SHA-256 boundary isolation from Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> Beta immutability verified by <code>strict_gate_charlie.py</code>).</p>
 <figure class="svg-figure">
 <svg viewBox="0 0 760 275" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
@@ -421,5 +421,17 @@
 </svg>
 <figcaption>Figure: Isolated Charlie R&amp;D Workstation Architecture (Port 8999) vs. Immutable Beta Production (Port 8899)</figcaption>
 </figure>
+<hr style='border:none;border-top:1px solid #cbd5e1;margin:12px 0;'/>
+<h2>Delta Current Release Update (<code>delta.00.01.0005</code>)</h2>
+<p>Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; Corporate &amp; Technology Sponsor <strong>Google Gemini AI</strong>), the <strong>Delta Current Release</strong> (<code>delta</code> &amp; <code>main</code> branches, port <code>:8999</code>) supersedes <strong>Alpha</strong>, <strong>Beta</strong>, and frozen <strong>Charlie</strong> (<code>charlie.00.01.0034</code>) as the unified operator and clinician release. Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256) and frozen Charlie (<code>D:\veepoo\Charlie\</code>) remain untouched historical baselines.</p>
+<h3>Summary of Charlie to Delta Changes (<code>delta.00.01.0005</code>)</h3>
+<table><thead><tr><th>Area</th><th>Frozen Charlie (<code>charlie.00.01.0034</code>)</th><th>Delta Current Release (<code>delta.00.01.0005</code>)</th></tr></thead><tbody>
+<tr><td><strong>Navigation Layout</strong></td><td>14 tabs (<code>WATCH</code> &amp; <code>EXPORT</code> separate)</td><td>12 usage-ordered tabs (<code>01-FULL SCAN</code> -&gt; <code>12-TROUBLESHOOTING</code>)</td></tr>
+<tr><td><strong>Meals &amp; Exercise Separation</strong></td><td>Meal records &amp; journal split inside <code>METABOLIC</code> and <code>MEAL PLANNER</code></td><td>All meal inputs, intake summary, 24-hr fluid chart &amp; meal journal unified in <code>02-MEALS</code>; <code>04-METABOLIC</code> renamed to <code>04-EXERCISE</code> (solely exercise &amp; <code>0xD3</code>/<code>0xD4</code> workouts)</td></tr>
+<tr><td><strong>Config Hub &amp; BLE Guard</strong></td><td>Separate <code>CONFIG</code>/<code>WATCH</code> tabs; <code>CONFIG</code> triggered W11 BT pairing popup; Family had <code>SELECT</code> only</td><td>Unified <code>10-CONFIG</code> (<code>01.</code>–<code>18.</code>): Cell -&gt; Family (<code>SELECT</code>/<code>EDIT</code>/<code>DELETE</code> CRUD) -&gt; Watch -&gt; Parameters -&gt; Backup/EHR; passive BLE guard prevents unwanted BT pairing popups</td></tr>
+<tr><td><strong>Data Log Consolidation</strong></td><td>Separate <code>DATA LOG</code> and <code>EXPORT</code> tabs</td><td>Unified <code>11-DATA LOG</code> (<code>01.</code> Exports -&gt; <code>02.</code> SQLite Archive -&gt; <code>03.</code> Live BLE Packet Log)</td></tr>
+<tr><td><strong>Section Numbering &amp; Banner</strong></td><td>Non-sequential IDs (<code>12.</code>, <code>00.</code>, <code>13.</code>, <code>11B.</code>, <code>08-</code>) and literal <code>CHARLIE R&amp;D &amp;BULL;</code> banner</td><td>Strictly sequential numbering across all 12 tabs; stale Charlie banner removed</td></tr>
+<tr><td><strong>1-Click W11 Installer &amp; Launcher</strong></td><td>Installed to <code>BFM_Charlie</code>, opened <code>file:///C:/...</code>, left 5 legacy icons</td><td>Installs/upgrades into <code>%LOCALAPPDATA%\BFM_Delta</code> (preserving <code>telemetry.db</code>), purges all legacy BFM icons leaving 1 Delta icon + <code>BFM_Delta_Server.lnk</code>, always opens <code>http://127.0.0.1:8999/</code></td></tr>
+</tbody></table>
 </body>
 </html>

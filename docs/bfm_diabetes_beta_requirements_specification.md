@@ -253,7 +253,7 @@ To foster an unstoppable open-source movement for global health, Google Gemini p
 ---
 
 <!-- CHARLIE_0021_SECTION_START -->
-## Charlie R&D Release Update (`charlie.00.01.0021`)
+## Charlie R&D Milestone Archive (`charlie.00.01.0021`)
 
 Within the **BFM Biometric Function Monitor** (conceived and architected by **The Author**, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology sponsor **Google Gemini AI**), the **Charlie R&D track** (`D:\veepoo\Charlie\`, branch `charlie`, port `:8999`) operates with strict filesystem, database, and SHA-256 boundary isolation from Production Beta (`D:\veepoo\`, port `:8899`, `108/108` Beta immutability verified by `strict_gate_charlie.py`).
 
@@ -272,3 +272,22 @@ Within the **BFM Biometric Function Monitor** (conceived and architected by **Th
 
 {{SVG:CHARLIE_ISOLATION_TOPOLOGY}}
 <!-- CHARLIE_0021_SECTION_END -->
+
+---
+
+<!-- DELTA_0005_SECTION_START -->
+## Delta Current Release Update (`delta.00.01.0005`)
+
+Within the **BFM Biometric Function Monitor** (conceived and architected by **The Author**, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; Corporate & Technology Sponsor **Google Gemini AI**), the **Delta Current Release** (`delta` & `main` branches, port `:8999`) supersedes **Alpha**, **Beta**, and frozen **Charlie** (`charlie.00.01.0034`) as the unified operator and clinician release. Production Beta (`D:\veepoo\`, port `:8899`, `108/108` SHA-256) and frozen Charlie (`D:\veepoo\Charlie\`) remain untouched historical baselines.
+
+### Summary of Charlie to Delta Changes (`delta.00.01.0005`)
+
+| Area | Frozen Charlie (`charlie.00.01.0034`) | Delta Current Release (`delta.00.01.0005`) |
+| :--- | :--- | :--- |
+| **Navigation Layout** | 14 tabs (`WATCH` & `EXPORT` separate) | 12 usage-ordered tabs (`01-FULL SCAN` -> `12-TROUBLESHOOTING`) |
+| **Meals & Exercise Separation** | Meal records & journal split inside `METABOLIC` and `MEAL PLANNER` | All meal inputs, intake summary, 24-hr fluid chart & meal journal unified in `02-MEALS`; `04-METABOLIC` renamed to `04-EXERCISE` (solely exercise & `0xD3`/`0xD4` workouts) |
+| **Config Hub & BLE Guard** | Separate `CONFIG`/`WATCH` tabs; `CONFIG` triggered W11 BT pairing popup; Family had `SELECT` only | Unified `10-CONFIG` (`01.`–`18.`): Cell -> Family (`SELECT`/`EDIT`/`DELETE` CRUD) -> Watch -> Parameters -> Backup/EHR; passive BLE guard prevents unwanted BT pairing popups |
+| **Data Log Consolidation** | Separate `DATA LOG` and `EXPORT` tabs | Unified `11-DATA LOG` (`01.` Exports -> `02.` SQLite Archive -> `03.` Live BLE Packet Log) |
+| **Section Numbering & Banner** | Non-sequential IDs (`12.`, `00.`, `13.`, `11B.`, `08-`) and literal `CHARLIE R&D &BULL;` banner | Strictly sequential numbering across all 12 tabs; stale Charlie banner removed |
+| **1-Click W11 Installer & Launcher** | Installed to `BFM_Charlie`, opened `file:///C:/...`, left 5 legacy icons | Installs/upgrades into `%LOCALAPPDATA%\BFM_Delta` (preserving `telemetry.db`), purges all legacy BFM icons leaving 1 Delta icon + `BFM_Delta_Server.lnk`, always opens `http://127.0.0.1:8999/` |
+<!-- DELTA_0005_SECTION_END -->

@@ -1,25 +1,50 @@
-# BFM Biometric Function Monitor — Charlie Current Release (`charlie.00.01.0022`)
+# BFM Biometric Function Monitor — Delta Current Release (`delta.00.01.0005`)
 
-The **BFM Biometric Function Monitor** (`JVEEPOO` — **Charlie Current Release**, branch `charlie`, port `:8999`) is an isolated hardware-research, custom watchface-engineering, and universal wearable telemetry workstation conceived and architected by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), with **Google** as Corporate & Technology Sponsor powering intelligent solutions via **Google Gemini AI**.
+The **BFM Biometric Function Monitor** (`JVEEPOO` — **Delta Current Release**, branch `delta` & `main`, port `:8999`) replaces **Alpha**, **Beta**, and **Charlie** as the unified current release of our standalone hardware-research, custom watchface-engineering, and universal wearable telemetry workstation. Conceived and architected by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), with **Google** as Corporate & Technology Sponsor powering intelligent solutions via **Google Gemini AI**.
 
-[![Build: charlie.00.01.0022](https://img.shields.io/badge/Build-charlie.00.01.0022-0284c7.svg)](docs/cle_bugs_audit.json)
-[![CLEBUGGER: JVEEPOO_CHARLIE 0 Open](https://img.shields.io/badge/CLEBUGGER-JVEEPOO__CHARLIE%200%20Open-brightgreen.svg)](docs/cle_bugs_audit.json)
-[![Docs: docs/ 13 PDFs](https://img.shields.io/badge/Charlie%20Docs-docs%2F%20(13%20PDFs)-0369a1.svg)](docs/)
-[![Presentation: 94 Slides](https://img.shields.io/badge/Charlie%20Deck-presentation%2F%20(94%20Slides)-15803d.svg)](presentation/preview.html)
-
-> [!IMPORTANT]
-> **Dedicated Charlie Folders & Strict Beta Isolation (`108/108` SHA-256 Verified)**  
-> - **Documentation Folder**: [`docs/`](docs/) (112-page Watchface Development Manual PDF, 12 unified Gold-Standard PDFs, & Charlie CLEBUGGER audit [`docs/cle_bugs_audit.json`](docs/cle_bugs_audit.json))
-> - **Presentation Folder**: [`presentation/`](presentation/) (`preview.html` 94-slide deck, `slides/`, `TRANSCRIPT.md`, & `en-AU-NatashaNeural` audio)
-> - **Isolation**: Charlie (`charlie` branch • port `:8999`) leaves Production Beta (`main` / `beta-1.0` • port `:8899`) **108/108** immutable, verified by [`strict_gate_charlie.py`](strict_gate_charlie.py) (`7/7 PASS`).
+[![Build: delta.00.01.0005](https://img.shields.io/badge/Build-delta.00.01.0005-0284c7.svg)](docs/cle_bugs_audit.json)
+[![Replaces: Alpha • Beta • Charlie](https://img.shields.io/badge/Supersedes-Alpha%20%E2%80%A2%20Beta%20%E2%80%A2%20Charlie-0369a1.svg)](#charlie-to-delta-change-summary)
+[![Docs: 13 PDFs](https://img.shields.io/badge/Delta%20Docs-docs%2F%20(13%20PDFs)-0369a1.svg)](docs/)
+[![Presentation: 96 Slides](https://img.shields.io/badge/Delta%20Deck-presentation%2F%20(96%20Slides)-15803d.svg)](presentation/preview.html)
 
 ---
 
-## Visual Showcase (`charlie.00.01.0021`)
+## 1-Click Windows 11 Delta Installer
 
-| `11-WATCH` `0xA7` Capability Analyzer | Dial Uploader & Official `BFM1`/`BFM2`/`BFM3` Collection |
+> **[Download BFM Delta Installer (`BFM_Installer.exe`)](https://github.com/jbirdlebough1/JVEEPOO/raw/main/BFM_Installer.exe)**  
+> *(Direct branch mirror: [`raw/delta/BFM_Installer.exe`](https://github.com/jbirdlebough1/JVEEPOO/raw/delta/BFM_Installer.exe))*
+
+1. **Click the link above** to download `BFM_Installer.exe` to your Windows 11 PC.
+2. **Double-click `BFM_Installer.exe`** to install or upgrade BFM automatically into `%LOCALAPPDATA%\BFM_Delta` — provisioning standalone Python 3.11 + SQLite3, migrating/backing up any existing `telemetry.db` history, removing all legacy BFM Start Menu/Desktop shortcuts (leaving one **`BFM Biometric Function Monitor (Delta)`** icon), and registering the Windows 11 boot daemon `BFM_Delta_Server.lnk`.
+3. **Wait for setup to finish** — your browser opens automatically to **`http://127.0.0.1:8999/`**.
+
+> [!NOTE]
+> Production Beta (`D:\veepoo`, port `:8899`) and frozen Charlie (`D:\veepoo\Charlie`, branch `charlie`) remain untouched for historical reference and `108/108` SHA-256 baseline verification via [`strict_gate_charlie.py`](strict_gate_charlie.py).
+
+---
+
+## Charlie to Delta Change Summary
+
+| Area | Frozen Charlie (`charlie.00.01.0034`) | Delta Current Release (`delta.00.01.0005`) |
+| :--- | :--- | :--- |
+| **Navigation Architecture** | 14 tabs (`WATCH` & `EXPORT` separate) | 12 usage-ordered tabs (`01-FULL SCAN` through `12-TROUBLESHOOTING`) |
+| **Meals & Exercise Consolidation** | Meals split across `METABOLIC` & `MEAL PLANNER` | All meal logging, intake totals, 24-hr hydration chart & meal journal unified in `02-MEALS`; `04-METABOLIC` renamed to `04-EXERCISE` (solely exercise + `0xD3`/`0xD4` workouts) |
+| **Config, Family CRUD & BLE Guard** | Separate `CONFIG` & `WATCH` tabs; `CONFIG` triggered unwanted W11 BT pairing popup; Family table had `SELECT` only | Unified `10-CONFIG` (`01.`–`18.`): Cell -> Family (`SELECT`/`EDIT`/`DELETE` CRUD) -> Watch -> Parameters -> Backup/EHR; passive BLE guard prevents unwanted BT pairing popups |
+| **Data Log & Exports** | Separate `DATA LOG` & `EXPORT` tabs | Unified `11-DATA LOG` (`01.` Exports -> `02.` SQLite Archive -> `03.` Live BLE Packet Log) |
+| **Section Numbering & Header** | Out-of-order numbers (`12.`, `00.`, `13.`, `11B.`, `08-` Goals); header showed literal `CHARLIE R&D &BULL;` | Strictly sequential numbering across all 12 tabs; stale Charlie header removed |
+| **W11 Installer & Launcher** | Installed to `BFM_Charlie`, opened `file:///C:/...`, left 5 legacy Start Menu/Desktop icons | Installs/upgrades into `BFM_Delta` (preserves `telemetry.db`), purges all legacy BFM icons on install/upgrade, creates 1 Delta icon + `BFM_Delta_Server.lnk`, always opens `http://127.0.0.1:8999/` |
+
+---
+
+## Delta Visual Showcase (`delta.00.01.0005`)
+
+| `01-FULL SCAN` (12 Usage-Ordered Tabs) | `10-CONFIG` (Family `SELECT`/`EDIT`/`DELETE` & Cell/Watch Hub) |
 | :---: | :---: |
-| ![Charlie 11-WATCH](presentation/images/charlie_11watch_dials.png) | ![Charlie Official Collection](presentation/images/charlie_official_collection.png) |
+| ![Delta 01-FULL SCAN](presentation/images/delta_01_fullscan.png) | ![Delta 10-CONFIG](presentation/images/delta_10_config.png) |
+
+| `02-MEALS` (Unified Meals & Journal) | `04-EXERCISE` (Exercise & `0xD3`/`0xD4`) | `11-DATA LOG` (Exports, SQL & BLE Log) |
+| :---: | :---: | :---: |
+| ![Delta 02-MEALS](presentation/images/delta_02_meals.png) | ![Delta 04-EXERCISE](presentation/images/delta_04_exercise.png) | ![Delta 11-DATA LOG](presentation/images/delta_11_datalog.png) |
 
 | `BFM1` Digital (`HH:MM:SS`) | `BFM2` Chrono (Dark) | `BFM3` Chrono (Inverted) | Live Perimeter Chronometer |
 | :---: | :---: | :---: | :---: |
@@ -27,10 +52,10 @@ The **BFM Biometric Function Monitor** (`JVEEPOO` — **Charlie Current Release*
 
 ---
 
-## Core Charlie Innovations (`charlie.00.01.0021`)
+## Core Platform Capabilities (Delta `delta.00.01.0005`)
 
 ### 1. Shape-50 Dial Engine, 9-File ROM Dump & Slot 5 vs. Slot 6 Architecture
-Charlie implements full read/write JieLi AC701N RCSP (`0000AE00` / `AE01` / `AE02`) protocol support directly in BFM Server WebBLE (plus PC Python Bleak fallback — **zero Watch BLE on Android Cell**):
+Delta retains full read/write JieLi AC701N RCSP (`0000AE00` / `AE01` / `AE02`) protocol support directly in BFM Server WebBLE (plus PC Python Bleak fallback — **zero Watch BLE on Android Cell**):
 
 - **Complete 9-File VEE NOR Flash Dump (`240x284`, `W002`)**: Extracted and CRC-16 verified `KONE` (`4,058,592 B`, `0x1BEA`), `FONT` (`2,089,984 B`, `0x6E4D`), `SIDEBAR` (`250,288 B`, `0xAFC3`), and all 6 stock `.watch` dials (`WATCH000`, `WATCH012`, `WATCH187`, `WATCH189`, `WATCH308`, `WATCH337`).
 - **Explicit Slot 5 vs. Slot 6 Control**:
@@ -40,73 +65,50 @@ Charlie implements full read/write JieLi AC701N RCSP (`0000AE00` / `AE01` / `AE0
 | **Slot 5 (Photo Overlay)** | `/WATCH000` | `/BGP_W000` (`172x200`) + `/BGP_W001` (`240x284`) | Custom photo wallpaper overlay preserving stock watch digital time/HR/Steps layout and factory Slots 1–4. |
 | **Slot 6 (Custom `.watch`)** | `/WATCH129` | Complete 7-entry `.watch` container (`.sty` + `.res` + `.json` + preview) | Standalone custom binary dial replacing only the dynamic custom slot cleanly. Supports dual-layer hand suppression (`BFM1`) or live analog hands `(120,142)` + live `12x18` `h`/`m`/`heart`/`step` (`BFM2`/`BFM3`). |
 
-- **Official BFM Collection (`dials_library/manifest.json`)**:
-  - **`BFM1` — Clinical Digital (`HH:MM:SS`)**: `10,599 B` (`240x284`), dual-layer analog hand suppression (`CSS 12000,12000` + `pivot 1000,1000`), live `HH:MM:SS`, battery + BT signal icons, HR, BP, glucose (`mg/dL`), and steps.
-  - **`BFM2` — Unified Perimeter Chronometer (Dark)**: `41,331 B` (`240x284`), continuous perimeter glucose ring around live analog hands `(120,142)` and dedicated HR (`BPM`), BP, and Steps pods.
-  - **`BFM3` — Unified Perimeter Chronometer (Inverted Clinical White)**: `42,214 B` (`240x284`), glare-proof white clinical face with dark navy/amber contrast (`#0f172a` / `#b45309`).
-
-### 2. Definitive Answer: Standalone Real-Time `mg/dL` Without BFM
-Exhaustive reverse-engineering of every widget across all 6 extracted ROM `.sty` scene graphs (`WATCH000`, `WATCH012`, `WATCH187`, `WATCH189`, `WATCH308`, `WATCH337`) proves the closed Veepoo/JieLi RTOS exposes **only 17 native firmware variable bindings**:
-
-`ampm`, `bat`, `bat_pre`, `ble`, `btn_hr`, `btn_spt`, `cal`, `dist`, `heart`, `none`, `rtc`, `sprg`, `step`, `u_weath`, `wea_map`, `weather`, `week`
-
-Because zero native glucose binding exists inside the closed MCU firmware, **standalone real-time `mg/dL` rendering cannot run autonomously inside the watch RTOS without host synthesis**. BFM Charlie solves this cleanly by baking fresh optical/clinical `mg/dL`, BP, and ring telemetry into the dial canvas and flashing via WebBLE/Bleak RCSP.
-
-### 3. Universal `H8 (5115)` `0xA7`, Multi-User Family Modes & `0xD4` Walk Mode
-- **`Analyze Watch` (`0xA7` Pkgs 1–5) + Strict `0xA1` RX Gate**: Uniform hardware capability matrix supporting Model `5010` and `H8 (5115)` without silent RX drops.
-- **Multi-User Family Isolation**: Separate data silos and UI modes for `TRIAD` (Watch + Cell + PC), `WATCH_ONLY`, and `PHONE_ONLY` (`FITNESS_NON_DIABETIC`).
-- **`0xD4` Walk Mode (60 samples/hr)**: Ingests 1-minute resolution workout blocks directly into `04-REPORTS` `HOUR EXPAND`.
+### 2. Definitive RTOS Proof & Multi-Model Hardware Matrix (`5010` + `H8 5115`)
+- **17 Native Firmware Bindings**: Reverse-engineering all 6 ROM `.sty` scene graphs confirmed closed RTOS firmware lacks native optical `mg/dL` rendering (`ampm`, `bat`, `bat_pre`, `ble`, `btn_hr`, `btn_spt`, `cal`, `dist`, `heart`, `none`, `rtc`, `sprg`, `step`, `u_weath`, `wea_map`, `weather`, `week`), so BFM synthesizes real-time telemetry onto custom Shape-50 faces cleanly over RCSP.
+- **`0xA7` Capability Analyzer, Family Silos & `0xD4` Walk Mode**: Supports multi-user households (`TRIAD`, `WATCH_ONLY`, `PHONE_ONLY`) with full `SELECT`/`EDIT`/`DELETE` CRUD in `10-CONFIG`, strict `0xA1` RX gating, and 60-sample/hr `0xD4` Workout streams inside `04-EXERCISE` and `05-REPORTS`.
 
 ---
 
 ## Unified Gold-Standard Documentation Suite (13 PDFs + Markdown + HTML)
 
-Every Charlie specification shares the clean clinical typography, dark-code/table formatting, vector SVG diagrams, and zero-box-art rigor established in our flagship **112-Page Watchface Development Manual**:
+Every Delta specification shares unified clinical typography, vector SVG diagrams, and zero-box-art rigor:
 
 | Document | Format Editions | Scope & Key Contents |
 | :--- | :--- | :--- |
-| **VEEPOO Watchface Development Manual (112 Pages)** | [PDF](docs/VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.pdf) • [HTML](docs/VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.html) • [MD](docs/VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.md) | 16 vector SVGs, container binary math, PackBits `RU30`, `.sty`/`.res` byte layouts, 85-sprite table, Row 33 traces, Appendix A `BFM1` build lab |
-| **BFM Runtime Execution Manual** | [PDF](docs/BFM_RUNTIME_EXECUTION_MANUAL.pdf) • [HTML](docs/BFM_RUNTIME_EXECUTION_MANUAL.html) • [MD](docs/BFM_RUNTIME_EXECUTION_MANUAL.md) | Full MIL-STD-882E / NASA-STD-8719.13 runtime audit, BLE packet state machine & Charlie delta |
-| **CMO Clinical Specification & Reporting Guide** | [PDF](docs/cmo_spec.pdf) • [Guide PDF](docs/VEEPOO_5010_CLINICAL_SPECIFICATION_AND_REPORTING_GUIDE.pdf) • [HTML](docs/cmo_spec.html) | Physician clinical metrology monograph, 288-point cadence, GLUT4/ECG/BIA + Charlie dial telemetry |
-| **Model 5010 Clinical Engineering Specification** | [PDF](docs/VEEPOO_5010_LCARS_CLINICAL_ENGINEERING_SPECIFICATION.pdf) • [HTML](docs/VEEPOO_5010_LCARS_CLINICAL_ENGINEERING_SPECIFICATION.html) | Transducer biophysics, GATT frame protocol, Longitudinal targets + Charlie Slot 5/6 architecture |
-| **Veepoo & FITAOS BLE Protocol Specification** | [PDF](docs/VEEPOO_FITAOS_BLE_PROTOCOL_SPECIFICATION.pdf) • [HTML](docs/VEEPOO_FITAOS_BLE_PROTOCOL_SPECIFICATION.html) | Complete `0xFEE7` command reference, RCSP `0000AE00`, `0xA7`, `0xD4`, and flash binary OTA spec |
+| **VEEPOO Watchface Development Manual (112 Pages)** | [PDF](docs/VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.pdf) • [HTML](docs/VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.html) • [MD](docs/VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.md) | 16 vector SVGs, container binary math, PackBits `RU30`, `.sty`/`.res` byte layouts, 85-sprite table, Appendix A `BFM1` build lab |
+| **BFM Runtime Execution Manual** | [PDF](docs/BFM_RUNTIME_EXECUTION_MANUAL.pdf) • [HTML](docs/BFM_RUNTIME_EXECUTION_MANUAL.html) • [MD](docs/BFM_RUNTIME_EXECUTION_MANUAL.md) | MIL-STD-882E / NASA-STD-8719.13 runtime audit, BLE packet state machine & Delta consolidation updates |
+| **CMO Clinical Specification & Reporting Guide** | [PDF](docs/cmo_spec.pdf) • [Guide PDF](docs/VEEPOO_5010_CLINICAL_SPECIFICATION_AND_REPORTING_GUIDE.pdf) • [HTML](docs/cmo_spec.html) • [MD](docs/cmo_spec.md) | Physician clinical metrology monograph, 288-point cadence, GLUT4/ECG/BIA + Delta workflow |
+| **Model 5010 Clinical Engineering Specification** | [PDF](docs/VEEPOO_5010_LCARS_CLINICAL_ENGINEERING_SPECIFICATION.pdf) • [HTML](docs/VEEPOO_5010_LCARS_CLINICAL_ENGINEERING_SPECIFICATION.html) • [MD](docs/VEEPOO_5010_LCARS_CLINICAL_ENGINEERING_SPECIFICATION.md) | Transducer biophysics, GATT frame protocol, longitudinal targets & Delta Slot 5/6 architecture |
+| **Veepoo & FITAOS BLE Protocol Specification** | [PDF](docs/VEEPOO_FITAOS_BLE_PROTOCOL_SPECIFICATION.pdf) • [HTML](docs/VEEPOO_FITAOS_BLE_PROTOCOL_SPECIFICATION.html) • [MD](docs/VEEPOO_FITAOS_BLE_PROTOCOL_SPECIFICATION.md) | Complete `0xFEE7` command reference, RCSP `0000AE00`, `0xA7`, `0xD4`, and Delta passive BLE guard |
 | **Watch Reverse Engineering Report** | [PDF](research/watch_re_report.pdf) • [HTML](research/watch_re_report.html) • [MD](research/watch_re_report.md) | Raw `.sty` widget table, `17` firmware variable proof, and `watch_re_facts.json` extraction |
-| **Functional Specification (Charlie)** | [PDF](docs/bfm_diabetes_beta1_functional_specification.pdf) • [HTML](docs/bfm_diabetes_beta1_functional_specification.html) • [MD](docs/bfm_diabetes_beta1_functional_specification.md) | End-to-end functional requirements across 14 tabs, Cell APK, and Charlie Dial Engine |
-| **Requirements & Architectural Spec** | [PDF](docs/bfm_diabetes_beta_requirements_specification.pdf) • [HTML](docs/bfm_diabetes_beta_requirements_specification.html) • [MD](docs/bfm_diabetes_beta_requirements_specification.md) | System architecture, data schemas, zero-data invariants, and security boundaries |
-| **Master Test Plan** | [PDF](docs/bfm_beta1_master_test_plan.pdf) • [HTML](docs/bfm_beta1_master_test_plan.html) • [MD](docs/bfm_beta1_master_test_plan.md) | Six Sigma verification gates, Playwright UI assertions, and CRC/binary integrity tests |
-| **Clinical Optical PPG Glucose vs. HbA1c Study** | [PDF](docs/clinical_glucose_study_and_a1c_analysis.pdf) • [HTML](docs/clinical_glucose_study_and_a1c_analysis.html) • [MD](docs/clinical_glucose_study_and_a1c_analysis.md) | Hematological HbA1c kinetics, `0x89 0x02` calibration offset discovery (`70.0 mg/dL` anchor) |
+| **Functional Specification (Delta)** | [PDF](docs/bfm_diabetes_beta1_functional_specification.pdf) • [HTML](docs/bfm_diabetes_beta1_functional_specification.html) • [MD](docs/bfm_diabetes_beta1_functional_specification.md) | End-to-end functional requirements across 12 usage-ordered Delta tabs, Cell APK & Dial Engine |
+| **Requirements & Architectural Spec** | [PDF](docs/bfm_diabetes_beta_requirements_specification.pdf) • [HTML](docs/bfm_diabetes_beta_requirements_specification.html) • [MD](docs/bfm_diabetes_beta_requirements_specification.md) | System architecture, SQLite schemas, zero-data invariants, and multi-user Family CRUD boundaries |
+| **Master Test Plan** | [PDF](docs/bfm_beta1_master_test_plan.pdf) • [HTML](docs/bfm_beta1_master_test_plan.html) • [MD](docs/bfm_beta1_master_test_plan.md) | Six Sigma verification gates, Playwright UI checks, installer validation & CRC integrity tests |
+| **Clinical Optical PPG Glucose vs. HbA1c Study** | [PDF](docs/clinical_glucose_study_and_a1c_analysis.pdf) • [HTML](docs/clinical_glucose_study_and_a1c_analysis.html) • [MD](docs/clinical_glucose_study_and_a1c_analysis.md) | Hematological HbA1c kinetics and `0x89 0x02` calibration offset (`70.0 mg/dL` anchor) |
 | **Glucose Watches Market Intelligence** | [PDF](docs/glucose_watches.pdf) • [HTML](docs/glucose_watches.html) • [MD](docs/glucose_watches.md) | 2001–2026 wearable market analysis, regulatory history, and open-source positioning |
 | **Google Leadership Primer** | [PDF](docs/GOOGLE_LEADERSHIP_PRIMER.pdf) • [HTML](docs/GOOGLE_LEADERSHIP_PRIMER.html) • [MD](docs/GOOGLE_LEADERSHIP_PRIMER.md) | Executive brief, philosophy, AI trajectory provenance, and sponsorship vision |
-| **Standalone `.HTM` Cross-Platform Proposal** | [PDF](docs/standalone_htm_cross_platform_architecture_proposal.pdf) • [HTML](docs/standalone_htm_cross_platform_architecture_proposal.html) • [MD](docs/standalone_htm_cross_platform_architecture_proposal.md) | Single-file zero-install portability, 365-day local vault, and dual USB/FHIR backup |
+| **Standalone `.HTM` Cross-Platform Proposal** | [PDF](docs/standalone_htm_cross_platform_architecture_proposal.pdf) • [HTML](docs/standalone_htm_cross_platform_architecture_proposal.html) • [MD](docs/standalone_htm_cross_platform_architecture_proposal.md) | Single-file portability, W11 Delta installer, 365-day local vault, and dual USB/FHIR backup |
 
 ---
 
-## 94-Slide Interactive Presentation & Audio Walkthrough
+## 96-Slide Interactive Presentation & Audio Walkthrough
 
-Slides **91–94** expand the deck to **94 synchronized slides** narrated in Australian English (`en-AU-NatashaNeural` via `edge-tts`):
-- **Interactive Player**: [`presentation/preview.html`](presentation/preview.html) (`slides/slide_01.html`–`slides/slide_94.html`)
+Slides **95–96** expand the deck to **96 synchronized slides** covering Delta's 12-tab consolidation, Family CRUD, passive BT pairing fix, and 1-click `BFM_Installer.exe` deployment (`http://127.0.0.1:8999/`), narrated in Australian English (`en-AU-NatashaNeural` via `edge-tts`):
+- **Interactive Player**: [`presentation/preview.html`](presentation/preview.html) (`slides/slide_01.html`–`slides/slide_96.html`)
 - **Full Script**: [`presentation/TRANSCRIPT.md`](presentation/TRANSCRIPT.md) • [`presentation/NARRATION_QA.md`](presentation/NARRATION_QA.md)
 
 ---
 
-## Operator Quickstart (Charlie Port `8999`)
+## Operator Quickstart (Developer / Source Launch — Port `8999`)
 
 ```powershell
-Set-Location D:\veepoo\Charlie\w11_htm_app
+Set-Location D:\JVEEPOO\Delta\w11_htm_app
 & 'D:\veepoo\tools\python\python.exe' -u server.py
 ```
 
-Open **`http://127.0.0.1:8999/`** in Chrome/Edge (or run `strict_gate_charlie.py` to audit all Six Sigma gates & `108/108` Beta SHA-256 immutability):
-
-```powershell
-& 'D:\veepoo\tools\python\python.exe' D:\veepoo\Charlie\strict_gate_charlie.py
-```
-
-### Charlie CLEBUGGER Tracking (`JVEEPOO_CHARLIE`) & Quality Gates
-All Charlie release tags (`charlie.00.01.0001` through `charlie.00.01.0022`) and defect resolutions are tracked under project **`JVEEPOO_CHARLIE`** (`CHR-*`) in `D:\CLEBUGGER\bugs.db` and exported directly into git:
-
-- **Synchronizer & Gate**: [`tools/sync_clebugger_charlie.py`](tools/sync_clebugger_charlie.py) (`--check` enforced by `Check 7` inside [`strict_gate_charlie.py`](strict_gate_charlie.py), `7/7 PASS`)
-- **Audit Snapshots**: [`docs/cle_bugs_audit.json`](docs/cle_bugs_audit.json) and [`clebugger_charlie_dump.json`](clebugger_charlie_dump.json) (`0` open defects)
+Open **`http://127.0.0.1:8999/`** in Chrome/Edge (or launch the installed Windows shortcut `BFM Biometric Function Monitor (Delta)`).
 
 ### Session Trajectory Logs (`.jsonl`)
 Complete unedited AI conversation trajectories for reproducible scientific auditing live under [`session_logs/transcript.jsonl`](session_logs/transcript.jsonl) and [`session_logs/transcript_full.jsonl`](session_logs/transcript_full.jsonl).

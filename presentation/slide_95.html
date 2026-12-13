@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slide 95: BFM Delta Release: 12-Tab Consolidation, Meals/Exercise Separation &amp; Config CRUD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100vh; overflow: hidden; background: #f8fafc; color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .slide-container { width: 100%; height: 100vh; padding: 12px 18px; display: flex; flex-direction: column; background: #f8fafc; }
+    .slide-header { border-bottom: 2px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; flex-shrink: 0; }
+    .module-badge { display: inline-block; background: #e0f2fe; border: 1px solid #0284c7; color: #0369a1; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; font-family: monospace; margin-bottom: 3px; }
+    .slide-title { font-size: 1.24rem; font-weight: 800; color: #0f172a; line-height: 1.15; }
+    .slide-desc { font-size: 0.78rem; color: #475569; margin-top: 2px; font-weight: 500; }
+    .slide-num-badge { font-family: monospace; font-size: 0.78rem; font-weight: 800; color: #0284c7; background: #ffffff; border: 1px solid #cbd5e1; padding: 3px 9px; border-radius: 4px; flex-shrink: 0; }
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; overflow: hidden; }
+    .left-screenshot-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .left-screenshot-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 6px; flex-shrink: 0; }
+    .left-screenshot-viewport { flex: 1; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 4px; background: #ffffff; }
+    .right-column { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+    .content-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 9px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; overflow-y: auto; }
+    .bullet-item { border-left: 4px solid transparent; border-radius: 4px; padding: 5px 8px; font-size: 0.76rem; line-height: 1.35; color: #1e293b; background: #f8fafc; transition: background 0.25s ease, border-left-color 0.25s ease; }
+    .visual-card { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; flex-shrink: 0; max-height: 46%; overflow-y: auto; }
+    .card-header-strip { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 5px; font-family: monospace; font-size: 0.70rem; font-weight: 800; color: #0284c7; }
+    .slide-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; margin-top: 6px; display: flex; justify-content: space-between; font-family: monospace; font-size: 0.67rem; color: #64748b; font-weight: 600; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="slide-header">
+      <div>
+        <div class="module-badge">Delta Current Release • delta.00.01.0005</div>
+        <div class="slide-title">BFM Delta Release: 12-Tab Consolidation, Meals/Exercise Separation &amp; Config CRUD</div>
+        <div class="slide-desc"><del>14 tabs with split meal logs &amp; unwanted BT popups</del> <span style="color:#0284c7;font-weight:700;">consolidated into 12 usage-ordered tabs replacing Alpha, Beta, and Charlie.</span></div>
+      </div>
+      <div class="slide-num-badge">SLIDE 95 / 96</div>
+    </div>
+
+    <div class="grid-2col">
+      <div class="left-screenshot-card">
+        <div class="left-screenshot-header">
+          <span style="font-family: monospace; font-size: 0.69rem; color: #0284c7; font-weight: 800;">DELTA 10-CONFIG • FAMILY EDIT/DELETE CRUD &amp; SEQUENTIAL CONFIG</span>
+          <span style="background: #0284c7; color: #ffffff; font-size: 0.59rem; font-weight: 800; padding: 2px 6px; border-radius: 3px; font-family: monospace;">PORT 8999 LIVE</span>
+        </div>
+        <div class="left-screenshot-viewport">
+          <img src="images/delta_10_config.png" alt="BFM Delta Release: 12-Tab Consolidation, Meals/Exercise Separation &amp; Config CRUD" style="width:100%;height:auto;display:block;">
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="content-card">
+          <div class="card-header-strip">
+            <span>DELTA UI &amp; WORKFLOW CONSOLIDATION</span>
+            <span style="color: #0284c7;">PORT 8999 &bull; DELTA.00.01.0005</span>
+          </div>
+          <div class="bullet-item bullet-item-0" data-idx="0"><strong style="color:#0284c7;">12 Usage-Ordered Tabs &amp; Unified Meals / Exercise:</strong> <span style="color:#0284c7;font-weight:700;">Moved all consumed meal records, 24-hr hydration, and food journal from Tab 04 into 02-MEALS and renamed Tab 04 to 04-EXERCISE (keeping Exercise Log &amp; 0xD3/0xD4 sessions together).</span></div>
+          <div class="bullet-item bullet-item-1" data-idx="1"><strong style="color:#0284c7;">Unified 10-CONFIG, Family CRUD &amp; Passive BLE Guard:</strong> <span style="color:#0284c7;font-weight:700;">Consolidated Watch controls, Cell roster, Backup, and EHR sequentially (01-18); added SELECT/EDIT/DELETE on family profiles and suppressed spurious W11 BT pairing dialogs.</span></div>
+          <div class="bullet-item bullet-item-2" data-idx="2"><strong style="color:#0284c7;">Unified 11-DATA LOG &amp; Clean Sequential Numbering:</strong> <span style="color:#0284c7;font-weight:700;">Combined Exports (01), SQLite Telemetry Archive (02), and BLE Packet Log (03) into 11-DATA LOG while auditing sequential section numbers across every tab.</span></div>
+          <div style="background: #eff6ff; border-left: 4px solid #0284c7; padding: 6px 10px; border-radius: 4px; font-size: 0.74rem; color: #1e3a8a; margin-top: auto; flex-shrink: 0;">
+            <strong>Key Takeaway:</strong> BFM Delta unifies daily patient workflows, full Household CRUD, and sequential clarity across all 12 tabs on http://127.0.0.1:8999/.
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="card-header-strip">
+            <span>CHARLIE TO DELTA CHANGE MATRIX</span>
+            <span style="background: #0284c7; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">DELTA • PORT 8999</span>
+          </div>
+          <table style='width:100%;border-collapse:collapse;font-size:0.70rem;'><thead><tr style='background:#0f172a;color:#f8fafc;text-align:left;'><th style='padding:4px 6px;'>Area</th><th style='padding:4px 6px;'>Charlie</th><th style='padding:4px 6px;'>Delta (:8999)</th></tr></thead><tbody><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Navigation</td><td style='padding:4px 6px;'><del>14 tabs</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>12 usage-ordered tabs</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Meals &amp; Exercise</td><td style='padding:4px 6px;'><del>Split logs</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>02-MEALS / 04-EXERCISE</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:4px 6px;'>Family &amp; BLE</td><td style='padding:4px 6px;'><del>Select only + BT popup</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>SELECT/EDIT/DELETE + Quiet Config</td></tr><tr><td style='padding:4px 6px;'>Exports &amp; Logs</td><td style='padding:4px 6px;'><del>2 tabs</del></td><td style='padding:4px 6px;color:#0284c7;font-weight:700;'>11-DATA LOG (01-03)</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <div>BFM BIOMETRIC FUNCTION MONITOR &bull; DELTA CURRENT RELEASE &bull; POWERED BY GOOGLE GEMINI AI</div>
+      <div>DELTA CURRENT RELEASE • Supersedes Alpha, Beta &amp; Charlie</div>
+    </div>
+  </div>
+  <script>
+    (function() {
+      let curL = 0, tgtL = 0, curR = 0, tgtR = 0;
+      const vp = document.querySelector('.left-screenshot-viewport');
+      const vc = document.querySelector('.visual-card');
+      const bullets = document.querySelectorAll('.bullet-item');
+      window.addEventListener('message', (ev) => {
+        const d = ev.data;
+        if (!d || d.type !== 'bfmSync') return;
+        bullets.forEach((b, idx) => {
+          if (idx === d.activeIdx) {
+            b.style.background = '#e0f2fe';
+            b.style.borderLeft = '4px solid #0284c7';
+            b.style.color = '#0369a1';
+          } else {
+            b.style.background = '#f8fafc';
+            b.style.borderLeft = '4px solid transparent';
+            b.style.color = '#1e293b';
+          }
+        });
+        if (d.isSteady) { tgtL = 0; tgtR = 0; }
+        else {
+          if (vp && vp.scrollHeight > vp.clientHeight) tgtL = (d.targetPct || 0) * (vp.scrollHeight - vp.clientHeight);
+          if (vc && vc.scrollHeight > vc.clientHeight) tgtR = (d.rightPct || 0) * (vc.scrollHeight - vc.clientHeight);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (['Space', 'ArrowRight', 'ArrowLeft'].includes(e.code) && window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'bfmKey', code: e.code }, '*');
+        }
+      });
+      function tick() {
+        if (vp && vp.scrollHeight > vp.clientHeight) { curL += (tgtL - curL) * 0.12; if (Math.abs(vp.scrollTop - curL) > 0.4) vp.scrollTop = curL; }
+        if (vc && vc.scrollHeight > vc.clientHeight) { curR += (tgtR - curR) * 0.12; if (Math.abs(vc.scrollTop - curR) > 0.4) vc.scrollTop = curR; }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
