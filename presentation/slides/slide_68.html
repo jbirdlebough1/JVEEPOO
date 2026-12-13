@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slide 68: Adaptive Watch Dial Studio &amp; Smart Read-Only Hardware Boundaries</title>
+  <title>Slide 68: 10-CONFIG: Watch Hardware Controller &amp; Charlie Shape-50 Dial Studio</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -177,8 +177,8 @@
     <div class="slide-header">
       <div>
         <div class="module-badge">10-CONFIG</div>
-        <div class="slide-title">Adaptive Watch Dial Studio &amp; Smart Read-Only Hardware Boundaries</div>
-        <div class="slide-desc">Supporting custom 94-theme watch face uploads on writable watches while cleanly hiding unsupported controls on fixed-ROM watches.</div>
+        <div class="slide-title">10-CONFIG: Watch Hardware Controller &amp; Charlie Shape-50 Dial Studio</div>
+        <div class="slide-desc">Inside <code>10-CONFIG</code>: control <code>0xC7</code>/<code>0xB4</code>/<code>0xB1</code> slots (<code>Slot 0</code> ROM Default through <code>Slot 6 .watch</code>), compose custom <code>240x284</code> glucose dials (<code>BFM1</code>–<code>BFM3</code>), or browse <code>165</code> Shape-50 cloud dials.</div>
       </div>
       <div class="slide-num-badge">SLIDE 68 / 96</div>
     </div>
@@ -203,25 +203,25 @@
             <span style="color: #64748b;">PATIENT &amp; CLINICIAN WALKTHROUGH</span>
           </div>
           <div class="bullet-item bullet-item-0" data-idx="0">
-            <strong style="color: #0284c7;">Confirms Hardware Slot Configuration:</strong> Displays Slot 0 ROM Default through Slot 4 native faces alongside clean terminal confirmation.
+            <strong style="color: #0284c7;">Active Slot &amp; ROM Boundary Controls:</strong> Displays active wrist dial (`STYLE 0: BIO-METABOLIC BFM CONSOLE • Firmware ROM Default 0x00`), fast switches for Slots 0–4, `SLOT 5 (PHOTO)`, `SLOT 6 (.WATCH)`, and read-only boundary gating for fixed-ROM watches.
           </div>
           <div class="bullet-item bullet-item-1" data-idx="1">
-            <strong style="color: #0284c7;">Smart Read-Only Watch Protection:</strong> Fixed-ROM models like Model 5010 cannot overwrite factory faces; BFM detects that automatically and hides broken flash menus cleanly.
+            <strong style="color: #0284c7;">BFM1, BFM2 &amp; BFM3 Custom Glucose Dials:</strong> Includes 3 BFM custom dials (`BFM1 Clinical Digital`, `BFM2 Unified Chronometer Dark`, `BFM3 Inverted`) plus `165` Shape-50 cloud dials and one-click `/WATCH000` or `/WATCH129` flashing.
           </div>
           <div class="bullet-item bullet-item-2" data-idx="2">
-            <strong style="color: #0284c7;">Supports Writable Models Seamlessly:</strong> Watches with writable face storage unlock the full 94-theme gallery and custom drag-and-drop designer cleanly.
+            <strong style="color: #0284c7;">Custom 240x284 Photo Dial Composer:</strong> Previews live vitals right inside the dial composer (`59%`, `BP 127/84 mmHg`, `78 BPM`, `GLU 152 mg/dL`, `STEPS 2,585`) before uploading to the watch.
           </div>
           <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; border-radius: 4px; font-size: 0.75rem; color: #14532d; margin-top: auto; flex-shrink: 0;">
-            <strong style="color: #15803d;">Key Takeaway:</strong> Respecting read-only watch firmware prevents confusing failed uploads while keeping writable watches fully customizable.
+            <strong style="color: #15803d;">Key Takeaway:</strong> Unifying dial slot switches, BFM1–BFM3 custom chronometers, and 165 Shape-50 dials inside 10-CONFIG replaces fragmented phone apps cleanly.
           </div>
         </div>
 
         <div class="visual-card">
           <div class="card-header-strip">
-            <span>ADAPTIVE DIAL STUDIO BOUNDARY</span>
-            <span style="background: #15803d; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">ROM SAFE GUARD</span>
+            <span>WATCH CONTROLLER &amp; DIAL STUDIO</span>
+            <span style="background: #0284c7; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">3 BFM • 165 SHAPE-50</span>
           </div>
-          <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;"><span style="font-family:monospace;font-size:0.70rem;font-weight:800;color:#15803d;">ADAPTIVE DIAL STUDIO BOUNDARY</span><span style="background:#15803d;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;">ROM SAFE GUARD</span></div><div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">ROM Watch Slot</span><span style="font-family:monospace;color:#475569;">SLOT 0: FIRMWARE ROM DEFAULT Confirmed</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#15803d;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">PROTECTED</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Writable Models</span><span style="font-family:monospace;color:#475569;">94 stock themes + custom drag-drop</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#15803d;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">AUTO-UNLOCK</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Read-Only Guard</span><span style="font-family:monospace;color:#475569;">Hides unsupported overwrite menus cleanly</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#15803d;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">ZERO FRUSTRATE</span></div></div><div style="margin-top:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:5px;padding:6px 9px;"><div style="font-family:monospace;font-size:0.65rem;font-weight:800;color:#15803d;margin-bottom:2px;">PHYSICIAN CALCULUS &amp; MEASUREMENT FITNESS • HARDWARE STATE INVARIANT</div><div style="font-family:monospace;font-size:0.74rem;font-weight:700;color:#0f172a;line-height:1.35;">Show_Write_Controls = I(Watch_Flash_Writable == True)</div></div></div><div style="margin-top:6px;background:#eff6ff;border-left:3.5px solid #15803d;padding:6px 9px;border-radius:4px;font-size:0.72rem;color:#1e3a8a;line-height:1.35;"><strong>Clinical Significance:</strong> Conditional UI gating strictly eliminates invalid flash operations on read-only embedded watch displays.</div>
+          <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;"><span style="font-family:monospace;font-size:0.70rem;font-weight:800;color:#0284c7;">WATCH CONTROLLER &amp; DIAL STUDIO</span><span style="background:#0284c7;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;">3 BFM • 165 SHAPE-50</span></div><div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Active Hardware Dial</span><span style="font-family:monospace;color:#475569;">Style 0 ROM Default (0x00) | Slots 0–6 (0xC7)</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#15803d;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">CONFIRMED</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Shape-50 Dial Library</span><span style="font-family:monospace;color:#475569;">BFM1, BFM2, BFM3 Custom + 165 Cloud Dials</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">240X284 RCSP</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Live Photo Composer</span><span style="font-family:monospace;color:#475569;">BP 127/84 | 78 BPM | GLU 152 | STEPS 2,585</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">SLOT 5 / 6</span></div></div><div style="margin-top:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:5px;padding:6px 9px;"><div style="font-family:monospace;font-size:0.65rem;font-weight:800;color:#15803d;margin-bottom:2px;">PHYSICIAN CALCULUS &amp; MEASUREMENT FITNESS • WRITABLE SLOT BOUNDARY</div><div style="font-family:monospace;font-size:0.74rem;font-weight:700;color:#0f172a;line-height:1.35;">Slot 0–4 Fixed ROM vs Slot 5 (/WATCH000) &amp; Slot 6 (.watch /WATCH129)</div></div></div><div style="margin-top:6px;background:#eff6ff;border-left:3.5px solid #0284c7;padding:6px 9px;border-radius:4px;font-size:0.72rem;color:#1e3a8a;line-height:1.35;"><strong>Clinical Significance:</strong> Supporting BFM1–BFM3 custom glucose dials directly on 240x284 Shape-50 watches keeps live glucose and daily steps visible right on the wrist.</div>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 # BFM Biometric Function Monitor — Delta 96-Slide Presentation Transcript
 
-**Platform:** BFM Biometric Function Monitor (`delta.00.01.0011` • Independent Open-Source)  
+**Platform:** BFM Biometric Function Monitor (`delta.00.01.0012` • Independent Open-Source)  
 **Slides:** 96 slides (Usage-Ordered Tabs `01-FULL SCAN` -> `12-TROUBLESHOOTING`)  
 
 ---
@@ -195,7 +195,7 @@
 - **Visual:** `images/bfm_t09_medication.png` (`03-MEDICATION • USER-ENTERED ACTIVE REGIMEN & TITRATION LOG`)  
 - **Key Takeaway:** Placing the verified Daily Medication Intake Log directly above Morning and Evening suites keeps daily adherence unmistakable for patients and doctors.
 
-> Moving into 03-MEDICATION enforces strict medical sanctity while highlighting today's Section 00 Daily Medication Intake Log right above the side-by-side Morning and Evening windows—showing verified SQLite adherence at 8:34 AM and 8:12 PM synced seamlessly from your phone and workstation.
+> Moving into 03-MEDICATION enforces strict medical sanctity while highlighting Section 01 Daily Medication Intake Log right above Section 02 Morning and Evening windows—showing today's Evening intake taken at 17:42 and complete two-of-two history like 8:34 AM and 8:12 PM synced seamlessly from SQLite.
 
 ## Slide 25: Discrete Morning Suite & Dinner Split Scheduling Controls
 
@@ -435,7 +435,7 @@
 - **Visual:** `images/bfm_t08_goals.png` (`06-CLINICAL GOALS • TARGET CEILINGS & 2,000-STEP FLOOR`)  
 - **Key Takeaway:** Tailored targets reflect real human physiology and evolve cleanly with your doctor's quarterly check-ups.
 
-> Stepping out of 05-REPORTS into 06-CLINICAL GOALS, user and doctor collaborate to customize fasting ceilings, safe glucose bands, and daily net-carb targets that immediately update compliance gauges across the entire platform.
+> Stepping out of 05-REPORTS into 06-CLINICAL GOALS, user and doctor collaborate on personalized target corridors shown on screen: an 8.3 percent eA1C anchor, 80 to 130 fasting glucose, 180 post-meal ceiling, 75 percent Time-in-Range, 45 grams max per meal, 130 daily net carbs, 30 grams fiber, and a 2,000-step walking target.
 
 ## Slide 55: The Realistic 2,000-Step Senior Floor Synchronized With Your Watch
 
@@ -513,9 +513,9 @@
 
 - **Section:** 09-LEARNING  
 - **Visual:** `images/bfm_t05_learning.png` (`09-LEARNING • PERSONAL METABOLIC PHENOTYPING`)  
-- **Key Takeaway:** Closing every meal estimate against real 2-hour watch glucose proves which specific dishes agree peacefully with your body.
+- **Key Takeaway:** Seeing real post-meal delta-G rows (+15 to +23 mg/dL compliant vs +65 mg/dL excursion) closes the learning feedback loop effortlessly.
 
-> Finally, at the bottom of Tab 09 sits Section 03 Pre-Meal Coaching versus Post-Meal Metrics. Here your 28-gram evening snack appears beside your actual watch curve—moving cleanly from 96 up to 123 for a 100 percent Time-in-Range pass—right next to zero-carb dinner and water checks.
+> At the bottom of 09-LEARNING sits Section 03 Pre-Meal Coaching versus Post-Meal Metrics—tracking real entries like tonight's 24.6-gram net steak dinner moving cleanly from 129 to 152 for a 100 percent Time-in-Range pass, alongside 16-gram soup lunches at plus 15 and high-carb restaurant excursions at plus 65.
 
 ## Slide 65: Cell Provisioning: QR Auto-Download of Signed BFM Remote App (v0.1.90)
 
@@ -533,21 +533,21 @@
 
 > And here is our verified Android device test result: the installed BFM Cell app boots straight into Connected to BFM Server mode with zero install cards, logs meals, photos, feelings, and the new three-state daily medication toggle verified live at 9:22 AM, and switches seamlessly to local field storage whenever away from home Wi-Fi.
 
-## Slide 67: 10-CONFIG (Watch Section): Live 12-Channel Watch Capability & Command Diagnostics
+## Slide 67: 10-CONFIG (Section 03): Live 12-Channel Watch Capability & Command Diagnostics
 
 - **Section:** 10-CONFIG  
 - **Visual:** `images/bfm_t11_watch_analyzer.png` (`10-CONFIG (Watch Section) • 12 ACCESSIBLE CHANNELS & HARDWARE HEALTH`)  
-- **Key Takeaway:** Every one of the 12 hardware channels on 10-CONFIG (Watch Section) now surfaces authentic synced values and timestamps directly from your watch database.
+- **Key Takeaway:** Section 03 proves watch health, dock state (60% / 3.92V), 0xA7 compatibility, and all 12 live sensor channels directly inside 10-CONFIG.
 
-> Directly beneath Cell Provisioning inside 10-CONFIG sits the Watch Hardware Capability Analyzer shown on your left. Notice live watch battery at 93 percent and 4.15 volts, and all twelve biometric channels synced with real readings and timestamps straight from your database.
+> Directly beneath family assignment inside 10-CONFIG sits Section 03 Watch Capability and Protocol Analyzer. Notice live hardware state right on screen: Model 5010 on firmware V00.16.16.00 at 60 percent battery charging on dock at 3.92 volts, with all twelve biometric channels synced—including 179 glucose, 129 over 86 blood pressure, 94.6 degrees temperature, 98 percent oxygen, 79 BPM pulse, and 41 millisecond HRV.
 
-## Slide 68: Adaptive Watch Dial Studio & Smart Read-Only Hardware Boundaries
+## Slide 68: 10-CONFIG: Watch Hardware Controller & Charlie Shape-50 Dial Studio
 
 - **Section:** 10-CONFIG  
 - **Visual:** `images/bfm_t11_watch_dial_boundary.png` (`10-CONFIG (Watch Section) • ADAPTIVE WATCH DIAL & READ-ONLY BOUNDARIES`)  
-- **Key Takeaway:** Respecting read-only watch firmware prevents confusing failed uploads while keeping writable watches fully customizable.
+- **Key Takeaway:** Unifying dial slot switches, BFM1–BFM3 custom chronometers, and 165 Shape-50 dials inside 10-CONFIG replaces fragmented phone apps cleanly.
 
-> Scrolling down Tab 10 displays watch face slot controls cleanly. When connected to a fixed-ROM watch that cannot overwrite factory dials, BFM automatically hides unsupported custom flash controls below this boundary so users never encounter frustrating failed uploads.
+> Scrolling slightly further inside 10-CONFIG reveals the Watch Hardware Controller and Shape-50 Dial Studio shown on your left—switching smoothly between ROM Slot 0 and custom Slot 5 photo or Slot 6 watch files across BFM1, BFM2, BFM3, and 165 cloud dials while embedding live BP, heart rate, glucose, and steps right on your watch face.
 
 ## Slide 69: Why BFM Workstation Surpasses Proprietary Mobile Watch Apps
 
@@ -557,45 +557,45 @@
 
 > Why use BFM instead of the default phone app? You keep 100 percent of all 12 wearable sensors—while trading fragmented phone rings and overseas clouds for total home privacy, 13-lane cause-and-effect timelines, and direct Epic hospital exports.
 
-## Slide 70: 10-CONFIG: Critical Contraindications & 11-Step Onboarding Guide
+## Slide 70: 10-CONFIG (Section 18): Critical Contraindications & 11-Step Onboarding Guide
 
 - **Section:** 10-CONFIG  
 - **Visual:** `images/bfm_t10_config_onboarding.png` (`10-CONFIG • SAFETY NOTICE & 11-STEP SETUP GUIDE`)  
 - **Key Takeaway:** Embedding plain-language 11-step setup guidance inside Config turns complex wearable deployment into a calm afternoon routine.
 
-> Scrolling further inside 10-CONFIG highlights clear medical safety disclaimers alongside our 11-Step Chronological Setup Checklist—walking every user smoothly from initial doctor consultation through desktop pairing.
+> Closing Section 18 of 10-CONFIG highlights our 11-Step Chronological Setup Checklist directly above clear Type 1 clinical safety warnings—walking every user smoothly from physician consultation and conditioning charge through Bluetooth linking and calibration.
 
-## Slide 71: Watch Preferences, 12-Hour Clock Parity & Calibration Anchors
+## Slide 71: 10-CONFIG (Section 12): Display, Gestures, Brightness & Timeout Controls
 
 - **Section:** 10-CONFIG  
 - **Visual:** `images/bfm_t10_config_clock_cal.png` (`10-CONFIG • 12H/24H PREFERENCES & OPTICAL CALIBRATION`)  
 - **Key Takeaway:** Unified 12-hour preferences and personal calibration anchors align watch hardware seamlessly with senior comfort.
 
-> Scrolling inside Config reveals hardware display switches—including Imperial miles and Fahrenheit, notification alerts, and the 12-hour clock selector that instantaneously synchronizes both your wrist watch and every chart timeline.
+> Scrolling into Section 12 Display, Gestures and Dial Controls lets families tune screen brightness—Level 3 daytime at 60 percent, Level 1 nighttime dimming at 20 percent—alongside a 10-second BLE-safe timeout, wrist-wake sensitivity Level 5, and accidental dial-change protection.
 
-## Slide 72: Automated Nightly USB Backup & Smart Storage Deduplication
+## Slide 72: 10-CONFIG (Section 15 & 16): Automated Nightly USB Backup & EHR Setup
 
 - **Section:** 10-CONFIG  
 - **Visual:** `images/bfm_t10_config_usb_backup.png` (`10-CONFIG • AUTOMATED USB BACKUP & FAMILY EHR SETUP`)  
 - **Key Takeaway:** Hands-free nightly deduplicated USB backups ensure a broken laptop never erases years of irreplaceable health records.
 
-> Right below watch settings sits our Automated Nightly USB Backup engine. Shown live on screen, content deduplication preserves all 14 vault snapshots onto an external thumb drive while actively saving 10.7 percent flash capacity.
+> Below display settings sits Section 15 Automated Daily USB Backup right above Section 16 Patient EHR Setup. Shown live on screen, SHA-256 deduplication backs up all 14 vault files at 1 AM nightly—shrinking 7.83 megabytes down to 6.99 megabytes and saving 10.7 percent capacity.
 
-## Slide 73: Hospital EHR Setup & Shared-PC Multi-User Family Binding Roster
-
-- **Section:** 10-CONFIG  
-- **Visual:** `images/bfm_t10_config_roster_transducers.png` (`10-CONFIG • HOUSEHOLD DEVICE ROSTER & SENSOR SPECS`)  
-- **Key Takeaway:** Household hardware binding turns one shared family PC into isolated, clinic-safe personal health vaults for everyone.
-
-> Scrolling further reaches Sections 11 and 12: optional Hospital EHR setup beside the Registered Family Cells Roster—now displaying Cell 1 active with our Android BFM Cell app so every family member's data stays cleanly separated.
-
-## Slide 74: Section 13 Hardware Transducer Reference & Physical Sensor Bounds
+## Slide 73: 10-CONFIG (Section 02): Multi-User Family Profiles, Modes & Watch CRUD
 
 - **Section:** 10-CONFIG  
-- **Visual:** `images/bfm_t10_config_roster_transducers.png` (`10-CONFIG • HOUSEHOLD DEVICE ROSTER & SENSOR SPECS`)  
-- **Key Takeaway:** Full transducer specification transparency lets clinical engineers verify wearable limits at a glance.
+- **Visual:** `images/bfm_t10_config_roster_transducers.png` (`10-CONFIG • SECTION 02 MULTI-USER FAMILY ROSTER & HARDWARE BINDING`)  
+- **Key Takeaway:** Isolating every household member's watch, cell phone, and daily targets under strict TRIAD/WATCH/PHONE CRUD prevents family data cross-contamination.
 
-> Closing Tab 10 is Section 13's complete Hardware Transducer Table—documenting physical light sensors, thermistors, ECG resolution bounds, and live streaming readiness before inspecting the watch hardware itself in Tab 10.
+> Section 02 Multi-User Family Roster inside 10-CONFIG isolates each relative's hardware and targets—displaying Primary User John in TRIAD mode bound strictly to watch VEE 5010 and the Android Cell app, alongside single-click Select, Edit, and Delete buttons across seven profiles.
+
+## Slide 74: 10-CONFIG (Section 04): Hardware Transducer Reference & Physical Sensor Bounds
+
+- **Section:** 10-CONFIG  
+- **Visual:** `images/bfm_t10_config_transducers.png` (`10-CONFIG • SECTION 04 HARDWARE TRANSDUCERS & SENSOR BOUNDS`)  
+- **Key Takeaway:** Auditing every transducer channel alongside published resolution bounds and storage vectors proves full scientific transparency before data export.
+
+> Completing 10-CONFIG is Section 04 Hardware Transducers and Function Mapping—documenting physical light wavelengths, contact thermistors, 512-hertz ECG electrodes, exact resolution bounds, and live streaming into SQLite vital records before moving into 11-DATA LOG.
 
 ## Slide 75: 11-DATA LOG (Exports): Consolidated Single-Bay Clinical Interoperability Center
 
@@ -629,13 +629,13 @@
 
 > Finally, Card 4 opens the comprehensive 23-page Physician Clinical Reference Monograph—complete with clean graphical mathematical equations, five live sub-report chapters, LOINC mapping, and thirty hyperlinked peer-reviewed citations before inspecting the SQLite Data Log right below in 11-DATA LOG.
 
-## Slide 79: 11-DATA LOG: SQLite Archive (28,184+ Records) & Scrollable Stream Inspector
+## Slide 79: 11-DATA LOG (Section 02 & 03): SQLite Archive (41,298 Records) & BLE Stream
 
 - **Section:** 11-DATA LOG  
 - **Visual:** `images/bfm_t12_datalog.png` (`11-DATA LOG • LIVE TRANSPARENT STREAM VERIFICATION`)  
-- **Key Takeaway:** Pairing the searchable 28,184-record SQLite archive with an unclipped 300-line scrollable log gives total observability.
+- **Key Takeaway:** Pairing 41,298 structured SQLite telemetry rows with the raw F0080002/3 BLE packet log gives doctors and engineers zero-black-box auditability.
 
-> Directly below Exports inside 11-DATA LOG sit two observability layers: your searchable SQLite Watch Telemetry Archive holding over twenty-eight thousand verified watch records across every sensor, and the expanded scrollable packet stream inspector.
+> Directly below Exports inside 11-DATA LOG sit Section 02 SQLite Watch Telemetry Archive—holding 41,298 verified watch records across 276 searchable pages from November 18 through December 12—paired with Section 03 raw BLE protocol packet stream logging.
 
 ## Slide 80: Permanent Local Auditability & Reliable History Backfill
 
@@ -651,15 +651,15 @@
 - **Visual:** `images/bfm_t14_troubleshooting.png` (`12-TROUBLESHOOTING • SELF-RECOVERY CHECKLIST`)  
 - **Key Takeaway:** Simple plain-English self-recovery inside Tab 10 eliminates helpless waiting when home Wi-Fi or Bluetooth hiccups.
 
-> Completing all 12 Delta workstation tabs is 12-TROUBLESHOOTING. Crafted in plain non-technical language, it guides users calmly through re-linking Bluetooth, verifying storage readiness, and maintaining clean optical posture without needing IT support.
+> Completing all 12 Delta workstation tabs is 12-TROUBLESHOOTING. Section 01 checks the Port 8999 Bluetooth Bridge live on screen—showing model 5010 at minus 62 dBm signal strength, 17,508 deduplicated records at 100 percent GATT integrity, and one-click buttons for radio yield, clean reconnect, and Port 8999 API ping.
 
-## Slide 82: Proactive Overdue Sync Protection & Transparent Charging Guidance
+## Slide 82: 12-TROUBLESHOOTING (Section 02): Watch Wake, 5s Reset & Dual-Watch Isolation
 
 - **Section:** 12-TROUBLESHOOTING  
 - **Visual:** `images/bfm_t14_troubleshooting.png` (`12-TROUBLESHOOTING • SELF-RECOVERY CHECKLIST`)  
-- **Key Takeaway:** Proactive sync alerts keep your continuous health timeline unbroken across busy weeks and travel.
+- **Key Takeaway:** Clear three-step watch recovery—screen wake, 5-second magnetic reset, and H8/5010 profile isolation—prevents data rollovers or dropped syncs.
 
-> Proactive 24-hour overdue sync reminders safeguard watch flash memory against accidental rollovers—wrapping up all 12 Delta workstation tabs before checking how the Mobile Companion follows you on the road.
+> Section 02 right below lays out three calm hardware recovery steps—waking the watch screen before pairing, attaching the magnetic USB charger for 5 seconds when a radio stalls without erasing stored vitals, and keeping H8 and 5010 watch profiles cleanly isolated before exploring the Mobile Companion next.
 
 ## Slide 83: Mobile Companion Portal: On-the-Go Meal Estimation & Travel Autonomy
 

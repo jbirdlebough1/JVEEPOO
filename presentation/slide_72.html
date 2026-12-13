@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slide 72: Automated Nightly USB Backup &amp; Smart Storage Deduplication</title>
+  <title>Slide 72: 10-CONFIG (Section 15 &amp; 16): Automated Nightly USB Backup &amp; EHR Setup</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -177,8 +177,8 @@
     <div class="slide-header">
       <div>
         <div class="module-badge">10-CONFIG</div>
-        <div class="slide-title">Automated Nightly USB Backup &amp; Smart Storage Deduplication</div>
-        <div class="slide-desc">Effortless air-gapped redundancy copying daily SQLite backups to external thumb drives while saving flash space (`10.7% Saved` live).</div>
+        <div class="slide-title">10-CONFIG (Section 15 &amp; 16): Automated Nightly USB Backup &amp; EHR Setup</div>
+        <div class="slide-desc">Section 15 SHA-256 deduplicated nightly USB backup (<code>14</code> files, <code>14/14</code> reused, <code>7.83 MB -> 6.99 MB</code>, <code>10.7%</code> saved) directly above Section 16 Patient EHR Setup.</div>
       </div>
       <div class="slide-num-badge">SLIDE 72 / 96</div>
     </div>
@@ -203,13 +203,13 @@
             <span style="color: #64748b;">PATIENT &amp; CLINICIAN WALKTHROUGH</span>
           </div>
           <div class="bullet-item bullet-item-0" data-idx="0">
-            <strong style="color: #0284c7;">Nightly 01:00 AM Hands-Free Backups:</strong> Automatically detects bound external USB drives and writes encrypted health vault snapshots nightly.
+            <strong style="color: #0284c7;">15. Nightly 01:00 AM Hands-Free USB Backups:</strong> Automatically targets bound external drives (`D:\LCARS_USB_BACKUP`) using SHA-256 content-addressable pooling so unchanged vault files occupy zero extra flash bytes.
           </div>
           <div class="bullet-item bullet-item-1" data-idx="1">
-            <strong style="color: #0284c7;">Smart Content Deduplication:</strong> Notice live counters right inside Config: 14 files processed, 14/14 reused safely, saving 10.7% drive space with zero clutter.
+            <strong style="color: #0284c7;">Live Content Deduplication Telemetry:</strong> Verified live on screen: `14 Files`, `14 / 14 (100%)` reused safely, shrinking `7.83 MB` logical app data to `6.99 MB` (`10.7% Saved`) with one-click manual trigger.
           </div>
           <div class="bullet-item bullet-item-2" data-idx="2">
-            <strong style="color: #0284c7;">1-Click Manual Trigger Anytime:</strong> Tap Trigger Immediate USB Backup prior to hardware upgrades or travel for instant peace of mind.
+            <strong style="color: #0284c7;">16. Patient EHR Setup Right Below Backup:</strong> Configures Health System, optional `[UNASSIGNED]` MRN, Attending Clinic Email, and USCDI v3 HL7 FHIR R4 standard synchronized directly with `11-DATA LOG` exports.
           </div>
           <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; border-radius: 4px; font-size: 0.75rem; color: #14532d; margin-top: auto; flex-shrink: 0;">
             <strong style="color: #15803d;">Key Takeaway:</strong> Hands-free nightly deduplicated USB backups ensure a broken laptop never erases years of irreplaceable health records.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slide 74: Section 13 Hardware Transducer Reference &amp; Physical Sensor Bounds</title>
+  <title>Slide 74: 10-CONFIG (Section 04): Hardware Transducer Reference &amp; Physical Sensor Bounds</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -177,8 +177,8 @@
     <div class="slide-header">
       <div>
         <div class="module-badge">10-CONFIG</div>
-        <div class="slide-title">Section 13 Hardware Transducer Reference &amp; Physical Sensor Bounds</div>
-        <div class="slide-desc">Auditable reference table documenting every photodiode, thermistor, and electrode (`CH-01`..`CH-10+`) plus range and storage mapping.</div>
+        <div class="slide-title">10-CONFIG (Section 04): Hardware Transducer Reference &amp; Physical Sensor Bounds</div>
+        <div class="slide-desc">Section 04 inside <code>10-CONFIG</code>: complete hardware provenance mapping (<code>CH-01</code>–<code>CH-10+</code>) from optical LEDs, thermistors, and ECG electrodes down to <code>telemetry.db</code> tables.</div>
       </div>
       <div class="slide-num-badge">SLIDE 74 / 96</div>
     </div>
@@ -187,11 +187,11 @@
       <!-- Left Column: Live Console Screenshot or Custom Visual -->
       <div class="left-screenshot-card">
         <div class="left-screenshot-header">
-          <span style="font-family: monospace; font-size: 0.69rem; color: #0284c7; font-weight: 800;">10-CONFIG • HOUSEHOLD DEVICE ROSTER &amp; SENSOR SPECS</span>
+          <span style="font-family: monospace; font-size: 0.69rem; color: #0284c7; font-weight: 800;">10-CONFIG • SECTION 04 HARDWARE TRANSDUCERS &amp; SENSOR BOUNDS</span>
           <span style="background: #15803d; color: #ffffff; font-size: 0.59rem; font-weight: 800; padding: 2px 6px; border-radius: 3px; font-family: monospace;">SHARED CARE VIEW</span>
         </div>
         <div class="left-screenshot-viewport">
-          <img src="images/bfm_t10_config_roster_transducers.png" alt="10-CONFIG • HOUSEHOLD DEVICE ROSTER &amp; SENSOR SPECS" style="width: 100%; max-height: 100%; object-fit: contain; display: block;">
+          <img src="images/bfm_t10_config_transducers.png" alt="10-CONFIG • SECTION 04 HARDWARE TRANSDUCERS &amp; SENSOR BOUNDS" style="width: 100%; max-height: 100%; object-fit: contain; display: block;">
         </div>
       </div>
 
@@ -203,16 +203,16 @@
             <span style="color: #64748b;">PATIENT &amp; CLINICIAN WALKTHROUGH</span>
           </div>
           <div class="bullet-item bullet-item-0" data-idx="0">
-            <strong style="color: #0284c7;">Transparent Hardware Sensor Provenance:</strong> Documents exact physical sensor hardware behind every number: Multi-Wavelength Optical, Dual Green PPG, PWTT, NTC Thermistor.
+            <strong style="color: #0284c7;">04. Transparent Hardware Sensor Provenance:</strong> Documents the exact physical hardware behind every channel: Multi-Wavelength Optical Spectrograph (`CH-01`), Dual Green PPG (`CH-02`), PWTT + Micro-Cuff (`CH-03`), and Red/IR `660/940nm` SpO2 (`CH-04`).
           </div>
           <div class="bullet-item bullet-item-1" data-idx="1">
-            <strong style="color: #0284c7;">Published Dynamic Range &amp; Resolution:</strong> States hardware limits cleanly (e.g., Heart Rate 40–220 BPM ±1 BPM, SpO2 70–100% ±1%, Temp 85–108°F @ 0.1°F).
+            <strong style="color: #0284c7;">Published Dynamic Range &amp; Resolution Bounds:</strong> States clinical hardware bounds cleanly: Heart Rate `40–220 BPM (±1 BPM)`, SpO2 `70–100% (±1%)`, ECG QTc `300–600 ms (512 Hz)`, and Contact NTC Temp `85.0–108.0°F (0.1°F)`.
           </div>
           <div class="bullet-item bullet-item-2" data-idx="2">
-            <strong style="color: #0284c7;">Live Streaming Status Verification:</strong> Displays real-time streaming readiness across every primary channel before moving to Tab 10.
+            <strong style="color: #0284c7;">Live Streaming &amp; SQLite Storage Mapping:</strong> Shows every row `STREAMING` live into `telemetry.db` `vital_records` (`GLUCOSE`, `HEART_RATE`, `BLOOD_PRESSURE`, `BLOOD_OXYGEN`, `HRV_STRESS`, `ECG`, `BREATH`, `TEMPERATURE`, `PEDOMETER`).
           </div>
           <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; border-radius: 4px; font-size: 0.75rem; color: #14532d; margin-top: auto; flex-shrink: 0;">
-            <strong style="color: #15803d;">Key Takeaway:</strong> Full transducer specification transparency lets clinical engineers verify wearable limits at a glance.
+            <strong style="color: #15803d;">Key Takeaway:</strong> Auditing every transducer channel alongside published resolution bounds and storage vectors proves full scientific transparency before data export.
           </div>
         </div>
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slide 71: Watch Preferences, 12-Hour Clock Parity &amp; Calibration Anchors</title>
+  <title>Slide 71: 10-CONFIG (Section 12): Display, Gestures, Brightness &amp; Timeout Controls</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -177,8 +177,8 @@
     <div class="slide-header">
       <div>
         <div class="module-badge">10-CONFIG</div>
-        <div class="slide-title">Watch Preferences, 12-Hour Clock Parity &amp; Calibration Anchors</div>
-        <div class="slide-desc">Managing Imperial units (`°F`/`lbs`), alerts, **12-hour vs 24-hour clock format** (re-rendering every chart live), and personal optical calibration.</div>
+        <div class="slide-title">10-CONFIG (Section 12): Display, Gestures, Brightness &amp; Timeout Controls</div>
+        <div class="slide-desc">Section 12 inside <code>10-CONFIG</code>: locking Clinical Daylight Palette contrast alongside screen-on timeout (<code>10s</code> via <code>0xB4</code>), daytime/nighttime brightness (<code>0xB1</code>), wrist-wake sensitivity, and dial lock.</div>
       </div>
       <div class="slide-num-badge">SLIDE 71 / 96</div>
     </div>
@@ -203,13 +203,13 @@
             <span style="color: #64748b;">PATIENT &amp; CLINICIAN WALKTHROUGH</span>
           </div>
           <div class="bullet-item bullet-item-0" data-idx="0">
-            <strong style="color: #0284c7;">12-Hour AM/PM Clock Format Lock:</strong> Toggling between 12-hour and 24-hour formats updates both the watch face and every single Reports axis live.
+            <strong style="color: #0284c7;">Clinical Daylight Specification &amp; Timeout (0xB4):</strong> Locks the high-luminance clinical white palette and configures Screen-On Timeout (`10 seconds recommended for BLE stability`) plus `Long-Click Watchface Dial Lock`.
           </div>
           <div class="bullet-item bullet-item-1" data-idx="1">
-            <strong style="color: #0284c7;">Custom Alert &amp; Unit Controls:</strong> Sets °F/miles, SMS/call notifications, SOS emergency gesture, and silent chime preferences comfortably.
+            <strong style="color: #0284c7;">Daytime &amp; Nighttime Optical Brightness (0xB1):</strong> Sets Daytime Brightness (`Level 3 / 60%` from `07:00`–`22:00`), Nighttime Dimming (`Level 1 / 20%`), and Auto Ambient Brightness Adaptation cleanly.
           </div>
           <div class="bullet-item bullet-item-2" data-idx="2">
-            <strong style="color: #0284c7;">Personal Optical Baseline Anchoring:</strong> Supports entering certified fasting capillary anchors to remove factory baseline offset cleanly.
+            <strong style="color: #0284c7;">Raise-Wrist Gesture &amp; Notification Triggers:</strong> Enables Raise Wrist to Wake (`24H`), tunes Wrist Turn Sensitivity (`Level 5`), and toggles screen wake on incoming messages via the watch parameter bar.
           </div>
           <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; border-radius: 4px; font-size: 0.75rem; color: #14532d; margin-top: auto; flex-shrink: 0;">
             <strong style="color: #15803d;">Key Takeaway:</strong> Unified 12-hour preferences and personal calibration anchors align watch hardware seamlessly with senior comfort.
@@ -218,10 +218,10 @@
 
         <div class="visual-card">
           <div class="card-header-strip">
-            <span>TIME FORMAT &amp; PERSONAL ANCHORS</span>
-            <span style="background: #0284c7; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">12H LIVE PARITY</span>
+            <span>SECTION 12 • DISPLAY &amp; DIAL CONTROLS</span>
+            <span style="background: #0284c7; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">0xB1 / 0xAA / 0xB8</span>
           </div>
-          <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;"><span style="font-family:monospace;font-size:0.70rem;font-weight:800;color:#0284c7;">TIME FORMAT &amp; PERSONAL ANCHORS</span><span style="background:#0284c7;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;">12H LIVE PARITY</span></div><div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Clock Setting</span><span style="font-family:monospace;color:#475569;">12-Hour AM/PM synced UI &amp; watch-wide</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">INSTANT APPLY</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Units Toggle</span><span style="font-family:monospace;color:#475569;">Imperial (Miles / Lbs / °F) default</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">SENIOR STANDARD</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Calibration</span><span style="font-family:monospace;color:#475569;">Stores personal fasting capillary offset</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">SAVED LOCALLY</span></div></div><div style="margin-top:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:5px;padding:6px 9px;"><div style="font-family:monospace;font-size:0.65rem;font-weight:800;color:#15803d;margin-bottom:2px;">PHYSICIAN CALCULUS &amp; MEASUREMENT FITNESS • CALIBRATION LINEARITY</div><div style="font-family:monospace;font-size:0.74rem;font-weight:700;color:#0f172a;line-height:1.35;">G_true ≈ G_optical + Offset_personal   |   Zero drift once anchored</div></div></div><div style="margin-top:6px;background:#eff6ff;border-left:3.5px solid #0284c7;padding:6px 9px;border-radius:4px;font-size:0.72rem;color:#1e3a8a;line-height:1.35;"><strong>Clinical Significance:</strong> Translating factory optical output cleanly via one fasting venous/capillary offset preserves continuous relative tracking precision.</div>
+          <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;"><span style="font-family:monospace;font-size:0.70rem;font-weight:800;color:#0284c7;">SECTION 12 • DISPLAY &amp; DIAL CONTROLS</span><span style="background:#0284c7;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;">0xB1 / 0xAA / 0xB8</span></div><div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Daylight &amp; Timeout</span><span style="font-family:monospace;color:#475569;">Daylight Spec Locked | 10s Timeout (0xB4)</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#15803d;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">LOCKED ACTIVE</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Brightness (0xB1)</span><span style="font-family:monospace;color:#475569;">Day Level 3 (60% 07:00–22:00) | Night Level 1 (20%)</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">AUTO AMBIENT</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Wrist &amp; Dial Lock</span><span style="font-family:monospace;color:#475569;">Raise-to-Wake 24H | Sensitivity 5 | Long-Click Lock</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">ENABLED</span></div></div><div style="margin-top:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:5px;padding:6px 9px;"><div style="font-family:monospace;font-size:0.65rem;font-weight:800;color:#15803d;margin-bottom:2px;">PHYSICIAN CALCULUS &amp; MEASUREMENT FITNESS • BATTERY &amp; READABILITY</div><div style="font-family:monospace;font-size:0.74rem;font-weight:700;color:#0f172a;line-height:1.35;">10s BLE Wake Window + Level 1 Night Dimming -&gt; Multi-Day Cell Reserve</div></div></div><div style="margin-top:6px;background:#eff6ff;border-left:3.5px solid #0284c7;padding:6px 9px;border-radius:4px;font-size:0.72rem;color:#1e3a8a;line-height:1.35;"><strong>Clinical Significance:</strong> Dial lock prevents accidental face switches on seniors&apos; wrists while balanced 60% daytime brightness keeps vitals readable without draining watch battery.</div>
         </div>
       </div>
     </div>
