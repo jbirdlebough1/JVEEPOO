@@ -1,20 +1,21 @@
-# BFM Biometric Function Monitor — Delta Current Release (`delta.00.01.0008`)
+# BFM Biometric Function Monitor — Delta Current Release (`delta.00.01.0009`)
 
 The **BFM Biometric Function Monitor** (`JVEEPOO` — **Delta Current Release**, branch `delta` & `main`, port `:8999`) replaces **Alpha**, **Beta**, and **Charlie** as the unified current release of our standalone, **independent open-source** hardware-research, custom watchface-engineering, and universal wearable telemetry workstation conceived and architected by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader). **Note:** This independent project currently operates without backing or affiliation from outside vendors; our formal partnership requests appear solely inside [`docs/GOOGLE_LEADERSHIP_PRIMER.md`](docs/GOOGLE_LEADERSHIP_PRIMER.md).
 
-[![Build: delta.00.01.0008](https://img.shields.io/badge/Build-delta.00.01.0008-0284c7.svg)](docs/cle_bugs_audit.json)
+[![Build: delta.00.01.0009](https://img.shields.io/badge/Build-delta.00.01.0009-0284c7.svg)](docs/cle_bugs_audit.json)
 [![Replaces: Alpha • Beta • Charlie](https://img.shields.io/badge/Supersedes-Alpha%20%E2%80%A2%20Beta%20%E2%80%A2%20Charlie-0369a1.svg)](#charlie-to-delta-change-summary)
 [![Docs: 13 PDFs](https://img.shields.io/badge/Delta%20Docs-docs%2F%20(13%20PDFs)-0369a1.svg)](docs/)
 [![Presentation: 96 Slides](https://img.shields.io/badge/Delta%20Deck-96%20Slides%20(Download)-15803d.svg)](#download-interactive-presentation-96-slides--voice)
 
 ---
 
-## Download Interactive Presentation (96 Slides + Voice)
+## Interactive Presentation (96 Slides + Voice)
 
-> **[Download BFM Delta Presentation (`BFM_Delta_Presentation.exe`)](https://github.com/jbirdlebough1/JVEEPOO/raw/main/BFM_Delta_Presentation.exe)**
+- **Option A — Watch Live Online (1-Click):** **[Watch BFM Delta Presentation Live Online (`96` Slides + Voice)](https://jbirdlebough1.github.io/JVEEPOO/presentation/preview.html)**
+- **Option B — Download Offline Copy (Zero Unzip, Single HTML File):** **[Download BFM Delta Presentation (`BFM_Delta_Presentation.html`)](https://jbirdlebough1.github.io/JVEEPOO/presentation/download.html)**
 
-1. **Click the link above** to download `BFM_Delta_Presentation.exe` directly into your `Downloads` folder (`C:\Users\<YourUser>\Downloads\`).
-2. **Double-click `BFM_Delta_Presentation.exe`** — automatically unpacks locally with zero unzipping required and opens all **96 synchronized Delta slides** with live screenshots, diagrams, and voice narration in your browser.
+1. **Click Option A** to view immediately in your browser, OR **click Option B** to download `BFM_Delta_Presentation.html` straight into your `Downloads` folder (`C:\Users\<YourUser>\Downloads\`).
+2. For the offline copy, **double-click `BFM_Delta_Presentation.html`** — no unzipping needed, opens all **96 synchronized Delta slides** with diagrams, live screenshots, and voice narration.
 
 ---
 
