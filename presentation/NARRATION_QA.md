@@ -356,7 +356,7 @@ Finally, Part 3 captures ecosystem maturity: moving from a solo desktop prototyp
 
 ### Slide 89 — Beta 0.1.90 Release Highlights | Latest Release beta.00.01.0090: Live Watch Sync, Biometric Naps & Zero-PHI Estimator
 
-Welcome to our newest release slide highlighting beta 0.1.90. Across builds 85 through 90, we wired all twelve watch channels and battery state live into Tab 10, added biometric afternoon nap detection, restored the Daily Medication Intake Log above Morning and Evening windows, expanded the Data Log scroll area, enforced a strict Zero-PHI local USDA meal estimator, and updated every manual, PDF, and presentation slide cleanly.
+Next in our prior release history is Beta 0.1.90. Across builds 85 through 90, we wired all twelve watch channels and battery state live into Tab 10, added biometric afternoon nap detection, restored the Daily Medication Intake Log above Morning and Evening windows, expanded the Data Log scroll area, enforced a strict Zero-PHI local USDA meal estimator, and updated every manual, PDF, and presentation slide cleanly.
 
 ### Slide 90 — Charlie R&D Track • charlie.00.01.0021 | BFM Charlie: Shape-50 Dial Engine, H8 (5115), Family Modes & 0xD4 Walk Telemetry
 
