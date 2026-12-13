@@ -1,7 +1,7 @@
 # BFM Biometric Function Monitor — Delta 96-Slide Presentation Transcript
 
-**Platform:** BFM Biometric Function Monitor (`delta.00.01.0012` • Independent Open-Source)  
-**Slides:** 96 slides (Usage-Ordered Tabs `01-FULL SCAN` -> `12-TROUBLESHOOTING`)  
+**Platform:** BFM Biometric Function Monitor (`delta.00.01.0013` • Independent Open-Source)  
+**Slides:** 96 slides (Usage-Ordered Tabs `01-FULL SCAN` -> `12-TROUBLESHOOTING`, Releases Alpha->Beta->Charlie->Delta, Closing: Mind the Gap)  
 
 ---
 
@@ -717,15 +717,7 @@
 
 > Welcome to our newest release slide highlighting beta 0.1.90. Across builds 85 through 90, we wired all twelve watch channels and battery state live into Tab 10, added biometric afternoon nap detection, restored the Daily Medication Intake Log above Morning and Evening windows, expanded the Data Log scroll area, enforced a strict Zero-PHI local USDA meal estimator, and updated every manual, PDF, and presentation slide cleanly.
 
-## Slide 90: Empowering Users, Physicians & Open Science — Mind the Gap
-
-- **Section:** Closing: Open Mission  
-- **Visual:** `images/bfm_t01_fullscan_top.png` (`01-FULL SCAN • 6-SENSOR WORKFLOW & AUDIT REPORT`)  
-- **Key Takeaway:** That Others May Survive Successfully Diabetes — Minding the Gap with clinical honesty, sovereign privacy, and open-source metabolic tooling.
-
-> And with that, we conclude our presentation with London's classic platform reminder: Mind the Gap! Because bridging the clinical gap between quarterly blood tests, meals, walks, medications, sleep, and all five doctors is everything the BFM Biometric Function Monitor stands for. Built with open-source metabolic tooling, our open-source toolkit ensures others may survive successfully diabetes. Mind the gap, and thank you, mate!
-
-## Slide 91: BFM Charlie: Shape-50 Dial Engine, H8 (5115), Family Modes & 0xD4 Walk Telemetry
+## Slide 90: BFM Charlie: Shape-50 Dial Engine, H8 (5115), Family Modes & 0xD4 Walk Telemetry
 
 - **Section:** Charlie R&D Track • charlie.00.01.0021  
 - **Visual:** `images/charlie_11watch_dials.png` (`CHARLIE 10-CONFIG (Watch Section) • 0xA7 ANALYZE WATCH + 12 HARDWARE CHANNELS`)  
@@ -733,43 +725,51 @@
 
 > Welcome to the BFM Charlie R and D briefing inside Tab 10 on isolated Port 8999. While production Beta stays completely immutable on Port 8899, Charlie unlocks unlimited 240 by 284 Shape-50 watch faces, live 0xA7 hardware capability auditing for Model 5010 and H8 Model 5115 watches with strict 0xA1 RX verification, multi-user household profiles separating Triad, Watch-Only, and Phone-Only fitness members, and 60-sample-per-hour Walk Mode workout blocks streamed straight into Hour Expand.
 
-## Slide 92: 9-File VEE ROM Dump, Slot 5 vs. Slot 6 & Real-Time Glucose Binding Proof
+## Slide 91: 9-File VEE ROM Dump, Slot 5 vs. Slot 6 & Real-Time Glucose Binding Proof
 
 - **Section:** Charlie R&D • NOR Flash ROM Dump & Dial Architecture  
 - **Visual:** `images/charlie_official_collection.png` (`CHARLIE DIAL COMPOSER • BFM1/2/3 COLLECTION & 9-FILE ROM DUMP`)  
 - **Key Takeaway:** Separating Slot 5 photo overlays from Slot 6 standalone .watch binaries prevents overwriting factory slots while answering the closed-RTOS glucose question with binary proof.
 
-> Slide 92 details our complete hardware reverse engineering of the VEE Model 5010 JieLi AC701N watch. Using RCSP opcodes over WebBLE, Charlie dumped all nine flash files including KONE, FONT, SIDEBAR, and six factory watch dials with one hundred percent CRC-16 verification. Crucially, Charlie strictly separates Slot 5 photo overlays under slash WATCH000 from Slot 6 standalone custom watch binaries under slash WATCH129. And by decoding every single widget inside all six ROM style trees, we proved that the closed Model 5010 firmware only exposes seventeen native variables such as time, heart rate, steps, and battery—never native glucose—meaning BFM re-baking and flashing over RCSP is the exact deterministic engineering solution.
+> Slide 91 details our complete hardware reverse engineering of the VEE Model 5010 JieLi AC701N watch. Using RCSP opcodes over WebBLE, Charlie dumped all nine flash files including KONE, FONT, SIDEBAR, and six factory watch dials with one hundred percent CRC-16 verification. Crucially, Charlie strictly separates Slot 5 photo overlays under slash WATCH000 from Slot 6 standalone custom watch binaries under slash WATCH129. And by decoding every single widget inside all six ROM style trees, we proved that the closed Model 5010 firmware only exposes seventeen native variables such as time, heart rate, steps, and battery—never native glucose—meaning BFM re-baking and flashing over RCSP is the exact deterministic engineering solution.
 
-## Slide 93: Official BFM1, BFM2 & BFM3 Watchfaces & Unified Perimeter Chronometer
+## Slide 92: Official BFM1, BFM2 & BFM3 Watchfaces & Unified Perimeter Chronometer
 
 - **Section:** Charlie R&D • Official Watchface Collection  
 - **Visual:** `images/charlie_chronometer_live.png` (`UNIFIED PERIMETER GLUCOSE RING CHRONOMETER • LIVE CANVAS`)  
 - **Key Takeaway:** BFM1, BFM2, and BFM3 transform raw clinical metrics into glare-proof, high-contrast wrist displays validated with 7/7 outer and 85/85 .res CRCs.
 
-> Slide 93 showcases the Official BFM Watchface Collection plus our live Unified Perimeter Glucose Ring Chronometer. BFM1 delivers a crisp Digital Clinical clock with live seconds, battery, Bluetooth signal, blood pressure, heart rate, glucose, and steps, with analog hands suppressed cleanly at both the CSS and pivot layers. BFM2 introduces the Dark Unified Perimeter Chronometer where an outer glucose ring sweeps smoothly around live physical hands and dedicated heart rate and step pods. And BFM3 provides an Inverted Clinical White high-contrast outdoor edition—every template honoring Pure Zero-Data honesty until real sensors sync.
+> Slide 92 showcases the Official BFM Watchface Collection plus our live Unified Perimeter Glucose Ring Chronometer. BFM1 delivers a crisp Digital Clinical clock with live seconds, battery, Bluetooth signal, blood pressure, heart rate, glucose, and steps, with analog hands suppressed cleanly at both the CSS and pivot layers. BFM2 introduces the Dark Unified Perimeter Chronometer where an outer glucose ring sweeps smoothly around live physical hands and dedicated heart rate and step pods. And BFM3 provides an Inverted Clinical White high-contrast outdoor edition—every template honoring Pure Zero-Data honesty until real sensors sync.
 
-## Slide 94: 112-Page Watchface Manual, Unified 13-PDF Doc Suite & GitHub Charlie Release
+## Slide 93: 112-Page Watchface Manual, Unified 13-PDF Doc Suite & GitHub Charlie Release
 
 - **Section:** Charlie R&D • 112p Manual, Doc Suite & GitHub Release  
 - **Visual:** `images/charlie_11watch_dials.png` (`BFM CHARLIE RELEASE charlie.00.01.0021 • PORT 8999 VERIFIED`)  
 - **Key Takeaway:** Complete documentation parity, clean GitHub charlie branch publishing, and zero impact to Production Beta establish an auditable foundation for continued wearable R&D.
 
-> And finally on Slide 94, Charlie consolidates all hardware, protocol, and clinical discoveries into an institutional-grade engineering library. At its centerpiece is our 112-page Model 5010 Watchface Development Manual featuring 16 crisp vector diagrams and an end-to-end Appendix A lab for building BFM1 from raw pixels. Every companion specification—twelve manuals, requirements docs, BLE references, and clinician monographs—now renders in the exact same clinical typography alongside updated Charlie and Root READMEs. Full trajectory logs and Charlie commits are now synced across both local origin and Internet GitHub while Beta stays 108 of 108 files untouched.
+> Rounding out Charlie on Slide 93, BFM consolidates all hardware, protocol, and clinical discoveries into an institutional-grade engineering library. At its centerpiece is our 112-page Model 5010 Watchface Development Manual featuring 16 crisp vector diagrams and an end-to-end Appendix A lab for building BFM1 from raw pixels. Every companion specification—twelve manuals, requirements docs, BLE references, and clinician monographs—now renders in the exact same clinical typography alongside updated Charlie and Root READMEs. Full trajectory logs and Charlie commits are now synced across both local origin and Internet GitHub while Beta stays 108 of 108 files untouched.
 
-## Slide 95: BFM Delta Release: 12-Tab Consolidation, Meals/Exercise Separation & Config CRUD
+## Slide 94: BFM Delta Release: 12-Tab Consolidation, Meals/Exercise Separation & Config CRUD
 
 - **Section:** Delta Current Release • delta.00.01.0005  
 - **Visual:** `images/delta_10_config.png` (`DELTA 10-CONFIG • FAMILY EDIT/DELETE CRUD & SEQUENTIAL CONFIG`)  
 - **Key Takeaway:** BFM Delta unifies daily patient workflows, full Household CRUD, and sequential clarity across all 12 tabs on http://127.0.0.1:8999/.
 
-> Welcome to Slide 95 covering the BFM Delta Release, which replaces Alpha, Beta, and Charlie as our unified current release. Delta reorders navigation into twelve tabs prioritized by daily clinical workflow: Full Scan, Meals, Medication, Exercise, and Reports first, followed by Config and Data Log. All meal planning, consumed intake totals, fluid tracking, and chronological journals now live exclusively inside Tab 02 Meals, while Tab 04 Exercise focuses purely on physical exertion and workout sessions. Inside Tab 10 Config, Watch parameters and Family management are unified with working Select, Edit, and Delete controls, and a passive BLE guard eliminates unwanted Windows 11 Bluetooth pairing popups when switching to Config.
+> Welcome to Slide 94 covering the BFM Delta Release, which replaces Alpha, Beta, and Charlie as our unified current release. Delta reorders navigation into twelve tabs prioritized by daily clinical workflow: Full Scan, Meals, Medication, Exercise, and Reports first, followed by Config and Data Log. All meal planning, consumed intake totals, fluid tracking, and chronological journals now live exclusively inside Tab 02 Meals, while Tab 04 Exercise focuses purely on physical exertion and workout sessions. Inside Tab 10 Config, Watch parameters and Family management are unified with working Select, Edit, and Delete controls, and a passive BLE guard eliminates unwanted Windows 11 Bluetooth pairing popups when switching to Config.
 
-## Slide 96: 1-Click Delta Installer, Clean Desktop/Start Icons & http://127.0.0.1:8999/
+## Slide 95: 1-Click Delta Installer, Clean Desktop/Start Icons & http://127.0.0.1:8999/
 
 - **Section:** Delta Deployment • Single-Click W11 Installer  
 - **Visual:** `images/delta_01_fullscan.png` (`DELTA 01-FULL SCAN • http://127.0.0.1:8999/ LIVE ON BOOT`)  
 - **Key Takeaway:** Download BFM_Installer.exe from github.com/jbirdlebough1/JVEEPOO main/delta, double-click to install or upgrade cleanly, and work live at http://127.0.0.1:8999/.
 
-> On Slide 96, deploying or upgrading BFM Delta on any Windows 11 workstation takes a single click. Downloading and double-clicking BFM Installer from GitHub automatically provisions an independent Python 3.11 and SQLite3 runtime inside Local App Data BFM Delta, safely backs up and migrates existing telemetry databases across upgrades, purges all legacy Alpha, Beta, and Charlie Start Menu and Desktop shortcuts so only one clean Delta icon remains, registers boot persistence, and launches Chrome directly to HTTP 127.0.0.1 port 8999.
+> On Slide 95, deploying or upgrading BFM Delta on any Windows 11 workstation takes a single click. Downloading and double-clicking BFM Installer from GitHub automatically provisions an independent Python 3.11 and SQLite3 runtime inside Local App Data BFM Delta, safely backs up and migrates existing telemetry databases across upgrades, purges all legacy Alpha, Beta, and Charlie Start Menu and Desktop shortcuts so only one clean Delta icon remains, registers boot persistence, and launches Chrome directly to HTTP 127.0.0.1 port 8999.
+
+## Slide 96: Empowering Users, Physicians & Open Science — Mind the Gap
+
+- **Section:** Closing: Open Mission  
+- **Visual:** `images/bfm_t01_fullscan_top.png` (`01-FULL SCAN • 6-SENSOR WORKFLOW & AUDIT REPORT`)  
+- **Key Takeaway:** That Others May Survive Successfully Diabetes — Minding the Gap with clinical honesty, sovereign privacy, and open-source metabolic tooling.
+
+> And with that, we conclude our presentation with London's classic platform reminder: Mind the Gap! Because bridging the clinical gap between quarterly blood tests, meals, walks, medications, sleep, and all five doctors is everything the BFM Biometric Function Monitor stands for. Built with open-source metabolic tooling, our open-source toolkit ensures others may survive successfully diabetes. Mind the gap, and thank you, mate!
 
