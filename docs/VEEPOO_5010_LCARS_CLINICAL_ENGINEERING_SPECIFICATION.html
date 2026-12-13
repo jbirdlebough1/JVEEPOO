@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>VEEPOO MODEL 5010 BIOSENSING ARCHITECTURE &amp; CLINICAL TELEMETRY</title>
+  <title>Model 5010 MODEL 5010 BIOSENSING ARCHITECTURE &amp; CLINICAL TELEMETRY</title>
   <style>
     @page {
       size: letter portrait;
@@ -383,12 +383,12 @@
   </style>
 </head>
 <body>
-  <div class="kicker">CLINICAL ENGINEERING SPECIFICATION &amp; PHYSICIAN REPORTING REFERENCE &bull; <span class="old-strike">REV 3.0.0</span> <span style="color:#ffffff;font-weight:900;"><span class="old-strike">BETA.00.01.0090</span> &rarr; DELTA.00.01.0005</span></div>
-  <h1>VEEPOO MODEL 5010 BIOSENSING ARCHITECTURE &amp; CLINICAL TELEMETRY</h1>
-  <p class="sub"><strong>BFM Biometric Function Monitor</strong> — Biophysical Transduction Mechanisms, BLE 5.0 GATT Frame Protocol &amp; Multi-Timeframe Ambulatory Reports (Conceived by The Author; Technology Sponsor: Google Gemini AI)</p>
+  <div class="kicker">CLINICAL ENGINEERING SPECIFICATION &amp; PHYSICIAN REPORTING REFERENCE &bull; <span class="old-strike">REV 3.0.0</span> <span style="color:#ffffff;font-weight:900;"><span class="old-strike">BETA.00.01.0090</span> &rarr; DELTA.00.01.0006</span></div>
+  <h1>Model 5010 MODEL 5010 BIOSENSING ARCHITECTURE &amp; CLINICAL TELEMETRY</h1>
+  <p class="sub"><strong>BFM Biometric Function Monitor</strong> — Biophysical Transduction Mechanisms, BLE 5.0 GATT Frame Protocol &amp; Multi-Timeframe Ambulatory Reports (Conceived by The Author; Independent Open-Source)</p>
 
   <div class="meta-grid">
-    <div><strong>Hardware Transponder</strong>Veepoo Model 5010 (BLE: VEE) <br><span class="new-blue">+ Alias VEE_5010 / VEEPOO_5010</span></div>
+    <div><strong>Hardware Transponder</strong>Model 5010 Model 5010 (BLE: VEE) <br><span class="new-blue">+ Alias VEE_5010 / MODEL_5010</span></div>
     <div><strong>Hardware MAC Address</strong>8B:DE:40:83:F6:16</div>
     <div><strong>Host Workstation</strong>Local Monitor (Port 8899) <br><span class="new-blue">file:/// Parity Enforced</span></div>
     <div><strong>Build Revision</strong><span class="old-strike">Revision 3.0.0</span> <span class="new-blue">beta.00.01.0090</span></div>
@@ -399,7 +399,7 @@
     Continuous non-invasive ambulatory monitoring within the <strong>BFM Biometric Function Monitor</strong> enables physicians to evaluate chronic metabolic patterns across full circadian cycles, capturing diagnostic trends impossible to detect during isolated 15-minute office visits. Medical adoption of wearable biosensors has historically been hindered by opaque proprietary algorithms, uncalibrated consumer demographic defaults, and synthetic data interpolation.
   </p>
   <p>
-    This technical manual provides attending physicians, endocrinologists, cardiologists, and clinical systems engineers with complete transparency into physical sensing mechanisms, mathematical models, Bluetooth Low Energy (BLE) GATT packet structures, and longitudinal ambulatory report outputs of the Veepoo Model 5010 biometric transponder.
+    This technical manual provides attending physicians, endocrinologists, cardiologists, and clinical systems engineers with complete transparency into physical sensing mechanisms, mathematical models, Bluetooth Low Energy (BLE) GATT packet structures, and longitudinal ambulatory report outputs of the Model 5010 Model 5010 biometric transponder.
   </p>
 
   <div class="callout-green">
@@ -446,7 +446,7 @@
       <tr><td><code>0x91</code></td><td><code>0x01</code></td><td>TX/RX</td><td>Blood Pressure Calibration</td><td>Systolic 80-200 mmHg, Diastolic 50-130 mmHg</td></tr>
       <tr><td><code>0xDF</code></td><td><code>244B</code></td><td>TX/RX</td><td>OriginV3 5-Min Archive</td><td>Multi-vital 5-min blocks (Glucose, BP, HR, SpO2, HRV/Lorenz, MET, Blood Comp, Breath) <span class="new-blue">full Days 0-2 harvest on connect (0089)</span></td></tr>
       <tr><td><code>0xE0</code></td><td><code>TLV</code></td><td>TX/RX</td><td>Sleep Staging &amp; Cycles</td><td>Nocturnal polysomnography sessions + <span class="new-blue">multi-modal biometric daytime nap inference (0089)</span></td></tr>
-      <tr><td><code>0x96 / 0x97</code></td><td><code>ECG</code></td><td>TX/RX</td><td>Lead-I ECG &amp; Bazett QTc</td><td>Bezel 30-40s sweep + per-second QTc <span class="new-blue">(aliased VEE_5010 / VEEPOO_5010 in 11-WATCH 0090)</span></td></tr>
+      <tr><td><code>0x96 / 0x97</code></td><td><code>ECG</code></td><td>TX/RX</td><td>Lead-I ECG &amp; Bazett QTc</td><td>Bezel 30-40s sweep + per-second QTc <span class="new-blue">(aliased VEE_5010 / MODEL_5010 in 11-WATCH 0090)</span></td></tr>
       <tr><td><code>0x9E / 0x93</code></td><td><code>BIA</code></td><td>TX/RX</td><td>Body Composition (BIA)</td><td>Skeletal muscle %, body fat %, BMI, FFM, BMR <span class="new-blue">(11-WATCH synced readout in 0090)</span></td></tr>
       <tr><td><code>0xB8</code></td><td><code>P0/P1</code></td><td>TX/RX</td><td>Custom Setting Bank 0 &amp; 1</td><td>12h/24h lock, AutoHR, AutoBP, AutoTemp, AutoGlucose, MET, Stress, BioComp</td></tr>
       <tr><td><code>0xA8 / 0x07</code></td><td><code>0x00</code></td><td>TX/RX</td><td>Pedometer &amp; Live Steps</td><td>32-bit hardware step counter + <code>0xA3</code> 2,000-step floor sync + <span class="new-blue">active poll on every tab/button</span></td></tr>
@@ -474,7 +474,7 @@
   <div class="callout-blue">
     <strong style="color:#0284c7;">ZERO-PHI, ZERO-CLOUD &amp; FULL HARDWARE PARITY VERIFICATION (beta.00.01.0090)</strong>
     <ul>
-      <li><span class="old-strike">Legacy <code>11-WATCH</code> static battery <code>88% (4.12V)</code> and <code>-- (Awaiting Sync)</code> channel cards</span> &rarr; <span class="new-blue">Replaced by dynamic SQLite/BLE hydration (<code>updateWatchAnalyzerLiveChannels()</code>) across all 12 channels including <code>VEEPOO_5010</code> ECG &amp; BIA aliases.</span></li>
+      <li><span class="old-strike">Legacy <code>11-WATCH</code> static battery <code>88% (4.12V)</code> and <code>-- (Awaiting Sync)</code> channel cards</span> &rarr; <span class="new-blue">Replaced by dynamic SQLite/BLE hydration (<code>updateWatchAnalyzerLiveChannels()</code>) across all 12 channels including <code>MODEL_5010</code> ECG &amp; BIA aliases.</span></li>
       <li><span class="new-blue">Biometric Daytime Nap Engine (<code>0089</code>): <code>_detect_biometric_daytime_naps()</code> identifies quiescent daytime naps from HR/HRV/step streams even when watch <code>0xE0</code> omits daytime blocks (verified <code>2026-12-03</code> <code>15:20–16:10</code>).</span></li>
       <li><span class="new-blue">Restored Daily Medication Intake Log &amp; Real CH 13 Rx Timeline (<code>0089</code>): <code>#cardDailyMedIntakeLog</code> anchored above Morning/Evening controls; CH 13 displays verified SQLite intake timestamps (<code>08:34</code> &amp; <code>20:12</code>) with zero synthetic <code>MED CHANGE</code> flags.</span></li>
       <li><span class="new-blue">Zero-PHI Grounded Nutrition (<code>0087–0088</code>): <code>22</code> verified SQLite <code>popular_meals</code> templates + local USDA SR Legacy / OpenFoodFacts compound decomposition with trailing-oz splitting and <code>28.3495g/oz</code> scaling at USD 0 external cost.</span></li>
@@ -493,20 +493,20 @@
 
   <div class="callout-amber">
     <strong>CLINICAL DISCLAIMER &amp; DIAGNOSTIC REGULATORY BOUNDARY:</strong><br>
-    The Veepoo Model 5010 and the BFM ambulatory telemetry workstation provide longitudinal physiological trend data intended to support personal self-help, lifestyle intervention, and physician collaboration. Wearable optical measurements do not replace certified venous blood draws, capillary fingersticks, intra-arterial lines, or in-laboratory polysomnography.
+    The Model 5010 Model 5010 and the BFM ambulatory telemetry workstation provide longitudinal physiological trend data intended to support personal self-help, lifestyle intervention, and physician collaboration. Wearable optical measurements do not replace certified venous blood draws, capillary fingersticks, intra-arterial lines, or in-laboratory polysomnography.
   </div>
 
   <div class="footer-note">
-    VEEPOO MODEL 5010 CLINICAL ENGINEERING SPECIFICATION &amp; AMBULATORY REPORTING GUIDE &bull;
+    Model 5010 MODEL 5010 CLINICAL ENGINEERING SPECIFICATION &amp; AMBULATORY REPORTING GUIDE &bull;
     <span class="old-strike">REVISION 3.0.0</span>
     <span class="new-blue">RELEASE BETA.00.01.0090 (NON-DESTRUCTIVE UPDATE)</span>
   </div>
 
 
 <!-- CHARLIE_0021_SECTION_START -->
-<h2 class="chapter-break">Charlie R&amp;D Release Update (delta.00.01.0005)</h2>
+<h2 class="chapter-break">Charlie R&amp;D Release Update (delta.00.01.0006)</h2>
 <p>
-  Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology sponsor <strong>Google Gemini AI</strong>), the isolated <strong>Charlie R&amp;D track</strong> (<code>D:\veepoo\Charlie\</code>, branch <code>charlie</code>, port <code>:8999</code>) extends hardware dial engineering, multi-vendor watch interoperability, and clinical workflow modularity while keeping Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256 verified) 100% untouched.
+  Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology independent <strong>Local Open-Source Nutrition Estimator</strong>), the isolated <strong>Charlie R&amp;D track</strong> (<code>D:\Model 5010\Charlie\</code>, branch <code>charlie</code>, port <code>:8999</code>) extends hardware dial engineering, multi-vendor watch interoperability, and clinical workflow modularity while keeping Production Beta (<code>D:\Model 5010\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256 verified) 100% untouched.
 </p>
 <figure class="svg-figure">
 <svg viewBox="0 0 760 275" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
@@ -565,7 +565,7 @@
   <thead>
     <tr>
       <th>Charlie Subsystem</th>
-      <th>Verified Implementation (<code>delta.00.01.0005</code>)</th>
+      <th>Verified Implementation (<code>delta.00.01.0006</code>)</th>
       <th>Verification Evidence</th>
     </tr>
   </thead>
@@ -587,7 +587,7 @@
     </tr>
     <tr>
       <td><strong>Real-Time <code>mg/dL</code> Binding Proof</strong></td>
-      <td>Exhaustive parse of all 6 ROM <code>.sty</code> files confirms only 17 native firmware variables exist (<code>ampm</code>, <code>bat</code>, <code>bat_pre</code>, <code>ble</code>, <code>btn_hr</code>, <code>btn_spt</code>, <code>cal</code>, <code>dist</code>, <code>heart</code>, <code>none</code>, <code>rtc</code>, <code>sprg</code>, <code>step</code>, <code>u_weath</code>, <code>wea_map</code>, <code>weather</code>, <code>week</code>). Closed Veepoo RTOS has zero native glucose binding; BFM updates <code>mg/dL</code> via re-bake + RCSP flash.</td>
+      <td>Exhaustive parse of all 6 ROM <code>.sty</code> files confirms only 17 native firmware variables exist (<code>ampm</code>, <code>bat</code>, <code>bat_pre</code>, <code>ble</code>, <code>btn_hr</code>, <code>btn_spt</code>, <code>cal</code>, <code>dist</code>, <code>heart</code>, <code>none</code>, <code>rtc</code>, <code>sprg</code>, <code>step</code>, <code>u_weath</code>, <code>wea_map</code>, <code>weather</code>, <code>week</code>). Closed Smartwatch RTOS has zero native glucose binding; BFM updates <code>mg/dL</code> via re-bake + RCSP flash.</td>
       <td>Full Scene-Graph decode in <code>research/watch_re_facts.json</code>.</td>
     </tr>
     <tr>
@@ -597,8 +597,8 @@
     </tr>
     <tr>
       <td><strong>112-Page Watchface Manual</strong></td>
-      <td>Complete 112-page <code>VEEPOO_Watchface_Development_Manual.pdf</code> covering container binary math, PackBits RLE, Shape-50 <code>240x284</code> canvas engineering, and Appendix A <code>BFM1</code> lab.</td>
-      <td><code>docs/VEEPOO_Watchface_Development_Manual/</code> (112 pages).</td>
+      <td>Complete 112-page <code>Model 5010_Watchface_Development_Manual.pdf</code> covering container binary math, PackBits RLE, Shape-50 <code>240x284</code> canvas engineering, and Appendix A <code>BFM1</code> lab.</td>
+      <td><code>docs/Model 5010_Watchface_Development_Manual/</code> (112 pages).</td>
     </tr>
   </tbody>
 </table>
@@ -618,7 +618,7 @@
 
   <rect x="260" y="50" width="245" height="148" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
   <rect x="260" y="50" width="245" height="22" rx="5" fill="#0284c7"/>
-  <text x="382" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">CHARLIE R&amp;D (:8999 • delta.00.01.0005)</text>
+  <text x="382" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">CHARLIE R&amp;D (:8999 • delta.00.01.0006)</text>
   <text x="272" y="90" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9">Branch: charlie (D:eepoo\Charlie)</text>
   <text x="272" y="106" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-1: Shape-50 Dial Engine + BFM1/2/3</text>
   <text x="272" y="121" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-2: H8 (5115) 0xA7 + Family Modes</text>
@@ -642,10 +642,10 @@
 
 
 <!-- DELTA_0005_SECTION_START -->
-<h2>Delta Current Release Update (<code>delta.00.01.0005</code>)</h2>
-<p>Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; Corporate &amp; Technology Sponsor <strong>Google Gemini AI</strong>), the <strong>Delta Current Release</strong> (<code>delta</code> &amp; <code>main</code> branches, port <code>:8999</code>) supersedes <strong>Alpha</strong>, <strong>Beta</strong>, and frozen <strong>Charlie</strong> (<code>charlie.00.01.0034</code>) as the unified operator and clinician release. Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256) and frozen Charlie (<code>D:\veepoo\Charlie\</code>) remain untouched historical baselines.</p>
-<h3>Summary of Charlie to Delta Changes (<code>delta.00.01.0005</code>)</h3>
-<table><thead><tr><th>Area</th><th>Frozen Charlie (<code>charlie.00.01.0034</code>)</th><th>Delta Current Release (<code>delta.00.01.0005</code>)</th></tr></thead><tbody>
+<h2>Delta Current Release Update (<code>delta.00.01.0006</code>)</h2>
+<p>Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader — Independent Open-Source Project), the <strong>Delta Current Release</strong> (<code>delta</code> &amp; <code>main</code> branches, port <code>:8999</code>) supersedes <strong>Alpha</strong>, <strong>Beta</strong>, and frozen <strong>Charlie</strong> (<code>charlie.00.01.0034</code>) as the unified operator and clinician release. Production Beta (<code>D:\Model 5010\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256) and frozen Charlie (<code>D:\Model 5010\Charlie\</code>) remain untouched historical baselines.</p>
+<h3>Summary of Charlie to Delta Changes (<code>delta.00.01.0006</code>)</h3>
+<table><thead><tr><th>Area</th><th>Frozen Charlie (<code>charlie.00.01.0034</code>)</th><th>Delta Current Release (<code>delta.00.01.0006</code>)</th></tr></thead><tbody>
 <tr><td><strong>Navigation Layout</strong></td><td>14 tabs (<code>WATCH</code> &amp; <code>EXPORT</code> separate)</td><td>12 usage-ordered tabs (<code>01-FULL SCAN</code> -&gt; <code>12-TROUBLESHOOTING</code>)</td></tr>
 <tr><td><strong>Meals &amp; Exercise Separation</strong></td><td>Meal records &amp; journal split inside <code>METABOLIC</code> and <code>MEAL PLANNER</code></td><td>All meal inputs, intake summary, 24-hr fluid chart &amp; meal journal unified in <code>02-MEALS</code>; <code>04-METABOLIC</code> renamed to <code>04-EXERCISE</code> (solely exercise &amp; <code>0xD3</code>/<code>0xD4</code> workouts)</td></tr>
 <tr><td><strong>Config Hub &amp; BLE Guard</strong></td><td>Separate <code>CONFIG</code>/<code>WATCH</code> tabs; <code>CONFIG</code> triggered W11 BT pairing popup; Family had <code>SELECT</code> only</td><td>Unified <code>10-CONFIG</code> (<code>01.</code>–<code>18.</code>): Cell -&gt; Family (<code>SELECT</code>/<code>EDIT</code>/<code>DELETE</code> CRUD) -&gt; Watch -&gt; Parameters -&gt; Backup/EHR; passive BLE guard prevents unwanted BT pairing popups</td></tr>
@@ -654,6 +654,7 @@
 <tr><td><strong>1-Click W11 Installer &amp; Launcher</strong></td><td>Installed to <code>BFM_Charlie</code>, opened <code>file:///C:/...</code>, left 5 legacy icons</td><td>Installs/upgrades into <code>%LOCALAPPDATA%\BFM_Delta</code> (preserving <code>telemetry.db</code>), purges all legacy BFM icons leaving 1 Delta icon + <code>BFM_Delta_Server.lnk</code>, always opens <code>http://127.0.0.1:8999/</code></td></tr>
 </tbody></table>
 <!-- DELTA_0005_SECTION_END -->
+
 
 </body>
 </html>

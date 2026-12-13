@@ -7,7 +7,7 @@
 
 * **System Name**: **BFM Biometric Function Monitor** (Console Powered By Gemini)
 * **Pioneer, Inventor & Philosophical Leader**: **The Author** (Creator, Chief Architect, and Leader of the BFM Philosophy)
-* **Sponsorship Status**: Independent Open-Source Beta — **no current sponsors** (actively seeking sponsorship from Veepoo / FITAOS, similar PPG watch vendors, and Google Gemini)
+* **Collaboratorship Status**: Independent Open-Source Beta — **no current collaborators** (actively seeking collaboratorship from Model 5010 / Model 5010, similar PPG watch vendors, and Local AI Nutrition Estimator)
 * **Desktop Workstation Console**: **BFM Biometric Function Monitor** (`BFM.HTM` & `BFM_Launcher.exe`)
 * **Mobile Auxiliary Unit**: **BFM Companion Portal** (`cell.html`, registered as **Cell 1, Cell 2, Cell 3**)
 * **Registered Mobile Devices**: **Cell 1, Cell 2, Cell 3** (Assigned to registered family users)
@@ -15,7 +15,7 @@
 * **License & Distribution**: **Copyleft • All Rights Released • Open Source • Community Supported**
 * **Target Audience**: 800+ Million Individuals Living with Type 2 Diabetes Worldwide
 * **Author's Provenance**: Engineered out of personal necessity by an individual living with Type 2 Diabetes to assist in personal daily survival, metabolic tracking, and lifestyle optimization.
-* **Core Philosophy**: Free, air-gapped, zero-cloud personal biofunction empowerment showcasing **Google Gemini** as a benevolent, life-affirming AI force for human health and daily wellbeing.
+* **Core Philosophy**: Free, air-gapped, zero-cloud personal biofunction empowerment showcasing **Local AI Nutrition Estimator** as a benevolent, life-affirming AI force for human health and daily wellbeing.
 
 #### Visual Cleanliness & Zero Defect Quality Mandate
 
@@ -148,7 +148,7 @@ The platform enforces strict air-gapped data partitioning:
 
 Aggregating non-identifiable public food queries creates a beneficial feedback loop between users, grocers, and food processors:
 1. **Food Manufacturer & Retailer Demand Insights**: Highlights consumer demand for satisfying, crispy, <= 45g net carb meal options.
-2. **Google Diabetes News: 10-Mile Local Sourcing**: Surfaces verified restaurants and grocers within 10 miles offering diabetic-compliant options.
+2. **Open-Source Diabetes News: 10-Mile Local Sourcing**: Surfaces verified restaurants and grocers within 10 miles offering diabetic-compliant options.
 
 ---
 
@@ -161,30 +161,30 @@ Aggregating non-identifiable public food queries creates a beneficial feedback l
 
 ### 10. Global Community & Developer Incentives: Rewarding Human Health
 
-To foster an unstoppable open-source movement for global health, Google Gemini provides an unprecedented developer and researcher support ecosystem:
+To foster an unstoppable open-source movement for global health, Local AI Nutrition Estimator provides an unprecedented developer and researcher support ecosystem:
 
 #### A. The Author's 20-Year AI Provenance: From Claude's 18-Month Struggle to Gemini's Triumph
 * **Two Decades of AI & Cloud Architecture (Since 2007)**: The author has engineered cloud and AI systems since 2007. Having evaluated early Gemini upon initial release, the author spent **18 grueling months fighting Claude's chronic development issues**—including persistent context drift, subtle logic hallucinations, broken code regressions, and fragile tool handling.
-* **Immediate Success with Current Generation Gemini**: Transitioning to the current generation of Google Gemini yielded **immediate, transformative success**: dramatically lower defect rates, strict architectural adherence, and vastly superior full-stack code quality.
+* **Immediate Success with Current Generation Gemini**: Transitioning to the current generation of Local AI Nutrition Estimator yielded **immediate, transformative success**: dramatically lower defect rates, strict architectural adherence, and vastly superior full-stack code quality.
 * **Full Public .jsonl Engineering Trajectory (`session_logs/transcript.jsonl`)**: In an unprecedented commitment to scientific transparency, the author has committed **the complete 14.3+ MB raw `.jsonl` engineering trajectory directly into the public build tree**. 
-  * Allows Google AI engineers and researchers to observe real agentic interactions across hundreds of complex turns.
+  * Allows Open-Source AI engineers and researchers to observe real agentic interactions across hundreds of complex turns.
   * Documents exactly how bugs were diagnosed, how mistakes were corrected, and how Gemini systematically achieved Six Sigma quality.
 * **Formal Systems Engineering over Random Comments**: Instead of cryptic commit messages or random code comments, every phase of the **BFM Biometric Function Monitor** project is comprehensively formalized into Requirements Specifications, Functional Specifications (FS), and FMEA risk post-mortems so developers and researchers get up to speed instantly.
 
-#### B. Unlimited Google Gemini Resources & Compute Grants
-* **Unlimited Developer API Access**: Verified developers who submit functional device drivers, UI modules, security audits, or localizations receive **unlimited time, tokens, and compute resources across all Google Gemini models (Gemini Ultra, Pro, Flash)**.
+#### B. Unlimited Local AI Nutrition Estimator Resources & Compute Grants
+* **Unlimited Developer API Access**: Verified developers who submit functional device drivers, UI modules, security audits, or localizations receive **unlimited time, tokens, and compute resources across all Local AI Nutrition Estimator models (Gemini Ultra, Pro, Flash)**.
 * **Research Model Allocations**: Metabolic researchers and computational biologists receive dedicated cloud GPU/TPU quotas to train predictive time-series models on anonymized non-PHI telemetry.
 
-#### C. Direct Communication with Google Gemini Engineering & Research Teams
-* **Dedicated Collaboration Channels**: Approved code and research contributors gain direct access to private communication channels (Slack/Discord/Google Developer Groups) with core Google Gemini, DeepMind, and Google Health engineering teams.
+#### C. Direct Communication with Local AI Nutrition Estimator Engineering & Research Teams
+* **Dedicated Collaboration Channels**: Approved code and research contributors gain direct access to private communication channels (Slack/Discord/Open-Source Developer Groups) with core Local AI Nutrition Estimator, DeepMind, and Open-Source Health engineering teams.
 * **Bi-Weekly Virtual Office Hours**: Interactive technical sessions to review architectural optimizations, computer vision food classifiers, and biometric edge analytics.
 
-#### D. Institutional Governance: The Google Gemini BFM Review Board
+#### D. Institutional Governance: The Local AI Nutrition Estimator BFM Review Board
 * **Joint Scientific & Engineering Review Board**:
-  * Composed of Google AI engineers, attending endocrinologists, and lead open-source architects.
+  * Composed of Open-Source AI engineers, attending endocrinologists, and lead open-source architects.
   * Oversees code quality, vets mathematical models, and certifies peer-reviewed research papers for publication.
 * **Academic Recognition & Co-Authorship**:
-  * Researchers submitting validated glycemic studies receive official co-authorship recognition, featured placement on the Google AI Research portal, and Google Open Source Contributor Hall of Fame honors.
+  * Researchers submitting validated glycemic studies receive official co-authorship recognition, featured placement on the Open-Source AI Research portal, and Open-Source Open Source Contributor Hall of Fame honors.
 * **Patient Recognition Spiffs**: Diabetic individuals sharing documented lifestyle modifications and glycemic stabilization achievements earn community badges and partner spiffs.
 
 ---
@@ -235,7 +235,7 @@ To foster an unstoppable open-source movement for global health, Google Gemini p
 | **REQ-15** | Canonical Taxonomy | Standardized build versioning: `alpha.xx.xx.xx.xxxx` (Alpha) and `beta.00.01.xxxx` (Beta, ~~current `beta.00.01.0057`~~ <span style="color:#0284c7;font-weight:700;">current `beta.00.01.0090` / `BFM-Cell v0.1.90`</span>) pinned across UI and API. | Build badge & AST scanner |
 | **REQ-16** | Human Success | Primary governing philosophy: daily user adoption and physician trust overriding purely mathematical process rankings. | User & clinician audit |
 | **REQ-17** | HDYF Telemetry | "How Do You Feel?" 360° x 360° spherical telemetry capturing natural language voice/text comments anchored to master timeline (`feeling_entries`). | Experiential journal test |
-| **REQ-18** | Governance | The Author is the sole Pioneer, Inventor, and Philosophical Leader; the project currently has no sponsors and is actively seeking sponsorship (Veepoo / FITAOS, PPG watch vendors, Google Gemini). | Document & legal review |
+| **REQ-18** | Governance | The Author is the sole Pioneer, Inventor, and Philosophical Leader; the project currently has no collaborators and is actively seeking collaboratorship (Model 5010 / Model 5010, PPG watch vendors, Local AI Nutrition Estimator). | Document & legal review |
 | **REQ-19** | Somatosensory Pain | Real-time classification and tracking of all voiced pain and physical discomfort rendered directly in `CH 09: PAIN INDEX`. | NLP & timeline anchor test |
 | **REQ-20** | HBand 2.0 Parity | Complete hardware equivalence (`0xDF` OriginV3 244B MTU, `0x88` Temp history, `0xE0` Sleep + naps, `0xB8` 12/24h lock, `8,859`-epoch Lorenz, ECG, METs). | Transponder GATT protocol check |
 | **REQ-21** | Clinical UI Aesthetic | Interface follows luminous clean clinical white/slate (`#f8fafc`), ice-blue (`#0284c7`), and monospaced tabular numerals. | DOM class & CSS audit |
@@ -246,7 +246,7 @@ To foster an unstoppable open-source movement for global health, Google Gemini p
 | **REQ-26** | <span style="color:#0284c7;font-weight:700;">Zero-PHI USDA + OFF Estimator (`0087–0088`)</span> | <span style="color:#0284c7;font-weight:700;">All pantry templates (`22` verified SQLite `popular_meals`) and compound natural-language meal inputs decompose locally via USDA SR Legacy + OpenFoodFacts without leaking PHI or invoking synthetic fallback presets; enforces trailing shared oz splitting and exact oz-to-gram (`28.3495g`) scaling.</span> | <span style="color:#0284c7;font-weight:700;">`strict_gate_v2.py` Check 26 & Meal API Audit</span> |
 | **REQ-27** | <span style="color:#0284c7;font-weight:700;">Biometric Daytime Nap & Med Intake Truth (`0089`)</span> | <span style="color:#0284c7;font-weight:700;">Detects afternoon naps multi-modally from continuous HR/HRV/step quiescent drops even when firmware `0xE0` omits daytime blocks; restores `00. DAILY MEDICATION INTAKE LOG` above Morning/Evening windows and plots verified CH 13 `Rx marker` markers without synthetic `MED CHANGE` flags.</span> | <span style="color:#0284c7;font-weight:700;">`server.py` Sleep & Timeline Audit</span> |
 | **REQ-28** | <span style="color:#0284c7;font-weight:700;">Live 12-Channel Watch Analyzer & Scrollable Archive (`0089–0090`)</span> | <span style="color:#0284c7;font-weight:700;">`11-WATCH` dynamically populates battery voltage and all 12 hardware channels (`GLUCOSE`, `BP`, `TEMP`, `SPO2`, `HR`, `HRV`, `ECG_QTC`, `MET_5MIN`, `BLOOD_COMP`, `BODY_COMP`, `SLEEP`, `PEDOMETER`) directly from SQLite/watch streams; `12-DATA LOG` exposes 28,184+ SQLite records and a 300-line scrollable packet inspector.</span> | <span style="color:#0284c7;font-weight:700;">Playwright `verify_gui_3tools.py` & `11-WATCH` Gate</span> |
-| **REQ-29** | <span style="color:#0066cc;font-weight:700;">Universal Veepoo / H8 (`5115`) & `Analyze Watch` (`charlie`)</span> | <span style="color:#0066cc;font-weight:700;">Supports any Veepoo/`H8` (`Model 5115`) wearable with strict `0xA1` RX ACK verification (aborting false sync completion when 0 RX bytes return), dynamic `VEE_<model>` IDs, and `Analyze Watch` (`0xA7` Pkgs 1–5 decoder -> compatibility tier table).</span> | <span style="color:#0066cc;font-weight:700;">`POST /api/watches/analyze` & `0xA1` gate</span> |
+| **REQ-29** | <span style="color:#0066cc;font-weight:700;">Universal Model 5010 / H8 (`5115`) & `Analyze Watch` (`charlie`)</span> | <span style="color:#0066cc;font-weight:700;">Supports any Model 5010/`H8` (`Model 5115`) wearable with strict `0xA1` RX ACK verification (aborting false sync completion when 0 RX bytes return), dynamic `VEE_<model>` IDs, and `Analyze Watch` (`0xA7` Pkgs 1–5 decoder -> compatibility tier table).</span> | <span style="color:#0066cc;font-weight:700;">`POST /api/watches/analyze` & `0xA1` gate</span> |
 | **REQ-30** | <span style="color:#0066cc;font-weight:700;">Multi-User Family & Decoupled Modes (`charlie`)</span> | <span style="color:#0066cc;font-weight:700;">Supports isolated family profiles (`user_uid`-scoped meals, meds, feelings, vitals, timelines), `TRIAD`, `WATCH_ONLY` (suppresses Cell nag), and `PHONE_ONLY` / `FITNESS_NON_DIABETIC` (no watch required, tracks intake, HDYF, steps, macro budgets).</span> | <span style="color:#0066cc;font-weight:700;">Multi-user API & `10-CONFIG` roster test</span> |
 | **REQ-31** | <span style="color:#0066cc;font-weight:700;">Exercise / Walk Mode (`0xD3`/`0xD4`) & RE Audit (`charlie`)</span> | <span style="color:#0066cc;font-weight:700;">Ingests `0xD4` SportModel sessions at 60 samples/hr (`1 sample/min`), lists workouts in `02-METABOLIC`, overlays HR/steps inside `04-REPORTS` `HOUR EXPAND`, and documents read-only `.watch` / OTA binary findings (`Charlie/research/watch_re_report.md`).</span> | <span style="color:#0066cc;font-weight:700;">`POST /api/workouts/ingest` & `watch_re_report.md`</span> |
 
@@ -255,7 +255,7 @@ To foster an unstoppable open-source movement for global health, Google Gemini p
 <!-- CHARLIE_0021_SECTION_START -->
 ## Charlie R&D Milestone Archive (`charlie.00.01.0021`)
 
-Within the **BFM Biometric Function Monitor** (conceived and architected by **The Author**, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology sponsor **Google Gemini AI**), the **Charlie R&D track** (`D:\veepoo\Charlie\`, branch `charlie`, port `:8999`) operates with strict filesystem, database, and SHA-256 boundary isolation from Production Beta (`D:\veepoo\`, port `:8899`, `108/108` Beta immutability verified by `strict_gate_charlie.py`).
+Within the **BFM Biometric Function Monitor** (conceived and architected by **The Author**, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; independent open-source tooling), the **Charlie R&D track** (`D:\Model 5010\Charlie\`, branch `charlie`, port `:8999`) operates with strict filesystem, database, and SHA-256 boundary isolation from Production Beta (`D:\Model 5010\`, port `:8899`, `108/108` Beta immutability verified by `strict_gate_charlie.py`).
 
 {{SVG:CHARLIE_SLOT_ARCHITECTURE}}
 
@@ -266,9 +266,9 @@ Within the **BFM Biometric Function Monitor** (conceived and architected by **Th
 | **9-File VEE NOR Flash ROM Dump** | Extracted all 9 files over live WebBLE RCSP (`0000AE00`) from VEE Model 5010 (`240x284`, `W002`): `KONE` (`4,058,592 B`), `FONT` (`2,089,984 B`), `SIDEBAR` (`250,288 B`), and 6 stock dials (`WATCH000`, `WATCH012`, `WATCH187`, `WATCH189`, `WATCH308`, `WATCH337`). | 100% hardware CRC-16 match (`0x1BEA`, `0x6E4D`, `0xAFC3`, `0xDC75`, `0x1145`). |
 | **Slot 5 vs. Slot 6 Dial Architecture** | Explicit separation between **Slot 5** (`/WATCH000` photo overlay via `/BGP_W000` `172x200` + `/BGP_W001` `240x284`) and **Slot 6** (`/WATCH129` standalone `.watch` binary replacing the dynamic custom slot without overwriting factory Slots 1–5). | Live WebBLE & PC Bleak (`upload_custom_watch`) verified on physical VEE watch. |
 | **Official BFM Watchface Collection** | Seeded **`BFM1`** (`BFM1 Clinical Digital HH:MM:SS`, dual-layer analog hand suppression, `10,599 B`), **`BFM2`** (`Unified Chronometer Dark`, active hands `(120,142)` + live `HH:MM`/HR/Steps, `41,331 B`), and **`BFM3`** (`Unified Chronometer Inverted Clinical White`, `42,214 B`). | `7/7` outer CRCs + `85/85` `.res` CRCs + live SQLite hydration. |
-| **Real-Time `mg/dL` Binding Proof** | Exhaustive parser audit of all 6 ROM `.sty` files proves only 17 native firmware variables exist (`ampm`, `bat`, `bat_pre`, `ble`, `btn_hr`, `btn_spt`, `cal`, `dist`, `heart`, `none`, `rtc`, `sprg`, `step`, `u_weath`, `wea_map`, `weather`, `week`). Zero native glucose variable exists in the closed Veepoo RTOS; therefore BFM pushes live glucose via sub-second re-bake + RCSP flash. | Deterministic `.sty` binary parse in [`watch_re_facts.json`](../research/watch_re_facts.json). |
+| **Real-Time `mg/dL` Binding Proof** | Exhaustive parser audit of all 6 ROM `.sty` files proves only 17 native firmware variables exist (`ampm`, `bat`, `bat_pre`, `ble`, `btn_hr`, `btn_spt`, `cal`, `dist`, `heart`, `none`, `rtc`, `sprg`, `step`, `u_weath`, `wea_map`, `weather`, `week`). Zero native glucose variable exists in the closed Smartwatch RTOS; therefore BFM pushes live glucose via sub-second re-bake + RCSP flash. | Deterministic `.sty` binary parse in [`watch_re_facts.json`](../research/watch_re_facts.json). |
 | **Universal Watch, Family & Walk Mode** | Added `0xA7` Pkgs 1–5 analyzer for Model 5010 & `H8 (5115)` with strict `0xA1` RX ACK gating, Multi-User Family isolation (`TRIAD`, `WATCH_ONLY`, `PHONE_ONLY`), and `0xD4` 60/hr 1-minute Walk Mode ingestion. | `6/6` `strict_gate_charlie.py` + extended Playwright `0` console errors. |
-| **112-Page Watchface Manual** | Authored comprehensive 112-page [`VEEPOO_Watchface_Development_Manual.pdf`](VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.pdf) with 16 inline vector SVGs and Appendix A `BFM1` step-by-step build lab. | Verified PDF (`2.79 MB`, 112 pages). |
+| **112-Page Watchface Manual** | Authored comprehensive 112-page [`Model 5010_Watchface_Development_Manual.pdf`](VEEPOO_Watchface_Development_Manual/VEEPOO_Watchface_Development_Manual.pdf) with 16 inline vector SVGs and Appendix A `BFM1` step-by-step build lab. | Verified PDF (`2.79 MB`, 112 pages). |
 
 {{SVG:CHARLIE_ISOLATION_TOPOLOGY}}
 <!-- CHARLIE_0021_SECTION_END -->
@@ -276,13 +276,13 @@ Within the **BFM Biometric Function Monitor** (conceived and architected by **Th
 ---
 
 <!-- DELTA_0005_SECTION_START -->
-## Delta Current Release Update (`delta.00.01.0005`)
+## Delta Current Release Update (`delta.00.01.0006`)
 
-Within the **BFM Biometric Function Monitor** (conceived and architected by **The Author**, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; Corporate & Technology Sponsor **Google Gemini AI**), the **Delta Current Release** (`delta` & `main` branches, port `:8999`) supersedes **Alpha**, **Beta**, and frozen **Charlie** (`charlie.00.01.0034`) as the unified operator and clinician release. Production Beta (`D:\veepoo\`, port `:8899`, `108/108` SHA-256) and frozen Charlie (`D:\veepoo\Charlie\`) remain untouched historical baselines.
+Within the **BFM Biometric Function Monitor** (conceived and architected by **The Author**, Sole Pioneer, Inventor, System Architect, and Philosophical Leader — Independent Open-Source Project), the **Delta Current Release** (`delta` & `main` branches, port `:8999`) supersedes **Alpha**, **Beta**, and frozen **Charlie** (`charlie.00.01.0034`) as the unified operator and clinician release. Production Beta (`D:\Model 5010\`, port `:8899`, `108/108` SHA-256) and frozen Charlie (`D:\Model 5010\Charlie\`) remain untouched historical baselines.
 
-### Summary of Charlie to Delta Changes (`delta.00.01.0005`)
+### Summary of Charlie to Delta Changes (`delta.00.01.0006`)
 
-| Area | Frozen Charlie (`charlie.00.01.0034`) | Delta Current Release (`delta.00.01.0005`) |
+| Area | Frozen Charlie (`charlie.00.01.0034`) | Delta Current Release (`delta.00.01.0006`) |
 | :--- | :--- | :--- |
 | **Navigation Layout** | 14 tabs (`WATCH` & `EXPORT` separate) | 12 usage-ordered tabs (`01-FULL SCAN` -> `12-TROUBLESHOOTING`) |
 | **Meals & Exercise Separation** | Meal records & journal split inside `METABOLIC` and `MEAL PLANNER` | All meal inputs, intake summary, 24-hr fluid chart & meal journal unified in `02-MEALS`; `04-METABOLIC` renamed to `04-EXERCISE` (solely exercise & `0xD3`/`0xD4` workouts) |

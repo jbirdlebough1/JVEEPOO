@@ -16,9 +16,11 @@ class Program
 
         string target = File.Exists(localFile)
             ? localFile
-            : "http://localhost:8899/presentation/preview.html";
+            : "http://127.0.0.1:8999/presentation/preview.html";
 
-        string targetUri = new Uri(Path.GetFullPath(target)).AbsoluteUri;
+        string targetUri = target.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+            ? target
+            : new Uri(Path.GetFullPath(target)).AbsoluteUri;
 
         // Paths to Edge and Chrome on Windows 11
         string[] browserPaths = new string[]
@@ -45,7 +47,10 @@ class Program
                     Process.Start(psi);
                     return;
                 }
-                catch {}
+                catch (Exception ex)
+                {
+                    Trace.WriteLine("[MIL-SPEC HANDLED FAULT] Browser launch failed: " + ex.Message);
+                }
             }
         }
 
@@ -54,8 +59,9 @@ class Program
         {
             Process.Start(new ProcessStartInfo(targetUri) { UseShellExecute = true });
         }
-        catch
+        catch (Exception ex)
         {
+            Trace.WriteLine("[MIL-SPEC HANDLED FAULT] Shell launch failed: " + ex.Message);
             Process.Start("cmd.exe", "/c start \"\" \"" + targetUri + "\"");
         }
     }

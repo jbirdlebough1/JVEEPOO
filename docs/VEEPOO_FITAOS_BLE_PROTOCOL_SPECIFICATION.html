@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>VEEPOO &amp; FITAOS BLE Protocol Specification &amp; Telemetry Hardware Reference</title>
+  <title>Model 5010 &amp; Model 5010 BLE Protocol Specification &amp; Telemetry Hardware Reference</title>
   <style>
     @page {
       size: letter portrait;
@@ -376,12 +376,12 @@
 
   <div class="header-box">
     <span class="doc-badge">Engineering Protocol Specification &bull; Clinical Reference</span>
-    <h1>Veepoo &amp; FITAOS Bluetooth Low Energy Protocol &amp; Hardware Telemetry Reference</h1>
+    <h1>Model 5010 &amp; Model 5010 Bluetooth Low Energy Protocol &amp; Hardware Telemetry Reference</h1>
     <div class="subtitle">Complete Technical Field Manual: GATT Profile, Opcodes, Telemetry Ingestion, and Active Diagnostic Procedures</div>
     <div class="meta-grid">
       <div class="meta-item">
         <strong>Hardware Target</strong>
-        Veepoo Model 5010 / FITAOS 240x280
+        Model 5010 Model 5010 / Model 5010 240x280
       </div>
       <div class="meta-item">
         <strong>Wireless Protocol</strong>
@@ -389,7 +389,7 @@
       </div>
       <div class="meta-item">
         <strong>Document Revision</strong>
-        <s style="color:#64748b;">v2.5.0</s> &rarr; <strong style="color:#0284c7;">delta.00.01.0005</strong>
+        <s style="color:#64748b;">v2.5.0</s> &rarr; <strong style="color:#0284c7;">delta.00.01.0006</strong>
       </div>
       <div class="meta-item">
         <strong>Status</strong>
@@ -398,10 +398,10 @@
     </div>
   </div>
 
-  <blockquote class='callout-blue'><strong>System Scope &amp; Attribution:</strong> The <strong>BFM Biometric Function Monitor</strong> (<code>JVEEPOO</code>, Charlie R&amp;D <code>delta.00.01.0005</code>), conceived by <strong>The Author</strong> (Sole Pioneer, Inventor, System Architect, and Philosophical Leader) with Corporate &amp; Technology Sponsor <strong>Google Gemini AI</strong>, documents the BLE GATT and RCSP hardware interfaces defined below.</blockquote>
+  <blockquote class='callout-blue'><strong>System Scope &amp; Attribution:</strong> The <strong>BFM Biometric Function Monitor</strong> (<code>JModel 5010</code>, Charlie R&amp;D <code>delta.00.01.0006</code>), conceived by <strong>The Author</strong> (Sole Pioneer, Inventor, System Architect, and Philosophical Leader) with Corporate &amp; Technology Independent <strong>Local Open-Source Nutrition Estimator</strong>, documents the BLE GATT and RCSP hardware interfaces defined below.</blockquote>
   <h2>1. Wireless Architecture &amp; GATT Profile</h2>
   <p>
-    The Veepoo Model 5010 and FITAOS smartwatch architecture communicates over Bluetooth Low Energy (BLE 5.0) using dedicated primary GATT services. All control frames, query requests, and streaming telemetry packets conform to a strict 20-byte payload boundary. Commands sent from the host computer to the watch (TX) and notifications received from the watch (RX) must be framed and padded to exactly 20 bytes.
+    The Model 5010 Model 5010 and Model 5010 smartwatch architecture communicates over Bluetooth Low Energy (BLE 5.0) using dedicated primary GATT services. All control frames, query requests, and streaming telemetry packets conform to a strict 20-byte payload boundary. Commands sent from the host computer to the watch (TX) and notifications received from the watch (RX) must be framed and padded to exactly 20 bytes.
   </p>
 
   <table>
@@ -448,7 +448,7 @@
         <td><code>0000ae00-0000-1000-8000-00805f9b34fb</code></td>
         <td><code>0000ae01-0000-1000-8000-00805f9b34fb</code></td>
         <td><span class="tag tag-tx">WriteWithoutResponse</span></td>
-        <td><strong>FITAOS Bootloader OTA Channel:</strong> Firmware Over-The-Air firmware updates and low-level core flash operations.</td>
+        <td><strong>Model 5010 Bootloader OTA Channel:</strong> Firmware Over-The-Air firmware updates and low-level core flash operations.</td>
       </tr>
     </tbody>
   </table>
@@ -460,7 +460,7 @@
 
   <h2>2. Master Command Reference: All Commands Sent to Watch</h2>
   <p>
-    The table below provides an exhaustive functional inventory of all commands that can be issued to the Veepoo / FITAOS smartwatch via Characteristic <code>f0080003</code>.
+    The table below provides an exhaustive functional inventory of all commands that can be issued to the Model 5010 / Model 5010 smartwatch via Characteristic <code>f0080003</code>.
   </p>
 
   <table>
@@ -1060,7 +1060,7 @@
 
   <h2>6. Watch Face Memory, SPI Flash &amp; OTA Binary Architecture</h2>
   <p>
-    The Veepoo / FITAOS smartwatch contains high-capacity NOR SPI flash memory partitioned for user-customizable watch dials. Dial images are rendered as 240x280 pixel bitmaps with 16-bit RGB565 color depth (134,400 raw bytes).
+    The Model 5010 / Model 5010 smartwatch contains high-capacity NOR SPI flash memory partitioned for user-customizable watch dials. Dial images are rendered as 240x280 pixel bitmaps with 16-bit RGB565 color depth (134,400 raw bytes).
   </p>
   <ul>
     <li><strong>Slot 0 (Firmware ROM Default):</strong> Factory built-in analog dial hard-coded in system flash.</li>
@@ -1069,19 +1069,19 @@
     <li><strong>Slot 3 (SPI Flash User Dial):</strong> Dedicated rewritable partition (starting at address <code>0x00020000</code>, capacity 134,400 bytes) allocated for OTA wireless dial installation.</li>
   </ul>
   <p>
-    Dial binary files package a proprietary 6-byte Veepoo container header (<code>0x56 0x50 0x01 ...</code>) followed by RGB565 pixel streams. Transmission occurs over Characteristic <code>0000fec7</code> in paced 20-byte chunks. Upon completion of all sectors, the host transmits a 16-bit CRC checksum (CCITT-FALSE). The watch MCU calculates the on-chip CRC across flash memory; if verified, it engages the new dial via Opcode <code>0xC7 0x01 0x03</code> without requiring a device reboot.
+    Dial binary files package a proprietary 6-byte Model 5010 container header (<code>0x56 0x50 0x01 ...</code>) followed by RGB565 pixel streams. Transmission occurs over Characteristic <code>0000fec7</code> in paced 20-byte chunks. Upon completion of all sectors, the host transmits a 16-bit CRC checksum (CCITT-FALSE). The watch MCU calculates the on-chip CRC across flash memory; if verified, it engages the new dial via Opcode <code>0xC7 0x01 0x03</code> without requiring a device reboot.
   </p>
 
   <div class="callout callout-success" style="margin-top: 24px;">
     <div class="callout-title">Document Verification &amp; Clinical Certification</div>
-    This technical protocol reference has been compiled from live packet trace audits, decompiled firmware register tables, and validated against actual hardware exchanges with the Veepoo Model 5010 / FITAOS platform. It serves as the definitive engineering manual for physician decision support and clinical workstation integration.
+    This technical protocol reference has been compiled from live packet trace audits, decompiled firmware register tables, and validated against actual hardware exchanges with the Model 5010 Model 5010 / Model 5010 platform. It serves as the definitive engineering manual for physician decision support and clinical workstation integration.
   </div>
 
   <div class="callout" style="margin-top: 16px; border: 1.5px solid #0284c7; border-left: 5px solid #0284c7; background: #f0f9ff;">
     <div class="callout-title" style="color: #0284c7;">Revision Addendum — Release beta.00.01.0090 &amp; Charlie R&amp;D (`charlie.00.01.0001`)</div>
     <p style="color: #0369a1; font-weight: 700; margin-bottom: 6px;">
       • Full Connect History Harvest (Days 0–2): Automatic BLE connect and <code>FULL_SCAN</code> now retrieve 100% of stored watch buffers (<code>0xE0</code> sleep, <code>0xDF</code> 244-byte multi-vital intervals, <code>0x88</code> thermal curve) across Days 0, 1, and 2, eliminating silent morning/afternoon gaps.<br>
-      • Live 12-Channel 11-WATCH Diagnostic Hydration: Replaced legacy static <s><code>88% (4.12V)</code></s> and <s><code>-- (Awaiting Sync)</code></s> strings with live SQLite/GATT hydration (<code>updateWatchAnalyzerLiveChannels()</code>) across all 12 channels including <code>VEEPOO_5010</code> ECG (<code>0x99/0x9A</code>) &amp; BIA (<code>0x9E</code>) sweeps.<br>
+      • Live 12-Channel 11-WATCH Diagnostic Hydration: Replaced legacy static <s><code>88% (4.12V)</code></s> and <s><code>-- (Awaiting Sync)</code></s> strings with live SQLite/GATT hydration (<code>updateWatchAnalyzerLiveChannels()</code>) across all 12 channels including <code>MODEL_5010</code> ECG (<code>0x99/0x9A</code>) &amp; BIA (<code>0x9E</code>) sweeps.<br>
       • Multi-Modal Biometric Daytime Nap Inference &amp; 300-Line 12-DATA LOG Inspector: Reconstructs afternoon naps from HR/HRV/step quiescent drops even when firmware <code>0xE0</code> omits daytime nap headers, and expands raw GATT packet logging to 300 lines alongside the 28,184+ record SQLite Watch Telemetry Archive.<br>
       <span style="color:#0066cc;">• Charlie Workstreams 1&ndash;4 Update: Replaced <del>Shape-4 240x280 DOOG-only flasher assumptions</del> with Shape-50 JieLi RCSP strictly from BFM Server (<code>0000AE00/AE01/AE02</code>, <code>240x284 bgp_w001</code> + <code>172x200 bgp_w000</code>, <code>maxLength=600,960 B</code>; Cell remains pure data collector with zero Watch BLE), added universal Model <code>5010</code> / <code>H8 (5115)</code> <code>0xA7</code> Pkgs 1&ndash;5 analyzer &amp; strict <code>0xA1</code> RX ACK check, and added <code>0xD3</code>/<code>0xD4</code> Walk Mode 60 samples/hr (1 sample/min) ingest.</span>
     </p>
@@ -1090,9 +1090,9 @@
 
 
 <!-- CHARLIE_0021_SECTION_START -->
-<h2 class="chapter-break">Charlie R&amp;D Release Update (delta.00.01.0005)</h2>
+<h2 class="chapter-break">Charlie R&amp;D Release Update (delta.00.01.0006)</h2>
 <p>
-  Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology sponsor <strong>Google Gemini AI</strong>), the isolated <strong>Charlie R&amp;D track</strong> (<code>D:\veepoo\Charlie\</code>, branch <code>charlie</code>, port <code>:8999</code>) extends hardware dial engineering, multi-vendor watch interoperability, and clinical workflow modularity while keeping Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256 verified) 100% untouched.
+  Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; technology independent <strong>Local Open-Source Nutrition Estimator</strong>), the isolated <strong>Charlie R&amp;D track</strong> (<code>D:\Model 5010\Charlie\</code>, branch <code>charlie</code>, port <code>:8999</code>) extends hardware dial engineering, multi-vendor watch interoperability, and clinical workflow modularity while keeping Production Beta (<code>D:\Model 5010\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256 verified) 100% untouched.
 </p>
 <figure class="svg-figure">
 <svg viewBox="0 0 760 275" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
@@ -1151,7 +1151,7 @@
   <thead>
     <tr>
       <th>Charlie Subsystem</th>
-      <th>Verified Implementation (<code>delta.00.01.0005</code>)</th>
+      <th>Verified Implementation (<code>delta.00.01.0006</code>)</th>
       <th>Verification Evidence</th>
     </tr>
   </thead>
@@ -1173,7 +1173,7 @@
     </tr>
     <tr>
       <td><strong>Real-Time <code>mg/dL</code> Binding Proof</strong></td>
-      <td>Exhaustive parse of all 6 ROM <code>.sty</code> files confirms only 17 native firmware variables exist (<code>ampm</code>, <code>bat</code>, <code>bat_pre</code>, <code>ble</code>, <code>btn_hr</code>, <code>btn_spt</code>, <code>cal</code>, <code>dist</code>, <code>heart</code>, <code>none</code>, <code>rtc</code>, <code>sprg</code>, <code>step</code>, <code>u_weath</code>, <code>wea_map</code>, <code>weather</code>, <code>week</code>). Closed Veepoo RTOS has zero native glucose binding; BFM updates <code>mg/dL</code> via re-bake + RCSP flash.</td>
+      <td>Exhaustive parse of all 6 ROM <code>.sty</code> files confirms only 17 native firmware variables exist (<code>ampm</code>, <code>bat</code>, <code>bat_pre</code>, <code>ble</code>, <code>btn_hr</code>, <code>btn_spt</code>, <code>cal</code>, <code>dist</code>, <code>heart</code>, <code>none</code>, <code>rtc</code>, <code>sprg</code>, <code>step</code>, <code>u_weath</code>, <code>wea_map</code>, <code>weather</code>, <code>week</code>). Closed Smartwatch RTOS has zero native glucose binding; BFM updates <code>mg/dL</code> via re-bake + RCSP flash.</td>
       <td>Full Scene-Graph decode in <code>research/watch_re_facts.json</code>.</td>
     </tr>
     <tr>
@@ -1183,8 +1183,8 @@
     </tr>
     <tr>
       <td><strong>112-Page Watchface Manual</strong></td>
-      <td>Complete 112-page <code>VEEPOO_Watchface_Development_Manual.pdf</code> covering container binary math, PackBits RLE, Shape-50 <code>240x284</code> canvas engineering, and Appendix A <code>BFM1</code> lab.</td>
-      <td><code>docs/VEEPOO_Watchface_Development_Manual/</code> (112 pages).</td>
+      <td>Complete 112-page <code>Model 5010_Watchface_Development_Manual.pdf</code> covering container binary math, PackBits RLE, Shape-50 <code>240x284</code> canvas engineering, and Appendix A <code>BFM1</code> lab.</td>
+      <td><code>docs/Model 5010_Watchface_Development_Manual/</code> (112 pages).</td>
     </tr>
   </tbody>
 </table>
@@ -1204,7 +1204,7 @@
 
   <rect x="260" y="50" width="245" height="148" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
   <rect x="260" y="50" width="245" height="22" rx="5" fill="#0284c7"/>
-  <text x="382" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">CHARLIE R&amp;D (:8999 • delta.00.01.0005)</text>
+  <text x="382" y="65" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial" font-size="10" font-weight="700">CHARLIE R&amp;D (:8999 • delta.00.01.0006)</text>
   <text x="272" y="90" fill="#0f172a" font-family="Segoe UI, Arial" font-size="9">Branch: charlie (D:eepoo\Charlie)</text>
   <text x="272" y="106" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-1: Shape-50 Dial Engine + BFM1/2/3</text>
   <text x="272" y="121" fill="#0f172a" font-family="Segoe UI, Arial" font-size="8.6">WS-2: H8 (5115) 0xA7 + Family Modes</text>
@@ -1228,10 +1228,10 @@
 
 
 <!-- DELTA_0005_SECTION_START -->
-<h2>Delta Current Release Update (<code>delta.00.01.0005</code>)</h2>
-<p>Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; Corporate &amp; Technology Sponsor <strong>Google Gemini AI</strong>), the <strong>Delta Current Release</strong> (<code>delta</code> &amp; <code>main</code> branches, port <code>:8999</code>) supersedes <strong>Alpha</strong>, <strong>Beta</strong>, and frozen <strong>Charlie</strong> (<code>charlie.00.01.0034</code>) as the unified operator and clinician release. Production Beta (<code>D:\veepoo\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256) and frozen Charlie (<code>D:\veepoo\Charlie\</code>) remain untouched historical baselines.</p>
-<h3>Summary of Charlie to Delta Changes (<code>delta.00.01.0005</code>)</h3>
-<table><thead><tr><th>Area</th><th>Frozen Charlie (<code>charlie.00.01.0034</code>)</th><th>Delta Current Release (<code>delta.00.01.0005</code>)</th></tr></thead><tbody>
+<h2>Delta Current Release Update (<code>delta.00.01.0006</code>)</h2>
+<p>Within the <strong>BFM Biometric Function Monitor</strong> (conceived and architected by <strong>The Author</strong>, Sole Pioneer, Inventor, System Architect, and Philosophical Leader — Independent Open-Source Project), the <strong>Delta Current Release</strong> (<code>delta</code> &amp; <code>main</code> branches, port <code>:8999</code>) supersedes <strong>Alpha</strong>, <strong>Beta</strong>, and frozen <strong>Charlie</strong> (<code>charlie.00.01.0034</code>) as the unified operator and clinician release. Production Beta (<code>D:\Model 5010\</code>, port <code>:8899</code>, <code>108/108</code> SHA-256) and frozen Charlie (<code>D:\Model 5010\Charlie\</code>) remain untouched historical baselines.</p>
+<h3>Summary of Charlie to Delta Changes (<code>delta.00.01.0006</code>)</h3>
+<table><thead><tr><th>Area</th><th>Frozen Charlie (<code>charlie.00.01.0034</code>)</th><th>Delta Current Release (<code>delta.00.01.0006</code>)</th></tr></thead><tbody>
 <tr><td><strong>Navigation Layout</strong></td><td>14 tabs (<code>WATCH</code> &amp; <code>EXPORT</code> separate)</td><td>12 usage-ordered tabs (<code>01-FULL SCAN</code> -&gt; <code>12-TROUBLESHOOTING</code>)</td></tr>
 <tr><td><strong>Meals &amp; Exercise Separation</strong></td><td>Meal records &amp; journal split inside <code>METABOLIC</code> and <code>MEAL PLANNER</code></td><td>All meal inputs, intake summary, 24-hr fluid chart &amp; meal journal unified in <code>02-MEALS</code>; <code>04-METABOLIC</code> renamed to <code>04-EXERCISE</code> (solely exercise &amp; <code>0xD3</code>/<code>0xD4</code> workouts)</td></tr>
 <tr><td><strong>Config Hub &amp; BLE Guard</strong></td><td>Separate <code>CONFIG</code>/<code>WATCH</code> tabs; <code>CONFIG</code> triggered W11 BT pairing popup; Family had <code>SELECT</code> only</td><td>Unified <code>10-CONFIG</code> (<code>01.</code>–<code>18.</code>): Cell -&gt; Family (<code>SELECT</code>/<code>EDIT</code>/<code>DELETE</code> CRUD) -&gt; Watch -&gt; Parameters -&gt; Backup/EHR; passive BLE guard prevents unwanted BT pairing popups</td></tr>
@@ -1240,6 +1240,7 @@
 <tr><td><strong>1-Click W11 Installer &amp; Launcher</strong></td><td>Installed to <code>BFM_Charlie</code>, opened <code>file:///C:/...</code>, left 5 legacy icons</td><td>Installs/upgrades into <code>%LOCALAPPDATA%\BFM_Delta</code> (preserving <code>telemetry.db</code>), purges all legacy BFM icons leaving 1 Delta icon + <code>BFM_Delta_Server.lnk</code>, always opens <code>http://127.0.0.1:8999/</code></td></tr>
 </tbody></table>
 <!-- DELTA_0005_SECTION_END -->
+
 
 </body>
 </html>

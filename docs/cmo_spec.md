@@ -1,6 +1,6 @@
 # BFM Clinical Metrology Monograph & Physician Reporting Guide
 
-The **BFM Biometric Function Monitor** (`JVEEPOO` — **Delta Current Release** `delta.00.01.0005`, superseding Alpha, Beta, and Charlie) — conceived and architected by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), Corporate & Technology Sponsor **Google Gemini AI**.
+The **BFM Biometric Function Monitor** (`JModel 5010` — **Delta Current Release** `delta.00.01.0006`, superseding Alpha, Beta, and Charlie) — conceived and architected by **The Author** (Sole Pioneer, Inventor, System Architect, and Philosophical Leader), Independent Open-Source Project.
 
 > **Authoritative Edition:** Full visual, tabular, and diagrammed specification is published in [`cmo_spec.html`](cmo_spec.html) and [`cmo_spec.pdf`](cmo_spec.pdf).
 
@@ -18,19 +18,19 @@ The **BFM Biometric Function Monitor** (`JVEEPOO` — **Delta Current Release** 
 - 10. BLE 5.0 GATT Opcode Architecture &amp; Verified MCU Firmware Boundaries
 - 11. Standards-Based EHR Ingestion, 13-Channel LOINC Map &amp; Sovereign Privacy
 - 12. Vetted Clinical Bibliography (Linked DOIs) &amp; Physician Verification Record
-- Charlie R&amp;D Release Update (delta.00.01.0005)
-- Delta Current Release Update (delta.00.01.0005)
+- Charlie R&amp;D Release Update (delta.00.01.0006)
+- Delta Current Release Update (delta.00.01.0006)
 
 ---
 
 <!-- DELTA_0005_SECTION_START -->
-## Delta Current Release Update (`delta.00.01.0005`)
+## Delta Current Release Update (`delta.00.01.0006`)
 
-Within the **BFM Biometric Function Monitor** (conceived and architected by **The Author**, Sole Pioneer, Inventor, System Architect, and Philosophical Leader; Corporate & Technology Sponsor **Google Gemini AI**), the **Delta Current Release** (`delta` & `main` branches, port `:8999`) supersedes **Alpha**, **Beta**, and frozen **Charlie** (`charlie.00.01.0034`) as the unified operator and clinician release. Production Beta (`D:\veepoo\`, port `:8899`, `108/108` SHA-256) and frozen Charlie (`D:\veepoo\Charlie\`) remain untouched historical baselines.
+Within the **BFM Biometric Function Monitor** (conceived and architected by **The Author**, Sole Pioneer, Inventor, System Architect, and Philosophical Leader — Independent Open-Source Project), the **Delta Current Release** (`delta` & `main` branches, port `:8999`) supersedes **Alpha**, **Beta**, and frozen **Charlie** (`charlie.00.01.0034`) as the unified operator and clinician release. Production Beta (`D:\Model 5010\`, port `:8899`, `108/108` SHA-256) and frozen Charlie (`D:\Model 5010\Charlie\`) remain untouched historical baselines.
 
-### Summary of Charlie to Delta Changes (`delta.00.01.0005`)
+### Summary of Charlie to Delta Changes (`delta.00.01.0006`)
 
-| Area | Frozen Charlie (`charlie.00.01.0034`) | Delta Current Release (`delta.00.01.0005`) |
+| Area | Frozen Charlie (`charlie.00.01.0034`) | Delta Current Release (`delta.00.01.0006`) |
 | :--- | :--- | :--- |
 | **Navigation Layout** | 14 tabs (`WATCH` & `EXPORT` separate) | 12 usage-ordered tabs (`01-FULL SCAN` -> `12-TROUBLESHOOTING`) |
 | **Meals & Exercise Separation** | Meal records & journal split inside `METABOLIC` and `MEAL PLANNER` | All meal inputs, intake summary, 24-hr fluid chart & meal journal unified in `02-MEALS`; `04-METABOLIC` renamed to `04-EXERCISE` (solely exercise & `0xD3`/`0xD4` workouts) |
