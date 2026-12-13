@@ -111,6 +111,16 @@ CHARLIE_DEFECT_UPDATES = [
         "resolution": "Resolved in charlie.00.01.0032: captured all WebBLE and Bleak watch packets (including 0xDF, 0x88, 0xE0, 0x96/0x97, 0x93, 0xD3/0xD4) into thread-safe packet_log.txt blocks wrapped by '------ full dump start -----' and '------ Full dump complete -----', plus GET /api/log/full_dump and exportPacketLog inclusion.",
         "comments": "Operator verified watch data full dump works with start/complete markers; closed per operator.",
     },
+    {
+        "key": "[CHR-STANDALONE-W11-INSTALLER]",
+        "build_number": "charlie.00.01.0034",
+        "title": "[CHR-STANDALONE-W11-INSTALLER] 100% independent clean-W11 standalone installer (Python 3.11+SQLite3+bleak+qrcode, assets, upgrade backup, browser pop)",
+        "status": "CLOSED",
+        "component": "PC Installer & Launcher",
+        "affected_files": "tools/BFM_Installer.cs, tools/BFM_Launcher.cs, BFM_Installer.exe, BFM_Launcher.exe",
+        "resolution": "Resolved in charlie.00.01.0034: added 3-tier self-contained Python 3.11.9 + SQLite3 3.45.1 + bleak + qrcode bootstrap into <installDir>/tools/python, full UI/Cell/dials_library manifest install, pre-upgrade process stop + telemetry_pre_upgrade_*.db backup, best-effort Private LAN TCP 8999 firewall rule, W11 Startup --startup daemon, and automatic browser launch on completion.",
+        "comments": "Verified via Tier-3 clean-PC web bootstrap (/force-web-python exit 0) and upgrade sentinel preservation test.",
+    },
 ]
 
 OPEN_CHARLIE_DEFECTS = []

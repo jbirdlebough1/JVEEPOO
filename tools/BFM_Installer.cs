@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.IO.Compression;
+using System.Management;
 using System.Net;
 using System.Reflection;
 using System.Threading;
@@ -12,22 +15,43 @@ namespace BfmInstaller
     internal static class Program
     {
         private const string RawBaseUrl = "https://raw.githubusercontent.com/jbirdlebough1/JVEEPOO/charlie/";
+        private const string PythonEmbedUrl = "https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip";
+        private const string GetPipUrl = "https://bootstrap.pypa.io/get-pip.py";
 
         private static readonly string[][] InstallManifest = new[]
         {
             new[] { "BFM_Launcher.exe", "BFM_Launcher.exe", "4000" },
             new[] { "w11_htm_app/bfm.ico", @"w11_htm_app\bfm.ico", "500" },
+            new[] { "w11_htm_app/icon-192.png", @"w11_htm_app\icon-192.png", "500" },
+            new[] { "w11_htm_app/icon-512.png", @"w11_htm_app\icon-512.png", "500" },
             new[] { "w11_htm_app/index.html", @"w11_htm_app\index.html", "500000" },
+            new[] { "w11_htm_app/cell.html", @"w11_htm_app\cell.html", "10000" },
+            new[] { "w11_htm_app/mobile_upload.html", @"w11_htm_app\mobile_upload.html", "2000" },
             new[] { "w11_htm_app/server.py", @"w11_htm_app\server.py", "50000" },
             new[] { "w11_htm_app/charlie_core.py", @"w11_htm_app\charlie_core.py", "5000" },
             new[] { "w11_htm_app/jieli_dial_engine.py", @"w11_htm_app\jieli_dial_engine.py", "5000" },
-            new[] { "w11_htm_app/cell.html", @"w11_htm_app\cell.html", "10000" },
+            new[] { "w11_htm_app/fhir_export_engine.py", @"w11_htm_app\fhir_export_engine.py", "1000" },
+            new[] { "w11_htm_app/dual_backup_engine.py", @"w11_htm_app\dual_backup_engine.py", "1000" },
+            new[] { "w11_htm_app/usb_backup_engine.py", @"w11_htm_app\usb_backup_engine.py", "1000" },
             new[] { "w11_htm_app/BFM-Cell.apk", @"w11_htm_app\BFM-Cell.apk", "20000" },
             new[] { "w11_htm_app/sw.js", @"w11_htm_app\sw.js", "200" },
             new[] { "w11_htm_app/manifest.json", @"w11_htm_app\manifest.json", "100" },
-            new[] { "w11_htm_app/fhir_export_engine.py", @"w11_htm_app\fhir_export_engine.py", "1000" },
-            new[] { "w11_htm_app/dual_backup_engine.py", @"w11_htm_app\dual_backup_engine.py", "1000" },
-            new[] { "w11_htm_app/usb_backup_engine.py", @"w11_htm_app\usb_backup_engine.py", "1000" }
+            new[] { "w11_htm_app/veepoo_dials_catalog.json", @"w11_htm_app\veepoo_dials_catalog.json", "10000" }
+        };
+
+        private static readonly string[] RemoteDialsFallback = new[]
+        {
+            "dials_library/manifest.json",
+            "dials_library/custom_designs/BFM1_BFM1_Clinical_Digital__HH_MM_SS_bgp_w001.png",
+            "dials_library/custom_designs/BFM2_BFM2_Unified_Chronometer__Dark_bgp_w001.png",
+            "dials_library/custom_designs/BFM3_BFM3_Unified_Chronometer__Inverted_bgp_w001.png",
+            "dials_library/jl_converted/BFM1_BFM1_Clinical_Digital__HH_MM_SS_bgp_w001.rgb565",
+            "dials_library/jl_converted/BFM2_BFM2_Unified_Chronometer__Dark_bgp_w001.rgb565",
+            "dials_library/jl_converted/BFM3_BFM3_Unified_Chronometer__Inverted_bgp_w001.rgb565",
+            "dials_library/thumbnails/BFM1_BFM1_Clinical_Digital__HH_MM_SS_bgp_w000.png",
+            "dials_library/thumbnails/BFM2_BFM2_Unified_Chronometer__Dark_bgp_w000.png",
+            "dials_library/thumbnails/BFM3_BFM3_Unified_Chronometer__Inverted_bgp_w000.png",
+            "dials_library/cloud_shape50/shape50_catalog.json"
         };
 
         private static string GetArgValue(string[] args, string prefix)
@@ -52,6 +76,20 @@ namespace BfmInstaller
                 }
             }
             return false;
+        }
+
+        private static void LogFault(string scope, Exception ex)
+        {
+            try
+            {
+                string logPath = Path.Combine(Path.GetTempPath(), "bfm_charlie_installer_fault.log");
+                File.AppendAllText(logPath, string.Format("[{0:yyyy-MM-dd HH:mm:ss}] [MIL-SPEC HANDLED FAULT] {1}: {2}{3}",
+                    DateTime.Now, scope, ex, Environment.NewLine));
+            }
+            catch (Exception logEx)
+            {
+                Trace.WriteLine("[MIL-SPEC HANDLED FAULT] LogFault: " + logEx.Message);
+            }
         }
 
         private static void CreateShortcut(
@@ -87,10 +125,7 @@ namespace BfmInstaller
                 );
                 Type scType = shortcut.GetType();
                 scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { targetPath });
-                if (!string.IsNullOrEmpty(arguments))
-                {
-                    scType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, new object[] { arguments });
-                }
+                scType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, new object[] { arguments ?? string.Empty });
                 scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { workingDir });
                 scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, new object[] { iconLocation });
                 scType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { description });
@@ -106,84 +141,18 @@ namespace BfmInstaller
             }
         }
 
-        private static void LogFault(string scope, Exception ex)
+        private static bool RunCapturedProcess(string exePath, string arguments, string workDir, int timeoutMs, out string stdout, out string stderr, out int exitCode)
         {
-            try
-            {
-                string logPath = Path.Combine(Path.GetTempPath(), "bfm_charlie_installer_fault.log");
-                File.AppendAllText(logPath, string.Format("[{0:yyyy-MM-dd HH:mm:ss}] [MIL-SPEC HANDLED FAULT] {1}: {2}{3}",
-                    DateTime.Now, scope, ex, Environment.NewLine));
-            }
-            catch (Exception logEx)
-            {
-                Trace.WriteLine("[MIL-SPEC HANDLED FAULT] LogFault: " + logEx.Message);
-            }
-        }
-
-        private static string FindPythonExecutable(string installDir, string sourceDir)
-        {
-            string[] candidates =
-            {
-                Path.Combine(installDir, @"tools\python\python.exe"),
-                Path.Combine(sourceDir, @"tools\python\python.exe"),
-                @"D:\veepoo\tools\python\python.exe",
-                @"C:\Program Files\CLE\python_runtime\python.exe"
-            };
-            foreach (string cand in candidates)
-            {
-                if (File.Exists(cand)) return cand;
-            }
-
-            string pathEnv = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
-            foreach (string dir in pathEnv.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
-            {
-                string cleanDir = dir.Trim();
-                if (string.IsNullOrEmpty(cleanDir)) continue;
-                try
-                {
-                    string cand = Path.Combine(cleanDir, "python.exe");
-                    if (File.Exists(cand)) return cand;
-                }
-                catch (Exception ex)
-                {
-                    LogFault("FindPythonExecutable", ex);
-                }
-            }
-            return null;
-        }
-
-        private static bool InitializeAndVerifySqlite3(string installDir, string sourceDir, Action<string> logLine)
-        {
-            string pythonExe = FindPythonExecutable(installDir, sourceDir);
-            if (string.IsNullOrEmpty(pythonExe))
-            {
-                logLine("[ERROR] Python 3 runtime not found — cannot initialize SQLite3 telemetry.db.");
-                return false;
-            }
-
-            string w11Dir = Path.Combine(installDir, "w11_htm_app");
-            string dbPath = Path.Combine(w11Dir, "telemetry.db");
-            string pyScript = string.Join(" ", new[]
-            {
-                "import sys, sqlite3;",
-                "sys.path.insert(0, r'" + w11Dir.Replace("'", "\\'") + "');",
-                "import server;",
-                "server.init_database(r'" + dbPath.Replace("'", "\\'") + "');",
-                "c = sqlite3.connect(r'" + dbPath.Replace("'", "\\'") + "');",
-                "chk = c.execute('PRAGMA integrity_check').fetchone()[0];",
-                "tbls = [r[0] for r in c.execute(\"SELECT name FROM sqlite_master WHERE type='table'\").fetchall()];",
-                "c.close();",
-                "print('SQLITE_OK|' + chk + '|' + str(len(tbls)));",
-                "sys.exit(0 if chk == 'ok' and 'vital_records' in tbls and 'registered_cells' in tbls else 2)"
-            });
-
+            stdout = string.Empty;
+            stderr = string.Empty;
+            exitCode = -1;
             try
             {
                 var psi = new ProcessStartInfo
                 {
-                    FileName = pythonExe,
-                    Arguments = "-c \"" + pyScript.Replace("\"", "\\\"") + "\"",
-                    WorkingDirectory = w11Dir,
+                    FileName = exePath,
+                    Arguments = arguments,
+                    WorkingDirectory = workDir,
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
@@ -191,23 +160,273 @@ namespace BfmInstaller
                 };
                 using (var proc = Process.Start(psi))
                 {
-                    string stdout = proc.StandardOutput.ReadToEnd();
-                    string stderr = proc.StandardError.ReadToEnd();
-                    proc.WaitForExit(15000);
-                    if (proc.ExitCode == 0 && stdout.Contains("SQLITE_OK|ok|"))
+                    stdout = proc.StandardOutput.ReadToEnd();
+                    stderr = proc.StandardError.ReadToEnd();
+                    if (!proc.WaitForExit(timeoutMs))
                     {
-                        logLine("[OK] SQLite3 telemetry.db initialized & verified (" + stdout.Trim() + ")");
-                        return true;
+                        try { proc.Kill(); } catch (Exception killEx) { LogFault("KillTimedOutProc", killEx); }
+                        return false;
                     }
-                    logLine("[ERROR] SQLite3 verification failed (exit=" + proc.ExitCode + "): " + stderr + " " + stdout);
-                    return false;
+                    exitCode = proc.ExitCode;
+                    return exitCode == 0;
                 }
             }
             catch (Exception ex)
             {
-                LogFault("InitializeAndVerifySqlite3", ex);
-                logLine("[ERROR] SQLite3 init exception: " + ex.Message);
+                LogFault("RunCapturedProcess_" + Path.GetFileName(exePath), ex);
+                stderr = ex.Message;
                 return false;
+            }
+        }
+
+        private static void StopExistingInstalledServer(string installDir, Action<string> logLine)
+        {
+            string targetScript = Path.GetFullPath(Path.Combine(installDir, @"w11_htm_app\server.py"));
+            try
+            {
+                string query = "SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'python.exe' OR Name = 'pythonw.exe'";
+                using (var searcher = new ManagementObjectSearcher(query))
+                {
+                    foreach (ManagementObject mo in searcher.Get())
+                    {
+                        string cmd = Convert.ToString(mo["CommandLine"]) ?? string.Empty;
+                        if (cmd.IndexOf(targetScript, StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            int pid = Convert.ToInt32(mo["ProcessId"]);
+                            try
+                            {
+                                using (var proc = Process.GetProcessById(pid))
+                                {
+                                    proc.Kill();
+                                    proc.WaitForExit(2500);
+                                    logLine("[OK] Stopped prior installed server.py (PID " + pid + ") before upgrade.");
+                                }
+                            }
+                            catch (Exception killEx)
+                            {
+                                LogFault("StopExistingInstalledServer_PID_" + pid, killEx);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogFault("StopExistingInstalledServer", ex);
+            }
+        }
+
+        private static void BackupExistingDatabaseIfPresent(string installDir, Action<string> logLine)
+        {
+            string w11Dir = Path.Combine(installDir, "w11_htm_app");
+            string dbPath = Path.Combine(w11Dir, "telemetry.db");
+            try
+            {
+                if (File.Exists(dbPath))
+                {
+                    var fi = new FileInfo(dbPath);
+                    if (fi.Length > 0)
+                    {
+                        string backupDir = Path.Combine(w11Dir, "backups");
+                        if (!Directory.Exists(backupDir)) Directory.CreateDirectory(backupDir);
+                        string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                        string backupPath = Path.Combine(backupDir, "telemetry_pre_upgrade_" + stamp + ".db");
+                        File.Copy(dbPath, backupPath, true);
+                        logLine(string.Format("[OK] Preserved historical SQLite3 database backup -> {0} ({1:N0} bytes)", Path.GetFileName(backupPath), fi.Length));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogFault("BackupExistingDatabaseIfPresent", ex);
+                logLine("[!] Pre-upgrade backup warning (non-fatal): " + ex.Message);
+            }
+        }
+
+        private static void CopyDirectoryFiltered(string srcDir, string dstDir, HashSet<string> skipDirs)
+        {
+            if (!Directory.Exists(dstDir)) Directory.CreateDirectory(dstDir);
+            foreach (string file in Directory.GetFiles(srcDir))
+            {
+                string name = Path.GetFileName(file);
+                string dstFile = Path.Combine(dstDir, name);
+                if (!string.Equals(Path.GetFullPath(file), Path.GetFullPath(dstFile), StringComparison.OrdinalIgnoreCase))
+                {
+                    File.Copy(file, dstFile, true);
+                }
+            }
+            foreach (string sub in Directory.GetDirectories(srcDir))
+            {
+                string dirName = Path.GetFileName(sub);
+                if (skipDirs != null && skipDirs.Contains(dirName.ToLowerInvariant()))
+                {
+                    continue;
+                }
+                CopyDirectoryFiltered(sub, Path.Combine(dstDir, dirName), skipDirs);
+            }
+        }
+
+        private static bool VerifyPythonRuntime(string pythonExe, out string versionOut)
+        {
+            versionOut = string.Empty;
+            if (!File.Exists(pythonExe)) return false;
+            string stdout, stderr;
+            int code;
+            bool ok = RunCapturedProcess(
+                pythonExe,
+                "-c \"import sqlite3, bleak, qrcode; print('RUNTIME_OK|' + sqlite3.sqlite_version)\"",
+                Path.GetDirectoryName(pythonExe),
+                15000,
+                out stdout,
+                out stderr,
+                out code
+            );
+            versionOut = (stdout ?? string.Empty).Trim();
+            return ok && versionOut.StartsWith("RUNTIME_OK|");
+        }
+
+        private static bool EnsureIndependentPythonRuntime(
+            string installDir,
+            string sourceDir,
+            bool forceWebPython,
+            Action<int, string> reportProgress,
+            Action<string> logLine)
+        {
+            string pyDir = Path.Combine(installDir, @"tools\python");
+            string targetPy = Path.Combine(pyDir, "python.exe");
+            string verOut;
+
+            if (!forceWebPython && VerifyPythonRuntime(targetPy, out verOut))
+            {
+                logLine("[OK] Existing independent Python + SQLite3 runtime verified (" + verOut + ")");
+                return true;
+            }
+
+            if (!Directory.Exists(pyDir)) Directory.CreateDirectory(pyDir);
+
+            // Tier 1: Bundled runtime archive beside installer
+            if (!forceWebPython)
+            {
+                string bundledZip = Path.Combine(sourceDir, "bfm_python_runtime.zip");
+                if (File.Exists(bundledZip))
+                {
+                    try
+                    {
+                        reportProgress(12, "Extracting bundled Python + SQLite3 runtime...");
+                        if (Directory.Exists(pyDir)) Directory.Delete(pyDir, true);
+                        Directory.CreateDirectory(pyDir);
+                        ZipFile.ExtractToDirectory(bundledZip, pyDir);
+                        if (VerifyPythonRuntime(targetPy, out verOut))
+                        {
+                            logLine("[OK] Extracted independent Python + SQLite3 runtime (" + verOut + ")");
+                            return true;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        LogFault("Tier1RuntimeZip", ex);
+                        logLine("[!] Bundled runtime zip extraction failed: " + ex.Message);
+                    }
+                }
+
+                // Tier 2: Sibling portable Python directory (local kit / dev workspace)
+                string[] siblingPyDirs =
+                {
+                    Path.Combine(sourceDir, @"tools\python"),
+                    @"D:\veepoo\tools\python"
+                };
+                var skip = new HashSet<string> { "__pycache__" };
+                foreach (string candDir in siblingPyDirs)
+                {
+                    string candExe = Path.Combine(candDir, "python.exe");
+                    if (File.Exists(candExe) && !string.Equals(Path.GetFullPath(candDir), Path.GetFullPath(pyDir), StringComparison.OrdinalIgnoreCase))
+                    {
+                        try
+                        {
+                            reportProgress(15, "Copying portable Python + SQLite3 runtime to install folder...");
+                            CopyDirectoryFiltered(candDir, pyDir, skip);
+                            if (VerifyPythonRuntime(targetPy, out verOut))
+                            {
+                                logLine("[OK] Provisioned independent Python + SQLite3 runtime (" + verOut + ")");
+                                return true;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            LogFault("Tier2CopyRuntime", ex);
+                            logLine("[!] Local runtime copy fallback failed: " + ex.Message);
+                        }
+                    }
+                }
+            }
+
+            // Tier 3: Clean Windows 11 Web Bootstrap (official Python 3.11 embeddable + SQLite3 + pip + bleak + qrcode)
+            string tempZip = Path.Combine(Path.GetTempPath(), "bfm_python_3119_embed_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".zip");
+            string tempGetPip = Path.Combine(Path.GetTempPath(), "bfm_get_pip_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".py");
+            try
+            {
+                reportProgress(15, "Downloading independent Python 3.11 + SQLite3 runtime...");
+                if (Directory.Exists(pyDir)) Directory.Delete(pyDir, true);
+                Directory.CreateDirectory(pyDir);
+
+                using (var wc = new WebClient())
+                {
+                    wc.Headers.Add("User-Agent", "BFM-Charlie-Installer/1.0");
+                    wc.DownloadFile(PythonEmbedUrl, tempZip);
+                }
+                ZipFile.ExtractToDirectory(tempZip, pyDir);
+
+                // Enable site-packages in python311._pth
+                string pthFile = Path.Combine(pyDir, "python311._pth");
+                if (File.Exists(pthFile))
+                {
+                    string pthText = File.ReadAllText(pthFile);
+                    pthText = pthText.Replace("#import site", "import site");
+                    if (!pthText.Contains("import site"))
+                    {
+                        pthText = pthText.TrimEnd() + Environment.NewLine + "import site" + Environment.NewLine;
+                    }
+                    File.WriteAllText(pthFile, pthText);
+                }
+
+                reportProgress(25, "Installing pip, bleak, and qrcode into local runtime...");
+                using (var wc = new WebClient())
+                {
+                    wc.Headers.Add("User-Agent", "BFM-Charlie-Installer/1.0");
+                    wc.DownloadFile(GetPipUrl, tempGetPip);
+                }
+
+                string stdout, stderr;
+                int code;
+                if (!RunCapturedProcess(targetPy, "\"" + tempGetPip + "\" --no-warn-script-location", pyDir, 120000, out stdout, out stderr, out code))
+                {
+                    logLine("[ERROR] get-pip failed (exit=" + code + "): " + stderr);
+                    return false;
+                }
+                if (!RunCapturedProcess(targetPy, "-m pip install --no-warn-script-location bleak qrcode", pyDir, 180000, out stdout, out stderr, out code))
+                {
+                    logLine("[ERROR] pip install bleak qrcode failed (exit=" + code + "): " + stderr);
+                    return false;
+                }
+
+                if (VerifyPythonRuntime(targetPy, out verOut))
+                {
+                    logLine("[OK] Bootstrapped clean-W11 Python + SQLite3 + bleak + qrcode (" + verOut + ")");
+                    return true;
+                }
+                logLine("[ERROR] Runtime verification failed after web bootstrap: " + verOut);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                LogFault("Tier3WebBootstrap", ex);
+                logLine("[ERROR] Clean-W11 Python web bootstrap failed: " + ex.Message);
+                return false;
+            }
+            finally
+            {
+                try { if (File.Exists(tempZip)) File.Delete(tempZip); } catch (Exception ex) { LogFault("DelTempZip", ex); }
+                try { if (File.Exists(tempGetPip)) File.Delete(tempGetPip); } catch (Exception ex) { LogFault("DelTempGetPip", ex); }
             }
         }
 
@@ -219,7 +438,6 @@ namespace BfmInstaller
                 Directory.CreateDirectory(targetDir);
             }
 
-            // Local-first copy when installer runs alongside local Charlie workspace/kit
             string localSource = Path.Combine(sourceDir, remoteRel.Replace('/', Path.DirectorySeparatorChar));
             if (File.Exists(localSource))
             {
@@ -232,7 +450,7 @@ namespace BfmInstaller
                     var lfi = new FileInfo(localPath);
                     if (lfi.Exists && lfi.Length >= minBytes)
                     {
-                        logLine(string.Format("[OK] Installed local {0} ({1:N0} bytes)", remoteRel, lfi.Length));
+                        logLine(string.Format("[OK] Installed {0} ({1:N0} bytes)", remoteRel, lfi.Length));
                         return true;
                     }
                 }
@@ -243,7 +461,6 @@ namespace BfmInstaller
                 }
             }
 
-            // Remote fallback from Charlie branch
             string tmpPath = localPath + ".tmp";
             string url = RawBaseUrl + remoteRel;
             try
@@ -276,6 +493,101 @@ namespace BfmInstaller
             return false;
         }
 
+        private static void InstallDialsLibrary(string installDir, string sourceDir, Action<string> logLine)
+        {
+            string localDials = Path.Combine(sourceDir, "dials_library");
+            string dstDials = Path.Combine(installDir, "dials_library");
+            if (Directory.Exists(localDials))
+            {
+                try
+                {
+                    CopyDirectoryFiltered(localDials, dstDials, new HashSet<string> { "__pycache__" });
+                    logLine("[OK] Installed local dials_library collection.");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    LogFault("InstallLocalDialsLibrary", ex);
+                }
+            }
+
+            int dlCount = 0;
+            foreach (string rel in RemoteDialsFallback)
+            {
+                string dst = Path.Combine(installDir, rel.Replace('/', Path.DirectorySeparatorChar));
+                if (InstallAsset(rel, dst, 50, sourceDir, _ => { }))
+                {
+                    dlCount++;
+                }
+            }
+            logLine("[OK] Installed " + dlCount + " dials_library collection assets.");
+        }
+
+        private static bool InitializeAndVerifySqlite3(string installDir, Action<string> logLine)
+        {
+            string pythonExe = Path.Combine(installDir, @"tools\python\python.exe");
+            if (!File.Exists(pythonExe))
+            {
+                logLine("[ERROR] Independent Python runtime missing at " + pythonExe);
+                return false;
+            }
+
+            string w11Dir = Path.Combine(installDir, "w11_htm_app");
+            string dbPath = Path.Combine(w11Dir, "telemetry.db");
+            string pyScript = string.Join(" ", new[]
+            {
+                "import sys, sqlite3;",
+                "sys.path.insert(0, r'" + w11Dir.Replace("'", "\\'") + "');",
+                "import server;",
+                "server.init_database(r'" + dbPath.Replace("'", "\\'") + "');",
+                "c = sqlite3.connect(r'" + dbPath.Replace("'", "\\'") + "');",
+                "chk = c.execute('PRAGMA integrity_check').fetchone()[0];",
+                "tbls = [r[0] for r in c.execute(\"SELECT name FROM sqlite_master WHERE type='table'\").fetchall()];",
+                "c.close();",
+                "print('SQLITE_OK|' + chk + '|tables=' + str(len(tbls)));",
+                "sys.exit(0 if chk == 'ok' and 'vital_records' in tbls and 'registered_cells' in tbls else 2)"
+            });
+
+            string stdout, stderr;
+            int code;
+            if (RunCapturedProcess(pythonExe, "-c \"" + pyScript.Replace("\"", "\\\"") + "\"", w11Dir, 20000, out stdout, out stderr, out code)
+                && stdout.Contains("SQLITE_OK|ok|"))
+            {
+                logLine("[OK] SQLite3 telemetry.db initialized & verified (" + stdout.Trim() + ")");
+                return true;
+            }
+            logLine("[ERROR] SQLite3 verification failed (exit=" + code + "): " + stderr + " " + stdout);
+            return false;
+        }
+
+        private static void EnsureFirewallRuleBestEffort(string installDir, Action<string> logLine)
+        {
+            string pythonExe = Path.Combine(installDir, @"tools\python\python.exe");
+            string ruleName = "BFM Charlie Server (TCP 8999)";
+            string stdout, stderr;
+            int code;
+            if (RunCapturedProcess("netsh", "advfirewall firewall show rule name=\"" + ruleName + "\"", installDir, 5000, out stdout, out stderr, out code))
+            {
+                logLine("[OK] Windows Firewall rule already present for TCP 8999.");
+                return;
+            }
+            if (RunCapturedProcess(
+                "netsh",
+                "advfirewall firewall add rule name=\"" + ruleName + "\" dir=in action=allow program=\"" + pythonExe + "\" protocol=TCP localport=8999 profile=private",
+                installDir,
+                5000,
+                out stdout,
+                out stderr,
+                out code))
+            {
+                logLine("[OK] Added Windows Firewall rule for TCP 8999 (Private LAN).");
+            }
+            else
+            {
+                logLine("[INFO] Firewall rule deferred to Windows prompt on first run (non-admin).");
+            }
+        }
+
         private static bool RunInstall(
             string installDir,
             string desktopDir,
@@ -283,6 +595,7 @@ namespace BfmInstaller
             string startupDir,
             string sourceDir,
             bool noLaunch,
+            bool forceWebPython,
             Action<int, string> reportProgress,
             Action<string> logLine)
         {
@@ -293,6 +606,17 @@ namespace BfmInstaller
                 Directory.CreateDirectory(installDir);
             }
 
+            reportProgress(5, "Checking running server and backing up historical database...");
+            StopExistingInstalledServer(installDir, logLine);
+            BackupExistingDatabaseIfPresent(installDir, logLine);
+
+            reportProgress(12, "Provisioning independent Python 3.11 + SQLite3 runtime...");
+            if (!EnsureIndependentPythonRuntime(installDir, sourceDir, forceWebPython, reportProgress, logLine))
+            {
+                reportProgress(100, "Independent Python/SQLite3 runtime setup failed");
+                return false;
+            }
+
             int total = InstallManifest.Length;
             for (int i = 0; i < total; i++)
             {
@@ -300,7 +624,7 @@ namespace BfmInstaller
                 string relDest = InstallManifest[i][1];
                 int minBytes = int.Parse(InstallManifest[i][2]);
                 string destPath = Path.Combine(installDir, relDest);
-                reportProgress(10 + (int)((i * 55.0) / total), "Installing " + remoteRel + "...");
+                reportProgress(35 + (int)((i * 40.0) / total), "Installing " + remoteRel + "...");
 
                 if (!InstallAsset(remoteRel, destPath, minBytes, sourceDir, logLine))
                 {
@@ -309,14 +633,19 @@ namespace BfmInstaller
                 }
             }
 
-            reportProgress(70, "Initializing and verifying SQLite3 telemetry.db...");
-            if (!InitializeAndVerifySqlite3(installDir, sourceDir, logLine))
+            reportProgress(78, "Installing Watchface Dials Library...");
+            InstallDialsLibrary(installDir, sourceDir, logLine);
+
+            reportProgress(84, "Initializing and verifying SQLite3 telemetry.db...");
+            if (!InitializeAndVerifySqlite3(installDir, logLine))
             {
                 reportProgress(100, "SQLite3 initialization failed");
                 return false;
             }
 
-            reportProgress(85, "Creating Desktop, Start Menu, and Windows 11 Startup shortcuts...");
+            EnsureFirewallRuleBestEffort(installDir, logLine);
+
+            reportProgress(92, "Creating Desktop, Start Menu, and Windows 11 Startup shortcuts...");
             string launcherExe = Path.Combine(installDir, "BFM_Launcher.exe");
             string iconPath = Path.Combine(installDir, @"w11_htm_app\bfm.ico") + ",0";
 
@@ -333,15 +662,15 @@ namespace BfmInstaller
             CreateShortcut(w11StartupLink, launcherExe, "--startup", installDir, iconPath, "BFM Charlie Auto-Sync & SQLite3 Boot Daemon", 7);
             logLine("[OK] Windows 11 Startup shortcut: " + w11StartupLink);
 
-            reportProgress(100, "BFM Charlie Installation Complete!");
-            logLine("[COMPLETE] Installed cleanly to " + installDir + " with W11 Startup & SQLite3 verified.");
+            reportProgress(100, "BFM Charlie Installation Complete — Opening Browser!");
+            logLine("[COMPLETE] Standalone install complete in " + installDir + " (W11 Startup + SQLite3 verified).");
 
             if (!noLaunch && File.Exists(launcherExe))
             {
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = launcherExe,
-                    Arguments = "--startup",
+                    Arguments = "",
                     WorkingDirectory = installDir,
                     UseShellExecute = true
                 });
@@ -359,6 +688,7 @@ namespace BfmInstaller
             string startupDir = GetArgValue(args, "/startupdir=") ?? Environment.GetFolderPath(Environment.SpecialFolder.Startup);
             bool noLaunch = HasFlag(args, "/nolaunch");
             bool silent = HasFlag(args, "/silent");
+            bool forceWebPython = HasFlag(args, "/force-web-python");
             string sourceDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
 
             if (silent)
@@ -366,7 +696,7 @@ namespace BfmInstaller
                 try
                 {
                     bool ok = RunInstall(
-                        installDir, desktopDir, startDir, startupDir, sourceDir, noLaunch,
+                        installDir, desktopDir, startDir, startupDir, sourceDir, noLaunch, forceWebPython,
                         (pct, msg) => { },
                         line => { }
                     );
@@ -384,9 +714,9 @@ namespace BfmInstaller
 
             var form = new Form
             {
-                Text = "BFM Biometric Function Monitor Charlie — Setup & Installer",
-                Width = 640,
-                Height = 420,
+                Text = "BFM Biometric Function Monitor Charlie — Standalone Setup",
+                Width = 650,
+                Height = 430,
                 StartPosition = FormStartPosition.CenterScreen,
                 FormBorderStyle = FormBorderStyle.FixedDialog,
                 MaximizeBox = false,
@@ -404,8 +734,8 @@ namespace BfmInstaller
 
             var lblHeader = new Label
             {
-                Text = "Installing BFM Charlie (Server + SQLite3 + W11 Startup)...",
-                Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
+                Text = "Installing Standalone BFM Charlie (Python + SQLite3 + W11 Startup)...",
+                Font = new Font("Segoe UI", 11.2f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(2, 132, 199),
                 Location = new Point(20, 16),
                 AutoSize = true
@@ -417,7 +747,7 @@ namespace BfmInstaller
                 Font = new Font("Segoe UI", 9.5f),
                 ForeColor = Color.FromArgb(51, 65, 85),
                 Location = new Point(22, 46),
-                Width = 580
+                Width = 590
             };
 
             var bar = new ProgressBar
@@ -426,7 +756,7 @@ namespace BfmInstaller
                 Maximum = 100,
                 Value = 5,
                 Location = new Point(22, 74),
-                Width = 580,
+                Width = 590,
                 Height = 22
             };
 
@@ -438,15 +768,15 @@ namespace BfmInstaller
                 Font = new Font("Consolas", 9f),
                 BackColor = Color.FromArgb(248, 250, 252),
                 Location = new Point(22, 110),
-                Width = 580,
-                Height = 210
+                Width = 590,
+                Height = 220
             };
 
             var btnClose = new Button
             {
                 Text = "Installing...",
                 Enabled = false,
-                Location = new Point(482, 334),
+                Location = new Point(492, 344),
                 Width = 120,
                 Height = 32
             };
@@ -468,6 +798,7 @@ namespace BfmInstaller
                             startupDir,
                             sourceDir,
                             noLaunch,
+                            forceWebPython,
                             (pct, msg) =>
                             {
                                 form.BeginInvoke((Action)(() =>
@@ -501,7 +832,7 @@ namespace BfmInstaller
                             btnClose.Text = installSuccess ? "Done" : "Close";
                             if (installSuccess)
                             {
-                                lblHeader.Text = "BFM Charlie Installed & W11 Startup Ready!";
+                                lblHeader.Text = "BFM Charlie Installed & Launched!";
                                 lblHeader.ForeColor = Color.FromArgb(21, 128, 61);
                             }
                             else
