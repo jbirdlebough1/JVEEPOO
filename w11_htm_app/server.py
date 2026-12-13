@@ -348,7 +348,9 @@ def init_database(target_db_path=None):
                 vendor_matched TEXT,
                 gemini_notes TEXT,
                 meets_goal INTEGER DEFAULT 1,
-                raw_json TEXT
+                raw_json TEXT,
+                fluid_oz REAL DEFAULT 0.0,
+                user_uid TEXT DEFAULT 'USR-9482-01'
             )
         """)
         
@@ -367,7 +369,9 @@ def init_database(target_db_path=None):
                 tips_json TEXT,
                 meets_goal INTEGER DEFAULT 1,
                 is_custom INTEGER DEFAULT 0,
-                updated_at TEXT
+                updated_at TEXT,
+                fluid_oz REAL DEFAULT 8.0,
+                occasion TEXT DEFAULT 'Meal'
             )
         """)
 
@@ -493,11 +497,35 @@ def init_database(target_db_path=None):
         cur.execute("""
             CREATE TABLE IF NOT EXISTS user_medications_store (
                 id INTEGER PRIMARY KEY CHECK (id = 1),
+                user_uid TEXT DEFAULT 'USR-9482-01',
                 medications_json TEXT NOT NULL DEFAULT '[]',
                 changes_json TEXT NOT NULL DEFAULT '[]',
                 updated_at TEXT NOT NULL DEFAULT ''
             )
         """)
+
+        # Idempotent schema migrations for existing / legacy databases on startup
+        _schema_migrations = (
+            ("meal_entries", "fluid_oz", "REAL DEFAULT 0.0"),
+            ("meal_entries", "user_uid", "TEXT DEFAULT 'USR-9482-01'"),
+            ("popular_meals", "fluid_oz", "REAL DEFAULT 8.0"),
+            ("popular_meals", "occasion", "TEXT DEFAULT 'Meal'"),
+            ("user_profiles", "profile_mode", "TEXT DEFAULT 'CLINICAL_DIABETIC'"),
+            ("user_profiles", "hardware_mode", "TEXT DEFAULT 'TRIAD'"),
+            ("user_profiles", "calorie_budget", "INTEGER DEFAULT 2000"),
+            ("user_profiles", "carb_budget", "INTEGER DEFAULT 135"),
+            ("user_profiles", "protein_target", "INTEGER DEFAULT 75"),
+            ("user_profiles", "fluid_target_oz", "INTEGER DEFAULT 64"),
+            ("daily_med_adherence", "user_uid", "TEXT DEFAULT 'USR-9482-01'"),
+            ("user_medications_store", "user_uid", "TEXT DEFAULT 'USR-9482-01'"),
+        )
+        for _tbl, _col, _cdef in _schema_migrations:
+            try:
+                cur.execute(f"ALTER TABLE {_tbl} ADD COLUMN {_col} {_cdef}")
+                conn.commit()
+            except sqlite3.OperationalError as e:
+                if "duplicate column" not in str(e).lower():
+                    print(f"[MIL-SPEC HANDLED FAULT] Schema migration {_tbl}.{_col} failed: {e}")
 
         # Seed initial state if empty
         cur.execute("SELECT value FROM sync_state WHERE key = 'last_sync_timestamp'")

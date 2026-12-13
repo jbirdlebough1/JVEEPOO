@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 
@@ -84,9 +85,29 @@ namespace BfmLauncher
             return null;
         }
 
+        private static bool IsServerHttpReady(int timeoutMs)
+        {
+            try
+            {
+                var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + ServerPort + "/api/meals/popular");
+                req.Method = "GET";
+                req.Timeout = timeoutMs;
+                req.ReadWriteTimeout = timeoutMs;
+                using (var resp = (HttpWebResponse)req.GetResponse())
+                {
+                    return ((int)resp.StatusCode) == 200;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogFault("IsServerHttpReady", ex);
+                return false;
+            }
+        }
+
         private static bool EnsureServerRunning(string baseDir)
         {
-            if (IsServerListening("127.0.0.1", ServerPort, 150))
+            if (IsServerListening("127.0.0.1", ServerPort, 150) && IsServerHttpReady(1000))
             {
                 return true;
             }
@@ -128,23 +149,29 @@ namespace BfmLauncher
 
             try
             {
-                var psi = new ProcessStartInfo
+                if (!IsServerListening("127.0.0.1", ServerPort, 150))
                 {
-                    FileName = pythonExe,
-                    Arguments = "-u \"" + serverScript + "\"",
-                    WorkingDirectory = Path.GetDirectoryName(serverScript) ?? workingRoot,
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    WindowStyle = ProcessWindowStyle.Hidden
-                };
-                psi.EnvironmentVariables["BFM_PORT"] = ServerPort.ToString();
-                Process.Start(psi);
-                for (int i = 0; i < 40; i++)
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = pythonExe,
+                        Arguments = "-u \"" + serverScript + "\"",
+                        WorkingDirectory = Path.GetDirectoryName(serverScript) ?? workingRoot,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        WindowStyle = ProcessWindowStyle.Hidden
+                    };
+                    psi.EnvironmentVariables["BFM_PORT"] = ServerPort.ToString();
+                    Process.Start(psi);
+                }
+                for (int i = 0; i < 80; i++)
                 {
-                    if (IsServerListening("127.0.0.1", ServerPort, 150)) return true;
+                    if (IsServerListening("127.0.0.1", ServerPort, 150) && IsServerHttpReady(1000))
+                    {
+                        return true;
+                    }
                     Thread.Sleep(150);
                 }
-                return IsServerListening("127.0.0.1", ServerPort, 200);
+                return IsServerListening("127.0.0.1", ServerPort, 200) && IsServerHttpReady(1500);
             }
             catch (Exception ex)
             {

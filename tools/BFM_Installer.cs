@@ -231,43 +231,56 @@ namespace BfmInstaller
             }
         }
 
-        private static void BackupExistingDatabaseIfPresent(string installDir, Action<string> logLine)
+        private static void BackupExistingDatabaseIfPresent(string installDir, string sourceDir, Action<string> logLine)
         {
             string w11Dir = Path.Combine(installDir, "w11_htm_app");
             string dbPath = Path.Combine(w11Dir, "telemetry.db");
             try
             {
-                if (!File.Exists(dbPath) || new FileInfo(dbPath).Length == 0)
+                long existingLen = File.Exists(dbPath) ? new FileInfo(dbPath).Length : 0L;
+                if (existingLen > 0)
                 {
-                    string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                    string[] legacyDbs =
+                    string backupDir = Path.Combine(w11Dir, "backups");
+                    if (!Directory.Exists(backupDir)) Directory.CreateDirectory(backupDir);
+                    string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                    string backupPath = Path.Combine(backupDir, "telemetry_pre_upgrade_" + stamp + ".db");
+                    File.Copy(dbPath, backupPath, true);
+                    logLine(string.Format("[OK] Preserved historical SQLite3 database backup -> {0} ({1:N0} bytes)", Path.GetFileName(backupPath), existingLen));
+                }
+
+                const long FiveMb = 5L * 1024L * 1024L;
+                const long TenMb = 10L * 1024L * 1024L;
+                string localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string[] candidateDbs =
+                {
+                    string.IsNullOrEmpty(sourceDir) ? string.Empty : Path.Combine(sourceDir, @"w11_htm_app\telemetry.db"),
+                    Path.Combine(localApp, @"BFM_Charlie\w11_htm_app\telemetry.db"),
+                    Path.Combine(localApp, @"BFM\w11_htm_app\telemetry.db"),
+                    @"D:\JVEEPOO\Delta\w11_htm_app\telemetry.db",
+                    @"D:\veepoo\Charlie\w11_htm_app\telemetry.db",
+                    @"D:\veepoo\w11_htm_app\telemetry.db"
+                };
+
+                string bestDb = null;
+                long bestLen = 0L;
+                foreach (string cand in candidateDbs)
+                {
+                    if (string.IsNullOrEmpty(cand) || !File.Exists(cand)) continue;
+                    if (string.Equals(Path.GetFullPath(cand), Path.GetFullPath(dbPath), StringComparison.OrdinalIgnoreCase)) continue;
+                    long len = new FileInfo(cand).Length;
+                    if (len > bestLen)
                     {
-                        Path.Combine(localApp, @"BFM_Charlie\w11_htm_app\telemetry.db"),
-                        Path.Combine(localApp, @"BFM\w11_htm_app\telemetry.db")
-                    };
-                    foreach (string legacyDb in legacyDbs)
-                    {
-                        if (File.Exists(legacyDb) && new FileInfo(legacyDb).Length > 0)
-                        {
-                            if (!Directory.Exists(w11Dir)) Directory.CreateDirectory(w11Dir);
-                            File.Copy(legacyDb, dbPath, true);
-                            logLine("[OK] Migrated historical SQLite3 database from " + legacyDb);
-                            break;
-                        }
+                        bestLen = len;
+                        bestDb = cand;
                     }
                 }
-                if (File.Exists(dbPath))
+
+                bool shouldMigrate = !string.IsNullOrEmpty(bestDb) && (existingLen == 0 || (existingLen < FiveMb && bestLen >= TenMb));
+                if (shouldMigrate)
                 {
-                    var fi = new FileInfo(dbPath);
-                    if (fi.Length > 0)
-                    {
-                        string backupDir = Path.Combine(w11Dir, "backups");
-                        if (!Directory.Exists(backupDir)) Directory.CreateDirectory(backupDir);
-                        string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                        string backupPath = Path.Combine(backupDir, "telemetry_pre_upgrade_" + stamp + ".db");
-                        File.Copy(dbPath, backupPath, true);
-                        logLine(string.Format("[OK] Preserved historical SQLite3 database backup -> {0} ({1:N0} bytes)", Path.GetFileName(backupPath), fi.Length));
-                    }
+                    if (!Directory.Exists(w11Dir)) Directory.CreateDirectory(w11Dir);
+                    File.Copy(bestDb, dbPath, true);
+                    logLine(string.Format("[OK] Migrated populated SQLite3 database from {0} ({1:N0} bytes)", bestDb, bestLen));
                 }
             }
             catch (Exception ex)
@@ -732,7 +745,7 @@ namespace BfmInstaller
 
             reportProgress(5, "Checking running server and backing up historical database...");
             StopExistingInstalledServer(installDir, logLine);
-            BackupExistingDatabaseIfPresent(installDir, logLine);
+            BackupExistingDatabaseIfPresent(installDir, sourceDir, logLine);
 
             reportProgress(12, "Provisioning independent Python 3.11 + SQLite3 runtime...");
             if (!EnsureIndependentPythonRuntime(installDir, sourceDir, forceWebPython, reportProgress, logLine))
