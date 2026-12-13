@@ -1801,7 +1801,6 @@
         </div>
         <div class="lcars-time-block">
           <div class="actual-datetime" id="actualDateTime">SYNCHRONIZING CHRONOMETER...</div>
-          <div class="lcars-stardate" id="stardateClock">CHARLIE R&amp;D &bull; PORT 8999 &bull; charlie.00.01.0001</div>
         </div>
         
       </div>
@@ -1819,7 +1818,7 @@
         <span class="tab-label">03-MEDICATION</span>
       </button>
       <button id="navTabMetabolic" class="lcars-pill pill-peach" onclick="switchTab('metabolic')">
-        <span class="tab-label">04-METABOLIC</span>
+        <span class="tab-label">04-EXERCISE</span>
       </button>
       <button id="navTabReports" class="lcars-pill pill-blue" onclick="switchTab('reports')">
         <span class="tab-label">05-REPORTS</span>
@@ -2527,160 +2526,36 @@
             <div class="diet-history-list" id="exerciseHistoryList"></div>
           </div>
 
-          <!-- COMPONENT 3: DAILY NUTRITION MACROS & MEAL JOURNAL -->
-          <div class="diet-form-card" id="secMetabolicDiet" style="border-left-color: var(--lcars-lilac);">
-            <div class="setup-section-title">
-              <span style="color: var(--lcars-lilac);">03. ACTUAL CONSUMED MEALS &amp; GLUCOSE SCRUBBER (DATE &amp; TIME TIMELINE)</span>
-              <span style="font-size: 0.85rem; color: var(--lcars-green);" id="lblLinkedGlucose">AUTO-LINKED TO RECENT GLUCOSE: -- MG/DL</span>
-            </div>
-
-            <!-- Macro Summary Ribbon (Today's Daily Totals) -->
-            <div class="diet-ribbon-summary" style="margin-top: 4px;">
-              <div class="stat-card">
-                <span class="stat-card-title">TODAY'S NET CARBS</span>
-                <span class="stat-card-val" id="sumCarbs">0 <span style="font-size: 1rem;">g</span></span>
-                <span class="stat-card-sub">Diabetic Budget: ≤135g/day</span>
+          <!-- WORKSTREAM 3: EXERCISE / WALK MODE SESSIONS (0xD3 / 0xD4 • 60 SAMPLES/HR) -->
+          <div class="card-box" id="boxMetabolicWorkouts" style="border-left: 6px solid #059669; margin-top: 12px;">
+            <div class="box-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span class="box-title" style="color: #059669;">🚶 EXERCISE &amp; WALK MODE SESSIONS (0xD3 / 0xD4 • 60 SAMPLES/HR)</span>
+                <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">1-Minute Resolution Heart Rate, Steps/Min, Pace &amp; Metabolic Burn captured from Watch Workout Mode</div>
               </div>
-              <div class="stat-card" style="border-left-color: var(--lcars-blue);">
-                <span class="stat-card-title">TODAY'S PROTEIN</span>
-                <span class="stat-card-val" style="color: var(--lcars-blue);" id="sumProtein">0 <span style="font-size: 1rem;">g</span></span>
-                <span class="stat-card-sub">RDA Target: 75g/day</span>
-              </div>
-              <div class="stat-card" style="border-left-color: var(--lcars-orange);">
-                <span class="stat-card-title">TODAY'S CALORIES</span>
-                <span class="stat-card-val" style="color: var(--lcars-orange);" id="sumCalories">0 <span style="font-size: 1rem;">kcal</span></span>
-                <span class="stat-card-sub">Budget: 2,000 kcal/day</span>
-              </div>
-              <div class="stat-card" style="border-left-color: var(--lcars-green);">
-                <span class="stat-card-title">POST-MEAL GLUCOSE AVG</span>
-                <span class="stat-card-val" style="color: var(--lcars-green);" id="sumAvgPostGlucose">124 <span style="font-size: 1rem;">mg/dL</span></span>
-                <span class="stat-card-sub">Postprandial Glycemic Index</span>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button id="btnSyncWalkMode0xD3" class="lcars-btn btn-green" style="font-size: 0.76rem; padding: 5px 12px;" onclick="syncWatchWorkouts0xD3D4()">⚡ SYNC WALK / EXERCISE (0xD3/0xD4)</button>
+                <button class="lcars-btn btn-blue" style="font-size: 0.76rem; padding: 5px 12px;" onclick="loadWorkoutSessions()">↻ REFRESH SESSIONS</button>
               </div>
             </div>
-
-            <!-- =========================================================================
-                 DAILY INTAKE SUMMARY OF ALL CONSUMED (TODAY'S MACRONUTRIENTS & OCCASIONS)
-                 ========================================================================= -->
-            <div id="cardDailyIntakeSummary" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 6px solid #16a34a; border-radius: 8px; padding: 14px; margin-top: 10px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);">
-              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                <div>
-                  <span style="font-size: 1.05rem; font-weight: 900; color: #15803d; letter-spacing: 0.05em; font-family: var(--lcars-mono);">
-                    📊 DAILY INTAKE SUMMARY OF ALL CONSUMED
-                  </span>
-                  <span id="lblDailyIntakeDate" style="display: block; font-size: 0.78rem; color: #475569; font-weight: bold; margin-top: 2px;">
-                    TODAY: ALL CONSUMED MEALS &amp; SNACKS LOGGED
-                  </span>
-                </div>
-                <div style="display: flex; gap: 6px; align-items: center;">
-                  <span id="badgeDailyIntakeStatus" style="background: #ecfdf5; color: #15803d; border: 1.5px solid #10b981; border-radius: 4px; padding: 3px 10px; font-size: 0.75rem; font-weight: 800; font-family: var(--lcars-mono);">
-                    ✅ DIABETIC COMPLIANT
-                  </span>
-                  <button class="lcars-btn btn-blue" style="font-size: 0.72rem; padding: 3px 10px;" onclick="renderDietHistory()">
-                    🔄 REFRESH INTAKE
-                  </button>
-                </div>
-              </div>
-
-              <!-- 4-Quadrant Consumed Occasions Grid -->
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px;">
-                <!-- Breakfast Bay -->
-                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 10px;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong style="color: #b45309; font-size: 0.85rem;">🌅 BREAKFAST</strong>
-                    <span id="summaryCountBreakfast" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
-                  </div>
-                  <div id="summaryMacroBreakfast" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
-                  <div id="summaryListBreakfast" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
-                </div>
-
-                <!-- Lunch Bay -->
-                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7; border-radius: 6px; padding: 10px;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong style="color: #0369a1; font-size: 0.85rem;">🥪 LUNCH</strong>
-                    <span id="summaryCountLunch" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
-                  </div>
-                  <div id="summaryMacroLunch" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
-                  <div id="summaryListLunch" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
-                </div>
-
-                <!-- Dinner Bay -->
-                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #7c3aed; border-radius: 6px; padding: 10px;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong style="color: #6d28d9; font-size: 0.85rem;">🍽️ DINNER</strong>
-                    <span id="summaryCountDinner" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
-                  </div>
-                  <div id="summaryMacroDinner" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
-                  <div id="summaryListDinner" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
-                </div>
-
-                <!-- Snacks & Refreshments Bay (Includes all cell uploads) -->
-                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #10b981; border-radius: 6px; padding: 10px;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong style="color: #047857; font-size: 0.85rem;">🍎 SNACKS &amp; REFRESHMENTS</strong>
-                    <span id="summaryCountSnack" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
-                  </div>
-                  <div id="summaryMacroSnack" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
-                  <div id="summaryListSnack" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
-                </div>
-              </div>
-
-              <!-- Daily Nutritional Totals vs Goals Bar -->
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; background: #f1f5f9; border-radius: 6px; padding: 8px 12px; font-family: var(--lcars-mono); font-size: 0.78rem;">
-                <div><span style="color: #64748b;">CALORIES:</span> <strong id="lblDayKcal" style="color: #ea580c;">0 / 2,000 kcal</strong></div>
-                <div><span style="color: #64748b;">NET CARBS:</span> <strong id="lblDayNetCarbs" style="color: #15803d;">0 / 135 g</strong></div>
-                <div><span style="color: #64748b;">TOTAL PROTEIN:</span> <strong id="lblDayProtein" style="color: #0284c7;">0 / 75 g</strong></div>
-                <div><span style="color: #64748b;">TOTAL FAT:</span> <strong id="lblDayFat" style="color: #7c3aed;">0 g</strong></div>
-                <div><span style="color: #64748b;">TOTAL FIBER:</span> <strong id="lblDayFiber" style="color: #059669;">0 g</strong></div>
-              </div>
-
-              <!-- 24-HOUR DIABETIC FLUID INTAKE & HYDRATION PROGRESSION -->
-              <div style="margin-top: 12px; background: #f0fdf4; border: 1.5px solid #86efac; border-left: 5px solid #0284c7; border-radius: 6px; padding: 12px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bbf7d0; padding-bottom: 6px; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
-                  <strong style="color: #0369a1; font-size: 0.90rem; font-family: var(--lcars-mono);">💧 24-HOUR DIABETIC FLUID INTAKE &amp; HYDRATION PROGRESSION</strong>
-                  <span id="badgeDailyIntakeFluidStatus" class="badge" style="background: #e0f2fe; color: #0369a1; border: 1.5px solid #0284c7; font-size: 0.72rem; padding: 2px 8px; font-weight: 800;">TARGET: 64 FL OZ</span>
-                </div>
-                <div id="svgDailyIntakeFluidChart"></div>
-              </div>
+            <div class="box-content" style="padding: 10px 14px; overflow-x: auto;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+                <thead>
+                  <tr style="background: #f1f5f9; border-bottom: 1.5px solid #cbd5e1; text-align: left;">
+                    <th style="padding: 6px 8px;">Activity</th>
+                    <th style="padding: 6px 8px;">Start – Stop</th>
+                    <th style="padding: 6px 8px;">Duration</th>
+                    <th style="padding: 6px 8px;">Steps</th>
+                    <th style="padding: 6px 8px;">Distance / Kcal</th>
+                    <th style="padding: 6px 8px;">Avg HR • Samples</th>
+                    <th style="padding: 6px 8px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyWorkoutSessions">
+                  <tr><td colspan="7" style="padding: 10px; text-align: center; color: #64748b;">[NO WORKOUT SESSIONS RECORDED]</td></tr>
+                </tbody>
+              </table>
             </div>
-
-            <!-- WORKSTREAM 3: EXERCISE / WALK MODE SESSIONS (0xD3 / 0xD4 • 60 SAMPLES/HR) -->
-            <div class="card-box" id="boxMetabolicWorkouts" style="border-left: 6px solid #059669; margin-top: 12px;">
-              <div class="box-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                <div>
-                  <span class="box-title" style="color: #059669;">🚶 EXERCISE &amp; WALK MODE SESSIONS (0xD3 / 0xD4 • 60 SAMPLES/HR)</span>
-                  <div style="font-size: 0.78rem; color: #475569; margin-top: 2px;">1-Minute Resolution Heart Rate, Steps/Min, Pace &amp; Metabolic Burn captured from Watch Workout Mode</div>
-                </div>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                  <button id="btnSyncWalkMode0xD3" class="lcars-btn btn-green" style="font-size: 0.76rem; padding: 5px 12px;" onclick="syncWatchWorkouts0xD3D4()">⚡ SYNC WALK / EXERCISE (0xD3/0xD4)</button>
-                  <button class="lcars-btn btn-blue" style="font-size: 0.76rem; padding: 5px 12px;" onclick="loadWorkoutSessions()">↻ REFRESH SESSIONS</button>
-                </div>
-              </div>
-              <div class="box-content" style="padding: 10px 14px; overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
-                  <thead>
-                    <tr style="background: #f1f5f9; border-bottom: 1.5px solid #cbd5e1; text-align: left;">
-                      <th style="padding: 6px 8px;">Activity</th>
-                      <th style="padding: 6px 8px;">Start – Stop</th>
-                      <th style="padding: 6px 8px;">Duration</th>
-                      <th style="padding: 6px 8px;">Steps</th>
-                      <th style="padding: 6px 8px;">Distance / Kcal</th>
-                      <th style="padding: 6px 8px;">Avg HR • Samples</th>
-                      <th style="padding: 6px 8px;">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbodyWorkoutSessions">
-                    <tr><td colspan="7" style="padding: 10px; text-align: center; color: #64748b;">[NO WORKOUT SESSIONS RECORDED]</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- History of Logged Meals -->
-            <div class="setup-section-title" style="margin-top: 12px;">
-              <span>CHRONOLOGICAL NUTRITION &amp; MEAL JOURNAL</span>
-              <button class="lcars-btn btn-orange" style="flex: none; padding: 4px 14px; font-size: 0.8rem;" onclick="clearAllMeals()">CLEAR JOURNAL</button>
-            </div>
-            <div class="diet-history-list" id="dietHistoryList" style="max-height: 520px; overflow-y: auto; scrollbar-width: thin; padding-right: 8px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; background: #f8fafc;"></div>
           </div>
 
           <!-- COMPONENT 4: DIET CHOICES & 1-TO-1 ADA TRADES COMPARISON TOOL -->
@@ -8649,6 +8524,131 @@
             </div>
           </div>
 
+          <!-- COMPONENT 3: DAILY NUTRITION MACROS & MEAL JOURNAL -->
+          <div class="diet-form-card" id="secMetabolicDiet" style="border-left-color: var(--lcars-lilac); margin-bottom: 22px;">
+            <div class="setup-section-title">
+              <span style="color: var(--lcars-lilac);">04. ACTUAL CONSUMED MEALS &amp; GLUCOSE SCRUBBER (DATE &amp; TIME TIMELINE)</span>
+              <span style="font-size: 0.85rem; color: var(--lcars-green);" id="lblLinkedGlucose">AUTO-LINKED TO RECENT GLUCOSE: -- MG/DL</span>
+            </div>
+
+            <!-- Macro Summary Ribbon (Today's Daily Totals) -->
+            <div class="diet-ribbon-summary" style="margin-top: 4px;">
+              <div class="stat-card">
+                <span class="stat-card-title">TODAY'S NET CARBS</span>
+                <span class="stat-card-val" id="sumCarbs">0 <span style="font-size: 1rem;">g</span></span>
+                <span class="stat-card-sub">Diabetic Budget: ≤135g/day</span>
+              </div>
+              <div class="stat-card" style="border-left-color: var(--lcars-blue);">
+                <span class="stat-card-title">TODAY'S PROTEIN</span>
+                <span class="stat-card-val" style="color: var(--lcars-blue);" id="sumProtein">0 <span style="font-size: 1rem;">g</span></span>
+                <span class="stat-card-sub">RDA Target: 75g/day</span>
+              </div>
+              <div class="stat-card" style="border-left-color: var(--lcars-orange);">
+                <span class="stat-card-title">TODAY'S CALORIES</span>
+                <span class="stat-card-val" style="color: var(--lcars-orange);" id="sumCalories">0 <span style="font-size: 1rem;">kcal</span></span>
+                <span class="stat-card-sub">Budget: 2,000 kcal/day</span>
+              </div>
+              <div class="stat-card" style="border-left-color: var(--lcars-green);">
+                <span class="stat-card-title">POST-MEAL GLUCOSE AVG</span>
+                <span class="stat-card-val" style="color: var(--lcars-green);" id="sumAvgPostGlucose">124 <span style="font-size: 1rem;">mg/dL</span></span>
+                <span class="stat-card-sub">Postprandial Glycemic Index</span>
+              </div>
+            </div>
+
+            <!-- =========================================================================
+                 DAILY INTAKE SUMMARY OF ALL CONSUMED (TODAY'S MACRONUTRIENTS & OCCASIONS)
+                 ========================================================================= -->
+            <div id="cardDailyIntakeSummary" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 6px solid #16a34a; border-radius: 8px; padding: 14px; margin-top: 10px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                <div>
+                  <span style="font-size: 1.05rem; font-weight: 900; color: #15803d; letter-spacing: 0.05em; font-family: var(--lcars-mono);">
+                    📊 DAILY INTAKE SUMMARY OF ALL CONSUMED
+                  </span>
+                  <span id="lblDailyIntakeDate" style="display: block; font-size: 0.78rem; color: #475569; font-weight: bold; margin-top: 2px;">
+                    TODAY: ALL CONSUMED MEALS &amp; SNACKS LOGGED
+                  </span>
+                </div>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <span id="badgeDailyIntakeStatus" style="background: #ecfdf5; color: #15803d; border: 1.5px solid #10b981; border-radius: 4px; padding: 3px 10px; font-size: 0.75rem; font-weight: 800; font-family: var(--lcars-mono);">
+                    ✅ DIABETIC COMPLIANT
+                  </span>
+                  <button class="lcars-btn btn-blue" style="font-size: 0.72rem; padding: 3px 10px;" onclick="renderDietHistory()">
+                    🔄 REFRESH INTAKE
+                  </button>
+                </div>
+              </div>
+
+              <!-- 4-Quadrant Consumed Occasions Grid -->
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px;">
+                <!-- Breakfast Bay -->
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 10px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="color: #b45309; font-size: 0.85rem;">🌅 BREAKFAST</strong>
+                    <span id="summaryCountBreakfast" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
+                  </div>
+                  <div id="summaryMacroBreakfast" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
+                  <div id="summaryListBreakfast" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
+                </div>
+
+                <!-- Lunch Bay -->
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7; border-radius: 6px; padding: 10px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="color: #0369a1; font-size: 0.85rem;">🥪 LUNCH</strong>
+                    <span id="summaryCountLunch" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
+                  </div>
+                  <div id="summaryMacroLunch" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
+                  <div id="summaryListLunch" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
+                </div>
+
+                <!-- Dinner Bay -->
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #7c3aed; border-radius: 6px; padding: 10px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="color: #6d28d9; font-size: 0.85rem;">🍽️ DINNER</strong>
+                    <span id="summaryCountDinner" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
+                  </div>
+                  <div id="summaryMacroDinner" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
+                  <div id="summaryListDinner" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
+                </div>
+
+                <!-- Snacks & Refreshments Bay (Includes all cell uploads) -->
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #10b981; border-radius: 6px; padding: 10px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="color: #047857; font-size: 0.85rem;">🍎 SNACKS &amp; REFRESHMENTS</strong>
+                    <span id="summaryCountSnack" style="font-size: 0.75rem; font-weight: 800; color: #64748b;">0 items</span>
+                  </div>
+                  <div id="summaryMacroSnack" style="font-size: 0.82rem; font-weight: bold; color: #0f172a; margin-top: 4px;">0 kcal &bull; 0g Net Carbs</div>
+                  <div id="summaryListSnack" style="font-size: 0.75rem; color: #475569; margin-top: 4px; max-height: 120px; overflow-y: auto; line-height: 1.38; white-space: pre-line;">None recorded</div>
+                </div>
+              </div>
+
+              <!-- Daily Nutritional Totals vs Goals Bar -->
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; background: #f1f5f9; border-radius: 6px; padding: 8px 12px; font-family: var(--lcars-mono); font-size: 0.78rem;">
+                <div><span style="color: #64748b;">CALORIES:</span> <strong id="lblDayKcal" style="color: #ea580c;">0 / 2,000 kcal</strong></div>
+                <div><span style="color: #64748b;">NET CARBS:</span> <strong id="lblDayNetCarbs" style="color: #15803d;">0 / 135 g</strong></div>
+                <div><span style="color: #64748b;">TOTAL PROTEIN:</span> <strong id="lblDayProtein" style="color: #0284c7;">0 / 75 g</strong></div>
+                <div><span style="color: #64748b;">TOTAL FAT:</span> <strong id="lblDayFat" style="color: #7c3aed;">0 g</strong></div>
+                <div><span style="color: #64748b;">TOTAL FIBER:</span> <strong id="lblDayFiber" style="color: #059669;">0 g</strong></div>
+              </div>
+
+              <!-- 24-HOUR DIABETIC FLUID INTAKE & HYDRATION PROGRESSION -->
+              <div style="margin-top: 12px; background: #f0fdf4; border: 1.5px solid #86efac; border-left: 5px solid #0284c7; border-radius: 6px; padding: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bbf7d0; padding-bottom: 6px; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+                  <strong style="color: #0369a1; font-size: 0.90rem; font-family: var(--lcars-mono);">💧 24-HOUR DIABETIC FLUID INTAKE &amp; HYDRATION PROGRESSION</strong>
+                  <span id="badgeDailyIntakeFluidStatus" class="badge" style="background: #e0f2fe; color: #0369a1; border: 1.5px solid #0284c7; font-size: 0.72rem; padding: 2px 8px; font-weight: 800;">TARGET: 64 FL OZ</span>
+                </div>
+                <div id="svgDailyIntakeFluidChart"></div>
+              </div>
+            </div>
+
+            <!-- History of Logged Meals -->
+            <div class="setup-section-title" style="margin-top: 12px;">
+              <span>CHRONOLOGICAL NUTRITION &amp; MEAL JOURNAL</span>
+              <button class="lcars-btn btn-orange" style="flex: none; padding: 4px 14px; font-size: 0.8rem;" onclick="clearAllMeals()">CLEAR JOURNAL</button>
+            </div>
+            <div class="diet-history-list" id="dietHistoryList" style="max-height: 520px; overflow-y: auto; scrollbar-width: thin; padding-right: 8px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; background: #f8fafc;"></div>
+          </div>
+
+
           
     </div>
   </div>
@@ -9492,10 +9492,6 @@
       };
       document.getElementById('actualDateTime').textContent = now.toLocaleDateString('en-US', options).toUpperCase();
       
-      const year = now.getFullYear();
-      const startOfYear = new Date(year, 0, 1);
-      const dayOfYear = (now - startOfYear) / (1000 * 60 * 60 * 24);
-      document.getElementById("stardateClock").textContent = "CHARLIE R&D &bull; PORT 8999 &bull; charlie.00.01.0001";
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -10704,13 +10700,10 @@ function switchTab(tabId) {
           const page = document.getElementById('pageMetabolic');
           if (btn) btn.classList.add('active');
           if (page) page.classList.add('active-page');
-          try { initDietFormTime(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           try { initExerciseFormTime(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           try { render360HealthView(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           try { propagateStepTelemetry(lastSteps || 0, lastKcal || 0, null, false); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
-          try { renderDietHistory(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
           try { renderExerciseHistory(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
-          try { if (typeof renderDailyHydrationChart === 'function') renderDailyHydrationChart('svgDailyIntakeFluidChart'); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
         } else if (tabId === 'export') {
           switchTab('log');
           setTimeout(() => {
@@ -10803,6 +10796,9 @@ function switchTab(tabId) {
           if (btn) btn.classList.add('active');
           if (page) page.classList.add('active-page');
           try { renderDietTradesView(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+          try { initDietFormTime(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+          try { renderDietHistory(); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
+          try { if (typeof renderDailyHydrationChart === 'function') renderDailyHydrationChart('svgDailyIntakeFluidChart'); } catch (e) { console.warn('[MIL-SPEC HANDLED FAULT]', e); }
         } else if (tabId === 'medication') {
           const btn = document.getElementById('navTabMedication');
           const page = document.getElementById('pageMedication');
