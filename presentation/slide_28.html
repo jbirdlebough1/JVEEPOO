@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slide 28: Lower Lanes of the 2D Stacked View (CH 07–13): Sleep, Pain, Mood, Carbs, Fluid &amp; Rx</title>
+  <title>Slide 28: Animated 3D Multi-Channel Biometric &amp; Behavioral Fly-Through</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -176,9 +176,9 @@
   <div class="slide-container">
     <div class="slide-header">
       <div>
-        <div class="module-badge">Tab 05: 05-REPORTS</div>
-        <div class="slide-title">Lower Lanes of the 2D Stacked View (CH 07–13): Sleep, Pain, Mood, Carbs, Fluid &amp; Rx</div>
-        <div class="slide-desc">Smoothly scrolling down the lower half of the 13-lane panorama from staggered GLUT4 walks &amp; cyan afternoon NAPs through carbs, 80 oz fluid &amp; verified CH 13 Rx pins.</div>
+        <div class="module-badge">05-REPORTS</div>
+        <div class="slide-title">Animated 3D Multi-Channel Biometric &amp; Behavioral Fly-Through</div>
+        <div class="slide-desc">Live rotating 36-frame orbital fly-through rendering all 13 synchronized physiological, activity, sleep, pain, mood, carb, fluid &amp; Rx ribbons.</div>
       </div>
       <div class="slide-num-badge">SLIDE 28 / 96</div>
     </div>
@@ -187,11 +187,41 @@
       <!-- Left Column: Live Console Screenshot or Custom Visual -->
       <div class="left-screenshot-card">
         <div class="left-screenshot-header">
-          <span style="font-family: monospace; font-size: 0.69rem; color: #0284c7; font-weight: 800;">05-REPORTS • FULL 13-LANE SYNCHRONIZED COMPOSITE TIMELINE (VOICE-SYNCED SCROLL)</span>
+          <span style="font-family: monospace; font-size: 0.69rem; color: #0284c7; font-weight: 800;">05-REPORTS • ANIMATED 13-CHANNEL 3D FLY-THROUGH</span>
           <span style="background: #15803d; color: #ffffff; font-size: 0.59rem; font-weight: 800; padding: 2px 6px; border-radius: 3px; font-family: monospace;">SHARED CARE VIEW</span>
         </div>
         <div class="left-screenshot-viewport">
-          <img src="images/bfm_t04_tall_full_panorama.png" alt="05-REPORTS • FULL 13-LANE SYNCHRONIZED COMPOSITE TIMELINE (VOICE-SYNCED SCROLL)" style="width: 100%; height: auto; display: block;">
+          
+<div style="width:100%;height:100%;display:flex;flex-direction:column;background:#ffffff;position:relative;">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:#eff6ff;border-bottom:1.5px solid #bfdbfe;font-family:monospace;font-size:0.68rem;">
+    <span style="font-weight:800;color:#0284c7;">LIVE 3D AUTO-FLY SEQUENCE • 13 CHANNELS (36 ORBITAL FRAMES)</span>
+    <span id="flyFrameBadge" style="background:#15803d;color:#fff;padding:1px 7px;border-radius:3px;font-weight:800;">PLAYING FRAME 01 / 36</span>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px;background:#f8fafc;">
+    <img id="fly3dImg" src="images/fly3d/bfm_3d_fly_00.jpg" alt="3D Multi-Channel Live Fly-Through" style="width:100%;max-height:100%;object-fit:contain;border-radius:4px;border:1px solid #cbd5e1;">
+  </div>
+  <script>
+    (function() {
+      let frame = 0;
+      const totalFrames = 36;
+      const img = document.getElementById('fly3dImg');
+      const badge = document.getElementById('fly3dImg') ? document.getElementById('flyFrameBadge') : null;
+      const pre = [];
+      for (let i = 0; i < totalFrames; i++) {
+        const im = new Image();
+        im.src = 'images/fly3d/bfm_3d_fly_' + String(i).padStart(2, '0') + '.jpg';
+        pre.push(im);
+      }
+      setInterval(() => {
+        frame = (frame + 1) % totalFrames;
+        const pad = String(frame).padStart(2, '0');
+        if (img) img.src = 'images/fly3d/bfm_3d_fly_' + pad + '.jpg';
+        if (badge) badge.textContent = 'PLAYING FRAME ' + String(frame + 1).padStart(2, '0') + ' / 36';
+      }, 150);
+    })();
+  </script>
+</div>
+
         </div>
       </div>
 
@@ -199,29 +229,29 @@
       <div class="right-column">
         <div class="content-card">
           <div class="card-header-strip">
-            <span>BEHAVIORAL &amp; RECOVERY LANES CH 07 THROUGH CH 13</span>
+            <span>13-CHANNEL LIVE 3D AUTO-FLY VIEWER</span>
             <span style="color: #64748b;">PATIENT &amp; CLINICIAN WALKTHROUGH</span>
           </div>
           <div class="bullet-item bullet-item-0" data-idx="0">
-            <strong style="color: #0284c7;">CH 07 Staggered GLUT4 + CH 08 Sleep &amp; Cyan Afternoon NAP:</strong> Ambulation step bars with staggered GLUT4 alerts sit directly above midnight-to-morning sleep blocks and <span style="color:#0284c7;font-weight:700;">biometrically detected afternoon cyan NAP sessions</span>.
+            <strong style="color: #0284c7;">Interactive Depth Perspective Across 13 Ribbons:</strong> Watch Glucose, BP, HR, SpO2, Temp, HRV, Steps, Sleep, Pain, Mood, Carbs, Fluid &amp; Rx fly through time in 3D space.
           </div>
           <div class="bullet-item bullet-item-1" data-idx="1">
-            <strong style="color: #0284c7;">CH 09 Pain Index &amp; CH 10 Mood Scale:</strong> Visualizes neuropathic discomfort and subjective mood straight underneath physiological recovery.
+            <strong style="color: #0284c7;">Zero Blind Spots Between Channels:</strong> Peaks on rear biometric planes line up directly behind foreground meal carbs, hydration steps, and walk triangles.
           </div>
           <div class="bullet-item bullet-item-2" data-idx="2">
-            <strong style="color: #0284c7;">Bottom CH 11 Carbs, CH 12 Hydration &amp; Verified CH 13 Rx:</strong> Glides down to meal Carb haloes, the <span style="color:#0284c7;font-weight:700;">+32 oz / +48 oz (80 oz) hydration step curve</span>, and <span style="color:#0284c7;font-weight:700;">verified morning (08:34) &amp; evening (20:12) Rx adherence pins with zero fake medication-change alerts</span>.
+            <strong style="color: #0284c7;">Multi-Scale Time Depth Controls:</strong> Explore 24-hour curves or fly backwards cleanly across 7-day, 30-day, 90-day, and 365-day horizons.
           </div>
           <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; border-radius: 4px; font-size: 0.75rem; color: #14532d; margin-top: auto; flex-shrink: 0;">
-            <strong style="color: #15803d;">Key Takeaway:</strong> Scrolling straight down from vitals into sleep, biometric naps, pain, mood, intake, hydration, and verified medications completes the unified 24-hour picture.
+            <strong style="color: #15803d;">Key Takeaway:</strong> Flying smoothly around 13 synchronized ribbons lets patients and specialists visualize complex whole-body coupling in seconds.
           </div>
         </div>
 
         <div class="visual-card">
           <div class="card-header-strip">
-            <span>LOWER STACKED LANES CH 07–CH 13</span>
-            <span style="background: #0284c7; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">NAP + VERIFIED RX</span>
+            <span>13-CHANNEL 3D ORBITAL VIEWER</span>
+            <span style="background: #0284c7; color: #ffffff; font-size: 0.57rem; padding: 2px 6px; border-radius: 3px;">LIVE AUTO-FLY</span>
           </div>
-          <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;"><span style="font-family:monospace;font-size:0.70rem;font-weight:800;color:#0284c7;">LOWER STACKED LANES CH 07–CH 13</span><span style="background:#0284c7;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;">NAP + VERIFIED RX</span></div><div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Recovery Tracks</span><span style="font-family:monospace;color:#475569;">Staggered GLUT4 (07) &amp; Overnight + Cyan NAP (08)</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">NOCTURNAL + NAP</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Well-Being</span><span style="font-family:monospace;color:#475569;">Pain Index (CH 09) &amp; Mood Scale (CH 10)</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">HDYF PORTAL</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Intake &amp; Bottom Axis</span><span style="font-family:monospace;color:#475569;">Carbs (11), 80 oz Fluid (12), <span style="color:#0284c7;font-weight:700;">Verified 08:34/20:12 Rx (13)</span></span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">FULL BOTTOM VIEW</span></div></div><div style="margin-top:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:5px;padding:6px 9px;"><div style="font-family:monospace;font-size:0.65rem;font-weight:800;color:#15803d;margin-bottom:2px;">PHYSICIAN CALCULUS &amp; MEASUREMENT FITNESS • CAUSAL CROSS-CORRELATION</div><div style="font-family:monospace;font-size:0.74rem;font-weight:700;color:#0f172a;line-height:1.35;">R_xy(tau) = E[(X(t) - mu_x)(Y(t + tau) - mu_y)]  at lag tau = 45–60m</div></div></div><div style="margin-top:6px;background:#eff6ff;border-left:3.5px solid #0284c7;padding:6px 9px;border-radius:4px;font-size:0.72rem;color:#1e3a8a;line-height:1.35;"><strong>Clinical Significance:</strong> Cross-correlating bottom carbohydrate triangles, 80-ounce fluid steps, and authentic medication times against upper glucose curves quantifies personal metabolic responsiveness mathematically.</div>
+          <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:7px;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;margin-bottom:5px;"><span style="font-family:monospace;font-size:0.70rem;font-weight:800;color:#0284c7;">13-CHANNEL 3D ORBITAL VIEWER</span><span style="background:#0284c7;color:#fff;font-family:monospace;font-size:0.58rem;font-weight:800;padding:2px 6px;border-radius:3px;">LIVE AUTO-FLY</span></div><div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:5px;overflow:hidden;"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Rear Plane Ribbons</span><span style="font-family:monospace;color:#475569;">Glucose | BP | HR | SpO2 | Temp | HRV</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">PHYSIOLOGY</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Mid &amp; Front Tracks</span><span style="font-family:monospace;color:#475569;">Steps/GLUT4 | Sleep | Pain | Mood | Intake</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">BEHAVIOR</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #e2e8f0;font-size:0.73rem;"><span style="font-weight:700;color:#1e293b;">Orbit Modes</span><span style="font-family:monospace;color:#475569;">Drag Orbit | Shift Pan | Wheel | Auto Fly</span><span style="background:#f1f5f9;border:1px solid #cbd5e1;color:#0284c7;font-family:monospace;font-size:0.63rem;font-weight:800;padding:1px 5px;border-radius:3px;">INTERACTIVE</span></div></div><div style="margin-top:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:5px;padding:6px 9px;"><div style="font-family:monospace;font-size:0.65rem;font-weight:800;color:#15803d;margin-bottom:2px;">PHYSICIAN CALCULUS &amp; MEASUREMENT FITNESS • ISOMETRIC MANIFOLD VECTOR</div><div style="font-family:monospace;font-size:0.74rem;font-weight:700;color:#0f172a;line-height:1.35;">r_k(t) = (t, k, normalize_k(Value_k(t)))  for channels k = 1..13</div></div></div><div style="margin-top:6px;background:#eff6ff;border-left:3.5px solid #0284c7;padding:6px 9px;border-radius:4px;font-size:0.72rem;color:#1e3a8a;line-height:1.35;"><strong>Clinical Significance:</strong> Mapping all 13 heterogeneous units onto normalized manifolds exposes synchronized phase alignments across endocrine, cardiac, and behavioral systems.</div>
         </div>
       </div>
     </div>

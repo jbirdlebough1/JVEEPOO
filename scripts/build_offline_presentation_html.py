@@ -41,11 +41,14 @@ def main():
         num = s["num"]
         sh_path = PRES / "slides" / f"slide_{num}.html"
         sh = sh_path.read_text(encoding="utf-8")
-        for m_img in re.findall(r'src="\.\./(images/[^"]+)"', sh):
+        for m_img in re.findall(r'''src=["'](?:\.\./)?(images/[^"']+)["']''', sh):
             img_rels.add(m_img)
-        for m_img2 in re.findall(r'src="(images/[^"]+)"', sh):
-            img_rels.add(m_img2)
         embedded_slides[num] = sh
+
+    fly_dir = PRES / "images" / "fly3d"
+    if fly_dir.is_dir():
+        for fp in sorted(fly_dir.glob("*.jpg")):
+            img_rels.add(f"images/fly3d/{fp.name}")
 
     embedded_images = {}
     for rel in sorted(img_rels):
@@ -73,6 +76,14 @@ def main():
         "      raw = raw.replace(/(?:\\.\\.\\/)?(images\\/[^\"'\\s>]+)/g, function(full, key) {\n"
         "        return EMBEDDED_IMAGES[key] || full;\n"
         "      });\n"
+        "      raw = raw.replace(\n"
+        "        \"'images/fly3d/bfm_3d_fly_' + String(i).padStart(2, '0') + '.jpg'\",\n"
+        "        \"(window.parent && window.parent.EMBEDDED_IMAGES && window.parent.EMBEDDED_IMAGES['images/fly3d/bfm_3d_fly_' + String(i).padStart(2, '0') + '.jpg']) || ''\"\n"
+        "      );\n"
+        "      raw = raw.replace(\n"
+        "        \"'images/fly3d/bfm_3d_fly_' + pad + '.jpg'\",\n"
+        "        \"(window.parent && window.parent.EMBEDDED_IMAGES && window.parent.EMBEDDED_IMAGES['images/fly3d/bfm_3d_fly_' + pad + '.jpg']) || ''\"\n"
+        "      );\n"
         "      return raw;\n"
         "    }\n"
     )
